@@ -1,0 +1,14 @@
+# Dokumentacja i artefakty BMad — Life Plan Academy
+
+Ten katalog jest domyślnym folderem wyników BMad Method (`core.output_folder`).
+
+Tutaj powstają m.in.:
+
+- dokumenty discovery i analizy biznesowej,
+- PRD, wymagania, architektura i projekt systemu,
+- drzewo inicjatyw, epików i ticketów (`tickets/`),
+- notatki z ingestu, retrospektywy i wyniki QA.
+
+Artefakty planistyczne commituj do repozytorium, aby zachować wspólny kontekst dla zespołu i agentów AI.
+
+Uruchom skill `bmad` w Cursor, Claude Code lub Codex, aby rozpocząć planowanie lub zbudować pierwszą zmianę (`bmad-build`).

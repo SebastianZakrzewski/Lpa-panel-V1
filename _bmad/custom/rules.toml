@@ -1,0 +1,22 @@
+# Wspólne reguły dla agentów i workflowów BMad w projekcie LPA
+
+[[rules]]
+id = "lpa-language"
+match = "bmad-*"
+
+[rules.agent]
+persistent_facts = [
+  "Język komunikacji z użytkownikiem oraz język dokumentów i artefaktów planistycznych (folder _bmad-output/): polski.",
+  "Projekt: Life Plan Academy (LPA) — platforma dla Fundacji Kamińskiego, realizowana przez SellGenius.",
+]
+
+[[rules]]
+id = "lpa-governance"
+match = ["bmad-*", "bmod-*"]
+
+[rules.agent]
+persistent_facts = [
+  "Repozytorium git jest źródłem prawdy; dokumentacja planistyczna musi być zsynchronizowana z decyzjami i kodem.",
+  "Krytyczne zmiany architektury, bezpieczeństwa, schematu bazy danych lub wdrożeń produkcyjnych wymagają wyraźnej zgody właściciela projektu przed realizacją.",
+  "Preferuj minimalną, poprawną złożoność — bez nadmiarowej abstrakcji i bez zbędnych zależności.",
+]

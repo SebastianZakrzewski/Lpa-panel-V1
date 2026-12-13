@@ -1,4 +1,40 @@
+# Zależności
 node_modules/
+
+# Sekrety i zmienne środowiskowe
 .env
 .env.*
 !.env.example
+
+# Osobiste nadpisania BMad (nie commituj)
+_bmad/custom/*.user.toml
+_bmad/custom/config.user.toml
+_bmad/custom/rules.user.toml
+_bmad/custom/bmad-state.user.toml
+
+# Render/cache BMad (lokalne)
+_bmad/render/
+
+# System / edytor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python (skrypty BMad: uv run)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Artefakty buildu aplikacji (gdy powstaną)
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Logi
+*.log
+npm-debug.log*
