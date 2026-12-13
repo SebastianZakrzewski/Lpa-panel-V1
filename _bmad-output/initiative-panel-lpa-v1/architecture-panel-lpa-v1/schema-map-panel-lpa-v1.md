@@ -4,6 +4,7 @@ template: arch-spine
 status: draft
 created: 2026-12-13
 updated: 2026-12-14
+review_status: "Interactive re-review in progress since 2026-12-14. Step 02 context accepted. Steps 03-07 pending."
 sources:
   - architecture-panel-lpa-v1.md
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
@@ -157,7 +158,7 @@ UX A10: an empty `company_name` displays „Profil bez nazwy firmy” in lists a
 
 ### `lpa.user_roles`
 
-`user_id` and `role` are the primary key. Policies: a user selects the own row; an admin selects, inserts, and deletes. Public signup cannot insert a role through the client. The trigger must insert `trainer`. The owner inserts the first `admin` as the database owner.
+`user_id` and `role` are the primary key, so one user can hold both roles. Policies: a user selects the own row; an admin selects, inserts, and deletes. Public signup cannot insert a role through the client. The trigger must insert `trainer`. The owner inserts the first `admin` as the database owner. A read-only count on 2026-12-14 found 18 trainer rows, each with role `trainer`, and one of those accounts also holding `admin`. Which home that user sees is an open question for step 04. The spine records the count. This file does not name the account.
 
 ### `lpa.facilities`
 
@@ -227,9 +228,9 @@ Approved in principle on 2026-12-14. Each item is a new object or a new policy. 
 
 | Gap | Approved change | Why |
 | --- | --- | --- |
-| G1 | Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select policies | FR-45. A policy replace uses `DROP POLICY` and `CREATE POLICY`. It does not drop the table |
-| G2 | Remove `workshops_update_admin` and `facilities_update_admin` | UX A12, FR-45, and OD-10, accepted 2026-12-14 |
-| G3 | Admin `SELECT` on `workshops` and `workshop_documents` only when a submitted report exists for that trainer and `report_month` | INV-7 |
+| G1 | Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select policies | Launch-blocking (C2). Automated RLS tests must pass before production. A policy replace uses `DROP POLICY` and `CREATE POLICY`. It does not drop the table |
+| G2 | Remove `workshops_update_admin` and `facilities_update_admin` | Launch-blocking (C2). Automated RLS tests must pass before production. UX A12 and FR-45 |
+| G3 | Admin `SELECT` on `workshops` and `workshop_documents` only when a submitted report exists for that trainer and `report_month` | Launch-blocking (C3). Automated RLS tests must pass before production. INV-7 |
 | G4 | `REVOKE` trainer select on `agreement_rates` and `agreements`, or replace `agreement_rates_select_authenticated` so only the definer reads rates | The rate must not reach the browser. C1 |
 | G5 | `facilities.postal_code text` null | FR-68. Existing rows stay valid. Null is incomplete |
 | G6 | Unique `(trainer_id, month)` on `monthly_reports` if the pull has none | INV-10 |
@@ -238,13 +239,13 @@ Approved in principle on 2026-12-14. Each item is a new object or a new policy. 
 | G9 | `trainers.company_name`, `company_tax_id`, `company_address` as nullable `text`, plus the profile-guard allow-list update | FR-03 |
 | G10 | `lpa.notification_sends (id uuid, trainer_id uuid, kind text, period_month date, sent_at timestamptz)` unique on `(trainer_id, kind, period_month)` | MSG-01 and MSG-02 idempotency. RLS enabled with no `authenticated` policy. The cron uses the service role |
 | G11 | Private bucket `lpa-workshop-files`, 10 MB cap, mime allow-list PDF, JPEG, PNG. Storage policies: the trainer reads and writes the own prefix; the admin reads an object only when G3 would allow the document row | D-UX-4. Bucket SQL is a Storage migration, separate from the `lpa` pull |
-| G12 | Security-definer `lpa.licence_amount(child_count integer, month date)` returns an integer count of grosz or null. `EXECUTE` is limited to the service role. The function is not exposed to the browser. Server code calls it with the child count stored on the workshop, after the user check. The function reads `agreement_rates` and does not return `rate_grosz` | FR-28, OQ-8, and AD-12, accepted 2026-12-14. Null means „Kwota niedostępna”. Showing the fee lets a reader divide it by the child count |
+| G12 | Security-definer `lpa.licence_amount(child_count integer, month date)` returns an integer count of grosz or null. The function is not exposed to the browser. Server code calls it with the child count stored on the workshop, after the user check. The function reads `agreement_rates` and does not return `rate_grosz` | FR-28 and AD-12. Null means „Kwota niedostępna”. Dividing the amount by the child count reveals the rate to the trainer and in the export (C1). Who may call this with the service role is an open question for step 04, together with who maintains the rate, a mid-year change, and reproducing a streamed export of a past month |
 
 `kind` on `notification_sends` is `month_reminder` or `late_notice`.
 
 Check constraints on `monthly_reports.status` and `workshops.state` wait until the pull shows the live domain. Adding a check that rejects existing rows is out of scope.
 
-G12 is approved. The screen shows the definer result or „Kwota niedostępna”. Submit does not require a non-null amount (UX A11). The client does not select `agreement_rates`.
+G12 is approved in principle. The screen shows the definer result or „Kwota niedostępna”. Submit does not require a non-null amount (UX A11). The client does not select `agreement_rates`. Whether the service role is the caller is open for step 04. The owner applies the migration. An agent does not apply it to the live database.
 
 ## Objects outside v1
 
