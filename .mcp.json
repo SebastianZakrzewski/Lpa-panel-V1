@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "screenrove": {
+      "type": "http",
+      "url": "https://screenrove.com/mcp?tools=screens"
+    },
+    "untitledui": {
+      "type": "http",
+      "url": "https://www.untitledui.com/react/api/mcp"
+    }
+  }
+}
