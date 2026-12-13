@@ -43,6 +43,10 @@ Ten plik uzupełnia oficjalne skille BMad Method zainstalowane w repozytorium. *
 
 Przy każdej pracy dotyczącej **Linear**, **rejestracji wymagań biznesowych lub produktowych**, zgłoszeń (feedback, zmiany, błędy, ryzyka) oraz **zadań implementacyjnych** — przed utworzeniem lub aktualizacją issue przeczytaj [`docs/engineering/integrations/linear-policy.md`](docs/engineering/integrations/linear-policy.md). Szczegółowa treść wymagań, PRD, architektury i UX pozostaje w repozytorium (`_bmad-output/` i `docs/`); **repozytorium jest źródłem prawdy**, Linear służy warstwie operacyjnej i śledzeniu.
 
+## Badania UX/UI (BMAD)
+
+Przy pracy nad **UX/UI** (Sally, skill `bmad-agent-ux-designer` lub pokrewne workflow badawcze, nie implementacja) — przed użyciem zewnętrznych bibliotek referencyjnych przeczytaj [`docs/engineering/integrations/ux-design-policy.md`](docs/engineering/integrations/ux-design-policy.md). Wnioski z badań zapisuj w artefaktach `_bmad-output/` aktywnej inicjatywy; MCP w repo służy odkrywaniu wzorców, nie zastępuje dokumentacji projektowej.
+
 ## Running and verifying
 
 ```bash
