@@ -1,7 +1,7 @@
 ---
 title: "PRD — Panel LPA v1"
 template: prd
-status: draft
+status: ready-for-review
 created: 2026-12-13
 updated: 2026-12-13
 sources:
@@ -11,7 +11,7 @@ sources:
 
 # PRD — Panel LPA v1
 
-Szkic umowy produktowej dla pierwszej wersji panelu. Czytelnik: właściciel projektu, architekt i agenci, którzy będą ciąć epiki. Status: **draft**. Źródła faktów: [brief zaakceptowany 2026-12-13](../../brief-panel-lpa/brief-panel-lpa.md) i [discovery sesja 01](../../discovery/discovery-sesja-01.md). Discovery w §11 nadal opisuje brief jako draft — to stan sprzed akceptacji. **[F]** zostaje faktem, **[Z]** nie staje się faktem, **[OD]** zostaje poza v1.
+Umowa produktowa dla pierwszej wersji panelu, do przeglądu właściciela. Czytelnik: właściciel projektu, architekt i agenci, którzy będą ciąć epiki. Status: **ready-for-review** (akceptacja dokumentu przy merge, nie w tym pliku). Źródła faktów: [brief zaakceptowany 2026-12-13](../../brief-panel-lpa/brief-panel-lpa.md), [discovery sesja 01](../../discovery/discovery-sesja-01.md) oraz odpowiedzi właściciela z 2026-12-13 zapisane niżej. Założenie staje się **[F]** tylko po tym potwierdzeniu; ID `BR-Zxx` zostaje. **[OD]** zostaje poza v1.
 
 Szablon `prd` trzyma ten dokument cienki (wynik, inwarianty, mapa epików) i zabrania prefiksów `FR` oraz `REQ`. Zlecenie tego PRD i [polityka Linear, sekcja 9](../../../docs/engineering/integrations/linear-policy.md) wymagają testowalnych wymagań produktowych `FR` / `NFR` oraz śledzalności do `BR`. Sekcje Functional requirements, Quality requirements, Traceability i Pytania do właściciela są tym odchyleniem. Nie ma tu decyzji o stosie, bazie ani hostingu.
 
@@ -41,13 +41,13 @@ Panel zastępuje ręczne pilnowanie warsztatów, potwierdzeń, raportów miesię
 | Trener | Konto, profil firmy, własne placówki, raport miesięczny [F] | Dane wrażliwe w profilu [F] |
 | Administrator panelu | Odczyt przesłanych raportów, statusy, dwa eksporty [F] | Akceptacja raportu, blokada konta, stawka [F]/[OD] |
 | Księgowość | Brak roli [F] | Rola odłożona [OD] |
-| Placówka | Nie loguje się, o ile utrzyma się [Z] | Konto placówki nie jest faktem |
+| Placówka | Nie loguje się [F], potwierdzone 2026-12-13 (BR-Z03) | Konto placówki |
 
 Najmocniej boli administrator: zbiera raporty i składa rozliczenie ręcznie [F]. Koszt, którego źródła nie podają liczbą, to zaległe miesiące i zestawienie składane z maili.
 
 ## OKRs
 
-Brief podaje trzy kryteria sukcesu i zdanie „bez dodatkowych progów” [F]. Pasma liczbowe Passable / Good / Excellent nie występują w źródłach. Wpisanie procentów byłoby wymysłem. Pasma zostają puste do pytania 6. Mierzenie KS-1 czeka na listę trenerów [OD] (BR-OD09).
+Brief podaje trzy kryteria sukcesu i zdanie „bez dodatkowych progów” [F]. Właściciel 2026-12-13 potwierdził: pasma liczbowe zostają puste do czasu listy trenerów (BR-OD09). Mierzenie KS-1 czeka na tę listę.
 
 | ID | Miara | Dziś | Passable | Good | Excellent | Jak mierzyć | Kiedy | Epiki |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Kontrmiary, żeby wynik nie był pusty:
 
 ## Scope and non-goals
 
-**W v1 [F]:** rejestracja i logowanie; profil firmy (nazwa, NIP, adres); placówki z kontaktem; raport miesiąca, w tym zerowy; trzy modele warsztatu; wersja robocza i oznaczenie braków; licencja tylko przy odpłatnej realizacji własnej; panel administratora (macierz, treść po przesłaniu, dwa eksporty).
+**W v1 [F]:** rejestracja i logowanie; profil firmy (nazwa, NIP, adres); placówki z kontaktem i kodem pocztowym; jeden raport na trenera na miesiąc; warsztat bez przenosin na inny miesiąc; raport zerowy; trzy modele warsztatu; plik przy realizacji własnej wymagany do przesłania; wersja robocza i oznaczenie braków; licencja tylko przy odpłatnej realizacji własnej; powiadomienie e-mail 1. dnia miesiąca, bez miesięcy zaległych; panel administratora (macierz, data rejestracji, wszystkie placówki, treść po przesłaniu, dwa eksporty .xlsx). Potwierdzenia założeń: 2026-12-13, ID `BR-Zxx` bez zmian.
 
 **Później, nie w v1 [OD]:**
 
@@ -96,6 +96,8 @@ Reguły binarne dla każdego epiku. Jedno `shall` na zdanie. Źródło przy iden
 - **INV-7 — Treść robocza:** IF raport jest wersją roboczą, THEN panel shall ukryć jego treść przed administratorem. (BR-028)
 - **INV-8 — Spóźnienie:** IF raport jest spóźniony, THEN panel shall nie blokować przesłania. (BR-022)
 - **INV-9 — Brak księgowości:** Panel shall nie tworzyć roli księgowości. (BR-033)
+- **INV-10 — Jeden raport:** Panel shall trzymać jeden raport trenera na jeden miesiąc. (BR-Z04, [F] 2026-12-13)
+- **INV-11 — Miesiąc warsztatu:** Panel shall nie przenosić warsztatu między miesiącami raportu. (BR-Z05, [F] 2026-12-13)
 
 ## Shared nouns and seams
 
@@ -105,14 +107,14 @@ Rzeczowniki, których dotyka więcej niż jeden epik. Rekordem v1 jest panel. Sy
 | --- | --- | --- | --- |
 | Konto trenera | Wejście po rejestracji, aktywne od razu [F] | aktywne; brak blokady w v1 [OD] | Panel |
 | Profil firmy | Nazwa, NIP, adres [F] | uzupełniony / nie | Panel |
-| Placówka | Miejsce warsztatu trenera [F] | kompletna / oznaczona brakami | Panel |
-| Raport miesięczny | Jeden miesiąc pracy trenera; zerowy albo z warsztatami [F] | brak / roboczy / przesłany; rodzaj i termin obok etapu [F] | Panel |
-| Warsztat | Pozycja raportu w jednym z trzech modeli [F] | w miesiącu raportu [F] | Panel |
-| Potwierdzenie | Plik przy realizacji własnej; przy zleceniu KF generuje je Fundacja [F] | jest / brak (brak blokuje submit tylko jako [Z]) | Panel albo Fundacja poza panelem |
+| Placówka | Miejsce warsztatu trenera [F]; ma kod pocztowy [F] (BR-Z10, 2026-12-13) | kompletna / oznaczona brakami; bez konta [F] (BR-Z03) | Panel |
+| Raport miesięczny | Jeden na trenera na miesiąc [F] (BR-Z04); zerowy albo z warsztatami [F] | brak / roboczy / przesłany; rodzaj i termin obok etapu [F] | Panel |
+| Warsztat | Pozycja raportu w jednym z trzech modeli [F] | tylko w miesiącu tego raportu [F] (BR-Z05) | Panel |
+| Potwierdzenie | Plik przy realizacji własnej; przy zleceniu KF generuje je Fundacja [F] | brak pliku: robocza tak, przesłanie nie [F] (BR-Z06) | Panel albo Fundacja poza panelem |
 | Licencja | Dzieci × stawka, tylko model odpłatny [F] | naliczona / nie dotyczy | Panel liczy; stawka poza repo |
 | Miesiąc obowiązku | Od miesiąca rejestracji; zaległy tylko wcześniejszy miesiąc 2026 [F] | zwykły / spóźniony / zaległy | Panel |
-| Powiadomienie | Przypomnienie o obowiązku i sygnał spóźnienia [F] | kanał nieustalony [Z] | Panel wysyła; kanał [Z] |
-| Eksport | Dwa pliki za wybrany miesiąc [F] | format nieustalony [Z] | Administrator pobiera |
+| Powiadomienie | Przypomnienie o obowiązku i sygnał spóźnienia [F] | e-mail, 1. dzień miesiąca [F] (BR-Z07); miesiąc zaległy bez powiadomienia [F] (BR-Z08 odrzucone) | Panel |
+| Eksport | Dwa pliki za wybrany miesiąc [F] | Excel .xlsx [F] (BR-Z09) | Administrator pobiera |
 
 ```mermaid
 erDiagram
@@ -142,8 +144,8 @@ Szwy poza panelem. Mechanizmu (plik, skrzynka, konfiguracja) ten PRD nie wybiera
 | Umowa zlecenia KF | Godziny i liczba dzieci zostają w panelu; dane wrażliwe zbiera Fundacja poza panelem [F] | Fundacja | Panel nie dopytuje PESEL |
 | Stawka licencji | Panel liczy dzieci × stawka; wartości nie ma w repo; administrator jej nie ustawia [F]/[OD] | Wdrożenie, po zgodzie właściciela na architekturę | Brak ekranu stawki i tak zostaje |
 | Lista trenerów | Mianownik KS-1 [OD] | Właściciel, poza repo | OKR-1 zostaje niepoliczalny |
-| Powiadomienie | Przypomnienie i spóźnienie [F]; kanał [Z] | Nieustalone | Patrz pytanie 2 |
-| Eksport | Dwa zestawienia [F]; format [Z] | Administrator | Patrz pytanie 3 |
+| Powiadomienie | E-mail: przypomnienie 1. dnia miesiąca i sygnał spóźnienia; bez miesiąca zaległego [F] | Panel | Miesiąc zaległy i tak wymaga raportu, tylko bez powiadomienia |
+| Eksport | Dwa zestawienia w pliku .xlsx [F] | Administrator | — |
 
 ```mermaid
 flowchart LR
@@ -166,7 +168,7 @@ Trener bez konta kończy z aktywnym kontem i profilem firmy. Rejestracja aktywuj
 
 ### UJ-2 — Miesiąc z warsztatami
 
-Trener z kontem kończy przesłanym raportem za miesiąc. Placówka z własnej listy (E02). Warsztat w jednym z trzech modeli, daty w tym miesiącu (E03). Licencja tylko przy modelu odpłatnym (E03). Oznaczenie terminu (E04). Przesłanie, gdy reguły braków na to pozwalają (E03).
+Trener z kontem kończy jednym przesłanym raportem za miesiąc (E03). Placówka z własnej listy, z kodem pocztowym (E02). Warsztat zostaje w tym miesiącu (E03). Licencja tylko przy modelu odpłatnym (E03). Oznaczenie terminu (E04). Przy realizacji własnej brak pliku zostawia wersję roboczą i blokuje przesłanie (E03).
 
 ```mermaid
 flowchart TD
@@ -189,11 +191,11 @@ Trener zarejestrowany w 2026 uzupełnia każdy wcześniejszy miesiąc 2026 rapor
 
 ### UJ-5 — Miesiąc po stronie Fundacji
 
-Administrator otwiera tabelę trenerzy × miesiące (E06). W wersji roboczej widzi status, nie treść. Po przesłaniu czyta treść i nie edytuje jej. Jednym kliknięciem bierze listę warsztatów i zestawienie per trener, w tym zerowe i brak (E06, E03).
+Administrator otwiera tabelę trenerzy × miesiące, widzi datę rejestracji i placówki wszystkich trenerów (E06, E02). W wersji roboczej widzi status, nie treść. Po przesłaniu czyta treść i nie edytuje jej. Jednym kliknięciem bierze dwa pliki .xlsx: listę warsztatów i zestawienie per trener, w tym zerowe i brak (E06, E03).
 
 ### UJ-6 — Przypomnienie i spóźnienie
 
-Trener dostaje przypomnienie o obowiązku i powiadomienie, gdy raport jest spóźniony (E05, E04). Kanał i dzień przypomnienia są [Z]. Przesłanie po 5. dniu następnego miesiąca dostaje oznaczenie i nie jest blokowane.
+Trener dostaje e-mail: przypomnienie 1. dnia miesiąca i powiadomienie, gdy raport jest spóźniony, a miesiąc nie jest zaległy (E05, E04). Miesiąc zaległy 2026 nadal wymaga raportu i nie dostaje tych powiadomień. Przesłanie po 5. dniu następnego miesiąca dostaje oznaczenie i nie jest blokowane.
 
 ## Capabilities Matrix
 
@@ -211,7 +213,7 @@ CAP-4 zostaje w E03: opłata jest widoczna na warsztacie odpłatnym i nie stanow
 
 ## Epic map
 
-Podział jest propozycją PM (pytanie 7). Każdy epik da się obejrzeć osobno. Pierwszy proponowany: **E01**, bo pozostałe kroki potrzebują konta trenera. Źródła nie wskazują innego startu.
+Właściciel 2026-12-13 przyjął epiki E01–E06 i start od **E01**. Każdy epik da się obejrzeć osobno. E01 jest pierwszy, bo pozostałe kroki potrzebują konta trenera.
 
 ### E01: Konto i profil trenera
 
@@ -223,13 +225,13 @@ Saved for this epic: rejestracja otwarta i konto aktywne automatycznie; profil t
 
 CAP-2. Trener prowadzi własne placówki. Sprawdzenie: obca placówka jest niewidoczna, a niekompletna blokuje przesłanie raportu. Rusza OKR-1. Potrzebuje E01.
 
-Saved for this epic: pola i rodzaj placówki; obowiązkowe nazwa, rodzaj, miejscowość i jeden kontakt; ulica, osoba kontaktu, drugi kontakt i notatka nie są obowiązkowe; braki są oznaczone. Brief nie mówi, że sam zapis niekompletnej placówki jest odrzucany — FR-08 idzie za oznaczeniem, a blokada dotyczy przesłania raportu. Trener widzi tylko swoje. Wiersze FR-05–FR-10 i FR-57. Widok administratora na wszystkie placówki jest [Z], nie częścią tego zapisu.
+Saved for this epic: pola i rodzaj placówki; kod pocztowy jest w komplecie (BR-Z10, 2026-12-13); jedno pole e-mail zostaje, bo dopisanie kodu tej części BR-Z10 nie znosi; obowiązkowe nazwa, rodzaj, miejscowość, kod pocztowy i jeden kontakt; ulica, osoba kontaktu, drugi kontakt i notatka nie są obowiązkowe; braki są oznaczone. Brief nie mówi, że sam zapis niekompletnej placówki jest odrzucany — FR-08 idzie za oznaczeniem, a blokada dotyczy przesłania raportu. Trener widzi tylko swoje. Administrator widzi wszystkie placówki. Placówka nie ma konta. Wiersze FR-05–FR-10, FR-57, FR-68, FR-70–FR-72.
 
 ### E03: Raport miesiąca i warsztaty
 
 CAP-3 i CAP-4. Trener składa raport z warsztatami albo zerowy, w trzech modelach, z licencją tylko przy modelu odpłatnym. Sprawdzenie: trzy modele różnią się godzinami, dziećmi, plikiem i licencją tak jak tabela w briefie. Rusza OKR-1, OKR-2 i OKR-3. Potrzebuje E01 i E02.
 
-Saved for this epic: etapy roboczy i przesłany bez akceptacji administratora; 1..N warsztatów; raport zerowy; zapis roboczy z brakami tam, gdzie reguły pozwalają; godzina 45 minut; daty w miesiącu raportu; zlecenie KF wpisuje trener; panel ewidencjonuje godziny i dzieci. Wiersze FR-11–FR-30 i FR-56.
+Saved for this epic: jeden raport na trenera na miesiąc; warsztat nie przechodzi na inny miesiąc; etapy roboczy i przesłany bez akceptacji administratora; 1..N warsztatów; raport zerowy; przy realizacji własnej brak pliku zostawia roboczą i blokuje przesłanie; godzina 45 minut; daty w miesiącu raportu; zlecenie KF wpisuje trener; panel ewidencjonuje godziny i dzieci. Wiersze FR-11–FR-30, FR-56, FR-59–FR-63.
 
 ### E04: Terminy i statusy
 
@@ -239,19 +241,19 @@ Saved for this epic: trzy wymiary statusu naraz; obowiązek od miesiąca rejestr
 
 ### E05: Powiadomienia
 
-CAP-6. Trener dostaje przypomnienie o obowiązku i sygnał spóźnienia. Sprawdzenie: oba sygnały występują. Kanał jest [Z] (pytanie 2). Rusza OKR-1. Potrzebuje E04.
+CAP-6. Trener dostaje przypomnienie o obowiązku i sygnał spóźnienia. Sprawdzenie: e-mail wychodzi 1. dnia miesiąca, a miesiąc zaległy go nie dostaje. Rusza OKR-1. Potrzebuje E04.
 
-Saved for this epic: przypomnienie o obowiązku i powiadomienie o spóźnieniu. Wiersze FR-39 i FR-40. E-mail, 1. dzień miesiąca i zaległe w przypomnieniach zostają [Z].
+Saved for this epic: przypomnienie e-mailem 1. dnia miesiąca i powiadomienie o spóźnieniu; miesiące zaległe bez tych powiadomień (BR-Z07 [F], BR-Z08 odrzucone 2026-12-13). Wiersze FR-39, FR-40, FR-64–FR-66.
 
 ### E06: Panel administratora i eksporty
 
 CAP-7. Administrator widzi macierz, czyta treść dopiero po przesłaniu i pobiera dwa zestawienia. Sprawdzenie: wersja robocza nie oddaje treści; zestawienie ma wiersz zerowy i wiersz braku. Rusza OKR-2 i OKR-3. Potrzebuje E03 i E04.
 
-Saved for this epic: tabela trenerzy × miesiące; brak akceptacji i brak edycji; lista warsztatów; zestawienie per trener; bez blokady konta i bez konfiguracji stawki. Wiersze FR-41–FR-55.
+Saved for this epic: tabela trenerzy × miesiące; data rejestracji; brak akceptacji i brak edycji; lista warsztatów; zestawienie per trener; oba pliki .xlsx; bez blokady konta i bez konfiguracji stawki. Wiersze FR-41–FR-55, FR-67, FR-69.
 
 ## Functional requirements
 
-Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji: warunek jest spełniony, gdy da się wskazać skutek na danych z briefu. Jedno `shall`. [Z] nie mają wiersza. [OD] nie mają wiersza.
+Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji. Jedno `shall`. ID `BR-Zxx` potwierdzone 2026-12-13 mają wiersz FR i marker [F]. [OD] nie mają wiersza wymagania v1.
 
 | ID | Wymaganie | Źródło | Epik |
 | --- | --- | --- | --- |
@@ -259,9 +261,9 @@ Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji: warunek jest
 | FR-02 | WHEN trener się loguje, panel shall otworzyć konto tego trenera. | BR-003 | E01 |
 | FR-03 | Panel shall ograniczyć profil do nazwy firmy, NIP i adresu. | BR-004 | E01 |
 | FR-04 | Panel shall odrzucić w profilu PESEL i inne dane wrażliwe trenera. | BR-005 | E01 |
-| FR-05 | Panel shall zapisać placówkę: nazwa, rodzaj, miejscowość, ulica, kontakt, telefon, e-mail, notatka. | BR-007 | E02 |
+| FR-05 | Panel shall zapisać placówkę: nazwa, rodzaj, miejscowość, kod pocztowy, ulica, kontakt, telefon, e-mail, notatka. | BR-007, BR-Z10 | E02 |
 | FR-06 | Panel shall przyjąć rodzaj szkoła lub placówka edukacyjna, albo organizacja lub klub. | BR-007 | E02 |
-| FR-07 | Panel shall uznać komplet przy nazwie, rodzaju, miejscowości i jednym kontakcie. | BR-008 | E02 |
+| FR-07 | Panel shall uznać komplet przy nazwie, rodzaju, miejscowości, kodzie pocztowym i jednym kontakcie. | BR-008, BR-Z10 | E02 |
 | FR-08 | IF brakuje pola obowiązkowego placówki, THEN panel shall oznaczyć placówkę. | BR-008, BR-009 | E02 |
 | FR-09 | IF warsztat wskazuje niekompletną placówkę, THEN panel shall zablokować przesłanie raportu. | BR-009 | E02 |
 | FR-10 | Panel shall pokazać trenerowi tylko placówki tego trenera. | BR-010 | E02 |
@@ -294,7 +296,7 @@ Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji: warunek jest
 | FR-37 | IF rejestracja jest w 2027, THEN panel shall nie wymagać raportów za rok 2026. | BR-025 | E04 |
 | FR-38 | Panel shall nadać raportowi naraz etap, rodzaj i termin. | BR-026 | E04 |
 | FR-39 | Panel shall wysłać trenerowi przypomnienie o obowiązku raportu. | BR-023 | E05 |
-| FR-40 | WHEN raport jest spóźniony, panel shall powiadomić trenera. | BR-023 | E05 |
+| FR-40 | WHEN raport jest spóźniony i nie jest zaległy, panel shall powiadomić trenera. | BR-023, BR-Z08 | E05 |
 | FR-41 | Panel shall pokazać administratorowi tabelę trenerzy na miesiące. | BR-027 | E06 |
 | FR-42 | Panel shall wstawić w komórkę tabeli status raportu. | BR-027 | E06 |
 | FR-43 | IF raport jest wersją roboczą, THEN panel shall pokazać administratorowi tylko status. | BR-028, BR-036 | E06 |
@@ -313,8 +315,22 @@ Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji: warunek jest
 | FR-56 | Panel shall pokazać trenerowi brakujące dane wersji roboczej. | BR-036 | E03 |
 | FR-57 | Panel shall nie wymagać ulicy, osoby kontaktu, drugiego kontaktu ani notatki. | BR-007, BR-008 | E02 |
 | FR-58 | Panel shall przyjąć rejestrację bez sprawdzania certyfikatu LPA. | BR-006 | E01 |
+| FR-59 | Panel shall trzymać jeden raport na trenera i miesiąc. | BR-Z04 | E03 |
+| FR-60 | IF trener ma już raport tego miesiąca, THEN panel shall odrzucić kolejny. | BR-Z04 | E03 |
+| FR-61 | Panel shall nie przenosić warsztatu do innego miesiąca raportu. | BR-Z05 | E03 |
+| FR-62 | IF realizacja własna nie ma pliku, THEN panel shall pozwolić zapisać wersję roboczą. | BR-Z06 | E03 |
+| FR-63 | IF realizacja własna nie ma pliku, THEN panel shall zablokować przesłanie raportu. | BR-Z06 | E03 |
+| FR-64 | Panel shall wysłać przypomnienie e-mailem w 1. dniu miesiąca. | BR-Z07 | E05 |
+| FR-65 | Panel shall nie wysyłać przypomnienia za miesiąc zaległy. | BR-Z08 | E05 |
+| FR-66 | Panel shall nie wysyłać powiadomienia o spóźnieniu za miesiąc zaległy. | BR-Z08 | E05 |
+| FR-67 | Panel shall zapisać oba eksporty miesiąca jako plik .xlsx. | BR-Z09 | E06 |
+| FR-68 | Panel shall zapisać kod pocztowy placówki. | BR-Z10 | E02 |
+| FR-69 | Panel shall pokazać administratorowi datę rejestracji trenera. | BR-Z01 | E06 |
+| FR-70 | Panel shall pokazać administratorowi placówki wszystkich trenerów. | BR-Z02 | E02, E06 |
+| FR-71 | Panel shall nie dawać placówce konta użytkownika. | BR-Z03 | E02 |
+| FR-72 | Panel shall dać placówce jedno pole e-mail. | BR-Z10 | E02 |
 
-FR-22 łączy realizację nieodpłatną i odpłatną, bo obie wymagają pliku [F]. Blokada przesłania przy braku pliku jest [Z] (BR-Z06) i nie jest osobnym FR.
+FR-22 łączy realizację nieodpłatną i odpłatną, bo obie wymagają pliku [F]. FR-62 i FR-63 doprecyzowują BR-Z06: brak pliku zostawia wersję roboczą i blokuje przesłanie. FR-72 zostaje, bo właściciel utrzymał jedno pole e-mail; dopisanie kodu pocztowego tej części BR-Z10 nie znosi.
 
 ## Quality requirements
 
@@ -324,7 +340,7 @@ Wiersze [F] powtarzają granicę danych i dostępu tak, żeby epik jej nie rozmy
 | --- | --- | --- | --- |
 | NFR-01 | Panel shall przechowywać liczbę dzieci bez danych osobowych uczestnika. | BR-034 | E03, E06 |
 | NFR-02 | Panel shall nie przyjąć danych wrażliwych trenera, w tym PESEL. | BR-005 | E01 |
-| NFR-03 | Panel shall ograniczyć kontakt placówki do pól z briefu. | BR-035, BR-007 | E02 |
+| NFR-03 | Panel shall ograniczyć dane kontaktu placówki do osoby, telefonu i jednego e-maila. | BR-035, BR-007, BR-Z10 | E02 |
 | NFR-04 | Panel shall odmówić trenerowi odczytu danych innego trenera. | BR-010 | E01, E02, E03 |
 | NFR-05 | Panel shall umożliwić klawiaturą rejestrację, złożenie raportu i odczyt macierzy. | poza briefem | E01, E03, E06 |
 | NFR-06 | Panel shall oddać zestawienie rozliczeń jednym kliknięciem. | KS-3, BR-002 | E06 |
@@ -378,22 +394,22 @@ Mapa BR → wymaganie produktowe → epik → Linear. Projekt [Panel LPA v1](htt
 | BR-036 | FR-43, FR-56 | E03, E06 | [SEL-187](https://linear.app/sellgenius-dev/issue/SEL-187) |
 | BR-037 | FR-41, FR-46, FR-48 | E06 | tylko repo |
 
-### Założenia [Z]
+### BR-Zxx po decyzjach 2026-12-13
 
-Bez wiersza FR. Potwierdzenie przed architekturą: pytania 1–5.
+ID zostają. Marker [F] = potwierdzone przez właściciela 2026-12-13, albo decyzja przeciwna do dawnego założenia (BR-Z08, część BR-Z10 o braku kodu).
 
 | BR | FR / NFR | Epik | Linear |
 | --- | --- | --- | --- |
-| BR-Z01 | brak — założenie | E06, gdy potwierdzone | [SEL-188](https://linear.app/sellgenius-dev/issue/SEL-188) |
-| BR-Z02 | brak — założenie | E02, E06, gdy potwierdzone | [SEL-189](https://linear.app/sellgenius-dev/issue/SEL-189) |
-| BR-Z03 | brak — założenie | E02, gdy potwierdzone | tylko repo |
-| BR-Z04 | brak — założenie | E03, gdy potwierdzone | [SEL-190](https://linear.app/sellgenius-dev/issue/SEL-190) |
-| BR-Z05 | brak — założenie | E03, gdy potwierdzone | tylko repo |
-| BR-Z06 | brak — założenie | E03, gdy potwierdzone | tylko repo |
-| BR-Z07 | brak — założenie | E05, gdy potwierdzone | [SEL-191](https://linear.app/sellgenius-dev/issue/SEL-191) |
-| BR-Z08 | brak — założenie | E05, gdy potwierdzone | tylko repo |
-| BR-Z09 | brak — założenie | E06, gdy potwierdzone | [SEL-192](https://linear.app/sellgenius-dev/issue/SEL-192) |
-| BR-Z10 | brak — założenie | E02, gdy potwierdzone | tylko repo |
+| BR-Z01 | FR-69; [F] data rejestracji widoczna | E06 | [SEL-188](https://linear.app/sellgenius-dev/issue/SEL-188) |
+| BR-Z02 | FR-70; [F] wszystkie placówki | E02, E06 | [SEL-189](https://linear.app/sellgenius-dev/issue/SEL-189) |
+| BR-Z03 | FR-71; [F] placówka bez konta | E02 | tylko repo |
+| BR-Z04 | FR-59, FR-60, INV-10; [F] jeden raport na miesiąc | E03 | [SEL-190](https://linear.app/sellgenius-dev/issue/SEL-190) |
+| BR-Z05 | FR-61, INV-11; [F] bez przenosin warsztatu | E03 | tylko repo |
+| BR-Z06 | FR-62, FR-63; [F] brak pliku: robocza tak, przesłanie nie | E03 | tylko repo |
+| BR-Z07 | FR-64; [F] e-mail, przypomnienie 1. dnia miesiąca | E05 | [SEL-191](https://linear.app/sellgenius-dev/issue/SEL-191) |
+| BR-Z08 | FR-40, FR-65, FR-66; [F] powiadomienia nie obejmują miesiąca zaległego (założenie odrzucone) | E05 | tylko repo |
+| BR-Z09 | FR-67; [F] eksport .xlsx | E06 | [SEL-192](https://linear.app/sellgenius-dev/issue/SEL-192) |
+| BR-Z10 | FR-05, FR-07, FR-68, FR-72, NFR-03; [F] kod pocztowy jest, jedno pole e-mail zostaje (część „brak kodu” odrzucona) | E02 | tylko repo |
 
 ### Otwarte decyzje [OD]
 
@@ -425,55 +441,48 @@ Poza zakresem v1. Nie są wymaganiem produktowym.
 
 | ID | Decyzja | Kto | Kiedy |
 | --- | --- | --- | --- |
-| OQ-1 | Czy BR-Z04, BR-Z05 i BR-Z06 obowiązują w v1 | właściciel projektu | przed architekturą |
-| OQ-2 | Czy powiadomienie v1 to e-mail, 1. dzień miesiąca i zaległe 2026 (BR-Z07, BR-Z08) | właściciel projektu | przed architekturą E05 |
-| OQ-3 | Czy eksport v1 jest plikiem .xlsx (BR-Z09) | właściciel projektu | przed architekturą E06 |
-| OQ-4 | Czy placówka v1 jest bez kodu pocztowego i z jednym e-mailem (BR-Z10) | właściciel projektu | przed architekturą E02 |
-| OQ-5 | Czy administrator widzi datę rejestracji i wszystkie placówki, a placówka nie jest użytkownikiem (BR-Z01, BR-Z02, BR-Z03) | właściciel projektu | przed architekturą |
-| OQ-6 | Czy pasma OKR zostają binarne do czasu listy trenerów (BR-OD09) | właściciel projektu | przed oceną wdrożenia, nie przed cięciem E01 |
-| OQ-7 | Czy przyjąć epiki E01–E06, start od E01 i kontener initiative-panel-lpa-v1 | właściciel projektu | przed cięciem story |
+| OQ-1 | Zamknięte 2026-12-13: BR-Z04, BR-Z05 i BR-Z06 obowiązują w v1 | właściciel projektu | decyzja zapisana |
+| OQ-2 | Zamknięte 2026-12-13: e-mail i 1. dzień miesiąca tak (BR-Z07); miesiące zaległe bez powiadomień (BR-Z08 odrzucone) | właściciel projektu | decyzja zapisana |
+| OQ-3 | Zamknięte 2026-12-13: eksport v1 to .xlsx (BR-Z09) | właściciel projektu | decyzja zapisana |
+| OQ-4 | Zamknięte 2026-12-13: placówka ma kod pocztowy; jedno pole e-mail zostaje (BR-Z10) | właściciel projektu | decyzja zapisana |
+| OQ-5 | Zamknięte 2026-12-13: data rejestracji, wszystkie placówki, placówka bez konta (BR-Z01, BR-Z02, BR-Z03) | właściciel projektu | decyzja zapisana |
+| OQ-6 | Zamknięte 2026-12-13: OKR bez progów liczbowych do czasu listy (BR-OD09) | właściciel projektu | decyzja zapisana |
+| OQ-7 | Zamknięte 2026-12-13: E01–E06, start E01, inicjatywa initiative-panel-lpa-v1 | właściciel projektu | decyzja zapisana |
 | OQ-8 | Skąd panel bierze stawkę, skoro nie ma jej w repo i nie ma ekranu | architekt, po zgodzie właściciela na architekturę | faza architektury |
 
 [OD] z tabeli zakresu nie są tu powtórzone jako pytania. Zostają poza v1.
 
 | Ryzyko | Co jest zrobione w tym PRD |
 | --- | --- |
-| Otwarta rejestracja: raport może złożyć osoba bez certyfikatu [F] | Brak blokady konta w v1 jest świadomy. Data rejestracji zostaje [Z] (OQ-5). |
-| [Z] zmienią klucz raportu, walidację pliku, kanał i kształt placówki | Nie weszły do FR. Czekają na OQ-1–OQ-5. |
+| Otwarta rejestracja: raport może złożyć osoba bez certyfikatu [F] | Brak blokady konta w v1 jest świadomy. Administrator widzi datę rejestracji [F] (BR-Z01). |
+| Klucz raportu, plik, kanał, kod pocztowy | Rozstrzygnięte 2026-12-13 i zapisane jako FR-59–FR-72. |
 | Moduł umów ma cel koniec 2026, a 13.12.2026 zostaje mniej niż 3 tygodnie [OD] | Poza v1. Termin nie jest planem tego PRD. |
 | Duplikat zlecenia wraca, gdy zlecenie założy administrator [OD] | Poza v1. W v1 zlecenie wpisuje tylko trener [F]. |
-| Lista trenerów jest poza repo [OD] | OKR-1 bez mianownika do czasu OQ-6. |
+| Lista trenerów jest poza repo [OD] | OKR bez progów liczbowych do czasu listy. Decyzja 2026-12-13 (OQ-6). |
 
 Bramy daty wdrożenia v1 w źródłach nie ma. Jedyna data spoza v1 to koniec 2026 przy module umów.
 
 ## Pytania do właściciela
 
-1. **Model raportu [Z].** Czy w v1 obowiązują: jeden raport na trenera na miesiąc (BR-Z04), warsztat nie przechodzi na kolejny miesiąc (BR-Z05), a przy realizacji własnej brak pliku pozwala zapisać wersję roboczą i blokuje przesłanie (BR-Z06)?
-2. **Powiadomienia [Z].** Czy v1 wysyła e-mail, przypomnienie 1. dnia miesiąca (BR-Z07) i obejmuje tym przypomnieniem zaległe 2026 (BR-Z08)?
-3. **Eksport [Z].** Czy plik eksportu v1 to Excel .xlsx (BR-Z09)?
-4. **Pola placówki [Z].** Czy v1 jest bez kodu pocztowego i z jednym polem e-mail (BR-Z10)?
-5. **Widok administratora [Z].** Czy administrator widzi datę rejestracji (BR-Z01) i placówki wszystkich trenerów (BR-Z02), a placówka nie jest użytkownikiem (BR-Z03)?
-6. **Pasma sukcesu.** Brief nie daje progów poza KS-1, KS-2 i KS-3, a listy trenerów jeszcze nie ma (BR-OD09). Czy OKR zostają bez pasm liczbowych, dopóki lista nie pozwoli policzyć „wszyscy”?
-7. **Cięcie i kontener.** Czy przyjąć epiki E01–E06, start od E01 oraz inicjatywę `initiative-panel-lpa-v1`? Wskaźnik aktywnej inicjatywy leży w pliku lokalnym `_bmad/custom/config.user.toml` (jest w `.gitignore`) i nie trafia do repozytorium tym PR.
+Pytania 1–7 są zamknięte. Odpowiedzi właściciela z 2026-12-13 są decyzjami, nie założeniami.
+
+1. **Model raportu.** Tak. BR-Z04, BR-Z05 i BR-Z06 obowiązują w v1. FR-59–FR-63, INV-10, INV-11.
+2. **Powiadomienia.** E-mail i przypomnienie 1. dnia miesiąca: tak (BR-Z07, FR-64). Powiadomienia nie obejmują miesięcy zaległych (BR-Z08 odrzucone, FR-65, FR-66).
+3. **Eksport.** Tak. Plik v1 to Excel .xlsx (BR-Z09, FR-67).
+4. **Pola placówki.** Kod pocztowy jest (dawna część BR-Z10 „brak kodu” odrzucona, FR-68, FR-07). Jedno pole e-mail zostaje (FR-72): dopisanie kodu tej części BR-Z10 nie znosi. Osobnego pytania tu nie ma.
+5. **Widok administratora.** Tak. Data rejestracji (BR-Z01), placówki wszystkich trenerów (BR-Z02), placówka nie jest użytkownikiem (BR-Z03). FR-69–FR-71.
+6. **Pasma sukcesu.** Tak. OKR bez progów liczbowych do czasu listy trenerów (BR-OD09).
+7. **Cięcie i kontener.** Tak. Epiki E01–E06, start od E01, inicjatywa `initiative-panel-lpa-v1`.
+
+Nowych pytań blokujących brak. Poza v1 zostają wcześniejsze [OD] (rola księgowości, edycja przesłanego raportu, zlecenia administratora, integracje, moduł umów, lista trenerów jako dostawa, nie jako próg OKR). OQ-8 (skąd bierze się stawka) czeka na fazę architektury i osobną zgodę.
 
 ## Assumptions
 
-Założenia z briefu. Tu nie stają się faktami i nie dostają `shall`.
+Lista [Z] z briefu jest rozstrzygnięta 2026-12-13. Nie ma tu już zdania, które czeka na potwierdzenie, żeby ciąć v1.
 
-- [Z] Administrator widzi datę rejestracji. (BR-Z01)
-- [Z] Administrator widzi placówki wszystkich trenerów. (BR-Z02)
-- [Z] Placówka nie jest użytkownikiem systemu. (BR-Z03)
-- [Z] Brak kodu pocztowego; jedno pole e-mail. (BR-Z10)
-- [Z] Jeden raport na trenera na miesiąc. (BR-Z04)
-- [Z] Warsztat nie przechodzi na kolejny miesiąc. (BR-Z05)
-- [Z] Przy realizacji własnej brak pliku potwierdzenia: wersję roboczą można zapisać, raportu nie można przesłać. (BR-Z06)
-- [Z] Kanał powiadomień: e-mail; przypomnienie np. 1. dnia miesiąca. (BR-Z07)
-- [Z] Przypomnienia obejmują raporty zaległe. (BR-Z08)
-- [Z] Format eksportu: Excel (.xlsx). (BR-Z09)
+Zostają ustalenia spoza briefu, które nie blokują przeglądu:
 
-Ustalenia tego szkicu, których właściciel jeszcze nie potwierdził:
-
-- Kontener `initiative-panel-lpa-v1` i podział E01–E06 ze startem w E01.
 - NFR-05 (klawiatura na trzech ścieżkach) jako poziom dostępności bez normy spoza źródeł.
 - Brak progu czasu przy NFR-06; podłogą jest jedno kliknięcie z KS-3.
 - Prefiksy FR i NFR w dokumencie szablonu `prd`, wbrew `forbid_id_prefixes` tego szablonu, bo tak każe śledzalność do Linear.
+- OQ-8: miejsce stawki poza repo i poza ekranem administratora. Mechanizmu ten PRD nie wybiera.
