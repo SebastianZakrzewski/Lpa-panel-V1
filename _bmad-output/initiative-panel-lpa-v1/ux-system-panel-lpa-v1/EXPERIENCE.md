@@ -131,7 +131,7 @@ Godzina w etykiecie: „Liczba godzin (1 godzina = lekcja 45 minut)”. Dzieci: 
 
 ## Component patterns
 
-Komponenty biorą nazwy z warstwy FREE Untitled UI. Mapa jest w [`DESIGN.md` — Components](DESIGN.md#components). Baner błędu i menu poleceń nie są komponentami PRO `alerts` i `command-menu`. Baner jest regionem na skali `error` albo `warning`. Menu poleceń, jeśli wejdzie do v1, jest złożeniem `modal` i `input`.
+Komponenty biorą nazwy z warstwy FREE Untitled UI. Mapa jest w [`DESIGN.md` — Components](DESIGN.md#components). Baner błędu nie jest komponentem PRO `alerts`. Menu poleceń jest w v1 i składa się z FREE `modal` oraz `input`, nie z PRO `command-menu`.
 
 | Wzorzec | Reguła |
 | --- | --- |
@@ -206,7 +206,7 @@ IF realizacja własna nie ma pliku, THEN panel shall zapisać szkic. (FR-62)
 
 IF realizacja własna nie ma pliku, THEN panel shall zablokować złożenie. (FR-63)
 
-Decyzja właściciela z 2026-12-13: najwyżej jeden plik na warsztat. Typ i rozmiar są założeniem [Z], do potwierdzenia: PDF, JPG i PNG, do 10 MB.
+Owner decision 2026-12-13: one file per workshop. Allowed types are PDF, JPG, and PNG. The limit is 10 MB.
 
 | Stan pliku | Co widać |
 | --- | --- |
@@ -219,9 +219,9 @@ IF plik się wgrywa, THEN panel shall nie pozwolić złożyć raportu.
 
 IF trener wybierze drugi plik, THEN panel shall zastąpić poprzedni. Panel shall nie trzymać dwóch plików.
 
-IF typ pliku jest poza PDF, JPG i PNG, THEN panel shall odrzucić plik. [Z]
+IF the file type is not PDF, JPG, or PNG, THEN the panel shall reject the file.
 
-IF plik ma więcej niż 10 MB, THEN panel shall odrzucić plik. [Z]
+IF the file is larger than 10 MB, THEN the panel shall reject the file.
 
 IF warsztat wskazuje niekompletną placówkę, THEN panel shall zablokować złożenie. (FR-09)
 
@@ -458,13 +458,17 @@ SCR-06 zbiera: nazwę, rodzaj, miejscowość, kod pocztowy, ulicę, osobę konta
 
 Panel shall nie wysyłać MSG-01 ani MSG-02 za miesiąc zaległy.
 
-### Menu poleceń, propozycja
+### Command menu
 
-Dla administratora, od 1024 px, do decyzji właściciela. Nie jest regułą „shall” v1.
+Owner decision 2026-12-13: the admin command menu is in v1. It is admin-only and appears from 1024 px. It is built from Untitled UI FREE `modal` and `input`, plus a list. It does not use the PRO `command-menu` component.
 
-Otwiera je skrót wskazany na przycisku szyny. Pole szuka widoków, które już są: przegląd, macierz, trener, placówka, eksport miesiąca. Nie tworzy trenera, nie blokuje konta i nie edytuje raportu. Esc zamyka pole i wraca fokus. Przy `prefers-reduced-motion` pole pojawia się bez ruchu.
+The menu searches existing views and runs existing exports: month overview, matrix, trainers, venues, and the two .xlsx files for the selected month. It has no “add trainer” and no “block account”.
 
-Trener nie dostaje tego pola. NFR-05 zostaje: klawiatura przechodzi po polach i przyciskach bez osobnej mapy skrótów.
+Ctrl+K or Cmd+K opens it. A sidebar button does the same. The dialog is `role="dialog"` and `aria-modal="true"`, named by its heading. Focus moves to the search field and stays inside the dialog. Arrow keys move the active `option`. Enter runs it. Esc closes the dialog and returns focus to the button that opened it. With `prefers-reduced-motion`, the dialog appears without motion.
+
+IF the query matches nothing, THEN the panel shall show „Nic nie pasuje.”
+
+The trainer never sees this menu. NFR-05 still covers forms and buttons without this shortcut.
 
 WHEN jest 1. dzień miesiąca, panel shall przypomnieć o raporcie miesiąca poprzedniego. (FR-64, decyzja 2026-12-13)
 

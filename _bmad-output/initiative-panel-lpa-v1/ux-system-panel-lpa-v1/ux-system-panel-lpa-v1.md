@@ -37,6 +37,7 @@ Przy konflikcie z plikiem w `mockups/` wygrywają `DESIGN.md` i `EXPERIENCE.md`.
 - [Inspiracje właściciela (2026-12-13)](#inspiracje-właściciela-2026-12-13)
 - [Wzorzec a ekran](#wzorzec-a-ekran)
 - [Propozycje poza zakresem v1](#propozycje-poza-zakresem-v1-do-decyzji-właściciela)
+- [PRD delta](#prd-delta)
 - [Owner decisions](#owner-decisions)
 - [Open questions](#open-questions)
 - [Assumptions](#assumptions)
@@ -106,7 +107,7 @@ Makiety są statycznym HTML, bez sieci i bez bibliotek. Pokazują stan, nie prod
 | [mockups/raport-szkic-mobile.html](mockups/raport-szkic-mobile.html) | SCR-07 na telefonie: szkic i cztery stany pliku |
 | [mockups/logowanie.html](mockups/logowanie.html) | SCR-01 oraz SCR-11, SCR-12, SCR-13. Brama na `{colors.brand-wash}`, bez szyny |
 | [mockups/admin-przeglad.html](mockups/admin-przeglad.html) | SCR-14: karty miesiąca, wybór miesiąca, drill-down, dwa .xlsx, wariant wykresu poza v1 |
-| [mockups/admin-trenerzy.html](mockups/admin-trenerzy.html) | SCR-15: filtry, kolumny sesji, menu wiersza, podgląd z boku, propozycja menu poleceń |
+| [mockups/admin-trenerzy.html](mockups/admin-trenerzy.html) | SCR-15: filtry, kolumny sesji, menu wiersza, podgląd z boku, menu poleceń w v1 |
 
 Następny krok to architektura (Winston), nie kod UI. Dla Winstona, bez rozstrzygnięcia w tym szkicu:
 
@@ -196,7 +197,7 @@ MCP Untitled UI bez klucza, 2026-12-13, pokazał 108 wpisów publicznych i ukry�
 | `empty-state` | FREE | puste listy | — |
 | `loading-indicator` | FREE | ładowanie | — |
 | baner na skalach `error` / `warning` | złożenie FREE, nie `alerts` | błąd zapisu, spóźnienie, złożenie | FR-32, FR-56 |
-| `modal` + `input` | złożenie FREE, nie `command-menu` | propozycja menu poleceń | pytanie 2 |
+| `modal` + `input` | złożenie FREE, nie `command-menu` | menu poleceń administratora, od 1024 px | nawigacja i FR-67 |
 
 Dostępność: komponenty FREE stoją na React Aria Components. Dają fokus, klawiaturę i powiązanie etykiety z polem. Cel WCAG 2.2 AA zostaje przy tokenach LPA, bo domyślny pierścień `brand-500` i biały tekst na marce żółtej go nie spełniają. Trener zostaje mobile-first.
 
@@ -219,7 +220,7 @@ Ryzyka: publiczne repo i licencja PRO; domyślne kolory `theme.css` nie przechod
 
 Wejście projektowe właściciela. To wzorce wyglądu i zachowania, nie nowe wymagania. Zakres funkcji wyznacza PRD.
 
-1. **Linear** jest fundamentem wyglądu i zachowania całej aplikacji: stała szyna, jedna powłoka, hierarchia typu, status słowem, menu wiersza, podgląd z boku, gęstość bez chaosu. Zasady: minimalizm, reakcja bez przeładowania widoku, kontekst zostaje, przewidywalne komponenty, kreska zamiast ciężkiego cienia, ograniczona paleta, stałe odstępy. Menu poleceń i skróty administratora na desktopie są propozycją do decyzji. Mikrointerakcje szanują `prefers-reduced-motion`.
+1. **Linear** jest fundamentem wyglądu i zachowania całej aplikacji: stała szyna, jedna powłoka, hierarchia typu, status słowem, menu wiersza, podgląd z boku, gęstość bez chaosu. Zasady: minimalizm, reakcja bez przeładowania widoku, kontekst zostaje, przewidywalne komponenty, kreska zamiast ciężkiego cienia, ograniczona paleta, stałe odstępy. Menu poleceń administratora (Ctrl+K lub Cmd+K) jest w v1. Mikrointerakcje szanują `prefers-reduced-motion`.
 2. **Attio** jest wzorcem organizacji danych administratora: tabele, filtr okresu i statusu, kolumny na czas sesji, karta i podgląd rekordu, powiązane rekordy. Zapisany widok i oś czasu są poza v1.
 3. **Stripe** jest wzorcem przeglądu i raportu: karty liczb, wybór miesiąca, przejście do listy, dwa pliki .xlsx całego miesiąca, pusty stan słowem. Wykres w czasie jest propozycją.
 
@@ -240,7 +241,7 @@ Paleta i krój z rundy strony Fundacji zostają tożsamością. Linear daje stru
 | Drill-down z karty | Stripe, ze wskaźnika do listy | SCR-14 → SCR-08, SCR-15 | FR-41, FR-44 |
 | Dwa pliki .xlsx całego miesiąca | Stripe, eksport; granica PRD | SCR-14, SCR-08 | FR-46, FR-48, FR-51, FR-52, FR-67, NFR-06 |
 | Pusty stan jednym zdaniem | Linear i Stripe, pusty widok | SCR-03, SCR-08, SCR-14, SCR-15 | — |
-| Menu poleceń, propozycja | Linear, command menu | makieta SCR-15, oznaczona | do decyzji, pytanie 2 |
+| Menu poleceń | Linear, command menu | administrator, od 1024 px | nawigacja, FR-67 |
 
 ## Propozycje poza zakresem v1: do decyzji właściciela
 
@@ -268,25 +269,26 @@ Decyzje właściciela z 2026-12-13. Nie są już pytaniami.
 | D-UX-1 | Trener składa raport na telefonie. Panel trenera jest mobile-first, z formularzem, warsztatami i plikiem. Administrator jest używalny na mniejszym ekranie. Desktop zostaje jego układem głównym. |
 | D-UX-2 | Konto to e-mail i hasło. Nazwa firmy, NIP i adres są w osobnym profilu. |
 | D-UX-3 | Konto administratora dodaje się ręcznie. Publiczna rejestracja tworzy tylko trenera. Mechanizm dodania jest dla architektury. |
-| D-UX-4 | Najwyżej jeden plik na warsztat. Typ i rozmiar zostają [Z] do potwierdzenia. |
+| D-UX-4 | One confirmation file per workshop. PDF, JPG, or PNG, up to 10 MB. |
 | D-UX-5 | „Nie pamiętam hasła” jest w v1: żądanie, e-mail z linkiem, nowe hasło, link wygasły lub błędny. |
 | D-UX-6 | Panel jest wizualnie spójny ze stroną Fundacji i ma być w nią wbudowany. Sposób osadzenia jest dla architektury. |
 | D-UX-7 | Opcja A. E-mail z 1. dnia przypomina o raporcie za poprzedni miesiąc, z terminem do 5. dnia bieżącego. Przykład: 1 marca, raport za luty, termin 5 marca. |
 | D-UX-8 | Hierarchia inspiracji: Linear jako fundament zachowania, Attio dla danych administratora, Stripe dla przeglądu. Marka Fundacji zostaje. To nie są osobne design systemy. |
 | D-UX-9 | Untitled UI, warstwa FREE, jest fundamentem tokenów i komponentów. PRO tylko za zgodą. Publiczne repo nie dostaje kodu PRO. |
+| D-UX-10 | The admin command menu is in v1. Ctrl+K or Cmd+K. FREE `modal` and `input` only. Navigation and the two .xlsx exports. No add-trainer and no block-account. |
+
+## PRD delta
+
+The merged PRD is not edited in this pull request. On 2026-12-13 the owner added the admin command menu to v1. Architecture and epics must include it. It does not add a new business record. It only reaches screens and exports the PRD already requires.
 
 ## Open questions
 
-Właściciel: Sebastian.
-
-1. **Plik potwierdzenia [Z].** Czy zostają PDF, JPG i PNG do 10 MB? Liczba plików jest już decyzją: najwyżej jeden na warsztat.
-2. **Menu poleceń.** Czy propozycja dla administratora na desktopie wchodzi do v1? Do decyzji szkic ją rysuje i oznacza jako propozycję. Nie dodaje funkcji spoza PRD: szuka tylko widoków, które już są.
+None. The file format and the admin command menu were decided on 2026-12-13.
 
 ## Assumptions
 
 Założenia, które nie są decyzją z 2026-12-13.
 
-- Z1. Plik potwierdzenia: PDF, JPG albo PNG, do 10 MB. To jest pytanie 1.
 - A6. NIP w tym szkicu to 10 cyfr, bez wymogu sumy kontrolnej.
 - A7. Kod pocztowy ma format NN-NNN.
 - A8. Liczba godzin i liczba dzieci to liczby całkowite od 1.

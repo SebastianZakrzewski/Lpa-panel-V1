@@ -120,18 +120,19 @@
           </tbody>
         </table>
         <p class="note">Szkic nie ma odnośnika treści. „Otwórz raport” jest wyłączone.</p>
-        <h2>Propozycja, do decyzji</h2>
-        <div class="proposal">
-          <p><strong>Menu poleceń.</strong> Nie jest regułą v1, dopóki właściciel nie powie tak.</p>
+        <h2>Menu poleceń</h2>
+        <div class="proposal" role="dialog" aria-modal="true" aria-labelledby="polecenia-tytul">
+          <p id="polecenia-tytul"><strong>Menu poleceń.</strong> Ctrl+K lub Cmd+K. Tylko administrator.</p>
           <label>Szukaj widoku
             <input value="przegląd">
           </label>
           <ul>
             <li>Przegląd kwietnia</li>
             <li>Macierz</li>
+            <li>Trenerzy</li>
             <li>Pobierz zestawienie .xlsx</li>
           </ul>
-          <p class="note">Brak polecenia „Dodaj trenera” i „Zablokuj konto”.</p>
+          <p class="note">Puste wyszukiwanie: „Nic nie pasuje.” Brak polecenia „Dodaj trenera” i „Zablokuj konto”.</p>
         </div>
         <footer>Pusty filtr pokazuje „Nic nie pasuje.” i „Wyczyść filtr”. Kolumny wracają do kompletu po nowym wejściu.</footer>
       </main>

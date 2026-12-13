@@ -149,7 +149,7 @@ Trener jest mobile-first. Poniżej 640 px szyna znika, a te same cele są w doln
 
 ## Elevation & Depth
 
-Cienie są z `theme.css`: `shadow-xs` na karcie wskaźnika, `shadow-lg` na dialogu i na propozycji menu poleceń. Szyna, tabela i panel boczny mają tylko `border-secondary`. Cienia hero strony nie kopiujemy.
+Cienie są z `theme.css`: `shadow-xs` na karcie wskaźnika, `shadow-lg` na dialogu i na menu poleceń administratora. Szyna, tabela i panel boczny mają tylko `border-secondary`. Cienia hero strony nie kopiujemy.
 
 ## Shapes
 
@@ -185,7 +185,7 @@ PRO, odczyt MCP 2026-12-13, kodu nie ma i nie składamy go od zera:
 | Nazwa | Zamiast tego |
 | --- | --- |
 | `alerts` | Region banera na `error`, `warning` albo `success`. To nie jest komponent PRO |
-| `command-menu` | Jeśli pytanie 2 wejdzie do v1: `modal` + `input` + lista widoków, które już są |
+| `command-menu` | PRO. v1 uses FREE `modal` + `input` + a list. Admin only. Navigation and the two .xlsx exports |
 
 ## Do's and Don'ts
 
