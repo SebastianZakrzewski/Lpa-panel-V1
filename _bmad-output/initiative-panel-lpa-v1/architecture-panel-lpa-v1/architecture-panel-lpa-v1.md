@@ -3,7 +3,7 @@ title: "Architecture spine — Panel LPA v1"
 template: arch-spine
 status: draft
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../ux-system-panel-lpa-v1/ux-system-panel-lpa-v1.md
@@ -19,7 +19,7 @@ companions:
 
 Architecture spine for the initiative [Panel LPA v1](../initiative-panel-lpa-v1.md). The installed method retires `bmad-create-architecture`. This run uses the replacement template `arch-spine`. The column-level map lives in [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) because the owner asked for a requirement-to-table map of the existing `lpa` schema.
 
-This document is a review draft. AD-1 through AD-5 are accepted. Later ADs are the rules epics follow after the owner accepts them. No epic applies a migration, opens a hosted resource, or ships code before that acceptance. The repository stays public: no staff names, no trainer addresses, no bank data, no rates, and no secrets.
+AD-1 through AD-5 were accepted on 2026-12-13. AD-6 through AD-20 were accepted on 2026-12-14. The owner applies each migration. An agent does not apply a migration to the live database. The repository stays public: no staff names, no trainer addresses, no bank data, no rates, and no secrets.
 
 ## Accepted decisions
 
@@ -85,7 +85,8 @@ Owner decisions of 2026-12-13. These are fixed. Linear can cite them as ADR-001 
 - [Capability map](#capability-map)
 - [Explicitly deferred decisions](#explicitly-deferred-decisions)
 - [Conflicts](#conflicts)
-- [Owner decisions needed](#owner-decisions-needed)
+- [Owner decisions (accepted 2026-12-14)](#owner-decisions-accepted-2026-12-14)
+- [Owner action items](#owner-action-items)
 - [Open questions](#open-questions)
 - [Assumptions](#assumptions)
 
@@ -97,7 +98,7 @@ OKR bounds are empty on purpose. OKR-1, OKR-2, and OKR-3 have no numeric Passabl
 
 Invariants INV-1 through INV-11 bind every epic. Shared nouns in the PRD map onto `lpa` tables in the companion. The UX PRD delta is in scope: the admin command menu (Ctrl/Cmd+K, navigation and the two exports) is v1. It adds no business record.
 
-OQ-8 (where the licence rate comes from) is answered here as a proposal, AD-12. The rate value stays outside the repository.
+OQ-8 (where the licence rate comes from) is answered by the accepted rule AD-12. The rate value stays outside the repository.
 
 ## Coupling radar
 
@@ -156,11 +157,11 @@ Telemetry for the OKRs is the matrix and the export routes. Logs count events. L
 
 ## Invariants and decisions
 
-AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one was checked against INV-1–INV-11 and against the empty OKR bands. None of them invents a numeric threshold the PRD refused.
+AD-1 through AD-5 are accepted above. AD-6 through AD-20 were accepted by the owner on 2026-12-14. Each one was checked against INV-1–INV-11 and against the empty OKR bands. None of them invents a numeric threshold the PRD refused.
 
 ### AD-6 — User JWT and RLS
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** all
 - **Prevents:** a browser holding the service-role key, and UI-only access control
 - **Rule:** Reads and writes use the user JWT. The service role runs only in cron and in licence calculation.
@@ -168,7 +169,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-7 — Actions, routes, and direct upload
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** all
 - **Prevents:** posting a 10 MB file through a Vercel function, and generating `.xlsx` in the browser
 - **Rule:** Forms use Server Actions. Auth callback, both exports, and cron use route handlers. The browser uploads the file straight to Storage.
@@ -176,7 +177,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-8 — Baseline pull, then additive migrations
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** all
 - **Prevents:** editing the live database from this repo before a pull, and any `DROP TABLE` on `lpa`
 - **Rule:** The owner pulls schema `lpa` into `supabase/migrations`. Later migrations only add objects the owner has approved.
@@ -184,7 +185,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-9 — Two roles, public trainer signup
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E01, E06
 - **Prevents:** a public admin signup, a facility login, and an accounting role
 - **Rule:** Public signup inserts `trainer` and sets `activation_status` to `active`. The owner inserts the first `admin` with dashboard SQL.
@@ -192,7 +193,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-10 — Report lifecycle
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E03, E04, E06
 - **Prevents:** a second report row per trainer per month, a workshop move, and a late-submit block
 - **Rule:** One `monthly_reports` row per trainer per month moves from draft to submitted. Timing is computed in Europe/Warsaw. Late still submits.
@@ -200,7 +201,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-11 — Admin reads submitted bodies only
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E03, E06
 - **Prevents:** an admin update, an accept action, a return action, and a draft body in the admin API
 - **Rule:** The admin UI is read-only. A follow-up policy migration limits admin report access to `SELECT`, and hides draft workshop rows.
@@ -208,15 +209,15 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-12 — Licence amount without a published rate
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E03, E06
 - **Prevents:** a rate screen, a rate constant in git, and a client `SELECT` on `agreement_rates`
 - **Rule:** Server code calls a security-definer with the workshop's stored child count. The screen shows that fee or „Kwota niedostępna”. It never shows the unit rate.
-- **Why:** FR-28, FR-30, UX A11, and OQ-8. The client cannot call the function with a chosen count. A trainer who sees a fee can still divide it by the child count. OD-5 can keep the trainer label unavailable and put the fee only in the admin export.
+- **Why:** FR-28, FR-30, UX A11, and OQ-8. The client cannot call the function with a chosen count. A trainer who sees a fee can still divide it by the child count. Hiding the fee on the trainer screen was rejected on 2026-12-14.
 
 ### AD-13 — One confirmation file
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E03
 - **Prevents:** a second stored file for one workshop, and an upload of another type
 - **Rule:** Storage holds one private object per workshop: PDF, JPEG, or PNG, at most 10 MB. Replace deletes the previous object.
@@ -224,7 +225,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-14 — ExcelJS on the server
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E06
 - **Prevents:** a browser spreadsheet library and a SheetJS Pro dependency
 - **Rule:** The export route handlers build `.xlsx` with ExcelJS 4.4.0 on the server and stream the response.
@@ -232,7 +233,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-15 — Command menu from FREE parts
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E06
 - **Prevents:** the PRO `command-menu` package and any create or block command
 - **Rule:** From 1024 px the admin shell opens a FREE modal and input on Ctrl/Cmd+K. Items navigate or start the two exports.
@@ -240,7 +241,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-16 — Subdomain embed
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** all
 - **Prevents:** an iframe shell and a path mounted on the current public site
 - **Rule:** The panel is served at `panel.kaminskifoundation.life`. The public site keeps its own host.
@@ -248,7 +249,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-17 — Daily Vercel cron
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** E05
 - **Prevents:** a mail send from the database, and a second notice for the same month
 - **Rule:** The daily notice route sends MSG-01 on Warsaw day 1 and MSG-02 once after the 5th.
@@ -256,7 +257,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-18 — Environments and secrets
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** all
 - **Prevents:** a secret in git, and a preview deployment pointed at production data
 - **Rule:** Local, preview, and production use env vars only. Preview and local use a separate Supabase project that contains only `lpa`.
@@ -264,7 +265,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-19 — Schema isolation
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** all
 - **Prevents:** the panel client selecting `core` or `speakers`, and a pull that dumps those schemas
 - **Rule:** The Supabase client sets schema `lpa`. The CLI pull names schema `lpa` only. The owner confirms the other schemas stay closed to the panel keys.
@@ -272,7 +273,7 @@ AD-1 through AD-5 are accepted above. AD-6 through AD-20 are proposals. Each one
 
 ### AD-20 — Calendar and identifiers
 
-- **Status:** Proposed for owner approval
+- **Status:** Accepted by owner 2026-12-14
 - **Binds:** all
 - **Prevents:** a UTC calendar date for the 5th, and a second id style for `lpa` rows
 - **Rule:** A reporting month is a `date` on day 1. Deadline math uses Europe/Warsaw. New `lpa` keys are UUIDs.
@@ -407,7 +408,7 @@ SMTP for Supabase Auth, from Resend's documented settings: host `smtp.resend.com
 
 MSG-01 follows the UX condition and still goes out when the report is already submitted. OD-7 can narrow that.
 
-Idempotency uses the proposed `lpa.notification_sends` table. The cron uses the service role, writes one row per send, and retries a missing late notice on later days.
+Idempotency uses the approved `lpa.notification_sends` table. The cron uses the service role, writes one row per send, and retries a missing late notice on later days.
 
 ### Exports and the command menu
 
@@ -423,7 +424,7 @@ This run does not connect to Supabase.
 
 1. The owner installs the Supabase CLI locally and logs in. The access token stays on that machine.
 2. The owner runs a schema pull limited to `lpa` and commits the SQL as the baseline migration. `supabase/config.toml` lists `schemas = ["lpa"]`.
-3. The pull is a read. Applying a migration back to production is a later change, after the owner accepts the additive list.
+3. The pull is a read. The owner applies an approved migration to production later. An agent does not.
 4. Review the SQL before commit. It must contain `lpa` types, functions, triggers, policies, and grants. It must not contain `core` or `speakers`.
 5. Storage buckets live in the `storage` schema. The bucket migration is a separate file the owner applies after accepting AD-13. It is not part of the `lpa` pull.
 6. Seeds contain no people, no rates, and no copies of production rows.
@@ -498,8 +499,8 @@ Epic designs will cite this spine and the schema map. They do not copy a second 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
 | Requirement-to-table map | Draft, with this spine | E01–E06 | [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) |
-| Month class and submit gates | Proposed in AD-10 | E03, E04 | `lib/domain` when the app exists |
-| Export columns | Proposed in AD-14 | E06 | export route handlers when the app exists |
+| Month class and submit gates | Accepted in AD-10 | E03, E04 | `lib/domain` when the app exists |
+| Export columns | Accepted in AD-14 | E06 | export route handlers when the app exists |
 | Mail copy | Accepted UX strings | E05 | [EXPERIENCE.md](../ux-system-panel-lpa-v1/EXPERIENCE.md) Messages |
 | Visual tokens | Accepted UX | all | [DESIGN.md](../ux-system-panel-lpa-v1/DESIGN.md) |
 
@@ -546,34 +547,42 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | C11 | The command menu is in the UX delta and was not in the merged PRD | It is in v1 by owner decision 2026-12-13. It adds no table |
 | C12 | Project persistent facts ask for Polish planning docs. This task asks for English | This folder is English. Polish UI quotes stay Polish |
 
-## Owner decisions needed
+## Owner decisions (accepted 2026-12-14)
 
-| ID | Decision | Recommendation | Alternative |
-| --- | --- | --- | --- |
-| OD-1 | How the panel is embedded. AD-16 | Subdomain `panel.kaminskifoundation.life` | A path on the Elementor site, or an iframe. Both fight Auth cookies or the existing site |
-| OD-2 | Does the confirmation email block login? C6 | The session starts immediately. Resend still sends the Auth confirmation mail | Supabase "Confirm email" blocks the session until the click. That delays FR-01 |
-| OD-3 | Recovery-link lifetime | 1 hour, set in Supabase Auth, not in git | 24 hours. A longer link raises the value of a stolen mailbox |
-| OD-4 | Signup trigger outcome. AD-9 | The owner reads `handle_new_lpa_user` in the pull. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert | Leave `pending` and add an activation screen. That is BR-OD01, outside v1 |
-| OD-5 | Additive database changes. AD-8, AD-11, AD-12, AD-13 | Approve the gap list in the schema map: company columns, postal code, `own_pricing`, unique keys, `notification_sends`, private bucket, draft-hide and admin-read policies, rate `SELECT` removed from trainers, licence definer | Ship the UI on the snapshot as it is. Postal code, company profile, one-file, draft secrecy, and idempotent mail then fail |
-| OD-6 | Sender domain and DNS | Verify a sending subdomain of the Foundation site in Resend. Use a role address on that subdomain, on the pattern `panel@updates.example.com`. Publish the MX and TXT records Resend displays. Set the Auth site URL to the panel origin | Send from the apex domain. Resend's own guide prefers a subdomain |
-| OD-7 | MSG-01 when the report is already submitted | Send it. The UX condition is "not backlog", and the sentence is a deadline reminder | Skip trainers who already submitted |
-| OD-8 | Shared production project. AD-18, AD-19 | Keep `lpa` on the current project. Point local and preview at a separate empty project. Confirm `core` and `speakers` are not exposed to the panel keys | Move `lpa` to a new Supabase project. Safer blast radius, and a cutover the owner would have to run |
-| OD-9 | Scheduler. AD-17 | Vercel Cron, daily, `CRON_SECRET` on the route | Supabase `pg_cron`. It can use Warsaw time directly and would store a mail credential next to the other schemas |
-| OD-10 | Admin write policies. C2 | Replace admin `ALL` / update policies on reports, workshops, and facilities with select policies, and stop client inserts into `item_reviews` | Trust the UI. A crafted request can still write |
-| OD-11 | `final_reporting_month` | Ignore nulls. If any row is non-null, the owner says whether that month ends the obligation | Honour every non-null value without a review |
-| OD-12 | Backups | The owner confirms database and Storage backups on the existing project before production | Ship without that confirmation |
-| OD-13 | Files and erasure | Upload hint forbids a child's identity in the file. Erasure stays a manual owner process in v1 | Build an in-app deletion tool. Out of PRD scope |
-| OD-14 | ExcelJS age. AD-14 | Use ExcelJS 4.4.0 on the server if it loads on Node 22 | SheetJS CE `xlsx` 0.18.5 |
+The owner accepted OD-1 through OD-14 on 2026-12-14, including OD-5 together with OD-10 and the AD-12 definer. The other option on each row is rejected.
 
-Accepting OD-5 includes the policy replacements in OD-10 and the definer in AD-12. Those are named separately so a partial yes is possible.
+| ID | Decision | Accepted |
+| --- | --- | --- |
+| OD-1 | How the panel is embedded. AD-16 | Subdomain `panel.kaminskifoundation.life` |
+| OD-2 | Does the confirmation email block login? C6 | The session starts immediately. Resend still sends the Auth confirmation mail |
+| OD-3 | Recovery-link lifetime | 1 hour, set in Supabase Auth, not in git |
+| OD-4 | Signup trigger outcome. AD-9 | The owner reads `handle_new_lpa_user` in the pull. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert |
+| OD-5 | Additive database changes. AD-8, AD-11, AD-12, AD-13 | The gap list in the schema map: company columns, postal code, `own_pricing`, unique keys, `notification_sends`, private bucket, draft-hide and admin-read policies, rate `SELECT` removed from trainers, licence definer |
+| OD-6 | Sender domain and DNS | A sending subdomain of the Foundation site in Resend. A role address on that subdomain, on the pattern `panel@updates.example.com`. The MX and TXT records Resend displays. The Auth site URL is the panel origin |
+| OD-7 | MSG-01 when the report is already submitted | Send it. The UX condition is "not backlog", and the sentence is a deadline reminder |
+| OD-8 | Shared production project. AD-18, AD-19 | Keep `lpa` on the current project. Point local and preview at a separate empty project. Confirm `core` and `speakers` are not exposed to the panel keys |
+| OD-9 | Scheduler. AD-17 | Vercel Cron, daily, `CRON_SECRET` on the route |
+| OD-10 | Admin write policies. C2 | Replace admin `ALL` / update policies on reports, workshops, and facilities with select policies, and stop client inserts into `item_reviews` |
+| OD-11 | `final_reporting_month` | Ignore nulls. If any row is non-null, the owner says whether that month ends the obligation |
+| OD-12 | Backups | The owner confirms database and Storage backups on the existing project before production |
+| OD-13 | Files and erasure | Upload hint forbids a child's identity in the file. Erasure stays a manual owner process in v1 |
+| OD-14 | ExcelJS age. AD-14 | ExcelJS 4.4.0 on the server if it loads on Node 22 |
+
+## Owner action items
+
+- Pull schema `lpa` and record the guard values for `workshops.state` and `monthly_reports.status`.
+- From that pull, record whether `billing` already holds company fields, without pasting values into git. The default remains: do not touch `billing`.
+- From that pull, read `handle_new_lpa_user`. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert (OD-4).
+- Create the Resend sending subdomain and publish the DNS records Resend shows (OD-6).
+- Point `panel.kaminskifoundation.life` at Vercel (OD-1).
+- Create a separate empty Supabase project for local and preview (OD-8).
+- Confirm database and Storage backups on the existing project (OD-12).
+- Set the recovery link lifetime to 1 hour in Supabase Auth (OD-3).
 
 ## Open questions
 
 | Question | Who answers | Needed by |
 | --- | --- | --- |
-| OD-1 through OD-14 | Project owner | Before implementation, and before any migration is applied |
-| Allowed `workshops.state` and `monthly_reports.status` values inside the guard functions | Owner, by committing the baseline pull | E03 |
-| Whether `billing` already holds company fields | Owner, from the pull, without pasting values into git | E01. Default remains: do not touch `billing` |
 | Foundation trainer list for OKR-1 | Owner, outside the repo | Measurement only. BR-OD09 |
 
 ## Assumptions
