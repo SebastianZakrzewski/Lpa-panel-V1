@@ -166,8 +166,8 @@ Raport może mieć jednocześnie np. etap „przesłany”, rodzaj „zerowy” 
 
 ## 11. Następny krok
 
-Product brief (draft) jest w [`_bmad-output/brief-panel-lpa/brief-panel-lpa.md`](../brief-panel-lpa/brief-panel-lpa.md).
-Pytania z briefu właściciel zamknął 2026-12-13; status briefu zostaje draft do akceptacji.
+Product brief (status accepted, akceptacja 2026-12-13) jest w [`_bmad-output/brief-panel-lpa/brief-panel-lpa.md`](../brief-panel-lpa/brief-panel-lpa.md).
+Pytania z briefu właściciel zamknął 2026-12-13; status briefu: accepted.
 Projektowanie systemu i implementacja dopiero po tej akceptacji.
 
 ## 12. Ustalenia właściciela (2026-12-13)
