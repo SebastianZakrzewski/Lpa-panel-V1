@@ -1,16 +1,17 @@
 ---
 title: "Brief produktu — panel LPA (pierwsza wersja)"
 template: brief
-status: draft
+status: accepted
 created: 2026-12-13
 updated: 2026-12-13
+accepted: 2026-12-13
 sources:
   - ../discovery/discovery-sesja-01.md
 ---
 
 # Brief produktu — panel LPA (pierwsza wersja)
 
-Jedyna podstawa: [Discovery biznesowe LPA — sesja 01](../discovery/discovery-sesja-01.md). **[F]** fakt, **[Z]** założenie, **[OD]** otwarta decyzja. Stawka, dane osobowe i treść umowy zostają poza dokumentem. Status: draft do akceptacji właściciela. Lista pytań z końca dokumentu jest zamknięta — rozstrzygnięcia z 2026-12-13. Projektowanie i implementacja ruszają po akceptacji.
+Jedyna podstawa: [Discovery biznesowe LPA — sesja 01](../discovery/discovery-sesja-01.md). **[F]** fakt, **[Z]** założenie, **[OD]** otwarta decyzja. Stawka, dane osobowe i treść umowy zostają poza dokumentem. Status: accepted. Właściciel zaakceptował brief 2026-12-13. Lista pytań z końca dokumentu jest zamknięta — rozstrzygnięcia z 2026-12-13. Projektowanie i implementacja ruszają po akceptacji.
 
 ## Podsumowanie
 
@@ -18,7 +19,7 @@ Fundacja pilnuje współpracy z trenerami ręcznie: warsztatów, potwierdzeń pl
 
 Trener sam zakłada konto (aktywne od razu), wpisuje dane firmy, prowadzi swoje placówki i co miesiąc przesyła raport z warsztatami albo raport zerowy [F]. Opłata licencyjna liczy się tylko przy odpłatnej realizacji własnej [F]. Administrator na start czyta treść przesłanych raportów i statusy (wersję roboczą tylko jako status) oraz robi dwa eksporty; raportów nie akceptuje [F]. Księgowość nie ma roli [F].
 
-Integracje, moduł umów, zlecenia zakładane przez administratora, blokada konta i konfiguracja stawki przez administratora są poza tą wersją [OD]. Reguły oznaczone [Z] nie są faktami. Pytania właściciel zamknął 2026-12-13; brief czeka na akceptację.
+Integracje, moduł umów, zlecenia zakładane przez administratora, blokada konta i konfiguracja stawki przez administratora są poza tą wersją [OD]. Reguły oznaczone [Z] nie są faktami. Pytania właściciel zamknął 2026-12-13. Brief zaakceptowany 2026-12-13.
 
 ## Problem
 
@@ -149,7 +150,7 @@ Przepisane z discovery. Tu nie stają się faktami. Blokada konta i konfiguracja
 
 ## Rozstrzygnięcia (2026-12-13)
 
-Właściciel zamknął poniższą listę. Status briefu zostaje draft do akceptacji. Numery to dawne pytania otwarte.
+Właściciel zamknął poniższą listę. Status briefu: accepted (akceptacja 2026-12-13). Numery to dawne pytania otwarte.
 
 1. **Blokada konta i konfiguracja stawki.** Nie w v1. Obie rzeczy są [OD].
 2. **Plik potwierdzenia.** Dotyczy wyłącznie realizacji własnej (nieodpłatnej i odpłatnej). Dla zlecenia KF potwierdzenie generuje Fundacja — trener nie załącza pliku.
