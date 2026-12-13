@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brief produktu — panel LPA (pierwsza wersja)</title>
+<style>
+  :root {
+    --ink: #1c1915;
+    --muted: #5e584e;
+    --paper: #f3eee6;
+    --card: #fffdf9;
+    --line: #e3d8c8;
+    --pine: #1e4a38;
+    --pine-soft: #e6f0ea;
+    --amber: #8a4510;
+    --amber-soft: #f8ead8;
+    --plum: #5a3d6e;
+    --plum-soft: #f1eaf6;
+    --shadow: 0 1px 0 rgba(28, 25, 21, 0.04);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: 17px/1.5 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  }
+  a { color: var(--pine); }
+  .layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 760px);
+    gap: 28px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+  nav {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+    padding-top: 8px;
+  }
+  nav a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font: 13px/1.35 ui-sans-serif, system-ui, sans-serif;
+    padding: 6px 0;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+  }
+  nav a:hover, nav a:focus { color: var(--ink); border-left-color: var(--pine); }
+  .kicker {
+    font: 12px/1.3 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 8px;
+  }
+  h1 {
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+  h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    margin: 36px 0 10px;
+    font-weight: 600;
+  }
+  h3 {
+    font: 600 15px/1.3 ui-sans-serif, system-ui, sans-serif;
+    margin: 18px 0 6px;
+  }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--muted); font-size: 16px; }
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+  .pill {
+    font: 12px/1.2 ui-sans-serif, system-ui, sans-serif;
+    border-radius: 999px;
+    padding: 5px 10px;
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .pill.ok { background: var(--pine-soft); color: var(--pine); }
+  .tag {
+    font: 700 11px/1 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    padding: 2px 5px;
+    border-radius: 4px;
+    vertical-align: 1px;
+  }
+  .f { background: var(--pine-soft); color: var(--pine); }
+  .z { background: var(--amber-soft); color: var(--amber); }
+  .od { background: var(--plum-soft); color: var(--plum); }
+  .card, table, .flow, .q {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card { padding: 14px 16px; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; overflow: hidden; }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  th {
+    font: 600 12px/1.3 ui-sans-serif, system-ui, sans-serif;
+    color: var(--muted);
+    background: #faf6f0;
+  }
+  tr:last-child td { border-bottom: 0; }
+  .models {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .model { padding: 14px; }
+  .model h3 { margin-top: 0; min-height: 2.6em; }
+  .model dl { margin: 0; }
+  .model dt {
+    font: 600 11px/1.2 ui-sans-serif, system-ui, sans-serif;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .model dd { margin: 2px 0 0; }
+  .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+  }
+  .node {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    background: #fff;
+    font: 14px/1.2 ui-sans-serif, system-ui, sans-serif;
+  }
+  .arrow { color: var(--muted); }
+  ol.tight, ul.tight { margin: 8px 0 12px; padding-left: 1.2em; }
+  ol.tight li, ul.tight li { margin: 4px 0; }
+  .q { padding: 12px 14px; margin: 8px 0; }
+  .q strong { font: 600 14px/1.35 ui-sans-serif, system-ui, sans-serif; }
+  .src { font-size: 14px; color: var(--muted); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; padding: 16px 14px 48px; }
+    nav { position: static; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    nav a { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; padding: 6px 2px; }
+    h1 { font-size: 28px; }
+    .models, .dims { grid-template-columns: 1fr; }
+    .model h3 { min-height: 0; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav aria-label="Spis">
+    <a href="#podsumowanie">Podsumowanie</a>
+    <a href="#problem">Problem</a>
+    <a href="#rozwiazanie">Rozwiązanie</a>
+    <a href="#wyroznia">Co wyróżnia panel</a>
+    <a href="#dla-kogo">Dla kogo</a>
+    <a href="#sukces">Kryteria sukcesu</a>
+    <a href="#zakres">Zakres</a>
+    <a href="#wizja">Wizja</a>
+    <a href="#zalozenia">Założenia</a>
+    <a href="#pytania">Pytania</a>
+  </nav>
+  <main>
+    <p class="kicker">Life Plan Academy · product brief</p>
+    <h1>Panel LPA, pierwsza wersja</h1>
+    <p class="lede">Jedyna podstawa: discovery z 13 grudnia 2026. Stawka, dane osobowe i treść umowy zostają poza tym widokiem. Projektowanie i implementacja ruszają po akceptacji właściciela.</p>
+    <div class="banner">
+      <span class="pill">draft, do akceptacji</span>
+      <span class="pill ok"><span class="tag f">F</span> fakt</span>
+      <span class="pill"><span class="tag z">Z</span> założenie</span>
+      <span class="pill" style="background:var(--plum-soft);color:var(--plum)"><span class="tag od">OD</span> otwarta decyzja</span>
+    </div>
+    <p class="src">Źródło: <a href="../discovery/discovery-sesja-01.md">Discovery biznesowe LPA — sesja 01</a>. Zapis kanoniczny: <a href="brief-panel-lpa.md">brief-panel-lpa.md</a>.</p>
+
+    <h2 id="podsumowanie">Podsumowanie</h2>
+    <p>Fundacja pilnuje współpracy z trenerami ręcznie: warsztatów, potwierdzeń placówek, raportów miesięcznych i rozliczeń <span class="tag f">F</span>. Pierwsza wersja ma przejąć pilnowanie kompletności i terminów raportów oraz dać gotowe dane do rozliczeń <span class="tag f">F</span>.</p>
+    <p>Trener sam zakłada konto (aktywne od razu), wpisuje dane firmy, prowadzi swoje placówki i co miesiąc przesyła raport z warsztatami albo raport zerowy <span class="tag f">F</span>. Opłata licencyjna liczy się tylko przy odpłatnej realizacji własnej <span class="tag f">F</span>. Administrator na start czyta przesłane raporty i robi dwa eksporty; raportów nie akceptuje <span class="tag f">F</span>. Księgowość nie ma roli <span class="tag f">F</span>.</p>
+    <p>Integracje, moduł umów i zlecenia zakładane przez administratora są poza tą wersją <span class="tag od">OD</span>. Reguły <span class="tag z">Z</span> nie są faktami. Pytania na końcu zostają otwarte.</p>
+
+    <h2 id="problem">Problem</h2>
+    <p>Fundacja administruje współpracą z trenerami ręcznie i ręcznie pilnuje procesu warsztatowego: warsztatów, potwierdzeń placówek, raportów miesięcznych i rozliczeń <span class="tag f">F</span>.</p>
+    <p>Teza: system ma zastąpić ręczne pilnowanie kompletności i terminów raportowania trenerów oraz dać Fundacji gotowe dane do rozliczeń <span class="tag f">F</span>.</p>
+
+    <h2 id="rozwiazanie">Rozwiązanie</h2>
+    <p>Trener składa miesięczny raport w panelu. Fundacja widzi kompletność i bierze dane do rozliczeń.</p>
+
+    <h3>Konto</h3>
+    <p>Rejestracja otwarta dla każdego; konto aktywne automatycznie <span class="tag f">F</span>. Aktywacja przez administratora jest odłożona <span class="tag od">OD</span>. Profil na start: wyłącznie dane firmy (nazwa, NIP, adres) <span class="tag f">F</span>. PESEL i adres zamieszkania na umowę zlecenie na start nie są zbierane <span class="tag od">OD</span>.</p>
+
+    <h3>Placówka</h3>
+    <p>Trener widzi i wybiera tylko swoje <span class="tag f">F</span>. Administrator widzi placówki wszystkich trenerów <span class="tag z">Z</span>. Placówka nie jest użytkownikiem systemu <span class="tag z">Z</span>.</p>
+    <p>Pola <span class="tag f">F</span>: nazwa; rodzaj (szkoła / placówka edukacyjna albo organizacja / klub); miejscowość; ulica i numer; osoba kontaktowa i jej telefon; e-mail osoby kontaktowej lub placówki; notatka. Obowiązkowe: nazwa, rodzaj, miejscowość i co najmniej jeden kontakt (telefon albo e-mail). Brak kodu pocztowego i jedno pole e-mail to założenie <span class="tag z">Z</span>. Placówka z brakami jest oznaczona i blokuje przesłanie raportu <span class="tag f">F</span>.</p>
+
+    <h3>Raport</h3>
+    <p>Jeden na trenera na miesiąc <span class="tag z">Z</span>. Od 1 do N warsztatów <span class="tag f">F</span> albo raport zerowy („brak warsztatów”), z tymi samymi terminami i oznaczeniami <span class="tag f">F</span>. Etapy: wersja robocza, potem przesłany. Administrator nie akceptuje i nie odsyła <span class="tag f">F</span>. Wersję roboczą można zapisać z brakami. Edycja przesłanego raportu jest odłożona; poprawki idą poza systemem <span class="tag od">OD</span>.</p>
+
+    <h3>Warsztat i trzy modele</h3>
+    <p>Placówka z listy trenera <span class="tag f">F</span>. Daty: od jednego do kilku dni, w obrębie miesiąca raportu <span class="tag f">F</span>. Warsztat nie przechodzi na kolejny miesiąc <span class="tag z">Z</span>. Godzina to 45-minutowa lekcja <span class="tag f">F</span>. W modelu zlecenia warsztat wpisuje sam trener <span class="tag f">F</span>. Zlecenia administratora (trener i placówka, wpis w raporcie trenera) są planowane od stycznia 2027 <span class="tag od">OD</span>.</p>
+    <div class="models">
+      <article class="card model">
+        <h3>Zlecenie Kaminski Foundation</h3>
+        <dl>
+          <dt>Godziny</dt><dd>tak</dd>
+          <dt>Dzieci</dt><dd>tak</dd>
+          <dt>Potwierdzenie</dt><dd>generuje je Fundacja</dd>
+          <dt>Pieniądze</dt><dd>Fundacja płaci trenerowi za godziny</dd>
+        </dl>
+      </article>
+      <article class="card model">
+        <h3>Nieodpłatna realizacja własna</h3>
+        <p class="src">zgodnie z umową partnerstwa i certyfikacji</p>
+        <dl>
+          <dt>Godziny</dt><dd>nie</dd>
+          <dt>Dzieci</dt><dd>tak</dd>
+          <dt>Potwierdzenie</dt><dd>plik od trenera</dd>
+          <dt>Pieniądze</dt><dd>brak opłat</dd>
+        </dl>
+      </article>
+      <article class="card model">
+        <h3>Odpłatna realizacja własna</h3>
+        <p class="src">zgodnie z umową partnerstwa i certyfikacji</p>
+        <dl>
+          <dt>Godziny</dt><dd>nie</dd>
+          <dt>Dzieci</dt><dd>tak</dd>
+          <dt>Potwierdzenie</dt><dd>plik od trenera</dd>
+          <dt>Pieniądze</dt><dd>placówka płaci trenerowi; trener płaci Fundacji licencję od dziecka</dd>
+        </dl>
+      </article>
+    </div>
+    <p>Brak pliku potwierdzenia to brak danych: zapis roboczy tak, przesłanie nie <span class="tag z">Z</span>. W modelu zlecenia pliku od trenera nie ma <span class="tag f">F</span>. Oba zdania zostają obok siebie.</p>
+    <p>Licencja <span class="tag f">F</span>: automatycznie, tylko odpłatna realizacja własna, liczba dzieci × stawka za dziecko. Wartość stawki zostaje poza repozytorium. Stawka konfigurowalna przez administratora, nie zaszyta na stałe <span class="tag z">Z</span>.</p>
+
+    <h3>Terminy</h3>
+    <p>Po 5. dniu następnego miesiąca raport jest „spóźniony”, bez blokady <span class="tag f">F</span>. Trener dostaje przypomnienie o obowiązku i powiadomienie o spóźnieniu <span class="tag f">F</span>. Kanał e-mail i przypomnienie np. 1. dnia miesiąca to założenie <span class="tag z">Z</span>. Obowiązek od miesiąca rejestracji <span class="tag f">F</span>. Jednorazowo w 2026: raporty za miesiące 2026 sprzed rejestracji, oznaczone „zaległe”, obowiązkowe (zerowy albo z warsztatami) <span class="tag f">F</span>. Przypomnienia obejmują zaległe <span class="tag z">Z</span>. Trener zarejestrowany w 2027 nie raportuje za 2026 <span class="tag f">F</span>.</p>
+    <div class="dims">
+      <article class="card"><h3>Etap</h3><p>wersja robocza / przesłany / brak (raport niezałożony)</p></article>
+      <article class="card"><h3>Rodzaj</h3><p>z warsztatami / zerowy</p></article>
+      <article class="card"><h3>Termin</h3><p>w terminie / spóźniony / zaległy (2026, sprzed rejestracji)</p></article>
+    </div>
+    <p>Raport może być naraz np. przesłany, zerowy i zaległy <span class="tag f">F</span>.</p>
+    <div class="flow" aria-label="Etapy raportu">
+      <span class="node">Brak raportu</span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <span class="node">Wersja robocza</span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <span class="node">Przesłany</span>
+    </div>
+    <p>„Spóźniony” i „zaległy” są wymiarem terminu. Nie zmieniają etapu i nie blokują przesłania <span class="tag f">F</span>.</p>
+
+    <h3>Administrator</h3>
+    <p>Ekran główny: tabela trenerzy × miesiące, status w komórce <span class="tag f">F</span>. Odczyt przesłanych raportów, bez akceptacji i bez edycji <span class="tag f">F</span>. Eksport za wybrany miesiąc <span class="tag f">F</span>. Format Excel (.xlsx) <span class="tag z">Z</span>. Widzi datę rejestracji <span class="tag z">Z</span>.</p>
+    <ol class="tight">
+      <li>Lista warsztatów — wiersz na warsztat: trener, placówka, daty, model, liczba dzieci, godziny, naliczona opłata.</li>
+      <li>Zestawienie per trener — wiersz na trenera za miesiąc: suma godzin (zlecenie), suma dzieci i kwota licencji (odpłatna), suma dzieci (nieodpłatna).</li>
+    </ol>
+
+    <h2 id="wyroznia">Co wyróżnia panel</h2>
+    <p>Discovery stawia panel naprzeciw ręcznego pilnowania. Przewaga pierwszej wersji: oznaczanie braków i terminów oraz zestawienie do rozliczeń z eksportu, zamiast zbierania raportów mailem i ręcznej pracy <span class="tag f">F</span>.</p>
+    <ul class="tight">
+      <li>Osoba bez certyfikatu LPA może złożyć raport, bo rejestracja go nie sprawdza. Data rejestracji i blokada konta to założenie <span class="tag z">Z</span>. Rola administratora na start to odczyt i eksport <span class="tag f">F</span>.</li>
+      <li>W panelu są liczby dzieci, nie ich dane osobowe. Kontakty kierowników placówek to dane osób trzecich; zbierane jest minimum (RODO) <span class="tag f">F</span>.</li>
+      <li>Zlecenie wpisuje tylko trener, więc na start nie ma duplikatu zlecenia <span class="tag f">F</span>. Duplikat wraca wraz ze zleceniami administratora <span class="tag od">OD</span>.</li>
+      <li>Umowa opisuje dwa modele. W praktyce są trzy i wszystkie trzy są w tabeli <span class="tag f">F</span>.</li>
+    </ul>
+
+    <h2 id="dla-kogo">Dla kogo</h2>
+    <table>
+      <thead><tr><th>Kto</th><th>Pierwsza wersja</th></tr></thead>
+      <tbody>
+        <tr><td>Trener</td><td>Rejestruje się, uzupełnia profil, prowadzi swoje placówki, składa raporty <span class="tag f">F</span></td></tr>
+        <tr><td>Administrator panelu (pracownik Fundacji)</td><td>Tylko odczyt przesłanych raportów i eksport <span class="tag f">F</span></td></tr>
+        <tr><td>Księgowość</td><td>Bez własnej roli <span class="tag f">F</span>. Rola odłożona <span class="tag od">OD</span></td></tr>
+        <tr><td>Placówka</td><td>Nie jest użytkownikiem; potwierdzenie wgrywa trener <span class="tag z">Z</span>. W zleceniu potwierdzenie generuje Fundacja <span class="tag f">F</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="sukces">Kryteria sukcesu</h2>
+    <ol class="tight">
+      <li>Wszyscy trenerzy raportują w panelu.</li>
+      <li>Administrator nie zbiera już raportów mailem.</li>
+      <li>Zestawienie do rozliczeń powstaje jednym kliknięciem zamiast ręcznej pracy.</li>
+    </ol>
+    <p>Wszystkie trzy są faktami z discovery <span class="tag f">F</span>. Lista, wobec której liczyć „wszystkich trenerów”, w discovery nie pada (pytanie 7).</p>
+
+    <h2 id="zakres">Zakres</h2>
+    <ol class="tight">
+      <li>Rejestracja i logowanie trenerów.</li>
+      <li>Profil trenera i dane do faktur — na start wyłącznie dane firmy.</li>
+      <li>Dodawanie placówek wraz z danymi kontaktowymi.</li>
+      <li>Raportowanie warsztatów w podziale na miesiące, w tym raport zerowy.</li>
+      <li>Wersje robocze i oznaczanie brakujących danych.</li>
+      <li>Automatyczne naliczanie opłat licencyjnych — tylko odpłatna realizacja własna.</li>
+      <li>Panel administracyjny: na start odczyt przesłanych raportów i eksport.</li>
+    </ol>
+    <p>Lista pochodzi od klienta <span class="tag f">F</span>.</p>
+    <table>
+      <thead><tr><th>Poza zakresem</th><th>Stan</th></tr></thead>
+      <tbody>
+        <tr><td>Integracje (Bitrix, KSeF i inne)</td><td>odłożone; dane wychodzą eksportem</td></tr>
+        <tr><td>Moduł umów (dokumenty dopuszczające, umowy)</td><td>w MVP później („do końca roku” — rok do doprecyzowania)</td></tr>
+        <tr><td>Rola księgowości</td><td>odłożona</td></tr>
+        <tr><td>Aktywacja trenera przez administratora</td><td>odłożona; na start aktywacja automatyczna</td></tr>
+        <tr><td>Edycja przesłanego raportu</td><td>odłożona; poprawki poza systemem</td></tr>
+        <tr><td>Dane trenerów na umowie zlecenie</td><td>odłożone; na start tylko dane firmy</td></tr>
+        <tr><td>Zlecenia zakładane przez administratora</td><td>planowane od stycznia 2027</td></tr>
+        <tr><td>Raport merytoryczny po cyklu, koszty podróży, listy obecności, ankiety</td><td>nieomówione; poza listą priorytetową</td></tr>
+      </tbody>
+    </table>
+    <p>Cała tabela jest otwartą decyzją albo tematem nieomówionym <span class="tag od">OD</span>. Z kontekstu umowy w tej wersji zostają: raport do 5. dnia następnego miesiąca, godzina 45-minutowa, trzy modele z praktyki, licencja od dziecka przy odpłatnej realizacji własnej <span class="tag f">F</span>. Certyfikat, dokumenty dopuszczenia, KSeF, koszty podróży i raport merytoryczny po cyklu nie są funkcjami tej wersji.</p>
+
+    <h2 id="wizja">Wizja</h2>
+    <p>Po spełnieniu trzech kryteriów sukcesu kolejny nazwany przyrost to zlecenia administratora od stycznia 2027 <span class="tag od">OD</span>. Moduł umów jest później, bez ustalonego roku <span class="tag od">OD</span>. Integracje zostają za eksportem, dopóki ta decyzja się nie zmieni <span class="tag od">OD</span>.</p>
+
+    <h2 id="zalozenia">Założenia</h2>
+    <p>Przepisane z discovery. Tu nie stają się faktami.</p>
+    <ul class="tight">
+      <li>Administrator widzi datę rejestracji i może ręcznie zablokować konto (propozycja Mary; ma ograniczać ryzyko otwartej rejestracji).</li>
+      <li>Administrator widzi placówki wszystkich trenerów.</li>
+      <li>Placówka nie jest użytkownikiem systemu; jej potwierdzenie trener wgrywa jako plik.</li>
+      <li>Brak kodu pocztowego; jedno pole e-mail.</li>
+      <li>Jeden raport na trenera na miesiąc.</li>
+      <li>Warsztat nie przechodzi na kolejny miesiąc.</li>
+      <li>Brak pliku potwierdzenia = brakujące dane: wersję roboczą można zapisać, raportu nie można przesłać.</li>
+      <li>Stawka konfigurowalna przez administratora (nie zaszyta w kodzie); wartość stawki poza repo.</li>
+      <li>Kanał powiadomień: e-mail; przypomnienie np. 1. dnia miesiąca.</li>
+      <li>Przypomnienia obejmują raporty zaległe.</li>
+      <li>Format eksportu: Excel (.xlsx).</li>
+    </ul>
+
+    <h2 id="pytania">Pytania do właściciela</h2>
+    <p>Te punkty nie składają się w jedną regułę. Brief ich nie rozstrzyga. Dopóki właściciel ich nie zamknie, status zostaje draft.</p>
+    <article class="q"><strong>1. Zapis przy roli „tylko odczyt”.</strong> Administrator na start tylko czyta przesłane raporty i eksportuje <span class="tag f">F</span>. Może zablokować konto <span class="tag z">Z</span>. Konfiguruje stawkę <span class="tag z">Z</span>. Czy blokada i zmiana stawki wchodzą do pierwszej wersji?</article>
+    <article class="q"><strong>2. Plik potwierdzenia.</strong> Potwierdzenie wgrywa trener <span class="tag z">Z</span>. W zleceniu generuje je Fundacja <span class="tag f">F</span>. Czy plik od trenera jest tylko przy realizacji własnej (nieodpłatnej i odpłatnej)?</article>
+    <article class="q"><strong>3. Godziny zlecenia bez danych osoby.</strong> Model „Zlecenie Kaminski Foundation” jest w zakresie <span class="tag f">F</span>. PESEL i adres zamieszkania są poza startem <span class="tag od">OD</span>. Czy raport godzin w tym modelu idzie bez tych danych, a rozliczenie osobowe zostaje poza panelem?</article>
+    <article class="q"><strong>4. Miesiąc rejestracji a „zaległe”.</strong> Obowiązek zaczyna się od miesiąca rejestracji <span class="tag f">F</span>. W 2026 raportowane są też miesiące 2026 sprzed rejestracji, jako „zaległe” <span class="tag f">F</span>. Czy miesiąc rejestracji jest zwykłym obowiązkiem, a „zaległe” to tylko wcześniejsze miesiące 2026?</article>
+    <article class="q"><strong>5. Rok modułu umów.</strong> Discovery mówi „do końca roku” i każe doprecyzować który. Koniec 2026 czy koniec 2027?</article>
+    <article class="q"><strong>6. Treść wersji roboczej.</strong> Komórka tabeli ma status, w tym wersję roboczą i „brak” <span class="tag f">F</span>. Odczyt opisany jest dla raportów przesłanych <span class="tag f">F</span>. Czy administrator widzi treść roboczą, czy tylko status?</article>
+    <article class="q"><strong>7. „Wszyscy trenerzy”.</strong> Sukces: wszyscy trenerzy raportują w panelu <span class="tag f">F</span>. Rejestracja jest otwarta i nie sprawdza certyfikatu <span class="tag f">F</span>. Względem jakiej listy mierzyć „wszystkich”?</article>
+    <article class="q"><strong>8. Dwa modele w umowie, trzy w praktyce.</strong> Oba zdania są w discovery, a tabela ma trzy modele <span class="tag f">F</span>. Czy pierwsza wersja obsługuje wszystkie trzy, w tym nieodpłatną realizację własną?</article>
+    <article class="q"><strong>9. Wiersze bez warsztatów w eksporcie per trener.</strong> Zestawienie to wiersz na trenera za miesiąc z sumami <span class="tag f">F</span>. Discovery nie mówi, czy wiersz dostaje trener z raportem zerowym i trener bez raportu. Czy eksport ma ich obejmować?</article>
+  </main>
+</div>
+</body>
+</html>

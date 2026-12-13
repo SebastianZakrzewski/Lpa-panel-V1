@@ -15,4 +15,5 @@ Uruchom skill `bmad` w Cursor, Claude Code lub Codex, aby rozpocząć planowanie
 
 ## Aktualny stan
 
-- [Discovery biznesowe — sesja 01 (w toku, Mary)](discovery/discovery-sesja-01.md)
+- [Discovery biznesowe — sesja 01 (zamknięte dla zakresu priorytetowego)](discovery/discovery-sesja-01.md)
+- [Brief produktu — panel LPA (pierwsza wersja)](brief-panel-lpa/brief-panel-lpa.md) (draft, do akceptacji)
