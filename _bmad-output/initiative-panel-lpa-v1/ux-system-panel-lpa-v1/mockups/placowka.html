@@ -6,25 +6,25 @@
   <title>Placówka — makieta</title>
   <style>
     :root {
-      --canvas: #F3F0E8; --surface: #FFFDF8; --ink: #1C1917; --muted: #3F4A44;
-      --primary: #1B4332; --primary-fg: #F7F4EF; --border-strong: #8C8374; --border: #D6D0C4;
-      --danger: #6E221C; --danger-bg: #F8E6E4; --late: #6B3A12; --late-bg: #F8E8C8;
+      --canvas: #F2FAFC; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
+      --primary: #FFD803; --primary-fg: #081A33; --border-strong: #848C99; --border: #D9D9D9;
+      --danger: #6E221C; --danger-bg: #FDECEC; --late: #6B3A12; --late-bg: #FFF4D0;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
-    button:focus, a:focus, input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    button:focus, a:focus, input:focus, select:focus { outline: 2px solid #081A33; outline-offset: 2px; }
     main { padding: 32px 16px 48px; max-width: 640px; margin: 0 auto; }
     h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
     .note { color: var(--muted); }
     .chip { display: inline-block; border-radius: 9999px; padding: 4px 8px; font-size: 12px; font-weight: 500; color: var(--late); background: var(--late-bg); }
-    .gaps { background: var(--danger-bg); color: var(--danger); border-radius: 8px; padding: 16px; }
+    .gaps { background: var(--danger-bg); color: var(--danger); border-radius: 9999px; padding: 16px; }
     form { display: grid; gap: 16px; margin-top: 24px; }
     label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
-    input, select, textarea { font: 16px/1.5 system-ui, sans-serif; padding: 12px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface); color: var(--ink); }
+    input, select, textarea { font: 16px/1.5 Poppins, system-ui, sans-serif; padding: 12px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface); color: var(--ink); }
     .bad { border-color: var(--danger); background: var(--danger-bg); }
     .err { color: var(--danger); font-weight: 500; }
     .opt { font-weight: 500; color: var(--muted); }
-    button { font: 600 14px/1.3 system-ui, sans-serif; background: var(--primary); color: var(--primary-fg); border: 0; border-radius: 8px; padding: 12px 16px; min-height: 44px; }
+    button { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: var(--primary); color: var(--primary-fg); border: 0; border-radius: 9999px; padding: 12px 16px; min-height: 44px; }
     footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
   </style>
 </head>

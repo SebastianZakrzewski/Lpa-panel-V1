@@ -33,6 +33,7 @@ Przy konflikcie z plikiem w `mockups/` wygrywają `DESIGN.md` i `EXPERIENCE.md`.
 - [Interaction and accessibility](#interaction-and-accessibility)
 - [Key system flows](#key-system-flows)
 - [Artifacts and handoffs](#artifacts-and-handoffs)
+- [Owner decisions](#owner-decisions)
 - [Open questions](#open-questions)
 - [Assumptions](#assumptions)
 
@@ -42,26 +43,26 @@ Przy konflikcie z plikiem w `mockups/` wygrywają `DESIGN.md` i `EXPERIENCE.md`.
 
 | Ustalone | Wartość |
 | --- | --- |
-| Forma | Przeglądarka. Dwie role: trener i administrator |
+| Forma | Przeglądarka. Trener: mobile-first. Administrator: używalny wąsko, stół od 1024 px |
 | Język interfejsu | polski |
-| Marka zastana | brak `branding/` i brak `design_system` w konfiguracji |
-| Postawa UI | propozycja tokenów, bez biblioteki komponentów |
-| Dostępność | cel WCAG 2.2 AA w tym szkicu; podłoga PRD to klawiatura (NFR-05) |
-| Poza szkicem | stos, baza, hosting, mechanizm stawki (OQ-8 w PRD) |
+| Marka | strona publiczna Fundacji, odczyt 2026-12-13. Biblioteka komponentów nadal nie wybrana |
+| Konto | e-mail i hasło; profil firmy osobno; administrator dodawany ręcznie |
+| Dostępność | cel WCAG 2.2 AA; podłoga PRD to klawiatura (NFR-05) |
+| Poza szkicem | stos, baza, hosting, stawka (OQ-8), osadzenie panelu, mechanizm konta administratora, czas życia linku hasła |
 
 Nie ma tu funkcji spoza PRD. Epiki E01–E06 i inwarianty INV-1–INV-11 zostają bez zmian.
 
 ## Visual identity and tokens
 
-Kierunek: jasny rejestr. Tło jest ciepłym papierem, tekst jest atramentem, akcja jest ciemną zielenią. Jeden krój wolny, Inter, bo ma polskie znaki. Status jest słowem i kolorem. Spóźnienie nie jest błędem. Zaległość nie jest spóźnieniem. Stawka nie ma koloru ani pola.
+Decyzja właściciela z 2026-12-13: panel jest spójny ze stroną `https://kaminskifoundation.life/`. Tło jest jasnym cyjanem strony, tekst jest granatem `#081A33`, akcja jest żółcią `#FFD803` z granatowym napisem. Krój to Poppins (OFL). Surowy cyjan zestawu `#54C0DA` nie jest tekstem: z bielą ma 2,11:1. Odnośnik używa wariantu `#32758F` (5,15:1 na bieli). Szczegóły i selektory są w [`DESIGN.md`](DESIGN.md).
 
-Tokeny, pary kontrastu i trzy warianty biblioteki są w [`DESIGN.md`](DESIGN.md). Wariant A to te tokeny. Wariant B to słownik Untitled UI (free). Wariant C to system neutralny w typie shadcn. Żaden nie jest wybrany.
+Biblioteka komponentów nie jest wybrana. Osadzenie (subdomena, ścieżka albo iframe) jest wejściem dla Winstona.
 
 ## Information architecture
 
 Mapa powierzchni, szyna trenera (Miesiące, Placówki, Profil firmy) i szyna administratora (Macierz, Placówki) są w [`EXPERIENCE.md` — Information architecture](EXPERIENCE.md#information-architecture). Eksport .xlsx jest regionem macierzy.
 
-Każda potrzeba systemu z PRD ma powierzchnię: konto (SCR-01, SCR-02, SCR-04), placówki (SCR-05, SCR-06, SCR-10), raport (SCR-03, SCR-07, SCR-09), terminy (chipy na SCR-03 i SCR-08), licencja (wiersz na SCR-07), e-mail (MSG-01, MSG-02), eksport (region SCR-08).
+Każda potrzeba systemu z PRD ma powierzchnię: konto (SCR-01, SCR-02, SCR-04, SCR-11–SCR-13), placówki (SCR-05, SCR-06, SCR-10), raport (SCR-03, SCR-07, SCR-09), terminy (chipy na SCR-03 i SCR-08), licencja (wiersz na SCR-07), e-mail (MSG-01, MSG-02, MSG-03), eksport (region SCR-08).
 
 ## Component and state patterns
 
@@ -73,7 +74,7 @@ Zapis szkicu bez pliku, blokada złożenia bez pliku albo przy niekompletnej pla
 
 ## Key system flows
 
-Sześć podróży z PRD ma tu bohatera, kroki, punkt kulminacyjny i porażkę: [Key flows](EXPERIENCE.md#key-flows).
+Podróże mają bohatera, kroki, punkt kulminacyjny i porażkę: [Key flows](EXPERIENCE.md#key-flows).
 
 | Podróż | Ekrany | Epiki |
 | --- | --- | --- |
@@ -83,6 +84,7 @@ Sześć podróży z PRD ma tu bohatera, kroki, punkt kulminacyjny i porażkę: [
 | UJ-4 Miesiące 2026 przed rejestracją | SCR-03, SCR-07 | E03, E04 |
 | UJ-5 Miesiąc po stronie Fundacji | SCR-08, SCR-09, SCR-10 | E02, E03, E04, E06 |
 | UJ-6 Przypomnienie i spóźnienie | MSG-01, MSG-02, SCR-07 | E04, E05 |
+| UJ-7 Nie pamiętam hasła | SCR-01, SCR-11, SCR-12, SCR-13, MSG-03 | E01 |
 
 Inwentarz stanów: [Screen inventory](EXPERIENCE.md#screen-inventory).
 
@@ -97,8 +99,19 @@ Makiety są statycznym HTML, bez sieci i bez bibliotek. Pokazują stan, nie prod
 | [mockups/placowka.html](mockups/placowka.html) | SCR-06: niekompletna placówka da się zapisać |
 | [mockups/macierz-administratora.html](mockups/macierz-administratora.html) | SCR-08: szkic bez treści, dwa eksporty .xlsx |
 | [mockups/raport-odczyt.html](mockups/raport-odczyt.html) | SCR-09: złożony raport tylko do odczytu |
+| [mockups/raport-szkic-mobile.html](mockups/raport-szkic-mobile.html) | SCR-07 na telefonie: szkic i cztery stany pliku |
+| [mockups/logowanie.html](mockups/logowanie.html) | SCR-01 oraz SCR-11, SCR-12, SCR-13 |
 
-Następny krok po akceptacji kierunku to architektura (Winston), nie kod UI. Epiki UX (`ux-epic`) mogą doprecyzować pola jednego epiku bez kopiowania tokenów.
+Następny krok to architektura (Winston), nie kod UI. Dla Winstona, bez rozstrzygnięcia w tym szkicu:
+
+- osadzenie panelu w stronie: subdomena, ścieżka albo iframe;
+- ręczne dodanie konta administratora;
+- czas życia jednorazowego linku hasła;
+- skąd bierze się stawka (OQ-8 w PRD).
+
+Epiki UX (`ux-epic`) mogą doprecyzować pola jednego epiku bez kopiowania tokenów.
+
+Strona Fundacji nie jest w katalogu Screenrove (zapytanie `kaminski`, 2026-12-13, zero produktów). WebFetch do strony nie zdążył. HTML i CSS odczytano curlem tego samego dnia: `post-9.css` (zestaw `.elementor-kit-9`) i `post-16.css` (strona główna) oraz style inline sekcji `.lp-*`. Pliku logo nie skopiowano.
 
 ### Referencje użyte
 
@@ -135,27 +148,31 @@ Te zapytania nie były podstawą tokenów. Warto je obejrzeć przed statusem fin
 
 `pick_reference` i `wait_for_pick` pominięto, bo sesja jest bez człowieka w pętli.
 
+## Owner decisions
+
+Decyzje właściciela z 2026-12-13. Nie są już pytaniami.
+
+| ID | Decyzja |
+| --- | --- |
+| D-UX-1 | Trener składa raport na telefonie. Panel trenera jest mobile-first, z formularzem, warsztatami i plikiem. Administrator jest używalny na mniejszym ekranie. Desktop zostaje jego układem głównym. |
+| D-UX-2 | Konto to e-mail i hasło. Nazwa firmy, NIP i adres są w osobnym profilu. |
+| D-UX-3 | Konto administratora dodaje się ręcznie. Publiczna rejestracja tworzy tylko trenera. Mechanizm dodania jest dla architektury. |
+| D-UX-4 | Najwyżej jeden plik na warsztat. Typ i rozmiar zostają [Z] do potwierdzenia. |
+| D-UX-5 | „Nie pamiętam hasła” jest w v1: żądanie, e-mail z linkiem, nowe hasło, link wygasły lub błędny. |
+| D-UX-6 | Panel jest wizualnie spójny ze stroną Fundacji i ma być w nią wbudowany. Sposób osadzenia jest dla architektury. |
+| D-UX-7 | Opcja A. E-mail z 1. dnia przypomina o raporcie za poprzedni miesiąc, z terminem do 5. dnia bieżącego. Przykład: 1 marca, raport za luty, termin 5 marca. |
+
 ## Open questions
 
-Tylko pytania blokujące status `final`. Właściciel: Sebastian. Wrócić przy przeglądzie tego szkicu.
+Zostaje jedno pytanie do potwierdzenia. Właściciel: Sebastian.
 
-1. **Telefon trenera.** PRD nie mówi, czy trener składa raport na telefonie. Od odpowiedzi zależy, czy pasmo do 639 px jest pełną ścieżką trenera. Do odpowiedzi szkic tak zakłada. Macierz administratora jest tabelą od 1024 px.
-2. **Konto.** PRD mówi „rejestracja i logowanie”, nie nazywa pól. Czy konto to e-mail i hasło, a nazwa firmy, NIP i adres są osobnym profilem?
-3. **Wejście administratora.** PRD nie opisuje nadania roli. Czy rejestracja publiczna tworzy tylko trenera, a administrator wchodzi tą samą bramą logowania?
-4. **Plik potwierdzenia.** Jaki typ, jaki maksymalny rozmiar i czy jest dokładnie jeden plik na warsztat realizacji własnej?
-5. **Odzyskanie dostępu.** PRD nie ma „Nie pamiętam hasła”. Czy v1 ma taką ścieżkę? Szkic jej nie rysuje.
-6. **Kierunek wizualny.** Czy tokeny z `DESIGN.md` (wariant A) idą dalej, czy właściciel wskaże wariant B, C albo inny? To nie jest wybór biblioteki w kodzie.
-7. **List z 1. dnia.** Który miesiąc wskazuje przypomnienie: raport miesiąca poprzedniego, należny do 5. dnia, czy start bieżącego miesiąca? Do odpowiedzi obowiązuje miesiąc poprzedni, a miesiąc zaległy i tak nie dostaje listu (FR-65).
+1. **Plik potwierdzenia [Z].** Czy zostają PDF, JPG i PNG do 10 MB? Liczba plików jest już decyzją: najwyżej jeden na warsztat. Do potwierdzenia szkic pokazuje te typy i ten limit w błędzie wgrywania.
 
 ## Assumptions
 
-Założenia szkicu do czasu odpowiedzi wyżej. Nie są faktami PRD.
+Założenia, które nie są decyzją z 2026-12-13.
 
-- A1. Ścieżki trenera działają od 360 px. Poniżej 1024 px macierz administratora układa miesiące w karty, żeby nie uciąć statusu.
-- A2. Konto to e-mail i hasło. Profil firmy jest osobnym ekranem. Rejestracja nie zbiera imienia.
-- A3. Rejestracja tworzy tylko trenera. Administrator używa tej samej bramy. Nadanie roli jest poza szkicem.
-- A4. Jeden plik na warsztat realizacji własnej. Do pytania 4 komunikat brzmi „Dodaj jeden plik potwierdzenia”.
-- A5. Ekran logowania nie ma odzyskania hasła, dopóki pytanie 5 nie powie inaczej.
+- Z1. Plik potwierdzenia: PDF, JPG albo PNG, do 10 MB. To jest pytanie 1.
 - A6. NIP w tym szkicu to 10 cyfr, bez wymogu sumy kontrolnej.
 - A7. Kod pocztowy ma format NN-NNN.
 - A8. Liczba godzin i liczba dzieci to liczby całkowite od 1.

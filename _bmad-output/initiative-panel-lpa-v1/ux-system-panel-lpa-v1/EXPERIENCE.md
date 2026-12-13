@@ -18,7 +18,13 @@ Zdania z czasownikiem „shall” są regułami interfejsu. Identyfikatory FR i 
 
 Panel jest aplikacją w przeglądarce, po polsku, dla dwóch ról: trenera i administratora. Placówka nie ma konta (FR-71). Księgowość nie ma roli (FR-55).
 
+Decyzja właściciela z 2026-12-13: panel trenera jest mobile-first. Trener składa raport na telefonie, łącznie z warsztatami i plikiem. Panel administratora da się użyć na mniejszym ekranie. Jego układ główny zostaje stołem od 1024 px.
+
+Decyzja właściciela z 2026-12-13: konto to e-mail i hasło. Nazwa firmy, NIP i adres są w osobnym profilu. Publiczna rejestracja tworzy tylko trenera. Konto administratora dodaje się ręcznie. Mechanizm tego dodania jest wejściem dla architektury, nie ekranem v1.
+
 Konto trenera jest aktywne od razu po rejestracji (FR-01). Rejestracja nie pyta o certyfikat (FR-58). Profil przyjmuje tylko nazwę firmy, NIP i adres (FR-03). Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
+
+Na logowaniu jest „Nie pamiętam hasła”. To decyzja właściciela z 2026-12-13. Przepływ jest w UJ-7.
 
 Raport ma naraz etap, rodzaj i termin (FR-38). Etap to: brak, szkic, złożony. Rodzaj to: z warsztatami albo zerowy. Termin to: w terminie, spóźniony albo zaległy. Termin nie zmienia etapu i nie blokuje złożenia (FR-32).
 
@@ -30,10 +36,11 @@ Jeden trener ma jeden raport na jeden miesiąc (FR-59, FR-60). Warsztat nie prze
 
 | Powierzchnia | Kto | Cel | Epik |
 | --- | --- | --- | --- |
-| Logowanie | trener, administrator | Wejście do własnej roli | E01, E06 |
-| Rejestracja | osoba bez konta | Konto trenera, aktywne od razu | E01 |
+| Logowanie | trener, administrator | Wejście do własnej roli. Link „Nie pamiętam hasła” | E01, E06 |
+| Rejestracja | osoba bez konta | Konto trenera, aktywne od razu. Tylko e-mail i hasło | E01 |
+| Nowe hasło | trener | Żądanie linku, ustawienie hasła, link wygasły | E01 |
 
-Rejestracja nie tworzy administratora. Sposób nadania roli administratora jest pytaniem 3 w indeksie. Do odpowiedzi ta sama brama logowania prowadzi trenera na miesiące, a administratora na macierz.
+Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto administratora dodaje się ręcznie. Ta sama brama logowania prowadzi trenera na miesiące, a administratora na macierz. Ekranu „dodaj administratora” w v1 nie ma.
 
 ### Trener
 
@@ -121,7 +128,7 @@ Godzina w etykiecie: „Liczba godzin (1 godzina = lekcja 45 minut)”. Dzieci: 
 | Chip terminu | W terminie, Spóźniony albo Zaległy. Spóźniony nie używa koloru błędu. |
 | Placówka niekompletna | Chip „Niekompletna” przy nazwie. Zapis placówki jest dozwolony. |
 | Lista braków | Na szkicu raportu panel wypisuje brakujące dane po nazwie (FR-56). |
-| Plik | Jedno pole pliku na warsztat realizacji własnej. Przy zleceniu KF pola pliku nie ma (FR-23). |
+| Plik | Najwyżej jeden plik na warsztat realizacji własnej. Przy zleceniu KF pola pliku nie ma (FR-23). Stany: brak, wgrywanie, wgrany, błąd typu lub rozmiaru. |
 | Licencja | Tylko przy odpłatnej realizacji własnej (FR-27, FR-29). Tekst tylko do odczytu. Brak przycisku stawki. |
 | Eksport | Dwa przyciski drugorzędne. Każdy pobiera jeden plik .xlsx wybranego miesiąca (FR-67). |
 | Dialog potwierdzenia | Tylko gdy trener usuwa warsztat. Złożenie nie pyta drugi raz. |
@@ -165,7 +172,8 @@ IF pole ma błąd, THEN panel shall powiązać komunikat z tym polem.
 - Enter w polu tekstowym nie składa raportu.
 - Złóż raport i Zapisz szkic są przyciskami, nie zależą od gestu.
 - Esc zamyka dialog i nie zapisuje zmiany, której dialog dotyczy.
-- Na pasmie wąskim cel dotykowy akcji głównej ma co najmniej 44 px wysokości.
+- Na pasmie wąskim akcja główna trenera ma pełną szerokość i co najmniej 44 px wysokości.
+- Pole pliku na telefonie jest na pełną szerokość. Wybór pliku nie wymaga gestu poza przyciskiem.
 - Ruch jest krótki. Przy `prefers-reduced-motion` szkielet jest statyczny.
 - Panel shall nie przenosić warsztatu gestem na inny miesiąc (FR-61).
 
@@ -176,6 +184,23 @@ IF data warsztatu wypada poza miesiącem raportu, THEN panel shall odrzucić zap
 IF realizacja własna nie ma pliku, THEN panel shall zapisać szkic. (FR-62)
 
 IF realizacja własna nie ma pliku, THEN panel shall zablokować złożenie. (FR-63)
+
+Decyzja właściciela z 2026-12-13: najwyżej jeden plik na warsztat. Typ i rozmiar są założeniem [Z], do potwierdzenia: PDF, JPG i PNG, do 10 MB.
+
+| Stan pliku | Co widać |
+| --- | --- |
+| Brak | „Brak pliku” i przycisk „Wybierz plik”. Złożenie jest wyłączone. |
+| Wgrywanie | Nazwa pliku i „Wgrywanie…”. Przyciski pliku i „Złóż raport” są wyłączone. |
+| Wgrany | Nazwa, „Podgląd” i „Zamień”. Zamiana podmienia jedyny plik. |
+| Błąd typu lub rozmiaru | „Dozwolone: PDF, JPG, PNG do 10 MB.” Plik nie zostaje. |
+
+IF plik się wgrywa, THEN panel shall nie pozwolić złożyć raportu.
+
+IF trener wybierze drugi plik, THEN panel shall zastąpić poprzedni. Panel shall nie trzymać dwóch plików.
+
+IF typ pliku jest poza PDF, JPG i PNG, THEN panel shall odrzucić plik. [Z]
+
+IF plik ma więcej niż 10 MB, THEN panel shall odrzucić plik. [Z]
 
 IF warsztat wskazuje niekompletną placówkę, THEN panel shall zablokować złożenie. (FR-09)
 
@@ -259,8 +284,8 @@ Panel shall umożliwić klawiaturą rejestrację, złożenie raportu i odczyt ma
 
 Bohater: trener bez konta. Epik: E01. Wymagania: FR-01, FR-02, FR-03, FR-04, FR-58, NFR-02, NFR-05, NFR-07.
 
-1. Trener otwiera rejestrację i podaje e-mail oraz hasło. Certyfikatu nie ma na formularzu.
-2. Panel aktywuje konto i otwiera Profil firmy.
+1. Trener otwiera rejestrację i podaje e-mail oraz hasło. Certyfikatu nie ma na formularzu. Decyzja właściciela z 2026-12-13: to są jedyne pola konta.
+2. Panel aktywuje konto i otwiera Profil firmy. Dane firmy nie są na rejestracji.
 3. Trener wpisuje nazwę firmy, NIP i adres. Formularz nie ma pola PESEL ani innej danej wrażliwej.
 4. Trener zapisuje profil i ląduje na Miesiącach.
 
@@ -347,7 +372,9 @@ Porażka: pobranie się nie udaje. Miesiąc zostaje wybrany. Treść szkicu nada
 
 Bohater: trener, wiadomość e-mail. Epik: E05, E04. Wymagania: FR-39, FR-40, FR-64, FR-65, FR-66.
 
-1. W 1. dniu miesiąca panel wysyła jedno przypomnienie, jeśli miesiąc z pytania 7 jest obowiązkiem i nie jest zaległy.
+Decyzja właściciela z 2026-12-13, opcja A: e-mail z 1. dnia miesiąca przypomina o raporcie za poprzedni miesiąc. Termin jest do 5. dnia bieżącego miesiąca. Przykład: e-mail 1 marca mówi o raporcie za luty i o terminie 5 marca.
+
+1. W 1. dniu miesiąca panel wysyła jedno przypomnienie o raporcie miesiąca poprzedniego, jeśli ten miesiąc jest obowiązkiem i nie jest zaległy.
 2. Gdy raport staje się spóźniony i nie jest zaległy, panel wysyła jeden sygnał spóźnienia.
 3. Miesiąc zaległy nie dostaje żadnej z tych dwóch wiadomości.
 4. Obie wiadomości prowadzą do jednego miesiąca tego trenera. Nie zawierają danych innych trenerów ani stawki.
@@ -356,7 +383,22 @@ Punkt kulminacyjny: trener otwiera właściwy miesiąc z listu.
 
 Porażka: wysyłka się nie udaje. Panel nie oznacza raportu jako przypomnianego. W panelu termin i tak widać na liście miesięcy.
 
-Do odpowiedzi na pytanie 7 szkic przyjmuje, że list z 1. dnia dotyczy raportu miesiąca poprzedniego, należnego do 5. dnia. W dniu 1 kwietnia trener zarejestrowany w kwietniu nie dostaje listu za marzec, bo marzec jest zaległy.
+Przykład zaległości: trener zarejestrowany w kwietniu 2026 nie dostaje 1 kwietnia listu za marzec, bo marzec jest zaległy (FR-65).
+
+### UJ-7 — Nie pamiętam hasła
+
+Bohater: trener, który nie wchodzi na konto. Epik: E01. Decyzja właściciela z 2026-12-13. Poza FR rejestracji. Czas życia linku jest parametrem dla architektury. UX wymaga czterech stanów.
+
+1. Na logowaniu trener klika „Nie pamiętam hasła”.
+2. Podaje e-mail i wysyła żądanie.
+3. Panel pokazuje: „Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.” To samo zdanie, gdy konta nie ma.
+4. Wiadomość MSG-03 ma jednorazowy link do ekranu nowego hasła.
+5. Trener wpisuje nowe hasło i powtórzenie. Panel wpuszcza go na miesiące.
+6. Gdy link jest wygasły albo błędny, panel pokazuje ten stan i drogę do nowego żądania.
+
+Punkt kulminacyjny: trener ma nowe hasło i widzi swoje miesiące.
+
+Porażka: hasła się różnią albo link wygasł. Stare hasło zostaje, dopóki nowe nie zostanie zapisane.
 
 ## Screen inventory
 
@@ -364,8 +406,11 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 
 | ID | Ekran | Rola | Epik | FR / NFR | Pusty | Ładowanie | Błąd | Walidacja | Szkic | Złożony | Uprawnienia |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCR-01 | Logowanie | obie | E01, E06 | FR-02, NFR-07 | — | szkielet bramy | baner zapisu | pola puste lub zła para | — | — | rola wybiera cel |
-| SCR-02 | Rejestracja | trener | E01 | FR-01, FR-58, NFR-05 | — | — | e-mail zajęty | puste pola | — | — | nie tworzy administratora |
+| SCR-01 | Logowanie | obie | E01, E06 | FR-02, NFR-07 | — | szkielet bramy | baner zapisu | pola puste lub zła para | — | — | rola wybiera cel; link do SCR-11 |
+| SCR-02 | Rejestracja | trener | E01 | FR-01, FR-58, NFR-05 | — | — | e-mail zajęty | puste pola | — | — | tylko trener; e-mail i hasło |
+| SCR-11 | Żądanie linku | trener | E01 | decyzja 2026-12-13 | pole e-mail | — | baner wysyłki | pusty e-mail | — | — | ten sam komunikat, gdy konta nie ma |
+| SCR-12 | Nowe hasło | trener | E01 | decyzja 2026-12-13 | dwa pola hasła | — | link zły: SCR-13 | hasła różne | — | — | po zapisie: miesiące |
+| SCR-13 | Link wygasły | trener | E01 | decyzja 2026-12-13 | zdanie i droga do SCR-11 | — | — | — | — | — | nie ujawnia, czy konto jest |
 | SCR-03 | Miesiące | trener | E03, E04 | FR-33–FR-38, FR-59 | „Brak miesięcy obowiązku.” | szkielet wierszy | baner odczytu | — | wiersz Szkic | wiersz Złożony, podgląd | tylko własne |
 | SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, NFR-02 | puste pola, jedna akcja Zapisz | szkielet pól | baner zapisu | NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne |
 | SCR-05 | Lista placówek | trener | E02 | FR-10, FR-08 | „Nie masz placówek.” i „Dodaj placówkę” | szkielet wierszy | baner odczytu | — | chip Niekompletna | — | tylko własne |
@@ -383,9 +428,12 @@ SCR-06 zbiera: nazwę, rodzaj, miejscowość, kod pocztowy, ulicę, osobę konta
 
 | ID | Kiedy | Treść | FR |
 | --- | --- | --- | --- |
-| MSG-01 | 1. dzień miesiąca, miesiąc z pytania 7 nie jest zaległy | Przypomnienie o jednym miesiącu, termin do 5. dnia, odnośnik do tego miesiąca | FR-39, FR-64, FR-65 |
+| MSG-01 | 1. dzień miesiąca, raport poprzedniego miesiąca nie jest zaległy | „Raport za {poprzedni miesiąc}. Termin: 5 {bieżący miesiąc}.” i odnośnik. Przykład: 1 marca, luty, termin 5 marca | FR-39, FR-64, FR-65 |
 | MSG-02 | Raport jest spóźniony i nie jest zaległy, jeden raz | „Raport za {miesiąc} jest spóźniony. Złożenie jest nadal możliwe.” i odnośnik | FR-40, FR-66 |
+| MSG-03 | Żądanie nowego hasła | Jednorazowy link do SCR-12. Bez hasła w treści | decyzja 2026-12-13 |
 
 Panel shall nie wysyłać MSG-01 ani MSG-02 za miesiąc zaległy.
+
+WHEN jest 1. dzień miesiąca, panel shall przypomnieć o raporcie miesiąca poprzedniego. (FR-64, decyzja 2026-12-13)
 
 Wiadomość nie zawiera stawki, PESEL, danych dzieci ani raportu innego trenera.
