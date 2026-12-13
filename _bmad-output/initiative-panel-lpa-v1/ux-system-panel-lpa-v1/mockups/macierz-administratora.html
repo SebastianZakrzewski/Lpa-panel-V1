@@ -6,8 +6,8 @@
   <title>Macierz administratora — makieta</title>
   <style>
     :root {
-      --canvas: #F2FAFC; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
-      --primary: #FFD803; --border: #D9D9D9; --border-strong: #848C99;
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
+      --primary: #FFD803; --border: #E6E7EB; --border-strong: #848C99;
       --draft: #0B3A66; --draft-bg: #E7EEF8;
       --ok: #145C45; --ok-bg: #E5F6EF;
       --miss: #525F70; --miss-bg: #E8EEF2;
@@ -17,10 +17,10 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
     a:focus, button:focus, select:focus { outline: 2px solid #081A33; outline-offset: 2px; }
-    .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-    nav { padding: 24px 16px; border-right: 1px solid var(--border); }
-    nav a, nav span { display: block; padding: 12px; border-radius: 12px; color: var(--ink); text-decoration: none; }
-    nav a[aria-current="page"] { background: var(--surface); font-weight: 600; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+    nav { background: var(--shell); padding: 16px 12px; border-right: 1px solid var(--border); }
+    nav a, nav span { display: block; padding: 8px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+    nav a[aria-current="page"] { background: var(--subtle); font-weight: 600; box-shadow: inset 2px 0 0 #FFD803; }
     main { padding: 32px 24px 48px; }
     h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
     h2 { font-size: 20px; margin: 32px 0 12px; }
@@ -46,7 +46,9 @@
 <body>
   <div class="app">
     <nav aria-label="Administrator">
+      <a href="admin-przeglad.html">Przegląd</a>
       <a href="macierz-administratora.html" aria-current="page">Macierz</a>
+      <a href="admin-trenerzy.html">Trenerzy</a>
       <span>Placówki</span>
     </nav>
     <main>

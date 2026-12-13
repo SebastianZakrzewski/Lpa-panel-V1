@@ -6,18 +6,19 @@
   <title>Raport — szkic — makieta</title>
   <style>
     :root {
-      --canvas: #F2FAFC; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
-      --primary: #FFD803; --primary-fg: #081A33; --border: #D9D9D9; --border-strong: #848C99;
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
+      --primary: #FFD803; --primary-fg: #081A33; --border: #E6E7EB; --border-strong: #848C99;
       --danger: #6E221C; --danger-bg: #FDECEC;
       --draft: #0B3A66; --draft-bg: #E7EEF8; --late: #6B3A12; --late-bg: #FFF4D0;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
     button:focus, a:focus { outline: 2px solid #081A33; outline-offset: 2px; }
-    .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-    nav { padding: 24px 16px; border-right: 1px solid var(--border); }
-    nav a { display: block; padding: 12px; border-radius: 12px; color: var(--ink); text-decoration: none; }
-    nav a[aria-current="page"] { background: var(--surface); font-weight: 600; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+    nav { background: var(--shell); padding: 16px 12px; border-right: 1px solid var(--border); }
+    nav a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+    nav a[aria-current="page"] { background: var(--subtle); font-weight: 600; box-shadow: inset 2px 0 0 #FFD803; }
+    .dock { display: none; }
     main { padding: 32px 24px 48px; max-width: 720px; }
     h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
     h2 { font-size: 20px; margin: 32px 0 12px; }
@@ -40,12 +41,17 @@
     .secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); }
     button:disabled { opacity: 0.4; }
     footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
-    @media (max-width: 800px) { .app { grid-template-columns: 1fr; } nav { display: none; } }
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; }
+      nav.side { display: none; }
+      .dock { display: flex; position: sticky; bottom: 0; background: var(--shell); border-top: 1px solid var(--border); }
+      .dock a { flex: 1; text-align: center; padding: 12px 8px; color: var(--ink); text-decoration: none; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <nav aria-label="Trener">
+    <nav class="side" aria-label="Trener">
       <a href="miesiace-trenera.html">Miesiące</a>
       <a href="placowka.html">Placówki</a>
       <a href="raport-szkic.html" aria-current="page">Raport</a>
@@ -103,5 +109,10 @@
       <footer>Szkic zapisuje się bez pliku. Złożenie nie. Godzin nie ma, bo model nie jest zleceniem KF.</footer>
     </main>
   </div>
+  <nav class="dock" aria-label="Trener, telefon">
+    <a href="miesiace-trenera.html">Miesiące</a>
+    <a href="placowka.html">Placówki</a>
+    <a href="raport-szkic.html" aria-current="page">Raport</a>
+  </nav>
 </body>
 </html>

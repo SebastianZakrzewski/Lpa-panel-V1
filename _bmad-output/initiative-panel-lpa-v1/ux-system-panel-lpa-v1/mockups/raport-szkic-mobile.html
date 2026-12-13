@@ -6,7 +6,7 @@
   <title>Raport — telefon — makieta</title>
   <style>
     :root {
-      --canvas: #F2FAFC; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
       --primary: #FFD803; --primary-fg: #081A33; --border-strong: #848C99;
       --danger: #6E221C; --danger-bg: #FDECEC;
       --draft: #0B3A66; --draft-bg: #E7EEF8;
@@ -15,10 +15,13 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: #081A33; color: var(--ink); font: 17px/1.5 Poppins, system-ui, sans-serif; }
     button:focus, a:focus { outline: 2px solid #081A33; outline-offset: 2px; }
-    .phone { max-width: 390px; margin: 16px auto; background: var(--canvas); min-height: 100vh; }
+    .phone { max-width: 390px; margin: 16px auto; background: var(--canvas); min-height: 100vh; padding-bottom: 64px; }
+    .dock { position: sticky; bottom: 0; display: flex; background: var(--shell); border-top: 1px solid #E6E7EB; }
+    .dock a { flex: 1; text-align: center; padding: 12px 8px; color: var(--ink); text-decoration: none; min-height: 44px; }
+    .dock a[aria-current="page"] { font-weight: 600; box-shadow: inset 0 -2px 0 #FFD803; }
     header { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--surface); }
     header strong { font-size: 15px; }
-    nav { display: flex; gap: 8px; padding: 8px 16px 0; }
+    nav { background: var(--shell); display: flex; gap: 8px; padding: 8px 16px 0; }
     nav a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; padding: 8px; }
     nav a[aria-current="page"] { border-bottom: 2px solid #FFD803; }
     main { padding: 16px 16px 32px; }
@@ -46,11 +49,6 @@
       <strong>Kamiński Foundation</strong>
       <span class="note">Panel</span>
     </header>
-    <nav aria-label="Trener">
-      <a href="miesiace-trenera.html">Miesiące</a>
-      <a href="placowka.html">Placówki</a>
-      <a href="raport-szkic-mobile.html" aria-current="page">Raport</a>
-    </nav>
     <main>
       <p class="note">Makieta telefonu, szerokość 390 px. SCR-07, szkic. Dane przykładowe. Bez stawki i bez logo z pliku.</p>
       <h1>Kwiecień 2026</h1>
@@ -115,6 +113,11 @@
         <button type="button" class="secondary">Wybierz plik</button>
       </div>
     </main>
+    <nav class="dock" aria-label="Trener">
+      <a href="miesiace-trenera.html">Miesiące</a>
+      <a href="placowka.html">Placówki</a>
+      <a href="raport-szkic-mobile.html" aria-current="page">Raport</a>
+    </nav>
   </div>
 </body>
 </html>

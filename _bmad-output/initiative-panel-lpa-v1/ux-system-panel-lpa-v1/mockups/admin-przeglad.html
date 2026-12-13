@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Przegląd miesiąca — makieta</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF;
+      --ink: #081A33; --muted: #666666; --primary: #FFD803; --primary-fg: #081A33;
+      --border: #E6E7EB; --border-strong: #848C99; --link: #32758F;
+      --draft: #0B3A66; --draft-bg: #E7EEF8; --ok: #145C45; --ok-bg: #E5F6EF;
+      --miss: #525F70; --miss-bg: #E8EEF2; --late: #6B3A12; --late-bg: #FFF4D0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.45 Poppins, system-ui, sans-serif; }
+    a:focus, button:focus, select:focus { outline: 2px solid #081A33; outline-offset: 2px; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+    nav { background: var(--shell); border-right: 1px solid var(--border); padding: 16px 12px; }
+    nav p { margin: 0 0 16px; font-weight: 700; }
+    nav a { display: block; color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 8px; margin-bottom: 4px; }
+    nav a[aria-current="page"] { background: var(--subtle); font-weight: 600; box-shadow: inset 2px 0 0 #FFD803; }
+    main { padding: 24px; }
+    h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; }
+    h2 { font-size: 20px; margin: 28px 0 8px; }
+    .note { color: var(--muted); }
+    .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0; }
+    label { display: grid; gap: 4px; font-weight: 500; }
+    select { font: 17px/1.5 Poppins, system-ui, sans-serif; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; color: inherit; text-decoration: none; display: block; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    .card strong { display: block; font-size: 28px; line-height: 1.2; font-weight: 700; }
+    .card span { color: var(--muted); }
+    button { font: 600 15px/1.3 Poppins, system-ui, sans-serif; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 9999px; padding: 10px 16px; min-height: 44px; }
+    .proposal { border: 1px dashed var(--border-strong); border-radius: 12px; padding: 16px; margin-top: 12px; }
+    .bars { display: flex; align-items: end; gap: 8px; height: 72px; margin-top: 8px; }
+    .bars i { display: block; width: 24px; background: var(--subtle); border-radius: 4px 4px 0 0; }
+    footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; }
+      nav { border-right: 0; border-bottom: 1px solid var(--border); }
+      nav ul { display: flex; gap: 4px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav aria-label="Administrator">
+      <p>Panel LPA</p>
+      <ul>
+        <li><a href="admin-przeglad.html" aria-current="page">Przegląd</a></li>
+        <li><a href="macierz-administratora.html">Macierz</a></li>
+        <li><a href="admin-trenerzy.html">Trenerzy</a></li>
+        <li><span>Placówki</span></li>
+      </ul>
+    </nav>
+    <main>
+      <p class="note">Makieta SCR-14. Dane przykładowe. Bez stawki i bez kwot w złotych.</p>
+      <h1>Kwiecień 2026</h1>
+      <div class="bar">
+        <label>Miesiąc
+          <select>
+            <option>Kwiecień 2026</option>
+            <option>Marzec 2026</option>
+          </select>
+        </label>
+        <button type="button">Pobierz listę warsztatów .xlsx</button>
+        <button type="button">Pobierz zestawienie trenerów .xlsx</button>
+      </div>
+      <div class="cards">
+        <a class="card" href="admin-trenerzy.html"><strong>1</strong><span>Złożone</span></a>
+        <a class="card" href="admin-trenerzy.html"><strong>2</strong><span>Spóźnione</span></a>
+        <a class="card" href="macierz-administratora.html"><strong>1</strong><span>Brak</span></a>
+        <a class="card" href="macierz-administratora.html"><strong>3</strong><span>Warsztaty</span></a>
+        <a class="card" href="macierz-administratora.html"><strong>24</strong><span>Dzieci</span></a>
+        <a class="card" href="macierz-administratora.html"><strong>6</strong><span>Godziny zlecenia KF</span></a>
+        <a class="card" href="macierz-administratora.html"><strong>kwota przykładowa</strong><span>Licencja modelu odpłatnego</span></a>
+      </div>
+      <h2>Poza v1</h2>
+      <div class="proposal">
+        <p><strong>Propozycja poza v1.</strong> Wykres miesięcy. PRD daje liczby jednego miesiąca, nie serię.</p>
+        <div class="bars" aria-hidden="true"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i></div>
+      </div>
+      <footer>Oba pliki obejmują cały kwiecień, także raport zerowy i brak. Filtr tabeli trenerów ich nie wycina. Pusty miesiąc pokazuje „Brak danych tego miesiąca.” Eksport zostaje.</footer>
+    </main>
+  </div>
+</body>
+</html>

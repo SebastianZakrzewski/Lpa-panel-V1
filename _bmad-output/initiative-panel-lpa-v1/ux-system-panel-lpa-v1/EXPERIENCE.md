@@ -32,6 +32,10 @@ Jeden trener ma jeden raport na jeden miesiąc (FR-59, FR-60). Warsztat nie prze
 
 ## Information architecture
 
+Po zalogowaniu obie role dostają jedną powłokę: szyna po lewej, treść po prawej. Szyna ma 244 px i zostaje przy zmianie widoku. Treść nie przeładowuje szyny.
+
+Poniżej 640 px trener nie widzi szyny. Te same cele są w dolnej belce: Miesiące, Placówki, Profil firmy. Poniżej 1024 px administrator otwiera tę samą szynę z nagłówka. Stół i panel boczny są od 1024 px.
+
 ### Wejście
 
 | Powierzchnia | Kto | Cel | Epik |
@@ -44,7 +48,7 @@ Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto
 
 ### Trener
 
-Szyna albo belka ma trzy cele, w tej kolejności: Miesiące, Placówki, Profil firmy. Miesiące są ekranem startowym. Wylogowanie jest na końcu szyny, nie między celami.
+Szyna trenera ma trzy cele, w tej kolejności: Miesiące, Placówki, Profil firmy. Miesiące są ekranem startowym. Wylogowanie jest na dole szyny, nie między celami. Na telefonie wylogowanie jest w nagłówku, a cele w dolnej belce.
 
 | Powierzchnia | Po co | Epik |
 | --- | --- | --- |
@@ -58,13 +62,19 @@ Trener nie widzi macierzy, eksportu ani placówki innego trenera (FR-10, NFR-04)
 
 ### Administrator
 
-Szyna ma dwa cele: Macierz, Placówki. Eksport miesiąca jest regionem macierzy, nie osobną wędrówką. Dzięki temu zestawienie zostaje jednym kliknięciem po wyborze miesiąca (NFR-06).
+Szyna administratora ma cztery cele: Przegląd, Macierz, Trenerzy, Placówki. Przegląd jest startem. Eksport miesiąca jest na przeglądzie i na macierzy. Zestawienie zostaje jednym kliknięciem po wyborze miesiąca (NFR-06).
 
 | Powierzchnia | Po co | Epik |
 | --- | --- | --- |
-| Macierz | Trenerzy na miesiące, status w komórce, dwa pliki .xlsx | E04, E06 |
+| Przegląd miesiąca | Liczby wybranego miesiąca i dwa pliki .xlsx | E04, E06 |
+| Macierz | Trenerzy na miesiące, status w komórce | E04, E06 |
+| Trenerzy | Tabela firm, filtr miesiąca i statusu, podgląd z boku | E06 |
 | Odczyt raportu | Treść tylko po złożeniu | E03, E06 |
-| Placówki | Wszystkie placówki, tylko odczyt | E02, E06 |
+| Placówki | Wszystkie placówki, tylko odczyt, podgląd z boku | E02, E06 |
+
+Filtr ekranu nie zmienia pliku. Oba pliki .xlsx obejmują cały wybrany miesiąc, w tym raport zerowy i brak (FR-51, FR-52, FR-67).
+
+Kolumny tabeli trenerów da się schować na czas sesji. Zapisany widok nie jest w v1. Domyślne kolumny wracają po nowym wejściu.
 
 Administrator nie ma ekranu stawki, blokady konta, akceptacji ani roli księgowości.
 
@@ -121,6 +131,8 @@ Godzina w etykiecie: „Liczba godzin (1 godzina = lekcja 45 minut)”. Dzieci: 
 
 ## Component patterns
 
+Komponenty biorą nazwy z warstwy FREE Untitled UI. Mapa jest w [`DESIGN.md` — Components](DESIGN.md#components). Baner błędu i menu poleceń nie są komponentami PRO `alerts` i `command-menu`. Baner jest regionem na skali `error` albo `warning`. Menu poleceń, jeśli wejdzie do v1, jest złożeniem `modal` i `input`.
+
 | Wzorzec | Reguła |
 | --- | --- |
 | Chip etapu | Szkic, Złożony albo Brak. Słowo jest zawsze widoczne. |
@@ -130,7 +142,10 @@ Godzina w etykiecie: „Liczba godzin (1 godzina = lekcja 45 minut)”. Dzieci: 
 | Lista braków | Na szkicu raportu panel wypisuje brakujące dane po nazwie (FR-56). |
 | Plik | Najwyżej jeden plik na warsztat realizacji własnej. Przy zleceniu KF pola pliku nie ma (FR-23). Stany: brak, wgrywanie, wgrany, błąd typu lub rozmiaru. |
 | Licencja | Tylko przy odpłatnej realizacji własnej (FR-27, FR-29). Tekst tylko do odczytu. Brak przycisku stawki. |
-| Eksport | Dwa przyciski drugorzędne. Każdy pobiera jeden plik .xlsx wybranego miesiąca (FR-67). |
+| Eksport | Dwa przyciski drugorzędne. Każdy pobiera jeden plik .xlsx całego wybranego miesiąca (FR-67). |
+| Menu wiersza | Akcje tego wiersza bez zmiany widoku. Brak edycji, akceptacji i akcji masowej. |
+| Podgląd z boku | Karta firmy albo placówki. Szkic pokazuje tylko status (FR-43). Złożony raport ma odnośnik do odczytu (FR-44). |
+| Karta wskaźnika | Jedna liczba miesiąca. Klik otwiera listę tego samego miesiąca. |
 | Dialog potwierdzenia | Tylko gdy trener usuwa warsztat. Złożenie nie pyta drugi raz. |
 
 IF model to zlecenie KF, THEN panel shall pokazać liczbę godzin. (FR-19)
@@ -166,6 +181,10 @@ Reguły wspólne. Wyjątek ekranu jest przy inwentarzu.
 
 IF pole ma błąd, THEN panel shall powiązać komunikat z tym polem.
 
+IF formularz ma błąd, THEN panel shall powtórzyć skrót nad polami i przenieść fokus do pierwszego błędu.
+
+IF lista braków nie jest pusta, THEN panel shall zostawić „Złóż raport” widoczne i wyłączone.
+
 ## Interaction primitives
 
 - Klawiatura przechodzi po polach, przyciskach i komórkach macierzy w kolejności wizualnej (NFR-05).
@@ -174,7 +193,9 @@ IF pole ma błąd, THEN panel shall powiązać komunikat z tym polem.
 - Esc zamyka dialog i nie zapisuje zmiany, której dialog dotyczy.
 - Na pasmie wąskim akcja główna trenera ma pełną szerokość i co najmniej 44 px wysokości.
 - Pole pliku na telefonie jest na pełną szerokość. Wybór pliku nie wymaga gestu poza przyciskiem.
-- Ruch jest krótki. Przy `prefers-reduced-motion` szkielet jest statyczny.
+- Ruch jest krótki: tło wiersza 120 ms, panel boczny 160 ms. Przy `prefers-reduced-motion` oba są natychmiastowe, a szkielet jest statyczny.
+- Menu wiersza otwiera przycisk „Akcje” albo klawisz aplikacji. Esc je zamyka i wraca fokus do tego przycisku.
+- Podgląd z boku nie zastępuje listy. Zamknięcie zostawia filtr i przewinięcie.
 - Panel shall nie przenosić warsztatu gestem na inny miesiąc (FR-61).
 
 ### Zapis szkicu i złożenie
@@ -359,10 +380,11 @@ Porażka: trener pomija miesiąc. Komórka zostaje Brak. Panel nie blokuje innyc
 
 Bohater: administrator. Epiki: E06, E02, E03, E04. Wymagania: FR-41–FR-52, FR-67, FR-69, FR-70, NFR-06.
 
-1. Administrator otwiera macierz i widzi datę rejestracji oraz statusy.
-2. Komórka szkicu nie otwiera treści. Komórka złożona otwiera odczyt.
-3. Administrator wybiera miesiąc i klika jeden z dwóch przycisków .xlsx.
-4. Zestawienie ma wiersz zerowy i wiersz braku.
+1. Administrator otwiera przegląd miesiąca i widzi liczby tego miesiąca. Karta prowadzi do macierzy albo do tabeli trenerów z tym samym miesiącem.
+2. Na macierzy widzi datę rejestracji oraz statusy.
+3. Komórka szkicu nie otwiera treści. Komórka złożona otwiera odczyt.
+4. Administrator wybiera miesiąc i klika jeden z dwóch przycisków .xlsx. Plik obejmuje cały miesiąc, nie sam filtr tabeli.
+5. Zestawienie ma wiersz zerowy i wiersz braku.
 
 Punkt kulminacyjny: plik .xlsx schodzi po jednym kliknięciu.
 
@@ -417,6 +439,8 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 | SCR-06 | Placówka | trener | E02 | FR-05–FR-08, FR-57, FR-68, FR-72, NFR-03 | pusta, akcja Zapisz | szkielet pól | baner zapisu | brak kompletu oznacza, nie kasuje zapisu | chip po zapisie braków | — | cudza: Nie znaleziono |
 | SCR-07 | Raport miesiąca | trener | E03, E04 | FR-11, FR-14–FR-32, FR-56, FR-60–FR-63, NFR-01, NFR-05 | „Dodaj warsztat” i akcja zerowa | szkielet sekcji | baner zapisu | lista braków, złóż wyłączone | edycja | tylko odczyt | tylko własny |
 | SCR-08 | Macierz | administrator | E04, E06 | FR-41–FR-43, FR-46–FR-52, FR-67, FR-69, NFR-05, NFR-06 | „Brak trenerów.” | szkielet tabeli | baner odczytu i osobno błąd pliku | miesiąc eksportu wymagany | komórka bez odnośnika | odnośnik Otwórz | trener: Nie znaleziono |
+| SCR-14 | Przegląd miesiąca | administrator | E04, E06 | FR-46–FR-52, FR-67, NFR-06 | „Brak danych tego miesiąca.” i dwa eksporty nadal widoczne | szkielet kart | baner odczytu i osobno błąd pliku | miesiąc wymagany | karta szkiców bez treści | karta złożonych prowadzi do listy | trener: Nie znaleziono |
+| SCR-15 | Trenerzy | administrator | E06 | FR-41, FR-42, FR-43, FR-44, FR-69 | „Brak trenerów.” | szkielet wierszy | baner odczytu | filtr bez wyników: „Nic nie pasuje.” i „Wyczyść filtr” | wiersz bez odnośnika treści | podgląd i odnośnik odczytu | trener: Nie znaleziono |
 | SCR-09 | Odczyt raportu | administrator | E03, E06 | FR-44, FR-45, INV-7 | — | szkielet treści | baner odczytu | — | nie istnieje: zostaje macierz | treść tylko do odczytu | trener nie wchodzi w cudzy |
 | SCR-10 | Placówki wszystkich | administrator | E02, E06 | FR-70, FR-10 | „Brak placówek.” | szkielet wierszy | baner odczytu | — | chip Niekompletna, bez edycji | — | trener nie widzi tej listy |
 
@@ -433,6 +457,14 @@ SCR-06 zbiera: nazwę, rodzaj, miejscowość, kod pocztowy, ulicę, osobę konta
 | MSG-03 | Żądanie nowego hasła | Jednorazowy link do SCR-12. Bez hasła w treści | decyzja 2026-12-13 |
 
 Panel shall nie wysyłać MSG-01 ani MSG-02 za miesiąc zaległy.
+
+### Menu poleceń, propozycja
+
+Dla administratora, od 1024 px, do decyzji właściciela. Nie jest regułą „shall” v1.
+
+Otwiera je skrót wskazany na przycisku szyny. Pole szuka widoków, które już są: przegląd, macierz, trener, placówka, eksport miesiąca. Nie tworzy trenera, nie blokuje konta i nie edytuje raportu. Esc zamyka pole i wraca fokus. Przy `prefers-reduced-motion` pole pojawia się bez ruchu.
+
+Trener nie dostaje tego pola. NFR-05 zostaje: klawiatura przechodzi po polach i przyciskach bez osobnej mapy skrótów.
 
 WHEN jest 1. dzień miesiąca, panel shall przypomnieć o raporcie miesiąca poprzedniego. (FR-64, decyzja 2026-12-13)
 
