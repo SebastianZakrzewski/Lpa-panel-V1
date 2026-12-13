@@ -1,9 +1,10 @@
 ---
 title: "PRD — Panel LPA v1"
 template: prd
-status: ready-for-review
+status: accepted
 created: 2026-12-13
 updated: 2026-12-13
+accepted: 2026-12-13
 sources:
   - ../../brief-panel-lpa/brief-panel-lpa.md
   - ../../discovery/discovery-sesja-01.md
@@ -11,7 +12,7 @@ sources:
 
 # PRD — Panel LPA v1
 
-Umowa produktowa dla pierwszej wersji panelu, do przeglądu właściciela. Czytelnik: właściciel projektu, architekt i agenci, którzy będą ciąć epiki. Status: **ready-for-review** (akceptacja dokumentu przy merge, nie w tym pliku). Źródła faktów: [brief zaakceptowany 2026-12-13](../../brief-panel-lpa/brief-panel-lpa.md), [discovery sesja 01](../../discovery/discovery-sesja-01.md) oraz odpowiedzi właściciela z 2026-12-13 zapisane niżej. Założenie staje się **[F]** tylko po tym potwierdzeniu; ID `BR-Zxx` zostaje. **[OD]** zostaje poza v1.
+Umowa produktowa dla pierwszej wersji panelu, do przeglądu właściciela. Czytelnik: właściciel projektu, architekt i agenci, którzy będą ciąć epiki. Status: **accepted** (zaakceptowany przez właściciela 2026-12-13). Źródła faktów: [brief zaakceptowany 2026-12-13](../../brief-panel-lpa/brief-panel-lpa.md), [discovery sesja 01](../../discovery/discovery-sesja-01.md) oraz odpowiedzi właściciela z 2026-12-13 zapisane niżej. Założenie staje się **[F]** tylko po tym potwierdzeniu; ID `BR-Zxx` zostaje. **[OD]** zostaje poza v1.
 
 Szablon `prd` trzyma ten dokument cienki (wynik, inwarianty, mapa epików) i zabrania prefiksów `FR` oraz `REQ`. Zlecenie tego PRD i [polityka Linear, sekcja 9](../../../docs/engineering/integrations/linear-policy.md) wymagają testowalnych wymagań produktowych `FR` / `NFR` oraz śledzalności do `BR`. Sekcje Functional requirements, Quality requirements, Traceability i Pytania do właściciela są tym odchyleniem. Nie ma tu decyzji o stosie, bazie ani hostingu.
 
