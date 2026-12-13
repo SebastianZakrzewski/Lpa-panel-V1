@@ -1,71 +1,154 @@
 ---
-title: "Discovery biznesowe LPA — sesja 01 (stan roboczy)"
-status: w-toku
+title: "Discovery biznesowe LPA — sesja 01"
+status: zamkniete-dla-zakresu-priorytetowego
 agent: bmad-agent-analyst (Mary)
 date: 2026-12-13
 ---
 
 # Discovery biznesowe LPA — sesja 01
 
-> Dokument roboczy z sesji discovery z Mary (`bmad-agent-analyst`). To **nie jest** jeszcze product brief.
+> Wynik sesji discovery z Mary (`bmad-agent-analyst`). Podstawa do product briefu.
 > Repozytorium jest publiczne: tu trafiają wyłącznie wnioski. Umowa partnerska, dane osobowe pracowników Fundacji,
 > dane kontaktowe, numer konta i dokładne stawki pozostają poza repozytorium.
+>
+> Oznaczenia: **[F]** fakt potwierdzony przez właściciela projektu lub klienta · **[Z]** założenie do potwierdzenia ·
+> **[OD]** otwarta decyzja (świadomie odłożona).
 
-## 1. Problem (wg właściciela projektu)
+## 1. Problem
 
-Fundacja administruje współpracą z trenerami (przyszłymi użytkownikami systemu) **ręcznie** i ręcznie pilnuje
-całego procesu warsztatowego: organizacji warsztatów, zgód placówek, raportów miesięcznych i rozliczeń.
+[F] Fundacja administruje współpracą z trenerami **ręcznie** i ręcznie pilnuje procesu warsztatowego:
+warsztatów, potwierdzeń placówek, raportów miesięcznych i rozliczeń.
 
-## 2. Fakty zweryfikowane
+Teza: system ma zastąpić ręczne **pilnowanie kompletności i terminów** raportowania trenerów
+oraz dać Fundacji gotowe dane do rozliczeń.
 
-Źródła: wypowiedź właściciela projektu (2026-12-13) oraz wzór umowy partnerskiej trenera LPA (wersja V3, poza repo).
+## 2. Kontekst z umowy partnerskiej (wzór V3, poza repo)
 
-1. **Trener** ma certyfikat LPA (bezterminowy, bezpłatny) i prowadzi warsztaty dla dzieci i młodzieży.
-2. **Warsztat** to zdarzenie prowadzone w **placówce** (miejsce realizacji, np. szkoła).
-3. Istnieją **dwa typy warsztatów** z przeciwnym przepływem pieniędzy:
-   - **zlecony przez Fundację**: Fundacja dostarcza zlecenie i materiały, płaci trenerowi stawkę godzinową
-     (godzina = 45-minutowa lekcja);
-   - **organizowany samodzielnie przez trenera**: trener zdobywa placówkę, drukuje materiały
-     i płaci Fundacji opłatę licencyjną **od każdego dziecka** (Fundacja wystawia fakturę w KSeF).
-4. Przy warsztacie samodzielnym trener musi uzyskać **zgodę kierownika/właściciela placówki** i przekazać ją Fundacji.
-5. **Raport miesięczny** do 5. dnia miesiąca (placówka, miesiąc, liczba dzieci), wg umowy przez **Bitrix**.
-   Przy warsztatach samodzielnych liczba dzieci musi być potwierdzona podpisem kierownika placówki.
-6. Po każdym cyklu trener wysyła mailem **raport merytoryczny** (ustalony format tematu).
-7. **Dopuszczenie trenera** wymaga zaświadczenia o niekaralności (KRK) i weryfikacji w rejestrze sprawców
-   przestępstw na tle seksualnym.
-8. **Rozliczenie** trenera: B2B (faktura w KSeF, termin 14 dni) albo umowa zlecenie (osobna umowa na każde zlecenie,
-   kwestionariusz osobowy, wypłata w 7 dni od rachunku).
-9. **Zwrot kosztów podróży** wg limitów, na podstawie faktur/biletów: zestawienie Excel + PDF mailem,
-   akceptacja mailowa, potem oryginały pocztą.
-10. Obowiązki trenera obejmują też listy obecności i ankiety.
-11. Dane dotyczą m.in. **dzieci (osób małoletnich)** — RODO ma znaczenie od początku.
+- Trener ma certyfikat LPA (bezterminowy) i prowadzi warsztaty dla dzieci i młodzieży w placówkach.
+- Raport miesięczny do **5. dnia następnego miesiąca**.
+- Dopuszczenie trenera: zaświadczenie o niekaralności i weryfikacja w rejestrze sprawców przestępstw seksualnych.
+- Rozliczenia: B2B (KSeF) lub umowa zlecenie; zwrot kosztów podróży wg limitów; raport merytoryczny po cyklu.
+- Umowa opisuje dwa modele współpracy; w praktyce są **trzy** (pkt 5).
 
-## 3. Teza robocza (założenie, NIE fakt)
+## 3. Priorytetowe funkcjonalności wskazane przez klienta [F]
 
-Problemem nie jest jeden proces, tylko **pilnowanie kompletności i terminów w całym cyklu życia trenera**:
-dokumenty dopuszczające → warsztat (zlecony lub samodzielny, ze zgodą placówki) → raporty → rozliczenie i koszty podróży.
+1. Rejestracja i logowanie trenerów.
+2. Profil trenera i dane do faktur.
+3. Dodawanie placówek wraz z danymi kontaktowymi.
+4. Raportowanie warsztatów w podziale na miesiące.
+5. Zapisywanie wersji roboczych i oznaczanie brakujących danych.
+6. Automatyczne naliczanie opłat licencyjnych.
+7. Panel administracyjny z dostępem do danych i możliwością ich eksportu.
 
-## 4. Słabe punkty / sprzeczności do wyjaśnienia
+## 4. Role
 
-- **Bitrix:** umowa mówi, że raporty miesięczne idą już przez Bitrix, a właściciel opisuje proces jako ręczny.
-  Czy Bitrix jest faktycznie używany? Jeśli tak, co w nim nie działa?
-- Nie wiadomo jeszcze, które kroki bolą Fundację najbardziej (czas, błędy, spóźnienia, brak wglądu).
-- Umowa opisuje stan prawny; realny proces może się od niej różnić.
+- [F] **Trener** — rejestruje się, uzupełnia profil, zarządza swoimi placówkami, składa raporty.
+- [F] **Administrator panelu** (pracownik Fundacji) — na start **tylko odczyt** przesłanych raportów i **eksport**.
+- [F] Księgowość — na start **bez własnej roli** [OD].
+- [Z] Placówka nie jest użytkownikiem systemu; jej potwierdzenie trener wgrywa jako plik.
 
-## 5. Otwarte pytania (kolejność rozmowy)
+## 5. Model domeny
 
-1. **[TERAZ]** Czy Fundacja używa dziś Bitrixa do raportów trenerów? Co w nim nie działa?
-2. Użytkownicy i role: kto po stronie Fundacji obsługuje trenerów? Czy placówki mają być użytkownikami systemu?
-3. Pełny cykl życia trenera — gdzie dziś są dokumenty i kto czego pilnuje?
-4. Które kroki są najbardziej bolesne i ile kosztują (czas, liczba trenerów, liczba warsztatów miesięcznie)?
-5. Dane i RODO: jakie dane dzieci są faktycznie potrzebne (czy wystarczą liczby, bez danych osobowych)?
-6. Kryteria sukcesu: po czym Fundacja pozna, że system działa?
+### Trener i rejestracja
+- [F] Rejestracja otwarta dla każdego; konto **aktywne automatycznie** po rejestracji.
+- [OD] Aktywacja trenera przez administratora.
+- [Z] Administrator widzi datę rejestracji i może ręcznie zablokować konto (propozycja Mary, ogranicza ryzyko otwartej rejestracji).
+- [F] Profil: na start **wyłącznie dane firmy** (nazwa, NIP, adres).
+- [OD] Dane trenerów na umowie zlecenie (PESEL, adres zamieszkania) — świadomie nie zbieramy na start.
 
-## 6. Jak kontynuować w IDE
+### Placówka
+- [F] Pola: nazwa; rodzaj (szkoła / placówka edukacyjna **lub** organizacja / klub); miejscowość; ulica i numer;
+  osoba kontaktowa (np. właściciel lub kierownik) i jej telefon; e-mail osoby kontaktowej lub placówki; notatka.
+- [F] Obowiązkowe: nazwa, rodzaj, miejscowość i co najmniej jeden kontakt (telefon **lub** e-mail). Pozostałe opcjonalne.
+- [F] Placówka z brakami jest oznaczona i **blokuje przesłanie raportu**.
+- [F] Trener widzi i wybiera **tylko swoje** placówki. [Z] Administrator widzi placówki wszystkich trenerów.
+- [Z] Brak kodu pocztowego; jedno pole e-mail.
 
-1. Otwórz repo w Cursor / Claude Code / Codex.
-2. Wywołaj skill `bmad-agent-analyst` (Mary) i poproś:
-   „Kontynuuj discovery na podstawie `_bmad-output/discovery/discovery-sesja-01.md`, zacznij od pytania [TERAZ]”.
-3. Zasady sesji: jedno pytanie naraz, po polsku, oddzielaj fakty od założeń i nazywaj słabe założenia.
-4. Po zamknięciu pytań: zaktualizuj ten plik, a potem przygotuj product brief (Mary → `bmad-facilitate`).
-   Projektowanie systemu i implementacja dopiero po akceptacji właściciela.
+### Raport miesięczny
+- [Z] Jeden raport na trenera na miesiąc.
+- [F] Raport zawiera **od 1 do N warsztatów**.
+- [F] **Raport zerowy**: brak warsztatów w miesiącu → trener przesyła raport „brak warsztatów”;
+  podlega tym samym terminom i oznaczeniom.
+- [F] Etapy: **wersja robocza** → **przesłany**. Administrator nie akceptuje i nie odsyła raportów.
+- [OD] Edycja przesłanego raportu przez trenera; na razie poprawki obsługuje Fundacja poza systemem.
+
+### Warsztat (pozycja raportu)
+- [F] Placówka (z listy trenera).
+- [F] Zakres dat: od jednego do kilku dni, wybierany w obrębie miesiąca raportu.
+  [Z] Warsztat nie przechodzi na kolejny miesiąc.
+- [F] Model współpracy (jeden z trzech) i liczby zależne od modelu:
+
+| Model | Liczba godzin | Liczba dzieci | Potwierdzenie placówki | Przepływ pieniędzy |
+|---|---|---|---|---|
+| Zlecenie Kaminski Foundation | tak | tak | nie (generuje je Fundacja) | Fundacja płaci trenerowi za godziny |
+| Nieodpłatna realizacja własna (zgodnie z umową partnerstwa i certyfikacji) | nie | tak | tak (plik od trenera) | brak opłat |
+| Odpłatna realizacja własna (zgodnie z umową partnerstwa i certyfikacji) | nie | tak | tak (plik od trenera) | placówka płaci trenerowi; trener płaci Fundacji licencję od dziecka |
+
+- [F] Godzina = 45-minutowa lekcja (z umowy).
+- [Z] Brak pliku potwierdzenia = brakujące dane: wersję roboczą można zapisać, ale nie można przesłać raportu.
+- [F] Na start warsztat w modelu zlecenia wpisuje **sam trener**.
+- [OD] Zakładanie zleceń przez administratora (przypisanie trenera i placówki) z automatycznym pojawieniem się
+  w raporcie trenera — planowane od **stycznia 2027**.
+
+### Opłata licencyjna
+- [F] Naliczana automatycznie **tylko** dla odpłatnej realizacji własnej: liczba dzieci × stawka za dziecko.
+- [Z] Stawka konfigurowalna przez administratora (nie zaszyta w kodzie); wartość stawki poza repo.
+
+## 6. Terminy, zaległości i powiadomienia
+
+- [F] Raport przesłany po 5. dniu następnego miesiąca otrzymuje oznaczenie **„spóźniony”** (bez blokady).
+- [F] Trener dostaje **przypomnienie** o obowiązku przesłania raportu oraz **powiadomienie o spóźnieniu**.
+  [Z] Kanał: e-mail; przypomnienie np. 1. dnia miesiąca.
+- [F] Obowiązek raportowania zaczyna się od **miesiąca rejestracji**.
+- [F] Jednorazowo dla **roku 2026**: nowy trener składa raporty za wszystkie miesiące 2026 sprzed rejestracji.
+  Te miesiące są oznaczone jako **„zaległe”** (odrębnie od „spóźnionych”).
+- [F] Raporty zaległe są **obowiązkowe**: raport zerowy albo raport z warsztatami. [Z] Obejmują je przypomnienia.
+- [F] Trener zarejestrowany w 2027 nie raportuje za 2026.
+
+### Wymiary statusu raportu (uporządkowanie)
+- **Etap:** wersja robocza / przesłany (oraz „brak” — raport niezałożony).
+- **Rodzaj:** z warsztatami / zerowy.
+- **Termin:** w terminie / spóźniony / zaległy (2026, sprzed rejestracji).
+
+Raport może mieć jednocześnie np. etap „przesłany”, rodzaj „zerowy” i termin „zaległy”.
+
+## 7. Panel administratora
+
+- [F] Ekran główny: **tabela trenerzy × miesiące** ze statusem raportu w każdej komórce.
+- [F] Odczyt przesłanych raportów (bez akceptacji, bez edycji).
+- [F] Eksport, filtrowany po miesiącu, dwa zestawienia:
+  1. **Lista warsztatów** — wiersz na warsztat: trener, placówka, daty, model, liczba dzieci, godziny, naliczona opłata.
+  2. **Zestawienie per trener** — wiersz na trenera za miesiąc: suma godzin (zlecenie), suma dzieci i kwota licencji
+     (odpłatna), suma dzieci (nieodpłatna).
+- [Z] Format: Excel (.xlsx).
+
+## 8. Kryteria sukcesu [F]
+
+1. Wszyscy trenerzy raportują w panelu.
+2. Administrator nie zbiera już raportów mailem.
+3. Zestawienie do rozliczeń powstaje jednym kliknięciem zamiast ręcznej pracy.
+
+## 9. Poza zakresem na start / otwarte decyzje [OD]
+
+| Temat | Stan |
+|---|---|
+| Integracje zewnętrzne (Bitrix, KSeF i inne) | odłożone; dane wychodzą eksportem |
+| Moduł umów (dokumenty dopuszczające, umowy) | w MVP później („do końca roku” — doprecyzować który) |
+| Rola księgowości | odłożona |
+| Aktywacja trenera przez administratora | odłożona; na start aktywacja automatyczna |
+| Edycja przesłanego raportu | odłożona; poprawki poza systemem |
+| Dane trenerów na umowie zlecenie | odłożone; na start tylko dane firmy |
+| Zlecenia zakładane przez administratora | planowane od stycznia 2027 |
+| Raport merytoryczny po cyklu, koszty podróży, listy obecności, ankiety | nieomówione; poza listą priorytetową |
+
+## 10. Ryzyka i uwagi
+
+- **Otwarta rejestracja:** raport może złożyć osoba bez certyfikatu; łagodzone widokiem daty rejestracji i blokadą konta [Z].
+- **Dane osobowe:** system przechowuje liczby dzieci, nie ich dane osobowe. Dane kontaktowe kierowników placówek
+  to dane osób trzecich — zbieramy minimum (RODO).
+- **Duplikaty zleceń:** wyeliminowane na start (zlecenia wpisuje tylko trener); wrócą przy zleceniach od administratora.
+
+## 11. Następny krok
+
+Product brief na podstawie tego dokumentu (Mary → `bmad-facilitate`), zapisany w `_bmad-output/`.
+Projektowanie systemu i implementacja dopiero po akceptacji właściciela.
