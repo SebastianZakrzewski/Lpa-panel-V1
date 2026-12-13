@@ -1,0 +1,5 @@
+# Nadpisania zespołowe BMad — Life Plan Academy (LPA)
+# Plik _bmad/config.toml jest zarządzany przez `bmad setup`; edytuj tutaj.
+
+[core]
+project_name = "Life Plan Academy"

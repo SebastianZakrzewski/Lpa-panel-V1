@@ -1,0 +1,65 @@
+# Life Plan Academy — instrukcje dla agentów AI
+
+Ten plik uzupełnia oficjalne skille BMad Method zainstalowane w repozytorium. **Nie zastępuje** skilli — jest kontekstem repozytorium i zasadami projektu.
+
+## Orientacja
+
+**Life Plan Academy (LPA)** to platforma budowana przez SellGenius dla Fundacji Kamińskiego. Repozytorium jest w fazie inżynierskiego bootstrapu: środowisko BMad v7 (Core Tools + Method), bez jeszcze zaimplementowanej aplikacji.
+
+- **Planowanie i dokumentacja:** `_bmad-output/` (domyślny output BMad)
+- **Konfiguracja BMad:** `_bmad/` (runtime), nadpisania zespołowe: `_bmad/custom/`
+- **Skille agentów:** `.agents/skills/` (Cursor, Codex); `.claude/skills/` (symlinki do `.agents/skills/` dla Claude Code)
+
+## Zasady projektu
+
+- Komunikacja z ludźmi i **treść dokumentów planistycznych po polsku**.
+- **Repozytorium jest źródłem prawdy** — decyzje zapisuj w artefaktach `_bmad-output/` i utrzymuj zgodność z kodem.
+- **Bez zbędnej złożoności** — minimalny poprawny zakres zmian.
+- **Krytyczne zmiany** (architektura, bezpieczeństwo, schemat bazy, produkcja) **tylko po wyraźnej zgodzie właściciela** projektu.
+- **Nie commituj** sekretów, plików `.env` ani `node_modules/`.
+- To repozytorium **nie zależy od Grok Bot** — używaj skilli BMad w dowolnym wspieranym narzędziu (Cursor, Claude Code, Codex).
+
+## Jak korzystać z BMad
+
+1. **Pierwsze kroki:** w czacie agenta wywołaj skill **`bmad`** i poproś o pomoc lub tour (`bmad setup` już wykonano w tym repo).
+2. **Status instalacji:** `npx bmad-method@7.2.1 status` lub zapytaj `bmad` o status.
+3. **Aktualizacja:** `npx bmad-method update`, potem ponownie `bmad setup` w narzędziu.
+4. **Planowanie:** agenci specjalistyczni (np. `bmad-agent-analyst`, `bmad-agent-pm`, `bmad-agent-architect`, `bmad-agent-po`, `bmad-agent-ux-designer`, `bmad-agent-dev`).
+5. **Mała zmiana w kodzie (gdy aplikacja powstanie):** `bmad-build` z opisem zakresu.
+6. **Kontekst repozytorium:** skill `bmad-project-context` (adopt/refresh bloku poniżej).
+
+### Wymagania narzędziowe (BMad v7)
+
+- **Node.js 22+** i npm (instalator skilli)
+- **uv** — [https://docs.astral.sh/uv/](https://docs.astral.sh/uv/) (skrypty `_bmad/scripts/`, `uv run …`)
+- **Git**
+
+## Policy
+
+- Gałąź domyślna: `main`. Prace funkcjonalne na gałęziach `cursor/<opis>-1aaf` i PR do `main`, o ile właściciel nie ustali inaczej.
+- Nie zmieniaj widoczności repozytorium ani uprawnień bez polecenia właściciela.
+
+## Running and verifying
+
+```bash
+# Status BMad
+npx bmad-method@7.2.1 status
+
+# Walidacja konfiguracji centralnej
+uv run _bmad/scripts/resolve_config.py --project-root . --check
+```
+
+## Conventions that differ from defaults
+
+- Nazwa projektu w BMad: **Life Plan Academy** (`_bmad/custom/config.toml`), nie nazwa katalogu roboczego.
+- Topologia repo: **monorepo** — `_bmad/` i `_bmad-output/` w korzeniu tego repozytorium.
+
+<!-- bmad:context -->
+<!-- Verified 2026-12-13 against bmad-setup. Managed by bmad-project-context; edits inside markers may be replaced on refresh. -->
+
+## Kontekst zarządzany przez BMad
+
+- Planowanie: folder `_bmad-output/`; aktywna inicjatywa ustawiana przez skill `bmad` / `bmad-agent-po`.
+- Język artefaktów: polski (reguły w `_bmad/custom/rules.toml`).
+
+<!-- /bmad:context -->
