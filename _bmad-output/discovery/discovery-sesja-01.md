@@ -43,18 +43,21 @@ oraz dać Fundacji gotowe dane do rozliczeń.
 ## 4. Role
 
 - [F] **Trener** — rejestruje się, uzupełnia profil, zarządza swoimi placówkami, składa raporty.
-- [F] **Administrator panelu** (pracownik Fundacji) — na start **tylko odczyt** przesłanych raportów i **eksport**.
+- [F] **Administrator panelu** (pracownik Fundacji) — na start odczyt **treści** przesłanych raportów, **status** wersji roboczej (bez jej treści) i **eksport**. Bez blokady konta i bez konfiguracji stawki (obie [OD], nie w v1).
 - [F] Księgowość — na start **bez własnej roli** [OD].
-- [Z] Placówka nie jest użytkownikiem systemu; jej potwierdzenie trener wgrywa jako plik.
+- [Z] Placówka nie jest użytkownikiem systemu.
+- [F] Plik potwierdzenia od kierownika lub właściciela placówki dotyczy wyłącznie realizacji własnej (nieodpłatnej i odpłatnej). Dla zlecenia KF potwierdzenie generuje Fundacja — trener nie załącza pliku. Rozstrzygnięte 2026-12-13.
 
 ## 5. Model domeny
 
 ### Trener i rejestracja
 - [F] Rejestracja otwarta dla każdego; konto **aktywne automatycznie** po rejestracji.
 - [OD] Aktywacja trenera przez administratora.
-- [Z] Administrator widzi datę rejestracji i może ręcznie zablokować konto (propozycja Mary, ogranicza ryzyko otwartej rejestracji).
+- [Z] Administrator widzi datę rejestracji.
+- [OD] Ręczna blokada konta przez administratora — nie w v1. Rozstrzygnięte 2026-12-13.
 - [F] Profil: na start **wyłącznie dane firmy** (nazwa, NIP, adres).
-- [OD] Dane trenerów na umowie zlecenie (PESEL, adres zamieszkania) — świadomie nie zbieramy na start.
+- [F] Trener w panelu nie podaje PESEL ani innych danych wrażliwych — na chwilę obecną. Rozstrzygnięte 2026-12-13.
+- [F] Rozliczenie zlecenia KF na podstawie umowy zlecenia jest w planie. Dane osobowe (np. PESEL i inne dane wrażliwe) zbiera Fundacja poza panelem. Panel przy zleceniu ewidencjonuje godziny i dzieci.
 
 ### Placówka
 - [F] Pola: nazwa; rodzaj (szkoła / placówka edukacyjna **lub** organizacja / klub); miejscowość; ulica i numer;
@@ -85,14 +88,15 @@ oraz dać Fundacji gotowe dane do rozliczeń.
 | Odpłatna realizacja własna (zgodnie z umową partnerstwa i certyfikacji) | nie | tak | tak (plik od trenera) | placówka płaci trenerowi; trener płaci Fundacji licencję od dziecka |
 
 - [F] Godzina = 45-minutowa lekcja (z umowy).
-- [Z] Brak pliku potwierdzenia = brakujące dane: wersję roboczą można zapisać, ale nie można przesłać raportu.
+- [Z] Przy realizacji własnej brak pliku potwierdzenia = brakujące dane: wersję roboczą można zapisać, ale nie można przesłać raportu.
 - [F] Na start warsztat w modelu zlecenia wpisuje **sam trener**.
 - [OD] Zakładanie zleceń przez administratora (przypisanie trenera i placówki) z automatycznym pojawieniem się
   w raporcie trenera — planowane od **stycznia 2027**.
 
 ### Opłata licencyjna
 - [F] Naliczana automatycznie **tylko** dla odpłatnej realizacji własnej: liczba dzieci × stawka za dziecko.
-- [Z] Stawka konfigurowalna przez administratora (nie zaszyta w kodzie); wartość stawki poza repo.
+- [F] Wartość stawki poza repo.
+- [OD] Konfiguracja stawki przez administratora — nie w v1. Rozstrzygnięte 2026-12-13.
 
 ## 6. Terminy, zaległości i powiadomienia
 
@@ -100,31 +104,36 @@ oraz dać Fundacji gotowe dane do rozliczeń.
 - [F] Trener dostaje **przypomnienie** o obowiązku przesłania raportu oraz **powiadomienie o spóźnieniu**.
   [Z] Kanał: e-mail; przypomnienie np. 1. dnia miesiąca.
 - [F] Obowiązek raportowania zaczyna się od **miesiąca rejestracji**.
-- [F] Jednorazowo dla **roku 2026**: nowy trener składa raporty za wszystkie miesiące 2026 sprzed rejestracji.
-  Te miesiące są oznaczone jako **„zaległe”** (odrębnie od „spóźnionych”).
+- [F] Miesiąc rejestracji to zwykły obowiązek raportowy, nie zaległy. Rozstrzygnięte 2026-12-13.
+- [F] Jednorazowo dla **roku 2026**: nowy trener składa raporty za wszystkie miesiące 2026 sprzed miesiąca rejestracji.
+  „Zaległe” = wyłącznie te miesiące (odrębnie od „spóźnionych”). Rozstrzygnięte 2026-12-13.
 - [F] Raporty zaległe są **obowiązkowe**: raport zerowy albo raport z warsztatami. [Z] Obejmują je przypomnienia.
 - [F] Trener zarejestrowany w 2027 nie raportuje za 2026.
 
 ### Wymiary statusu raportu (uporządkowanie)
 - **Etap:** wersja robocza / przesłany (oraz „brak” — raport niezałożony).
 - **Rodzaj:** z warsztatami / zerowy.
-- **Termin:** w terminie / spóźniony / zaległy (2026, sprzed rejestracji).
+- **Termin:** w terminie / spóźniony / zaległy (2026, sprzed miesiąca rejestracji).
 
 Raport może mieć jednocześnie np. etap „przesłany”, rodzaj „zerowy” i termin „zaległy”.
 
 ## 7. Panel administratora
 
 - [F] Ekran główny: **tabela trenerzy × miesiące** ze statusem raportu w każdej komórce.
-- [F] Odczyt przesłanych raportów (bez akceptacji, bez edycji).
+- [F] Odczyt **treści** raportów dopiero po przesłaniu (bez akceptacji, bez edycji).
+- [F] Wersja robocza: administrator widzi tylko **status**, nie treść. Rozstrzygnięte 2026-12-13.
 - [F] Eksport, filtrowany po miesiącu, dwa zestawienia:
   1. **Lista warsztatów** — wiersz na warsztat: trener, placówka, daty, model, liczba dzieci, godziny, naliczona opłata.
   2. **Zestawienie per trener** — wiersz na trenera za miesiąc: suma godzin (zlecenie), suma dzieci i kwota licencji
-     (odpłatna), suma dzieci (nieodpłatna).
+     (odpłatna), suma dzieci (nieodpłatna). Obejmuje także trenerów z raportem zerowym oraz trenerów bez raportu,
+     ze statusem (np. zerowy / brak). Rozstrzygnięte 2026-12-13.
 - [Z] Format: Excel (.xlsx).
 
 ## 8. Kryteria sukcesu [F]
 
-1. Wszyscy trenerzy raportują w panelu.
+1. Wszyscy trenerzy raportują w panelu. Baza: lista trenerów Fundacji, którą dostarczy właściciel.
+   W repozytorium publicznym co najwyżej liczba trenerów albo zanonimizowane identyfikatory; pełna lista jest poza repo.
+   [OD] Oczekuje na dostarczenie listy. Rozstrzygnięte 2026-12-13 co do źródła listy.
 2. Administrator nie zbiera już raportów mailem.
 3. Zestawienie do rozliczeń powstaje jednym kliknięciem zamiast ręcznej pracy.
 
@@ -133,22 +142,45 @@ Raport może mieć jednocześnie np. etap „przesłany”, rodzaj „zerowy” 
 | Temat | Stan |
 |---|---|
 | Integracje zewnętrzne (Bitrix, KSeF i inne) | odłożone; dane wychodzą eksportem |
-| Moduł umów (dokumenty dopuszczające, umowy) | w MVP później („do końca roku” — doprecyzować który) |
+| Moduł umów (dokumenty dopuszczające, umowy) | [OD] poza zakresem briefu v1; cel gotowości: koniec 2026. Ryzyko: w chwili zapisu (13.12.2026) do końca 2026 zostaje mniej niż 3 tygodnie — termin wymaga potwierdzenia lub replanu z właścicielem. Rozstrzygnięte 2026-12-13 co do roku |
 | Rola księgowości | odłożona |
 | Aktywacja trenera przez administratora | odłożona; na start aktywacja automatyczna |
+| Blokada konta przez administratora | [OD] nie w v1. Rozstrzygnięte 2026-12-13 |
 | Edycja przesłanego raportu | odłożona; poprawki poza systemem |
-| Dane trenerów na umowie zlecenie | odłożone; na start tylko dane firmy |
+| Dane wrażliwe trenera w profilu (PESEL i inne) | [F] nie w panelu; zbiera je Fundacja poza panelem. Rozstrzygnięte 2026-12-13 |
+| Konfiguracja stawki przez administratora | [OD] nie w v1. Rozstrzygnięte 2026-12-13. Wartość stawki poza repo |
 | Zlecenia zakładane przez administratora | planowane od stycznia 2027 |
 | Raport merytoryczny po cyklu, koszty podróży, listy obecności, ankiety | nieomówione; poza listą priorytetową |
 
 ## 10. Ryzyka i uwagi
 
-- **Otwarta rejestracja:** raport może złożyć osoba bez certyfikatu; łagodzone widokiem daty rejestracji i blokadą konta [Z].
+- **Otwarta rejestracja:** raport może złożyć osoba bez certyfikatu. Widok daty rejestracji zostaje [Z].
+  Blokada konta nie wchodzi do v1 [OD].
 - **Dane osobowe:** system przechowuje liczby dzieci, nie ich dane osobowe. Dane kontaktowe kierowników placówek
-  to dane osób trzecich — zbieramy minimum (RODO).
+  to dane osób trzecich — zbieramy minimum (RODO). PESEL i inne dane wrażliwe trenera zostają poza panelem [F].
 - **Duplikaty zleceń:** wyeliminowane na start (zlecenia wpisuje tylko trener); wrócą przy zleceniach od administratora.
+- **Moduł umów:** cel gotowości to koniec 2026, ale w dniu 13.12.2026 zostaje mniej niż 3 tygodnie.
+  Termin wymaga potwierdzenia lub replanu z właścicielem [OD].
+- **Trzy modele:** panel obsługuje zlecenie KF, nieodpłatną realizację własną i odpłatną realizację własną [F].
+  Rozstrzygnięte 2026-12-13.
 
 ## 11. Następny krok
 
-Product brief na podstawie tego dokumentu (Mary → `bmad-facilitate`), zapisany w `_bmad-output/`.
-Projektowanie systemu i implementacja dopiero po akceptacji właściciela.
+Product brief (draft) jest w [`_bmad-output/brief-panel-lpa/brief-panel-lpa.md`](../brief-panel-lpa/brief-panel-lpa.md).
+Pytania z briefu właściciel zamknął 2026-12-13; status briefu zostaje draft do akceptacji.
+Projektowanie systemu i implementacja dopiero po tej akceptacji.
+
+## 12. Ustalenia właściciela (2026-12-13)
+
+Te same rozstrzygnięcia są w briefie. Tu skrót, żeby discovery nie zostało w tyle.
+
+1. [OD] Blokada konta przez administratora — nie w v1.
+2. [OD] Konfiguracja stawki przez administratora — nie w v1. Wartość stawki poza repo.
+3. [F] Plik potwierdzenia placówki tylko przy realizacji własnej (nieodpłatnej i odpłatnej). Przy zleceniu KF generuje go Fundacja; trener nie załącza pliku.
+4. [F] Rozliczenie zlecenia KF na umowie zlecenia jest w planie. Dane wrażliwe zbiera Fundacja poza panelem. Trener nie podaje ich w profilu. Profil = dane firmowe. Panel ewidencjonuje godziny i dzieci.
+5. [F] Miesiąc rejestracji to zwykły obowiązek raportowy, nie zaległy. „Zaległe” = wyłącznie miesiące 2026 sprzed miesiąca rejestracji.
+6. [OD] Moduł umów: cel koniec 2026, poza zakresem briefu v1. Ryzyko: 13.12.2026 to mniej niż 3 tygodnie do końca roku — potwierdzenie lub replan z właścicielem.
+7. [F] Administrator widzi u raportu roboczego tylko status, nie treść. Treść dopiero po przesłaniu.
+8. [OD] Baza „wszyscy trenerzy”: lista trenerów Fundacji od właściciela, jeszcze niedostarczona. W repo co najwyżej liczba albo zanonimizowane identyfikatory; pełna lista poza repo.
+9. [F] Panel obsługuje wszystkie trzy modele warsztatów.
+10. [F] Eksport per trener obejmuje raport zerowy i brak raportu, ze statusem (np. zerowy / brak).
