@@ -39,6 +39,10 @@ Ten plik uzupełnia oficjalne skille BMad Method zainstalowane w repozytorium. *
 - Gałąź domyślna: `main`. Prace funkcjonalne na gałęziach `cursor/<opis>-1aaf` i PR do `main`, o ile właściciel nie ustali inaczej.
 - Nie zmieniaj widoczności repozytorium ani uprawnień bez polecenia właściciela.
 
+## Integracja Linear (BMAD)
+
+Przy każdej pracy dotyczącej **Linear**, **rejestracji wymagań biznesowych lub produktowych**, zgłoszeń (feedback, zmiany, błędy, ryzyka) oraz **zadań implementacyjnych** — przed utworzeniem lub aktualizacją issue przeczytaj [`docs/engineering/integrations/linear-policy.md`](docs/engineering/integrations/linear-policy.md). Szczegółowa treść wymagań, PRD, architektury i UX pozostaje w repozytorium (`_bmad-output/` i `docs/`); **repozytorium jest źródłem prawdy**, Linear służy warstwie operacyjnej i śledzeniu.
+
 ## Running and verifying
 
 ```bash
