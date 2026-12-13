@@ -12,3 +12,7 @@ Tutaj powstają m.in.:
 Artefakty planistyczne commituj do repozytorium, aby zachować wspólny kontekst dla zespołu i agentów AI.
 
 Uruchom skill `bmad` w Cursor, Claude Code lub Codex, aby rozpocząć planowanie lub zbudować pierwszą zmianę (`bmad-build`).
+
+## Aktualny stan
+
+- [Discovery biznesowe — sesja 01 (w toku, Mary)](discovery/discovery-sesja-01.md)
