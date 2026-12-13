@@ -1,0 +1,391 @@
+---
+name: Panel LPA v1
+status: draft
+sources:
+  - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
+  - ../../brief-panel-lpa/brief-panel-lpa.md
+  - ../../discovery/discovery-sesja-01.md
+updated: 2026-12-13
+---
+
+# Doświadczenie — Panel LPA v1
+
+Umowa zachowania dla całego panelu v1. Wygląd jest w [`DESIGN.md`](DESIGN.md). Wymagania produktowe są w [PRD](../prd-panel-lpa-v1/prd-panel-lpa-v1.md). Przy konflikcie z makietą wygrywają te dwa pliki. Szczegół pól jednego epiku może później dostać własny `ux-epic`. Ta mapa jest poziomem inicjatywy, bo właściciel zamówił jeden szkic systemu.
+
+Zdania z czasownikiem „shall” są regułami interfejsu. Identyfikatory FR i NFR są wzięte verbatim z PRD.
+
+## Foundation
+
+Panel jest aplikacją w przeglądarce, po polsku, dla dwóch ról: trenera i administratora. Placówka nie ma konta (FR-71). Księgowość nie ma roli (FR-55).
+
+Konto trenera jest aktywne od razu po rejestracji (FR-01). Rejestracja nie pyta o certyfikat (FR-58). Profil przyjmuje tylko nazwę firmy, NIP i adres (FR-03). Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
+
+Raport ma naraz etap, rodzaj i termin (FR-38). Etap to: brak, szkic, złożony. Rodzaj to: z warsztatami albo zerowy. Termin to: w terminie, spóźniony albo zaległy. Termin nie zmienia etapu i nie blokuje złożenia (FR-32).
+
+Jeden trener ma jeden raport na jeden miesiąc (FR-59, FR-60). Warsztat nie przechodzi do innego miesiąca (FR-61). Administrator nie akceptuje raportu, nie odsyła go i nie edytuje go (FR-12, FR-13, FR-45). Administrator nie blokuje konta i nie ustawia stawki (FR-53, FR-54, FR-30).
+
+## Information architecture
+
+### Wejście
+
+| Powierzchnia | Kto | Cel | Epik |
+| --- | --- | --- | --- |
+| Logowanie | trener, administrator | Wejście do własnej roli | E01, E06 |
+| Rejestracja | osoba bez konta | Konto trenera, aktywne od razu | E01 |
+
+Rejestracja nie tworzy administratora. Sposób nadania roli administratora jest pytaniem 3 w indeksie. Do odpowiedzi ta sama brama logowania prowadzi trenera na miesiące, a administratora na macierz.
+
+### Trener
+
+Szyna albo belka ma trzy cele, w tej kolejności: Miesiące, Placówki, Profil firmy. Miesiące są ekranem startowym. Wylogowanie jest na końcu szyny, nie między celami.
+
+| Powierzchnia | Po co | Epik |
+| --- | --- | --- |
+| Miesiące | Obowiązki od miesiąca rejestracji, w tym zaległe 2026 | E03, E04 |
+| Raport miesiąca | Szkic albo odczyt złożonego raportu | E03, E04 |
+| Placówki | Lista własnych placówek | E02 |
+| Placówka | Zapis nowej albo istniejącej placówki | E02 |
+| Profil firmy | Nazwa, NIP, adres | E01 |
+
+Trener nie widzi macierzy, eksportu ani placówki innego trenera (FR-10, NFR-04).
+
+### Administrator
+
+Szyna ma dwa cele: Macierz, Placówki. Eksport miesiąca jest regionem macierzy, nie osobną wędrówką. Dzięki temu zestawienie zostaje jednym kliknięciem po wyborze miesiąca (NFR-06).
+
+| Powierzchnia | Po co | Epik |
+| --- | --- | --- |
+| Macierz | Trenerzy na miesiące, status w komórce, dwa pliki .xlsx | E04, E06 |
+| Odczyt raportu | Treść tylko po złożeniu | E03, E06 |
+| Placówki | Wszystkie placówki, tylko odczyt | E02, E06 |
+
+Administrator nie ma ekranu stawki, blokady konta, akceptacji ani roli księgowości.
+
+### Czego nie ma w nawigacji
+
+Akceptacja raportu, odesłanie, edycja złożonego, przeniesienie warsztatu, certyfikat, umowa, integracja, ankieta, lista obecności, koszt podróży, konto placówki. To jest poza v1 w PRD.
+
+### Stosy i powroty
+
+Dialog jest jeden. Zamknięcie wraca fokus do przycisku, który go otworzył. Raport miesiąca wraca do listy miesięcy. Odczyt administratora wraca do tej samej komórki macierzy. Formularz placówki wraca do listy placówek.
+
+```mermaid
+flowchart TD
+  login[Logowanie]
+  reg[Rejestracja]
+  months[Miesiące trenera]
+  report[Raport miesiąca]
+  venues[Placówki trenera]
+  venue[Formularz placówki]
+  profile[Profil firmy]
+  matrix[Macierz administratora]
+  read[Odczyt złożonego raportu]
+  allv[Placówki administratora]
+  login --> months
+  login --> matrix
+  reg --> months
+  months --> report
+  months --> venues
+  months --> profile
+  venues --> venue
+  matrix --> read
+  matrix --> allv
+```
+
+## Voice and tone
+
+Interfejs mówi po polsku, w formie rozkazującej albo orzeczeniem o braku. Bez wykrzykników, bez emoji, bez zdrobnień. Ta sama forma dla trenera i administratora.
+
+| Sytuacja | Tekst |
+| --- | --- |
+| Zapis szkicu | Zapisz szkic |
+| Złożenie | Złóż raport |
+| Brak pliku | Brakuje pliku potwierdzenia. |
+| Spóźnienie | Raport jest spóźniony. Złożenie jest nadal możliwe. |
+| Zaległość | Ten miesiąc jest zaległy. Złóż raport zerowy albo raport z warsztatami. |
+| Szkic u administratora | Szkic. Treść jest niewidoczna. |
+| Po złożeniu | Raport złożony. Poprawki przyjmuje Fundacja poza panelem. |
+| Odmowa | Nie znaleziono. |
+| Pusty profil | Profil bez nazwy firmy |
+
+„Nie znaleziono” jest też odpowiedzią, gdy trener trafia w placówkę albo raport innego trenera. Panel nie mówi, że rekord należy do kogoś innego.
+
+Godzina w etykiecie: „Liczba godzin (1 godzina = lekcja 45 minut)”. Dzieci: „Liczba dzieci. Wpisz liczbę. Nie wpisuj imion ani danych dzieci.”
+
+## Component patterns
+
+| Wzorzec | Reguła |
+| --- | --- |
+| Chip etapu | Szkic, Złożony albo Brak. Słowo jest zawsze widoczne. |
+| Chip rodzaju | Z warsztatami albo Zerowy. Przy braku etapu chip rodzaju nie występuje. |
+| Chip terminu | W terminie, Spóźniony albo Zaległy. Spóźniony nie używa koloru błędu. |
+| Placówka niekompletna | Chip „Niekompletna” przy nazwie. Zapis placówki jest dozwolony. |
+| Lista braków | Na szkicu raportu panel wypisuje brakujące dane po nazwie (FR-56). |
+| Plik | Jedno pole pliku na warsztat realizacji własnej. Przy zleceniu KF pola pliku nie ma (FR-23). |
+| Licencja | Tylko przy odpłatnej realizacji własnej (FR-27, FR-29). Tekst tylko do odczytu. Brak przycisku stawki. |
+| Eksport | Dwa przyciski drugorzędne. Każdy pobiera jeden plik .xlsx wybranego miesiąca (FR-67). |
+| Dialog potwierdzenia | Tylko gdy trener usuwa warsztat. Złożenie nie pyta drugi raz. |
+
+IF model to zlecenie KF, THEN panel shall pokazać liczbę godzin. (FR-19)
+
+IF model to zlecenie KF, THEN panel shall pokazać liczbę dzieci. (FR-20)
+
+IF model to realizacja własna, THEN panel shall pokazać liczbę dzieci. (FR-21)
+
+IF model to realizacja własna, THEN panel shall pokazać pole pliku. (FR-22)
+
+IF model to odpłatna realizacja własna, THEN panel shall pokazać wiersz „Licencja”. (FR-27)
+
+IF kwota licencji nie jest dostępna, THEN panel shall pokazać „Kwota niedostępna”. Panel shall nie blokować złożenia z tego powodu.
+
+Panel shall nie pokazywać stawki. Wartość stawki zostaje poza tym dokumentem (FR-30, FR-54).
+
+## State patterns
+
+Reguły wspólne. Wyjątek ekranu jest przy inwentarzu.
+
+| Stan | Zachowanie |
+| --- | --- |
+| Pusty | Jedno zdanie i jedna akcja główna. Bez ilustracji. |
+| Ładowanie | Szkielet o kształcie docelowej listy albo tabeli. Bez osobnego spinnera na środku. |
+| Błąd odczytu | Baner: „Nie udało się wczytać danych.” Przycisk „Spróbuj ponownie”. Poprzednia treść znika. |
+| Błąd zapisu | Baner: „Nie udało się zapisać.” Wpisane pola zostają. |
+| Walidacja | Błąd przy polu i skrót na górze formularza. Fokus wchodzi w pierwszy błąd. |
+| Szkic | Trener widzi pola i listę braków. Administrator widzi tylko chip „Szkic” (FR-43). |
+| Złożony | Obie role widzą treść tylko do odczytu. Nie ma edycji (FR-44, FR-45). |
+| Uprawnienia | Inna rola albo cudzy rekord: „Nie znaleziono.” Bez danych tego rekordu. |
+| Offline | Baner: „Brak połączenia. Zapis nie doszedł.” Panel shall nie oznaczać szkicu jako zapisanego. |
+| Fokus | Obrys 2 px. Fokus nie znika po kliknięciu myszą. |
+
+IF pole ma błąd, THEN panel shall powiązać komunikat z tym polem.
+
+## Interaction primitives
+
+- Klawiatura przechodzi po polach, przyciskach i komórkach macierzy w kolejności wizualnej (NFR-05).
+- Enter w polu tekstowym nie składa raportu.
+- Złóż raport i Zapisz szkic są przyciskami, nie zależą od gestu.
+- Esc zamyka dialog i nie zapisuje zmiany, której dialog dotyczy.
+- Na pasmie wąskim cel dotykowy akcji głównej ma co najmniej 44 px wysokości.
+- Ruch jest krótki. Przy `prefers-reduced-motion` szkielet jest statyczny.
+- Panel shall nie przenosić warsztatu gestem na inny miesiąc (FR-61).
+
+### Zapis szkicu i złożenie
+
+IF data warsztatu wypada poza miesiącem raportu, THEN panel shall odrzucić zapis tej daty. (FR-25)
+
+IF realizacja własna nie ma pliku, THEN panel shall zapisać szkic. (FR-62)
+
+IF realizacja własna nie ma pliku, THEN panel shall zablokować złożenie. (FR-63)
+
+IF warsztat wskazuje niekompletną placówkę, THEN panel shall zablokować złożenie. (FR-09)
+
+IF raport jest spóźniony, THEN panel shall nie blokować złożenia. (FR-32)
+
+IF trener ma już raport tego miesiąca, THEN panel shall otworzyć ten raport. Panel shall nie pokazywać drugiego przycisku „Nowy raport”. (FR-60)
+
+Przycisk „Złóż raport” w stanie wyłączonym zostaje widoczny. Obok jest lista braków. Wyłączony przycisk nie jest jedyną informacją o powodzie.
+
+### Raport zerowy
+
+WHEN miesiąc nie ma warsztatu, panel shall przyjąć raport zerowy. (FR-15)
+
+Panel shall objąć raport zerowy tymi samymi chipami terminu co raport z warsztatami. (FR-16)
+
+IF na raporcie są warsztaty, THEN panel shall ukryć akcję „Brak warsztatów w tym miesiącu”, aż trener usunie warsztaty.
+
+### Placówka
+
+Panel shall uznać komplet przy nazwie, rodzaju, miejscowości, kodzie pocztowym i jednym kontakcie. (FR-07)
+
+Kontakt to telefon albo e-mail. Drugi z tych dwóch może zostać pusty (FR-57, FR-72).
+
+IF brakuje pola obowiązkowego, THEN panel shall oznaczyć placówkę chipem „Niekompletna”. (FR-08)
+
+Panel shall pozwolić zapisać placówkę niekompletną. Blokada dotyczy złożenia raportu, nie zapisu placówki.
+
+### Macierz i eksport
+
+Panel shall pokazać administratorowi tabelę trenerzy na miesiące. (FR-41)
+
+Panel shall wstawić w komórkę status raportu: etap, rodzaj i termin, o ile raport istnieje. (FR-42, FR-38)
+
+Panel shall pokazać datę rejestracji trenera przy wierszu. (FR-69)
+
+IF komórka ma etap Szkic albo Brak, THEN panel shall nie dawać odnośnika do treści. (FR-43)
+
+IF komórka ma etap Złożony, THEN panel shall dać odnośnik „Otwórz”. (FR-44)
+
+Eksport: administrator wybiera jeden miesiąc. Potem jeden klik pobiera jeden plik.
+
+| Plik | Wiersz | Kolumny |
+| --- | --- | --- |
+| Lista warsztatów | jeden warsztat | trener, placówka, daty, model, liczba dzieci, godziny, opłata (FR-47) |
+| Zestawienie trenerów | jeden trener | suma godzin zlecenia KF, suma dzieci i licencja modelu odpłatnego, suma dzieci realizacji nieodpłatnej, status (FR-49, FR-50, FR-51, FR-52) |
+
+Trener w eksporcie to nazwa firmy. Przy pustym profilu tekst „Profil bez nazwy firmy”.
+
+Panel shall dodać wiersz trenera z raportem zerowym. (FR-51)
+
+Panel shall dodać wiersz trenera bez raportu. (FR-52)
+
+IF warsztat nie jest zleceniem KF, THEN panel shall zostawić godziny puste w eksporcie.
+
+IF miesiąc eksportu nie jest wybrany, THEN panel shall wyłączyć oba przyciski pobrania.
+
+IF plik się nie utworzy, THEN panel shall pokazać „Nie udało się pobrać pliku.”
+
+IF plik się nie utworzy, THEN panel shall zostawić wybrany miesiąc.
+
+## Accessibility floor
+
+Cel tego szkicu to WCAG 2.2 poziom AA. PRD wymaga klawiatury na rejestracji, złożeniu raportu i odczycie macierzy (NFR-05) i nie nazywa normy. Ten cel jest szerszy niż NFR-05 i obowiązuje w szkicu na polecenie fazy UX.
+
+| Reguła | Próg |
+| --- | --- |
+| Tekst | Kontrast co najmniej 4,5:1 wobec własnego tła |
+| Obrys pola i fokusu | Kontrast co najmniej 3:1 wobec `{colors.canvas}` |
+| Cel | Co najmniej 24 na 24 px. Akcja główna na wąskim pasmie: wysokość 44 px |
+| Status | Słowo plus kolor. Sam kolor nie niesie statusu |
+| Język strony | `pl` |
+| Ruch | Skrót ruchu przy `prefers-reduced-motion` |
+| Formularz | Każde pole ma etykietę. Błąd jest powiązany z polem |
+| Dialog | Fokus wchodzi do dialogu i z niego wraca |
+
+Panel shall umożliwić klawiaturą rejestrację, złożenie raportu i odczyt macierzy. (NFR-05)
+
+## Key flows
+
+### UJ-1 — Konto gotowe do pracy
+
+Bohater: trener bez konta. Epik: E01. Wymagania: FR-01, FR-02, FR-03, FR-04, FR-58, NFR-02, NFR-05, NFR-07.
+
+1. Trener otwiera rejestrację i podaje e-mail oraz hasło. Certyfikatu nie ma na formularzu.
+2. Panel aktywuje konto i otwiera Profil firmy.
+3. Trener wpisuje nazwę firmy, NIP i adres. Formularz nie ma pola PESEL ani innej danej wrażliwej.
+4. Trener zapisuje profil i ląduje na Miesiącach.
+
+Punkt kulminacyjny: konto jest aktywne, a profil ma tylko dane firmy.
+
+Porażka: e-mail jest już zajęty albo pole jest puste. Panel zostawia wpis i pokazuje błąd przy polu. Konto nie powstaje w połowie.
+
+### UJ-2 — Miesiąc z warsztatami
+
+Bohater: trener z kontem. Epiki: E02, E03, E04. Wymagania: FR-05–FR-11, FR-14, FR-17–FR-30, FR-56, FR-59–FR-63, FR-68, FR-72, NFR-01, NFR-03.
+
+1. Trener otwiera miesiąc z listy. Panel otwiera jedyny raport tego miesiąca albo pusty szkic.
+2. Trener wybiera placówkę z własnej listy. Obcej placówki na liście nie ma.
+3. Trener wybiera jeden z trzech modeli i wpisuje liczby oraz daty wewnątrz miesiąca.
+4. Przy realizacji własnej trener może zapisać szkic bez pliku. Złożenie czeka na plik i na kompletną placówkę.
+5. Przy modelu odpłatnym wiersz licencji pokazuje kwotę albo „Kwota niedostępna”.
+6. Trener klika „Złóż raport”.
+
+Punkt kulminacyjny: etap zmienia się na Złożony. Treść staje się tylko do odczytu.
+
+Porażka: lista braków zostaje na szkicu. Etap się nie zmienia. Spóźnienie nie jest porażką.
+
+```mermaid
+flowchart TD
+  draft[Szkic raportu]
+  model{Model warsztatu}
+  kf[Godziny i dzieci]
+  free[Dzieci i plik]
+  paid[Dzieci plik i licencja]
+  gaps[Lista braków]
+  send[Złożony]
+  draft --> model
+  model -->|Zlecenie KF| kf
+  model -->|Realizacja nieodpłatna| free
+  model -->|Realizacja odpłatna| paid
+  kf --> gaps
+  free --> gaps
+  paid --> gaps
+  gaps -->|Braki zamknięte| send
+  gaps -->|Zostaje szkic| draft
+```
+
+### UJ-3 — Miesiąc bez warsztatów
+
+Bohater: trener. Epik: E03, E04. Wymagania: FR-15, FR-16, FR-31, FR-32.
+
+1. Trener otwiera miesiąc bez warsztatów.
+2. Trener klika „Brak warsztatów w tym miesiącu”.
+3. Panel ustawia rodzaj Zerowy i pozwala złożyć raport.
+4. Chip terminu jest ten sam co przy raporcie z warsztatami.
+
+Punkt kulminacyjny: złożony raport zerowy.
+
+Porażka: na raporcie zostały warsztaty. Akcja zerowa jest ukryta, aż trener je usunie.
+
+### UJ-4 — Miesiące 2026 przed rejestracją
+
+Bohater: trener zarejestrowany w 2026. Epik: E04, E03. Wymagania: FR-33–FR-37.
+
+1. Lista miesięcy zaczyna się w styczniu 2026, gdy rejestracja jest w 2026.
+2. Miesiące przed miesiącem rejestracji mają chip Zaległy.
+3. Miesiąc rejestracji ma zwykły obowiązek, nie chip Zaległy.
+4. Trener składa za każdy zaległy miesiąc raport zerowy albo raport z warsztatami.
+5. Trener zarejestrowany w 2027 nie widzi miesięcy 2026.
+
+Punkt kulminacyjny: każdy zaległy miesiąc ma etap Złożony.
+
+Porażka: trener pomija miesiąc. Komórka zostaje Brak. Panel nie blokuje innych miesięcy.
+
+### UJ-5 — Miesiąc po stronie Fundacji
+
+Bohater: administrator. Epiki: E06, E02, E03, E04. Wymagania: FR-41–FR-52, FR-67, FR-69, FR-70, NFR-06.
+
+1. Administrator otwiera macierz i widzi datę rejestracji oraz statusy.
+2. Komórka szkicu nie otwiera treści. Komórka złożona otwiera odczyt.
+3. Administrator wybiera miesiąc i klika jeden z dwóch przycisków .xlsx.
+4. Zestawienie ma wiersz zerowy i wiersz braku.
+
+Punkt kulminacyjny: plik .xlsx schodzi po jednym kliknięciu.
+
+Porażka: pobranie się nie udaje. Miesiąc zostaje wybrany. Treść szkicu nadal jest niewidoczna.
+
+### UJ-6 — Przypomnienie i spóźnienie
+
+Bohater: trener, wiadomość e-mail. Epik: E05, E04. Wymagania: FR-39, FR-40, FR-64, FR-65, FR-66.
+
+1. W 1. dniu miesiąca panel wysyła jedno przypomnienie, jeśli miesiąc z pytania 7 jest obowiązkiem i nie jest zaległy.
+2. Gdy raport staje się spóźniony i nie jest zaległy, panel wysyła jeden sygnał spóźnienia.
+3. Miesiąc zaległy nie dostaje żadnej z tych dwóch wiadomości.
+4. Obie wiadomości prowadzą do jednego miesiąca tego trenera. Nie zawierają danych innych trenerów ani stawki.
+
+Punkt kulminacyjny: trener otwiera właściwy miesiąc z listu.
+
+Porażka: wysyłka się nie udaje. Panel nie oznacza raportu jako przypomnianego. W panelu termin i tak widać na liście miesięcy.
+
+Do odpowiedzi na pytanie 7 szkic przyjmuje, że list z 1. dnia dotyczy raportu miesiąca poprzedniego, należnego do 5. dnia. W dniu 1 kwietnia trener zarejestrowany w kwietniu nie dostaje listu za marzec, bo marzec jest zaległy.
+
+## Screen inventory
+
+Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „—” znaczy, że stan nie dotyczy ekranu.
+
+| ID | Ekran | Rola | Epik | FR / NFR | Pusty | Ładowanie | Błąd | Walidacja | Szkic | Złożony | Uprawnienia |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SCR-01 | Logowanie | obie | E01, E06 | FR-02, NFR-07 | — | szkielet bramy | baner zapisu | pola puste lub zła para | — | — | rola wybiera cel |
+| SCR-02 | Rejestracja | trener | E01 | FR-01, FR-58, NFR-05 | — | — | e-mail zajęty | puste pola | — | — | nie tworzy administratora |
+| SCR-03 | Miesiące | trener | E03, E04 | FR-33–FR-38, FR-59 | „Brak miesięcy obowiązku.” | szkielet wierszy | baner odczytu | — | wiersz Szkic | wiersz Złożony, podgląd | tylko własne |
+| SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, NFR-02 | puste pola, jedna akcja Zapisz | szkielet pól | baner zapisu | NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne |
+| SCR-05 | Lista placówek | trener | E02 | FR-10, FR-08 | „Nie masz placówek.” i „Dodaj placówkę” | szkielet wierszy | baner odczytu | — | chip Niekompletna | — | tylko własne |
+| SCR-06 | Placówka | trener | E02 | FR-05–FR-08, FR-57, FR-68, FR-72, NFR-03 | pusta, akcja Zapisz | szkielet pól | baner zapisu | brak kompletu oznacza, nie kasuje zapisu | chip po zapisie braków | — | cudza: Nie znaleziono |
+| SCR-07 | Raport miesiąca | trener | E03, E04 | FR-11, FR-14–FR-32, FR-56, FR-60–FR-63, NFR-01, NFR-05 | „Dodaj warsztat” i akcja zerowa | szkielet sekcji | baner zapisu | lista braków, złóż wyłączone | edycja | tylko odczyt | tylko własny |
+| SCR-08 | Macierz | administrator | E04, E06 | FR-41–FR-43, FR-46–FR-52, FR-67, FR-69, NFR-05, NFR-06 | „Brak trenerów.” | szkielet tabeli | baner odczytu i osobno błąd pliku | miesiąc eksportu wymagany | komórka bez odnośnika | odnośnik Otwórz | trener: Nie znaleziono |
+| SCR-09 | Odczyt raportu | administrator | E03, E06 | FR-44, FR-45, INV-7 | — | szkielet treści | baner odczytu | — | nie istnieje: zostaje macierz | treść tylko do odczytu | trener nie wchodzi w cudzy |
+| SCR-10 | Placówki wszystkich | administrator | E02, E06 | FR-70, FR-10 | „Brak placówek.” | szkielet wierszy | baner odczytu | — | chip Niekompletna, bez edycji | — | trener nie widzi tej listy |
+
+SCR-07 po złożeniu nie ma pól edycji, przycisku Zapisz szkic ani Złóż raport. Zostaje zdanie „Raport złożony. Poprawki przyjmuje Fundacja poza panelem.”
+
+SCR-06 zbiera: nazwę, rodzaj, miejscowość, kod pocztowy, ulicę, osobę kontaktu, telefon, e-mail, notatkę (FR-05). Obowiązkowe są nazwa, rodzaj, miejscowość, kod pocztowy i jeden kontakt (FR-07). Ulica, osoba, drugi kontakt i notatka nie są obowiązkowe (FR-57).
+
+## Messages
+
+| ID | Kiedy | Treść | FR |
+| --- | --- | --- | --- |
+| MSG-01 | 1. dzień miesiąca, miesiąc z pytania 7 nie jest zaległy | Przypomnienie o jednym miesiącu, termin do 5. dnia, odnośnik do tego miesiąca | FR-39, FR-64, FR-65 |
+| MSG-02 | Raport jest spóźniony i nie jest zaległy, jeden raz | „Raport za {miesiąc} jest spóźniony. Złożenie jest nadal możliwe.” i odnośnik | FR-40, FR-66 |
+
+Panel shall nie wysyłać MSG-01 ani MSG-02 za miesiąc zaległy.
+
+Wiadomość nie zawiera stawki, PESEL, danych dzieci ani raportu innego trenera.

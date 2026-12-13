@@ -19,3 +19,4 @@ Uruchom skill `bmad` w Cursor, Claude Code lub Codex, aby rozpocząć planowanie
 - [Brief produktu — panel LPA (pierwsza wersja)](brief-panel-lpa/brief-panel-lpa.md) — status accepted; właściciel zaakceptował 2026-12-13
 - [Inicjatywa Panel LPA v1](initiative-panel-lpa-v1/initiative-panel-lpa-v1.md) — kontener `initiative-panel-lpa-v1` zaakceptowany przez właściciela 2026-12-13
 - [PRD Panel LPA v1](initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md) — status accepted 2026-12-13
+- [System UX Panel LPA v1 (szkic)](initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-system-panel-lpa-v1.md) — status draft; Sally, 2026-12-13. Tokeny w `DESIGN.md`, zachowanie w `EXPERIENCE.md`. Architektura jeszcze nie rozpoczęta
