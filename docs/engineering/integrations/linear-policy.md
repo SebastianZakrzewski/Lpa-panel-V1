@@ -80,8 +80,23 @@ Po zakończeniu Business Discovery:
 5. Uwzględnij cele biznesowe, uzasadnienie, oczekiwane efekty i interesariuszy (**rolę**, nie nazwisko).
 6. Każde wymaganie linkuj do autorytatywnego źródła w BMAD.
 7. Odróżniaj wymagania zatwierdzone **[F]** od założeń **[Z]** i otwartych decyzji **[OD]**.
-8. Przed utworzeniem issue **wyszukaj** istniejące — unikaj duplikatów.
+8. Przed utworzeniem issue **wyszukaj** istniejące — unikaj duplikatów (patrz **Status workflow** i **Wyszukiwanie duplikatów** poniżej).
 9. **Na tym etapie nie twórz** zadań implementacyjnych.
+
+### Status workflow (rejestr wymagań biznesowych)
+
+Wszystkie issue **rejestru wymagań biznesowych** (markery **[F]**, **[Z]**, **[OD]**; typ `wymaganie-biznesowe` lub `pytanie-otwarte` dla [OD]) mają **status workflow Linear: Backlog**.
+
+Statusy **Todo** i **In Progress** są zarezerwowane wyłącznie dla **zadań implementacyjnych** (`zadanie-implementacyjne`), tworzonych dopiero po zatwierdzeniu PRD i architektury.
+
+**Zatwierdzenie merytoryczne** wymagania (fakt vs założenie vs otwarta decyzja) widać w **etykiecie grupy Status-BMAD** (`fakt`, `zalozenie`, `otwarta-decyzja` — w workspace współdzielonym z prefiksem `LPA-Status:…`), **nie** w statusie workflow zespołu SEL (workflow jest współdzielony z innymi projektami — **nie zmieniaj** definicji statusów zespołu).
+
+### Wyszukiwanie duplikatów
+
+Przed utworzeniem issue BR:
+
+1. Wyszukaj po **prefiksie tytułu** z identyfikatorem, np. `[BR-003]` (zgodnie z konwencją z sekcji 9).
+2. **Nie używaj** `includeArchived: true` w zapytaniach wyszukiwania (w konektorze Linear psuje trafność wyników i prowadzi do fałszywych duplikatów — patrz SEL-199).
 
 Szkic rejestru do przeglądu: [`linear-br-register-draft.md`](./linear-br-register-draft.md).
 
@@ -112,7 +127,7 @@ Issue w Linear na dowolnym poziomie powinno zawierać stabilne identyfikatory i 
 
 - [ ] Zweryfikuj **aktualną fazę BMAD** projektu (discovery / PRD / UX / architektura / implementacja / QA).
 - [ ] Wczytaj kontekst projektu (`AGENTS.md`, niniejszą politykę, relevantne artefakty `_bmad-output/`).
-- [ ] **Wyszukaj** istniejące issue (tytuł, etykiety, identyfikator BR/FR/ADR).
+- [ ] **Wyszukaj** istniejące issue (prefiks tytułu `[BR-NNN]` / `[FR-…]`; bez `includeArchived: true`; etykiety, identyfikator).
 - [ ] Określ **kategorię** issue (typ z grupy `Typ` — patrz propozycja struktury).
 - [ ] Zweryfikuj **źródło informacji** w repo (marker [F]/[Z]/[OD]).
 - [ ] Zastosuj właściwe **etykiety** (w tym `Status-BMAD` i `Faza`).
@@ -231,7 +246,7 @@ Przed włączeniem zautomatyzowanych workflow wykonaj **kontrolowany test** (rę
 ### Checklista testu kontrolnego
 
 - [ ] Agent / operator potrafi **odnaleźć** właściwy projekt Linear Panelu LPA.
-- [ ] Działa **wyszukiwanie** istniejących issue (brak duplikatów przy ponownej rejestracji).
+- [ ] Działa **wyszukiwanie** istniejących issue po prefiksie `[BR-NNN]` (bez `includeArchived: true`; brak duplikatów przy ponownej rejestracji).
 - [ ] Tworzenie i aktualizacja issue odbywa się **w granicach uprawnień**.
 - [ ] Etykiety z grup `Typ`, `Status-BMAD`, `Faza` (lub prefiks LPA) są **stosowane poprawnie**.
 - [ ] Issue zawierają **linki** do dokumentacji BMAD w GitHub.

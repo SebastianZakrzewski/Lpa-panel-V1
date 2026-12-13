@@ -145,5 +145,5 @@ linear: nie-rejestrowac-w-tym-etapie
 1. **Granularność BR:** czy rejestrować reguły szczegółowe (np. BR-008, BR-016) jako osobne issue, czy wyłącznie epiki BR-007 / BR-015 / BR-021.
 2. **Identyfikatory KS-*** vs traktowanie kryteriów sukcesu jako niefunkcjonalnych wymagań w PRD (John) bez issue Linear.
 3. **Prefix etykiet LPA** w workspace współdzielonym — potwierdzenie nazewnictwa i istniejącego zespołu/projekt Linear.
-4. **Akceptacja briefu** — do czasu akceptacji czy issue [F] mają status „propozycja” w Linear, czy czekać na merge PRD/akceptację briefu.
+4. **Akceptacja briefu** — rejestr BR ([F]/[Z]/[OD]) utrzymujemy w statusie workflow **Backlog**; marker merytoryczny w etykiecie **LPA-Status** (`fakt` / `zalozenie` / `otwarta-decyzja`). Osobna decyzja: czy przed merge PRD zmieniać etykietę `fakt` lub artefakty w repo.
 5. **BR-OD02 / BR-OD03** — rozstrzygnięte jako „nie w v1”; czy archiwizować w Linear jako decyzja zamknięta, czy tylko dokumentacja w repo.
