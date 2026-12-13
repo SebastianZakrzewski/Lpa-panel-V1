@@ -1,0 +1,206 @@
+---
+name: Panel LPA v1
+description: Jeden system tokenów w strukturze Untitled UI. Marka Fundacji siedzi na skalach brand i neutral. Linear, Attio i Stripe nie mają własnych tokenów.
+status: draft
+sources:
+  - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
+  - ../../../docs/engineering/integrations/ux-design-policy.md
+updated: 2026-12-13
+colors:
+  brand-50: '#FFFDF2'
+  brand-100: '#FFF8D6'
+  brand-200: '#FFF0A3'
+  brand-300: '#FFE56A'
+  brand-400: '#FFDE33'
+  brand-500: '#FFD803'
+  brand-600: '#E0BE00'
+  brand-700: '#8A7200'
+  brand-800: '#5C4C00'
+  brand-900: '#3D3200'
+  brand-950: '#261F00'
+  neutral-50: '#F7F8FA'
+  neutral-100: '#F4F5F6'
+  neutral-200: '#E8EAED'
+  neutral-300: '#E6E7EB'
+  neutral-400: '#C5CAD3'
+  neutral-500: '#848C99'
+  neutral-600: '#666666'
+  neutral-700: '#525F70'
+  neutral-800: '#2C3A4E'
+  neutral-900: '#081A33'
+  neutral-950: '#040C18'
+  white: '#FFFFFF'
+  error-50: '#FDECEC'
+  error-700: '#6E221C'
+  warning-50: '#FFF4D0'
+  warning-700: '#6B3A12'
+  success-50: '#E5F6EF'
+  success-700: '#145C45'
+  link: '#32758F'
+semantic:
+  text-primary: '{colors.neutral-900}'
+  text-secondary: '{colors.neutral-700}'
+  text-tertiary: '{colors.neutral-600}'
+  text-placeholder: '{colors.neutral-600}'
+  text-primary_on-brand: '{colors.neutral-900}'
+  text-link: '{colors.link}'
+  bg-primary: '{colors.white}'
+  bg-secondary: '{colors.neutral-50}'
+  bg-tertiary: '{colors.neutral-100}'
+  bg-brand-solid: '{colors.brand-500}'
+  bg-brand-solid_hover: '{colors.neutral-900}'
+  border-secondary: '{colors.neutral-300}'
+  border-primary: '{colors.neutral-500}'
+  focus-ring: '{colors.neutral-900}'
+typography:
+  font-body: Poppins
+  font-display: Poppins
+  text-xs: 12px
+  text-sm: 14px
+  text-md: 16px
+  text-lg: 18px
+  text-xl: 20px
+  text-display-xs: 24px
+spacing:
+  '1': 4px
+  '2': 8px
+  '3': 12px
+  '4': 16px
+  '5': 20px
+  '6': 24px
+  '8': 32px
+  '10': 40px
+  '12': 48px
+  sidebar-width: 244px
+  detail-width: 360px
+rounded:
+  md: 8px
+  full: 9999px
+shadow:
+  xs: 0px 1px 2px rgba(0, 0, 0, 0.05)
+  lg: 0px 12px 16px -4px rgba(0, 0, 0, 0.08), 0px 4px 6px -2px rgba(0, 0, 0, 0.03)
+---
+
+## Brand & Style
+
+Jeden system wizualny Panelu LPA. Fundament tokenów i komponentów to Untitled UI, warstwa FREE, decyzja właściciela z 2026-12-13. Linear, Attio i Stripe opisują zachowanie. Nie wnoszą własnej palety ani kroju.
+
+Marka zostaje ze strony Fundacji, odczyt 2026-12-13, `https://kaminskifoundation.life/` (`page-id-16`, `.elementor-kit-9`). Żółć `#FFD803` jest `--e-global-color-accent`. Granat `#081A33` jest kolorem sekcji LPA. Krój jest Poppins (OFL). Przycisk główny zostaje pigułką, jak `border-radius:30px` na przycisku Elementor strony 16.
+
+Żółć nie jest tekstem, tłem powłoki ani statusem. Powłoka jest skalą `neutral`. Surowy cyjan zestawu `#54C0DA` nie wchodzi: z bielą ma 2,11:1. Odnośnik to `#32758F` (5,15:1 na bieli).
+
+Znak Fundacji zostaje wskazaniem pliku na stronie (`img.lp-home-project-logo-foundation`). Pliku nie ma w repozytorium.
+
+## Colors
+
+Struktura jest z `styles/theme.css` repozytorium `untitleduico/react` (odczyt 2026-12-13). Skala szarości w tym pliku nazywa się `neutral`, nie `gray`. Panel używa tej nazwy. Skale `error`, `warning` i `success` są parami tekstu i tła, nie pełnym rampem Tailwind, bo pełny ramp żółci zderzyłby się z marką.
+
+| Stopień | Hex | Rola |
+| --- | --- | --- |
+| `brand-500` | `#FFD803` | Akcja. Źródło: akcent strony. Na bieli 1,39:1, więc nie jest tekstem |
+| `brand-700` | `#8A7200` | Jedyny stopień żółci, który niesie tekst na bieli: 4,68:1. Panel go nie używa w v1 |
+| `neutral-900` | `#081A33` | `text-primary`. 17,41:1 na bieli, 12,50:1 na `brand-500` |
+| `neutral-700` | `#525F70` | `text-secondary`. 6,50:1 na bieli |
+| `neutral-600` | `#666666` | `text-tertiary` i placeholder. 5,74:1 na bieli. Źródło `#666` ze strony |
+| `neutral-500` | `#848C99` | `border-primary`, granica pola. 3,39:1 na bieli |
+| `neutral-300` | `#E6E7EB` | `border-secondary`, sama kreska dzieląca. 1,24:1, nie jest jedyną granicą kontrolki |
+| `neutral-100` | `#F4F5F6` | Szyna, `bg-tertiary` |
+| `neutral-50` | `#F7F8FA` | Treść, `bg-secondary` |
+| `white` | `#FFFFFF` | `bg-primary` |
+| `link` | `#32758F` | `text-link` |
+
+Odwzorowanie semantyczne, tam gdzie domyślny `theme.css` nie przechodzi AA albo myli żółć z ostrzeżeniem:
+
+| Token Untitled UI | Domyślnie w pliku | W Panelu LPA |
+| --- | --- | --- |
+| `bg-brand-solid` | `brand-600` | `brand-500` (`#FFD803`) |
+| `bg-brand-solid_hover` | `brand-700` | `neutral-900`. Napis na hoverze wraca do `brand-500` |
+| `text-primary_on-brand` | `white` | `neutral-900`. Biel na żółci ma 1,39:1 |
+| `focus-ring` | `brand-500` | `neutral-900`. Żółty pierścień na bieli ma 1,39:1 |
+| `text-placeholder` | `neutral-500` | `neutral-600`. `neutral-500` ma 3,39:1 |
+| `border-primary` | `neutral-300` | `neutral-500` |
+| `text-warning-primary` | żółć Tailwind | `warning-700` `#6B3A12` na `warning-50` `#FFF4D0`, 8,53:1 |
+| `text-error-primary` | czerwień Tailwind | `error-700` `#6E221C` na `error-50` `#FDECEC`, 9,63:1 |
+| `text-success-primary` | zieleń Tailwind | `success-700` `#145C45` na `success-50` `#E5F6EF`, 7,09:1 |
+
+Status raportu zostaje słowem na parach spoza żółci akcji: szkic `#0B3A66` / `#E7EEF8` (9,93:1), złożony jak sukces (7,09:1), brak `#525F70` / `#E8EEF2` (5,56:1), spóźniony jak ostrzeżenie (8,53:1), zaległy `#6B2D3C` / `#F6E4E8` (8,32:1).
+
+Trybu ciemnego nie ma. Blok `.dark-mode` z `theme.css` nie wchodzi do v1.
+
+## Typography
+
+`theme.css` ustawia `--font-body` i `--font-display` na Inter. Panel podmienia oba na Poppins. Skala rozmiaru zostaje z tego pliku, przy `--spacing` 4 px:
+
+| Token | Rozmiar | Użycie |
+| --- | --- | --- |
+| `text-display-xs` | 24 px | Tytuł ekranu. Hero 4 rem ze strony nie wchodzi |
+| `text-xl` | 20 px | Sekcja |
+| `text-md` | 16 px | Tekst, etykieta, pole. Zestaw strony ma 17 px. Schodzimy do stopnia skali |
+| `text-sm` | 14 px | Wiersz tabeli |
+| `text-xs` | 12 px | Badge statusu, ze słowem |
+
+Waga tytułu i przycisku głównego: 700. Etykieta: 500. Tekst: 400.
+
+## Layout & Spacing
+
+Odstępy są krokami 4 px z Tailwind, jak w dyskusji mapowania `theme.css` (2026-02-02). Szyna 244 px i panel 360 px są tokenami układu, nie krokiem skali. 244 px jest pomiarem szyny Linear (produkt, 2026-09-20).
+
+Trener jest mobile-first. Poniżej 640 px szyna znika, a te same cele są w dolnej belce. Administrator od 1024 px ma stół i panel boczny. Węziej szyna zwija się do nagłówka, a wiersze stają się kartami.
+
+## Elevation & Depth
+
+Cienie są z `theme.css`: `shadow-xs` na karcie wskaźnika, `shadow-lg` na dialogu i na menu poleceń administratora. Szyna, tabela i panel boczny mają tylko `border-secondary`. Cienia hero strony nie kopiujemy.
+
+## Shapes
+
+Pole, menu, karta i dialog mają promień `rounded.md` (8 px). To jest gęstość kontroli z pomiaru Linear i zwykły `rounded-lg` komponentów Untitled UI. Przycisk główny i drugorzędny oraz badge są `rounded.full`, bo tak jest przycisk Fundacji. Karta marketingowa 26 px nie wchodzi.
+
+## Components
+
+Inwentarz jest tylko pod ekrany v1. Nazwy sprawdzone 2026-12-13 w MCP Untitled UI, bez klucza, więc widać warstwę publiczną. Polecenie instalacji z odpowiedzi MCP nie było uruchamiane.
+
+| Komponent | Dostęp | Ekran | Składanie braków |
+| --- | --- | --- | --- |
+| `button` | FREE | każdy z akcją | Wariant `primary` maluje `bg-brand-solid`. Hover jest granatem, nie `brand-700` |
+| `input`, `textarea` | FREE | rejestracja, profil, placówka, raport, hasło | Błąd: `isInvalid` nie było w przykładzie MCP. Stan błędu i tak jest w `EXPERIENCE.md` |
+| `select` | FREE | model, placówka, miesiąc, filtr | — |
+| `radio-buttons` | FREE | trzy modele warsztatu, gdy lista jest krótka | `select` wystarcza, radio jest zamiennikiem |
+| `checkbox` | FREE | kolumny tabeli trenerów na czas sesji | — |
+| `date-picker` | FREE | data warsztatu | Zależności: `react-aria-components`, `@internationalized/date`. Zakres dwóch dat to dwa pola, nie `date-range-picker` |
+| `file-upload-base` | FREE | plik warsztatu | Cztery stany z `EXPERIENCE.md`. Jeden plik |
+| `table` | FREE | miesiące, macierz, trenerzy, placówki | Wiersz 40 px (`spacing-10`). Sortowanie z przykładu MCP nie jest wymaganiem PRD |
+| `badges` | FREE | etap, rodzaj, termin | Kolor z par statusu, nie z `brand` |
+| `sidebar-simple` | FREE | powłoka po zalogowaniu | Na telefonie trenera belka dolna, nie druga szyna |
+| `slideout-menu` | FREE | podgląd trenera i placówki | Szerokość `detail-width` |
+| `modal` | FREE | usunięcie warsztatu | Jeden dialog |
+| `dropdown-context-menu-simple` | FREE | akcje wiersza | Bez edycji i bez akcji masowej |
+| `empty-state` | FREE | puste listy | Jedno zdanie i jedna akcja. Bez ilustracji z zestawu marketingowego |
+| `loading-indicator` | FREE | ładowanie | Obok szkieletu wierszy, nie sam na środku pustej strony |
+| `form` | FREE | każdy formularz | Podsumowanie błędów jest regionem nad polami, nie osobnym komponentem |
+
+Nie wchodzą, choć są FREE: wykresy (`charts-base`), karuzele, strony marketingowe, ikony płatności, paginacja. PRD ich nie potrzebuje.
+
+PRO, odczyt MCP 2026-12-13, kodu nie ma i nie składamy go od zera:
+
+| Nazwa | Zamiast tego |
+| --- | --- |
+| `alerts` | Region banera na `error`, `warning` albo `success`. To nie jest komponent PRO |
+| `command-menu` | PRO. v1 uses FREE `modal` + `input` + a list. Admin only. Navigation and the two .xlsx exports |
+
+## Do's and Don'ts
+
+**Rób**
+
+- Maluj akcję przez `bg-brand-solid` i napis przez `text-primary_on-brand`.
+- Pisz status słowem na parze spoza żółci.
+- Zostaw stawkę poza ekranem.
+- Bierz komponent z warstwy FREE albo złóż go z FREE.
+
+**Nie rób**
+
+- Nie wkładaj kodu PRO do publicznego repozytorium.
+- Nie uruchamiaj `npx untitledui add` w tej fazie.
+- Nie bierz Inter z `theme.css`. Krój jest Poppins.
+- Nie maluj pierścienia fokusu żółcią.
+- Nie dawaj przycisku Akceptuj, Odeślij, Zablokuj ani Ustaw stawkę.
+- Nie rób trybu ciemnego w v1.

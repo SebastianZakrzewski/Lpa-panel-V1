@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odczyt raportu — makieta</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
+      --primary: #FFD803; --border: #E6E7EB; --border-strong: #848C99;
+      --ok: #145C45; --ok-bg: #E5F6EF; --late: #6B3A12; --late-bg: #FFF4D0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    a:focus { outline: 2px solid #081A33; outline-offset: 2px; }
+    main { padding: 32px 16px 48px; max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+    .note { color: var(--muted); }
+    .chip { display: inline-block; border-radius: 9999px; padding: 4px 8px; font-size: 12px; font-weight: 500; margin-right: 4px; }
+    .ok { color: var(--ok); background: var(--ok-bg); }
+    .late { color: var(--late); background: var(--late-bg); }
+    .banner { background: var(--ok-bg); color: var(--ok); border-radius: 9999px; padding: 16px; }
+    dl { display: grid; grid-template-columns: 12rem 1fr; gap: 8px 16px; background: var(--surface); padding: 16px; border-radius: 9999px; }
+    dt { font-weight: 600; font-size: 14px; }
+    dd { margin: 0; }
+    footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 600px) { dl { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="note"><a href="macierz-administratora.html">Macierz</a> / Firma przykładowa B / Marzec 2026</p>
+    <h1>Marzec 2026</h1>
+    <p>
+      <span class="chip ok">Złożony</span>
+      <span class="chip ok">Zerowy</span>
+      <span class="chip late">Spóźniony</span>
+    </p>
+    <p class="banner">Raport złożony. Poprawki przyjmuje Fundacja poza panelem. Administrator nie akceptuje i nie edytuje.</p>
+    <dl>
+      <dt>Trener</dt><dd>Firma przykładowa B</dd>
+      <dt>Rodzaj</dt><dd>Brak warsztatów</dd>
+      <dt>Warsztaty</dt><dd>0</dd>
+      <dt>Licencja</dt><dd>Nie dotyczy</dd>
+      <dt>Plik</dt><dd>Nie dotyczy</dd>
+    </dl>
+    <footer>Makieta statyczna SCR-09. Treść szkicu na tej stronie nie występuje. Spóźnienie jest oznaczone i nie ma przycisku blokady.</footer>
+  </main>
+</body>
+</html>
