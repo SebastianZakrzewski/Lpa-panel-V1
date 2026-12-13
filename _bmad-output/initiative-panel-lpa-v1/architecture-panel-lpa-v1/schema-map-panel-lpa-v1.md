@@ -1,0 +1,290 @@
+---
+title: "Schema map — Panel LPA v1"
+template: arch-spine
+status: draft
+created: 2026-12-13
+updated: 2026-12-13
+sources:
+  - architecture-panel-lpa-v1.md
+  - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
+  - ../ux-system-panel-lpa-v1/EXPERIENCE.md
+---
+
+# Schema map — Panel LPA v1
+
+Companion to [architecture-panel-lpa-v1.md](architecture-panel-lpa-v1.md). This file maps the accepted PRD and the UX spec onto the live `lpa` schema. The evidence is the structure snapshot of 2026-12-13. This run did not connect to the database.
+
+The snapshot names columns, three enums, functions, triggers, and policies. It does not include function bodies, check constraints, unique indexes, or Storage buckets. Where a unique key is "not in the snapshot", the pull must confirm it before a migration adds one.
+
+v1 writes a subset of the tables. v1 does not drop or rewrite any table. Additive objects below are proposals under OD-5.
+
+## How v1 uses the existing tables
+
+| Table | v1 use |
+| --- | --- |
+| `lpa.trainers` | Account profile and obligation window |
+| `lpa.user_roles` | `trainer` or `admin` |
+| `lpa.facilities` | Trainer places |
+| `lpa.app_config` | Deadline day and the January 2026 floor |
+| `lpa.workshops` | Report lines |
+| `lpa.workshop_documents` | The one confirmation file |
+| `lpa.monthly_reports` | One row per trainer per month |
+| `lpa.report_revisions` | Snapshot written at submit |
+| `lpa.notification_sends` | Proposed. Not in the snapshot |
+| `lpa.agreements`, `lpa.agreement_rates` | No client access. A proposed definer may read rates on the server |
+| `lpa.settlement_items`, `lpa.settlement_item_versions`, `lpa.item_reviews`, `lpa.corrections`, `lpa.export_batches`, `lpa.export_batch_items` | No v1 read and no v1 write |
+
+Enums already match the role model: `app_role` is `trainer` or `admin`, so FR-55 and INV-9 need no new value. `workshop_organizer` is `own` or `foundation`. `activation_status` is `pending`, `active`, or `inactive`. v1 writes `active` only.
+
+## Requirement map
+
+| ID | Record | v1 rule |
+| --- | --- | --- |
+| FR-01 | `trainers.activation_status`, `user_roles.role` | Signup ends at `active` and `trainer`. See the trigger gap |
+| FR-02 | Supabase Auth session, `user_roles` | Login opens that user's role home |
+| FR-03 | Proposed `trainers.company_name`, `company_tax_id`, `company_address` | The only profile fields. NIP is 10 digits, no checksum. Address is one line |
+| FR-04 | No PESEL column | The profile form has no sensitive field. v1 does not collect `first_name`, `last_name`, or `phone` |
+| FR-05 | `facilities` plus proposed `postal_code` | Name, kind, city, postal code, street, contact, phone, email, notes |
+| FR-06 | `facilities.kind` | App allows two labels: school or educational facility, and organisation or club |
+| FR-07 | Derived | Complete means name, kind, city, postal code, and one contact |
+| FR-08 | Derived | A missing required field marks the facility. The row still saves |
+| FR-09 | Submit gate in `lib/domain` | An incomplete facility blocks submit |
+| FR-10 | Policy `facilities_select_owner` | A trainer selects own facilities |
+| FR-11 | `monthly_reports.status` | `draft` then `submitted` |
+| FR-12 | No accept column in use | The app inserts no `item_reviews` row |
+| FR-13 | `settlement_items_sync_workshop_on_return` | Unused. The app has no return action |
+| FR-14 | `workshops` | One month holds 1..N workshops |
+| FR-15 | `monthly_reports.kind` | `zero` when the month has no workshop |
+| FR-16 | Same row as FR-15 | Zero reports use the same timing rules |
+| FR-17 | `monthly_reports.status = draft` | Draft save stays available while the gates allow the write |
+| FR-18 | `workshops.organizer`, proposed `own_pricing` | KF, own unpaid, or own paid |
+| FR-19 | `workshops.teaching_periods` | Required when `organizer = foundation` |
+| FR-20 | `workshops.children` | Required for KF |
+| FR-21 | `workshops.children` | Required for own delivery |
+| FR-22 | `workshop_documents` | Required to submit an own-delivery workshop |
+| FR-23 | No document row | KF has no file field |
+| FR-24 | `teaching_periods` | One unit is a 45-minute lesson |
+| FR-25 | `delivery_date`, `delivery_end_date`, `report_month` | Both dates fall inside the report month, including on draft save |
+| FR-26 | `workshops` insert | The trainer inserts KF rows. There is no admin-created workshop in v1 |
+| FR-27 | `own_pricing = paid` | The licence line is shown |
+| FR-28 | Proposed definer | Amount is children times the stored rate, returned without the rate |
+| FR-29 | `own_pricing` null or `unpaid`, or KF | No licence line |
+| FR-30 | No screen, no git constant | The client does not select `agreement_rates` |
+| FR-31 | Computed | `submitted_at` after the Warsaw deadline marks late |
+| FR-32 | Submit gate | Late does not block submit |
+| FR-33 | `trainers.first_reporting_month` | Set to the registration month |
+| FR-34 | Derived | The registration month is ordinary, not backlog |
+| FR-35 | Derived from `first_reporting_month` | A 2026 registration owes each earlier 2026 month |
+| FR-36 | `kind` | A backlog month is `zero` or `with_workshops` |
+| FR-37 | Derived | A 2027 registration has no 2026 rows |
+| FR-38 | `status`, `kind`, computed timing | The three axes are stored or computed as AD-10 says |
+| FR-39 | Proposed `notification_sends` | MSG-01 |
+| FR-40 | Proposed `notification_sends` | MSG-02 once |
+| FR-41 | `trainers` × months | Admin matrix |
+| FR-42 | `monthly_reports` or absence | The cell shows the stage |
+| FR-43 | `status` only | Draft body stays hidden. Policy gap G3 |
+| FR-44 | Workshops and documents | Visible to admin after submit |
+| FR-45 | No admin update in the app | Policy gap G1 |
+| FR-46 | Export route | Workshop workbook for the selected month |
+| FR-47 | Joined columns | Trainer, facility, dates, model, children, hours, fee. No rate column |
+| FR-48 | Export route | One row per trainer |
+| FR-49 | Aggregates | KF hours, paid-model children, licence amount |
+| FR-50 | Aggregates | Unpaid-model children |
+| FR-51 | `kind = zero` | The trainer summary includes that row |
+| FR-52 | No `monthly_reports` row | The summary includes a missing row |
+| FR-53 | `activation_status` | The app never writes `inactive`. No block control |
+| FR-54 | No form | No rate screen |
+| FR-55 | Enum `app_role` | No accounting value exists |
+| FR-56 | Derived | The draft screen lists missing fields |
+| FR-57 | `facilities.address`, `contact_person`, `phone`, `email`, `notes` | Optional, except the one contact required by FR-07 |
+| FR-58 | `certification_verified` | Signup leaves it false. The form does not ask |
+| FR-59 | `monthly_reports (trainer_id, month)` | One row. Unique index is gap G6 if the pull lacks it |
+| FR-60 | That unique index | A second insert fails |
+| FR-61 | `workshops.report_month` | The app never updates it. The epic confirms the guard agrees |
+| FR-62 | Draft without `workshop_documents` | Allowed for own delivery |
+| FR-63 | Submit gate | Own delivery without a file stays draft |
+| FR-64 | Cron, day 1 | MSG-01 |
+| FR-65 | Month class | No MSG-01 for a backlog month |
+| FR-66 | Month class | No MSG-02 for a backlog month |
+| FR-67 | ExcelJS stream | Both files are `.xlsx` |
+| FR-68 | Proposed `facilities.postal_code` | Stored as text. The app checks `NN-NNN` |
+| FR-69 | `trainers.created_at` | Shown as the registration date |
+| FR-70 | Policy `facilities_select_admin` | Admin reads every facility |
+| FR-71 | No facility role | Do not add a facility login |
+| FR-72 | `facilities.email` | One email column |
+| NFR-01 | `workshops.children` | Integer count. No child name column |
+| NFR-02 | Profile columns | No new sensitive column |
+| NFR-03 | `contact_person`, `phone`, `email` | The only facility contact fields |
+| NFR-04 | Owner select policies | A trainer JWT cannot read another trainer |
+| NFR-05 | React Aria | Keyboard path for signup, submit, and the matrix |
+| NFR-06 | Two GET routes | One click downloads one workbook |
+| NFR-07 | Auth session | Data routes require a session |
+| INV-1 | FR-04 | No PESEL store |
+| INV-2 | NFR-01 | Count only |
+| INV-3 | FR-10 | Facility isolation |
+| INV-4 | FR-09 | Incomplete facility blocks submit |
+| INV-5 | FR-27, FR-29 | Licence only on paid own delivery |
+| INV-6 | FR-12 | No accept |
+| INV-7 | FR-43 | Draft body hidden |
+| INV-8 | FR-32 | Late still submits |
+| INV-9 | FR-55 | No accounting role |
+| INV-10 | FR-59 | One report |
+| INV-11 | FR-61 | Workshop stays in its month |
+
+UX A10: an empty `company_name` displays „Profil bez nazwy firmy” in lists and exports. UX A12: the admin facility screen is read-only even though `facilities_update_admin` exists. UX A15: after submit, the trainer's own report is read-only. Corrections stay outside the panel, so `lpa.corrections` stays unused.
+
+## Column use on the tables v1 touches
+
+### `lpa.trainers`
+
+| Column | v1 |
+| --- | --- |
+| `id` | Same UUID as `auth.users.id` |
+| `email` | Filled by `sync_trainer_email_from_auth`. The app does not treat this as an editable profile field |
+| `activation_status` | Signup writes `active`. The app does not write `pending` or `inactive` |
+| `first_reporting_month` | Registration month. Obligation start |
+| `created_at` | Registration date on the admin row (FR-69) |
+| `company_name`, `company_tax_id`, `company_address` | Proposed additions |
+| `first_name`, `last_name`, `phone` | Present. v1 forms leave them null |
+| `billing` | Present. v1 does not read or write it. It may hold data the profile must not show |
+| `certification_verified` | Left false |
+| `activated_at`, `activated_by` | `activated_at` may equal `created_at` on self-signup. `activated_by` stays null |
+| `final_reporting_month` | Ignored while null. OD-11 |
+| `welcome_email_sent_at` | Unused. Monthly mail uses `notification_sends` |
+| `updated_at` | Trigger `set_updated_at` |
+
+`trainers_guard_profile_only` runs before update. The company-column migration must extend that allow-list in the same migration. Otherwise profile save fails. The new allow-list still refuses changes to `billing`, `activation_status`, `certification_verified`, `first_reporting_month`, and `email`.
+
+### `lpa.user_roles`
+
+`user_id` and `role` are the primary key. Policies: a user selects the own row; an admin selects, inserts, and deletes. Public signup cannot insert a role through the client. The trigger must insert `trainer`. The owner inserts the first `admin` as the database owner.
+
+### `lpa.facilities`
+
+| Column | v1 |
+| --- | --- |
+| `owner_trainer_id` | The signed-in trainer. Insert policy `facilities_insert_active_trainer` |
+| `kind`, `name`, `city`, `address`, `contact_person`, `phone`, `email`, `notes` | Profile of the place |
+| `postal_code` | Proposed text column, nullable so existing rows remain valid. Null counts as incomplete |
+| `archived_at` | v1 lists nulls only and does not set the column |
+| `created_at`, `updated_at` | Triggers |
+
+`facilities_guard_owner` runs before update. The trainer can update own rows (`facilities_update_owner`). Admin update (`facilities_update_admin`) is a gap: the UX is read-only. OD-10.
+
+### `lpa.app_config`
+
+Boolean primary key, so one row. `reporting_deadline_day` holds 5. `reporting_start_month` holds 2026-01-01. `launch_at` is unused. Select is open to `authenticated`. Writes are admin-only (`app_config_write_admin`). v1 has no settings screen. The owner sets the row with SQL.
+
+### `lpa.workshops`
+
+| Column | v1 |
+| --- | --- |
+| `trainer_id`, `facility_id` | Guard `workshops_guard_trainer_and_facility` |
+| `report_month` | Set on insert. The app does not update it |
+| `delivery_date`, `delivery_end_date` | Both inside `report_month`. A one-day workshop sets both to that day |
+| `organizer` | `foundation` or `own` |
+| `own_pricing` | Proposed `text`, null or `unpaid` or `paid`. Null on KF. Required before submit on own delivery |
+| `children` | Integer. Minimum 1 when the model requires it |
+| `teaching_periods` | Lesson count for KF. Null on own delivery |
+| `version` | The client sends the loaded version. `workshops_guard_version` decides the next value |
+| `state` | The app uses the values `workshops_guard_state` allows. Those values come from the pull |
+| `confirmation_status` | Read only. `sync_workshop_confirmation_on_documents` writes it |
+| `notes`, `foundation_hours`, `own_compensation`, `is_historical` | Unused by v1. `workshops_apply_historical` may still set `is_historical`. The app does not |
+| `created_at`, `updated_at` | Triggers |
+
+Delete policies: the trainer can delete a draft (`workshops_delete_owner_draft`). The admin delete policy exists. The app exposes delete to the trainer on a draft workshop only.
+
+### `lpa.workshop_documents`
+
+| Column | v1 |
+| --- | --- |
+| `workshop_id` | One row. Proposed unique index |
+| `trainer_id` | Trigger `workshop_documents_set_trainer` |
+| `object_key`, `mime_type`, `size_bytes`, `original_name` | Metadata. The bytes live in Storage |
+| `created_by` | The uploader |
+
+Policies: the owner inserts, selects, and deletes. The admin selects and deletes. Admin select should follow the submitted-report rule (G3). Admin delete is unused by the app.
+
+### `lpa.monthly_reports` and `lpa.report_revisions`
+
+| Column | v1 |
+| --- | --- |
+| `trainer_id`, `month` | The report key. Proposed unique pair |
+| `kind` | `zero` or `with_workshops` if the pull shows no other domain |
+| `status` | `draft` or `submitted` under the same condition |
+| `version` | Increment on submit if the guard requires it |
+| `submitted_at` | Set at submit. Timing uses this value |
+| `report_revisions.snapshot` | JSON snapshot at submit. The app writes one revision per submit |
+| `submitted_by` | The trainer |
+
+`monthly_reports_guard_trainer` and `report_revisions_guard_trainer` run on the write. `in_submit_ctx` is part of that path. E03 reads both function bodies before coding the submit action.
+
+Admin policies `monthly_reports_all_admin` and `report_revisions_all_admin` are `ALL`. That is wider than FR-45. OD-10.
+
+## Additive proposals
+
+Each item is a new object or a new policy. None drops a table.
+
+| Gap | Proposal | Why |
+| --- | --- | --- |
+| G1 | Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select policies | FR-45. A policy replace uses `DROP POLICY` and `CREATE POLICY`. It does not drop the table |
+| G2 | Replace `workshops_update_admin` and `facilities_update_admin` with no admin write, or leave the policies and block writes in a guard | UX A12 and FR-45. Recommended: remove the admin write policies after the owner accepts OD-10 |
+| G3 | Admin `SELECT` on `workshops` and `workshop_documents` only when a submitted report exists for that trainer and `report_month` | INV-7 |
+| G4 | `REVOKE` trainer select on `agreement_rates` and `agreements`, or replace `agreement_rates_select_authenticated` so only the definer reads rates | The rate must not reach the browser. C1 |
+| G5 | `facilities.postal_code text` null | FR-68. Existing rows stay valid. Null is incomplete |
+| G6 | Unique `(trainer_id, month)` on `monthly_reports` if the pull has none | INV-10 |
+| G7 | Unique `(workshop_id)` on `workshop_documents` if the pull has none | D-UX-4 |
+| G8 | `workshops.own_pricing text` null, check `unpaid` or `paid` | Three models. `own_compensation` stays unused |
+| G9 | `trainers.company_name`, `company_tax_id`, `company_address` as nullable `text`, plus the profile-guard allow-list update | FR-03 |
+| G10 | `lpa.notification_sends (id uuid, trainer_id uuid, kind text, period_month date, sent_at timestamptz)` unique on `(trainer_id, kind, period_month)` | MSG-01 and MSG-02 idempotency. RLS enabled with no `authenticated` policy. The cron uses the service role |
+| G11 | Private bucket `lpa-workshop-files`, 10 MB cap, mime allow-list PDF, JPEG, PNG. Storage policies: the trainer reads and writes the own prefix; the admin reads an object only when G3 would allow the document row | D-UX-4. Bucket SQL is a Storage migration, separate from the `lpa` pull |
+| G12 | Security-definer `lpa.licence_amount(child_count integer, month date)` returns an integer count of grosz or null. `EXECUTE` is limited to the service role. The function is not exposed to the browser. Server code calls it with the child count stored on the workshop, after the user check. The function reads `agreement_rates` and does not return `rate_grosz` | FR-28 and OQ-8. Null means „Kwota niedostępna”. Showing the fee lets a reader divide it by the child count. The owner can keep that label on the trainer screen and put the fee only in the admin export |
+
+`kind` on `notification_sends` is `month_reminder` or `late_notice`.
+
+Check constraints on `monthly_reports.status` and `workshops.state` wait until the pull shows the live domain. Adding a check that rejects existing rows is out of scope.
+
+The licence definer is server-side. If the owner rejects G12, the fee cell and the licence line stay on „Kwota niedostępna” and v1 still does not select `agreement_rates` from the client. Submit does not depend on G12 (UX A11).
+
+## Objects outside v1
+
+| Object | Why it is outside | v1 behaviour |
+| --- | --- | --- |
+| `agreements`, `agreement_rates` | BR-OD08 and BR-OD03. The rate screen is forbidden | No client query. G4 and G12 |
+| `settlement_items`, `settlement_item_versions` | Accept, return, and stored amounts. Guards and `settlement_item_versions_validate` encode that workflow | No insert and no select from the app |
+| `item_reviews` | An admin decision on an item. FR-12 forbids accept | No insert. OD-10 also closes `item_reviews_insert_admin` |
+| `corrections` | BR-OD05. UX A15 keeps corrections outside the panel | No insert, including by the trainer, despite `corrections_insert_own` |
+| `export_batches`, `export_batch_items` | Settlement batch with stored totals. The PRD file is generated on click | No insert. Triggers already block update and delete |
+| `trainers.billing` | Name and type suggest payment data. The profile must not show it | No read and no write |
+| `foundation_hours`, `own_compensation` | A second hours field and a free-text compensation field | No read and no write |
+| `activation_status` values `pending` and `inactive` | BR-OD01 and BR-OD02 | No UI writes them |
+| Accounting role | INV-9 | The enum has no such value. Do not add one |
+
+`export_batches` columns include grosz totals. v1 exports must not add a rate column to copy those totals into a workbook. The fee cell comes from G12 or from the unavailable label.
+
+## RLS and triggers the epics must read
+
+Before E01 codes signup, read `handle_new_lpa_user`, `sync_trainer_email_from_auth`, and `trainers_guard_profile_only`.
+
+Before E02 codes facility save, read `facilities_guard_owner`.
+
+Before E03 codes workshops and submit, read `workshops_guard_state`, `workshops_guard_confirmation_status`, `workshops_guard_trainer_and_facility`, `workshops_guard_version`, `workshops_apply_historical`, `workshop_documents_set_trainer`, `sync_workshop_confirmation_on_documents`, `monthly_reports_guard_trainer`, `report_revisions_guard_trainer`, and `in_submit_ctx`.
+
+`is_admin` must match `user_roles`. The app routing check and the policies call the same fact.
+
+v1 code does not call `corrections_guard_admin`, `corrections_guard_trainer`, `export_batches_set_created_by`, `export_tables_block_mutation`, `item_reviews_set_actor`, `settlement_item_versions_set_delta`, `settlement_item_versions_validate`, `settlement_items_guard_admin`, `settlement_items_guard_trainer`, or `settlement_items_sync_workshop_on_return`.
+
+## Pull checklist
+
+The owner runs this on a machine that already has database access. This repository does not gain a connection string.
+
+1. Pull or dump schema `lpa` only into `supabase/migrations/<timestamp>_lpa_baseline.sql`.
+2. Confirm the file has no `core` and no `speakers`.
+3. Record, in the epic that needs them, the real check lists for `status`, `kind`, `state`, and `confirmation_status`.
+4. Record whether the unique keys in G6 and G7 already exist.
+5. Record whether `billing` is empty of company fields, without copying values into git.
+6. Record whether any `final_reporting_month` is non-null. Counts only, no personal data.
+7. Confirm `lpa` is in the project's exposed API schemas, and `core` and `speakers` are not exposed to the panel's anon and authenticated roles.
+8. Leave Storage for the separate G11 migration.
+
+After that pull, epic designs may quote the function bodies. They still do not drop tables.
