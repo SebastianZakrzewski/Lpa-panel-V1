@@ -4,8 +4,18 @@ const INBUCKET_URL = process.env.INBUCKET_URL ?? "http://127.0.0.1:54324";
 
 async function latestConfirmationLink(email: string): Promise<string> {
   const mailbox = encodeURIComponent(email);
-  const res = await fetch(`${INBUCKET_URL}/api/v1/mailbox/${mailbox}`);
-  expect(res.ok).toBeTruthy();
+  let res: Response | undefined;
+  for (let i = 0; i < 20; i += 1) {
+    res = await fetch(`${INBUCKET_URL}/api/v1/mailbox/${mailbox}`);
+    if (res.ok) {
+      const messages = (await res.json()) as Array<{ id: string }>;
+      if (messages.length > 0) {
+        break;
+      }
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  expect(res?.ok).toBeTruthy();
   const messages = (await res.json()) as Array<{ id: string }>;
   expect(messages.length).toBeGreaterThan(0);
   const latest = messages[0]!;
@@ -24,6 +34,7 @@ test.describe("signup and company profile", () => {
     await page.goto("/signup");
     await page.getByRole("textbox", { name: "E-mail" }).fill(email);
     await page.getByRole("textbox", { name: /Hasło/ }).fill(password);
+    await page.waitForTimeout(300);
     await page.getByRole("button", { name: "Załóż konto" }).click();
 
     await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
