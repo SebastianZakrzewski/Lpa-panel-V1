@@ -4,7 +4,7 @@ template: arch-spine
 status: draft
 created: 2026-12-13
 updated: 2026-12-14
-review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-06 accepted. Step 07 (validation) and step 08 pending."
+review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-07 accepted. Step 08 pending."
 sources:
   - architecture-panel-lpa-v1.md
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
@@ -49,10 +49,10 @@ Enums already match the role model: `app_role` is `trainer` or `admin`, so FR-55
 | FR-06 | `facilities.kind` | App allows two labels: school or educational facility, and organisation or club |
 | FR-07 | Derived | Complete means name, kind, city, postal code, and one contact |
 | FR-08 | Derived | A missing required field marks the facility. The row still saves |
-| FR-09 | Submit gate in `lib/domain` | An incomplete facility blocks submit |
+| FR-09 | `features/report/domain/` and `lpa.submit_monthly_report` | An incomplete facility blocks submit. The domain function is pure (V-02). The SQL function is the final check (V-06). Superseded 2026-12-14 (step 07, V-07): "Submit gate in `lib/domain`" |
 | FR-10 | Policy `facilities_select_owner` | A trainer selects own facilities |
 | FR-11 | `monthly_reports.status` | `draft` then `submitted` |
-| FR-12 | No accept column in use | The app inserts no `item_reviews` row |
+| FR-12 | Phase 2 closes `item_reviews_insert_admin` | The app inserts no `item_reviews` row. The policy stays until phase 2 so the old app is no worse off (V-01). See [Policy to phase](#policy-to-phase) |
 | FR-13 | `settlement_items_sync_workshop_on_return` | Unused. The app has no return action |
 | FR-14 | `workshops` | One month holds 1..N workshops |
 | FR-15 | `monthly_reports.kind` | `zero` when the month has no workshop |
@@ -83,9 +83,9 @@ Enums already match the role model: `app_role` is `trainer` or `admin`, so FR-55
 | FR-40 | Proposed `notification_sends` | MSG-02 once |
 | FR-41 | `trainers` × months | Admin matrix |
 | FR-42 | `monthly_reports` or absence | The cell shows the stage |
-| FR-43 | `status` only | Draft body stays hidden. Policy gap G3 |
+| FR-43 | `status` only | Draft body stays hidden. G3 is phase 2 (V-01) |
 | FR-44 | Workshops and documents | Visible to admin after submit |
-| FR-45 | No admin update in the app | Policy gap G1 |
+| FR-45 | Phase 2 policy list | The app has no admin update. Phase 2 closes G1, G2, admin DELETE, and `item_reviews_insert_admin` (V-01). See [Policy to phase](#policy-to-phase) |
 | FR-46 | Export route | Workshop workbook for the selected month |
 | FR-47 | Joined columns | Trainer, facility, dates, model, children, hours, fee. No rate column |
 | FR-48 | Export route | One row per trainer |
@@ -107,7 +107,7 @@ Enums already match the role model: `app_role` is `trainer` or `admin`, so FR-55
 | FR-64 | Cron, day 1 | MSG-01 |
 | FR-65 | Month class | No MSG-01 for a backlog month |
 | FR-66 | Month class | No MSG-02 for a backlog month |
-| FR-67 | ExcelJS stream | Both files are `.xlsx` |
+| FR-67 | Server-streamed `.xlsx` | Both files are `.xlsx`. The library is chosen at implementation (AD-14). ExcelJS 4.4.0 is a candidate, not a pin. Superseded 2026-12-14 (step 07, V-07): "ExcelJS stream" as a pin |
 | FR-68 | Proposed `facilities.postal_code` | Stored as text. The app checks `NN-NNN` |
 | FR-69 | `trainers.created_at` | Shown as the registration date |
 | FR-70 | Policy `facilities_select_admin` | Admin reads every facility |
@@ -125,8 +125,8 @@ Enums already match the role model: `app_role` is `trainer` or `admin`, so FR-55
 | INV-3 | FR-10 | Facility isolation |
 | INV-4 | FR-09 | Incomplete facility blocks submit |
 | INV-5 | FR-27, FR-29 | Licence only on paid own delivery |
-| INV-6 | FR-12 | No accept |
-| INV-7 | FR-43 | Draft body hidden |
+| INV-6 | FR-12, phase 2 | No accept. `item_reviews_insert_admin` closes in phase 2 (V-01) |
+| INV-7 | FR-43, phase 2 | Draft body hidden. G3 closes in phase 2 (V-01) |
 | INV-8 | FR-32 | Late still submits |
 | INV-9 | FR-55 | No accounting role |
 | INV-10 | FR-59 | One report |
@@ -170,7 +170,7 @@ UX A10: an empty `company_name` displays „Profil bez nazwy firmy” in lists a
 | `archived_at` | v1 lists nulls only and does not set the column |
 | `created_at`, `updated_at` | Triggers |
 
-`facilities_guard_owner` runs before update. The trainer can update own rows (`facilities_update_owner`). Admin update (`facilities_update_admin`) is a gap: the UX is read-only. OD-10.
+`facilities_guard_owner` runs before update. The trainer can update own rows (`facilities_update_owner`). Admin update (`facilities_update_admin`) is a gap: the UX is read-only. Admin DELETE on `facilities` closes in phase 2 (V-01). OD-10.
 
 ### `lpa.app_config`
 
@@ -186,7 +186,8 @@ Boolean primary key, so one row. `reporting_deadline_day` holds 5. `reporting_st
 | `organizer` | `foundation` or `own` |
 | `own_pricing` | Proposed `text`, null or `unpaid` or `paid`. Null on KF. Required before submit on own delivery |
 | `children` | Integer. Minimum 1 when the model requires it |
-| Frozen amount and rate-row reference | Requirement feature D5, not a numbered gap. Null while the report is a draft (the amount is computed live). Set at submit to the integer amount and to the `agreement_rates` row that applied. Rate rows are dated with `valid_from`. If the pull has no `valid_from`, adding it is part of this feature. The columns do not store a rate for display, and this file stores no rate value |
+| `frozen_amount_grosz` | Integer, null while the report is a draft. `lpa.submit_monthly_report` sets it. A direct update is blocked (V-06). The column stores the frozen amount, not a rate |
+| `agreement_rate_id` | UUID, null while draft. Foreign key to `agreement_rates`. Set by the same function to the row whose `valid_from` applied. It does not store the rate. If the pull has no `valid_from`, adding it is part of D5. Superseded 2026-12-14 (step 07, V-08): "Frozen amount and rate-row reference" with no column names |
 | `teaching_periods` | Lesson count for KF. Null on own delivery |
 | `version` | The client sends the loaded version. `workshops_guard_version` decides the next value |
 | `state` | The app uses the values `workshops_guard_state` allows. Those values come from the pull |
@@ -194,7 +195,7 @@ Boolean primary key, so one row. `reporting_deadline_day` holds 5. `reporting_st
 | `notes`, `foundation_hours`, `own_compensation`, `is_historical` | Unused by v1. `workshops_apply_historical` may still set `is_historical`. The app does not |
 | `created_at`, `updated_at` | Triggers |
 
-Delete policies: the trainer can delete a draft (`workshops_delete_owner_draft`). The admin delete policy exists. The app exposes delete to the trainer on a draft workshop only.
+Delete policies: the trainer can delete a draft (`workshops_delete_owner_draft`). The admin DELETE policy exists. The app exposes delete to the trainer on a draft workshop only. Removing admin DELETE is phase 2 (V-01).
 
 ### `lpa.workshop_documents`
 
@@ -202,10 +203,10 @@ Delete policies: the trainer can delete a draft (`workshops_delete_owner_draft`)
 | --- | --- |
 | `workshop_id` | One row. Proposed unique index |
 | `trainer_id` | Trigger `workshop_documents_set_trainer` |
-| `object_key`, `mime_type`, `size_bytes`, `original_name` | Metadata. The bytes live in Storage. The browser uploads through a short-lived signed URL issued by the server (D11). An admin download URL lasts about 60 seconds and is issued only after the permission check |
+| `object_key`, `mime_type`, `size_bytes`, `original_name` | Metadata. The bytes live in Storage. The browser uploads through a signed URL of about 60 seconds (D11, V-08). An admin download URL lasts about 60 seconds and is issued only after the permission check. An insert trigger checks that the Storage object exists, belongs to the caller, and has an allowed type and size (V-06). Superseded 2026-12-14 (step 07, V-08): "a short-lived signed URL" with no lifetime |
 | `created_by` | The uploader |
 
-Policies: the owner inserts, selects, and deletes. The admin selects and deletes. Admin select should follow the submitted-report rule (G3). Admin delete is unused by the app.
+Policies: the owner inserts, selects, and deletes. The admin selects and deletes. Admin select follows the submitted-report rule in phase 2 (G3, V-01). Admin DELETE is unused by the app and closes in phase 2.
 
 ### `lpa.monthly_reports` and `lpa.report_revisions`
 
@@ -221,7 +222,7 @@ Policies: the owner inserts, selects, and deletes. The admin selects and deletes
 
 `monthly_reports_guard_trainer` and `report_revisions_guard_trainer` run on the write. `in_submit_ctx` is part of that path. E03 reads both function bodies before coding the submit action.
 
-Submit is one database function in one transaction (D11, accepted 2026-12-14). It checks the files, freezes the licence amount and the rate-row reference, and sets the status. A partial submit is not possible. This is a requirement feature, not a numbered gap. The earlier path of several server writes with no single transaction is superseded 2026-12-14 (step 04).
+`lpa.submit_monthly_report` is one transaction (D11, V-06). It is the only role that may set `monthly_reports.status` to `submitted`, `workshops.frozen_amount_grosz`, and `workshops.agreement_rate_id`. Column privileges plus a trigger block a direct `UPDATE` of those values. The function checks the documents, a complete facility, and the zero-report rule. A partial submit is not possible. Server Actions still validate so the Polish messages stay. Each of these checks has a pgTAP test. Superseded 2026-12-14 (step 07, V-06): "one database function" with no named columns and no privilege block. The earlier path of several server writes with no single transaction is superseded 2026-12-14 (step 04).
 
 Admin policies `monthly_reports_all_admin` and `report_revisions_all_admin` are `ALL`. That is wider than FR-45. OD-10.
 
@@ -231,9 +232,9 @@ Approved in principle on 2026-12-14. Each item is a new object or a new policy. 
 
 | Gap | Approved change | Why |
 | --- | --- | --- |
-| G1 | Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select policies | Launch-blocking (C2). Phase 2 only, after the old app is off (D7). Automated RLS tests must pass before production. A policy replace uses `DROP POLICY` and `CREATE POLICY`. It does not drop the table. Superseded 2026-12-14 (step 04): applying this while the old app is still live |
-| G2 | Remove `workshops_update_admin` and `facilities_update_admin` | Launch-blocking (C2). Phase 2 only, after the old app is off (D7). Automated RLS tests must pass before production. UX A12 and FR-45. Superseded 2026-12-14 (step 04): applying this in the same migration as phase 1 |
-| G3 | Admin `SELECT` on `workshops` and `workshop_documents` only when a submitted report exists for that trainer and `report_month` | Launch-blocking (C3). Automated RLS tests must pass before production. INV-7 |
+| G1 | Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select policies | Launch-blocking (C2). Phase 2 only, after the old app is off (D7, V-01). pgTAP verifies the phase-2 state before launch. A policy replace uses `DROP POLICY` and `CREATE POLICY`. It does not drop the table. Superseded 2026-12-14 (step 04): applying this while the old app is still live |
+| G2 | Remove `workshops_update_admin` and `facilities_update_admin` | Launch-blocking (C2). Phase 2 only, after the old app is off (D7, V-01). pgTAP verifies the phase-2 state before launch. UX A12 and FR-45. Superseded 2026-12-14 (step 04): applying this in the same migration as phase 1 |
+| G3 | Admin `SELECT` on `workshops` and `workshop_documents` only when a submitted report exists for that trainer and `report_month` | Launch-blocking (C3). Phase 2 only (V-01). pgTAP verifies the phase-2 state before launch. INV-7 |
 | G4 | `REVOKE` trainer select on `agreement_rates` and `agreements`, or replace `agreement_rates_select_authenticated` so only the definer reads rates | The rate must not reach the browser. C1 |
 | G5 | `facilities.postal_code text` null | FR-68. Existing rows stay valid. Null is incomplete |
 | G6 | Unique `(trainer_id, month)` on `monthly_reports` if the pull has none | INV-10. Phase 1 only after a count shows no existing row violates the key (D7) |
@@ -241,8 +242,8 @@ Approved in principle on 2026-12-14. Each item is a new object or a new policy. 
 | G8 | `workshops.own_pricing text` null, check `unpaid` or `paid` | Three models. `own_compensation` stays unused |
 | G9 | `trainers.company_name`, `company_tax_id`, `company_address` as nullable `text`, plus the profile-guard allow-list update | FR-03 |
 | G10 | `lpa.notification_sends (id uuid, trainer_id uuid, kind text, period_month date, sent_at timestamptz)` unique on `(trainer_id, kind, period_month)` | MSG-01 and MSG-02 idempotency. RLS enabled with no `authenticated` policy. The cron uses the service role |
-| G11 | Private bucket `lpa-workshop-files`, 10 MB cap, mime allow-list PDF, JPEG, PNG. Storage policies: the trainer reads and writes the own prefix; the admin reads an object only when G3 would allow the document row. An object never attached to a workshop is deleted after 24 hours (D6) | D-UX-4. Bucket SQL is a Storage migration, separate from the `lpa` pull |
-| G12 | Security-definer `lpa.licence_amount` is callable by `authenticated`. It checks that the workshop belongs to the caller or that the caller is admin. It returns an integer amount or null. It reads `agreement_rates` and does not return `rate_grosz`. The browser cannot call it with a chosen count | D3 and D5, accepted 2026-12-14. Null means „Kwota niedostępna”. A draft uses the current dated row. Submit freezes the amount (requirement feature, not this gap). Superseded 2026-12-14 (step 04): `EXECUTE` limited to the service role |
+| G11 | Private bucket `lpa-workshop-files`. `file_size_limit` is 10 MB. Allowed MIME types are PDF, JPEG, and PNG. Storage policies: the trainer reads and writes the own prefix; the admin reads an object only when G3 would allow the document row (that admin read is phase 2); the technical user `backup` has `SELECT` only on this bucket (V-04a). The hourly cron deletes objects older than 24 hours with no `workshop_documents` row (V-03) | D-UX-4 and V-06. Bucket SQL is a Storage migration, separate from the `lpa` pull. Superseded 2026-12-14 (step 07, V-03): "deleted after 24 hours" with no caller |
+| G12 | Security-definer `lpa.licence_amount(workshop_id uuid) returns integer`. Callable by `authenticated`. It reads children and month from that workshop. It checks that the workshop belongs to the caller or that the caller is admin. It returns an integer amount or null. It reads `agreement_rates` and does not return `rate_grosz` | D3, D5, and V-08. Null means „Kwota niedostępna”. A draft uses the current dated row. Submit writes `frozen_amount_grosz` and `agreement_rate_id`. Superseded 2026-12-14 (step 07, V-08): no argument list, and the earlier `(child_count integer, month date)` shape. Superseded 2026-12-14 (step 04): `EXECUTE` limited to the service role |
 
 `kind` on `notification_sends` is `month_reminder` or `late_notice`.
 
@@ -250,7 +251,25 @@ Check constraints on `monthly_reports.status` and `workshops.state` wait until t
 
 G12 is approved in principle, as amended by D3. The screen shows the definer result or „Kwota niedostępna”. Submit does not require a non-null amount (UX A11). The client does not select `agreement_rates`. The service role is not the caller. That earlier limit is superseded 2026-12-14 (step 04). The owner applies the migration. An agent does not apply it to the live database.
 
-Phase 1 of D7 may add G5 through G12 and the D5 columns, because they are new objects or nullable columns. G1 and G2 wait for phase 2. G4 removes a select the old app might still use, so it also waits until the owner confirms the old app does not read `agreement_rates`. If it does, G4 is phase 2.
+Phase 1 of D7 may add G5 through G12 and the D5 columns, because they are new objects or nullable columns. The phase-2 list is [Policy to phase](#policy-to-phase). Superseded 2026-12-14 (step 07, V-01): "G1 and G2 wait for phase 2" as the whole list. G4 removes a select the old app might still use, so it also waits until the owner confirms the old app does not read `agreement_rates`. If it does, G4 is phase 2. G4 is not in the owner-named phase-2 set until that confirmation.
+
+## Policy to phase
+
+Phase 1 stays fully backward compatible. It is the current state, and it is no worse for the old app than today. Phase 2 is a separate migration, applied only after the old app is switched off. C2 and C3 pgTAP tests run against the phase-2 policies before launch. They do not apply phase 2 to production early. On-request erasure (D6) is a documented SQL procedure the owner runs. It is not a policy and not an in-app admin permission (V-01).
+
+| Change | Phase |
+| --- | --- |
+| New nullable columns, new tables, and new policies beside the old ones. Unique keys only after a violating-row count is zero | 1 |
+| Panel signup writes Auth metadata `signup_source = 'lpa_panel'`. `handle_new_lpa_user` is unchanged | 1 |
+| G5 through G12, the D5 columns, the bucket MIME list and `file_size_limit`, and the `workshop_documents` insert trigger | 1, unless a change removes or narrows a policy the old app uses |
+| G1. Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select | 2 |
+| G2. Remove `workshops_update_admin` and `facilities_update_admin` | 2 |
+| G3. Admin `SELECT` on `workshops` and `workshop_documents` only when a submitted report exists | 2 |
+| Close `item_reviews_insert_admin` | 2 |
+| Remove admin DELETE on `workshops`, `workshop_documents`, and `facilities` | 2 |
+| `handle_new_lpa_user` creates `lpa.trainers` and the trainer role only when `signup_source = 'lpa_panel'` (V-05) | 2 |
+| G4, if the old app still reads `agreement_rates` or `agreements` | 2. Otherwise it may land when the owner confirms the old app does not read those tables |
+| On-request erasure of one person | Owner SQL procedure. Not phase 1 and not an admin grant |
 
 ## Objects outside v1
 
@@ -258,7 +277,7 @@ Phase 1 of D7 may add G5 through G12 and the D5 columns, because they are new ob
 | --- | --- | --- |
 | `agreements`, `agreement_rates` | BR-OD08 and BR-OD03. The rate screen is forbidden | No client query. G4 and G12 |
 | `settlement_items`, `settlement_item_versions` | Accept, return, and stored amounts. Guards and `settlement_item_versions_validate` encode that workflow | No insert and no select from the app |
-| `item_reviews` | An admin decision on an item. FR-12 forbids accept | No insert. OD-10 also closes `item_reviews_insert_admin` |
+| `item_reviews` | An admin decision on an item. FR-12 forbids accept | No insert. Phase 2 closes `item_reviews_insert_admin` (V-01). Superseded 2026-12-14 (step 07, V-01): closing that policy with no phase |
 | `corrections` | BR-OD05. UX A15 keeps corrections outside the panel | No insert, including by the trainer, despite `corrections_insert_own` |
 | `export_batches`, `export_batch_items` | Settlement batch with stored totals. The PRD file is generated on click | No insert. Triggers already block update and delete |
 | `trainers.billing` | Name and type suggest payment data. The profile must not show it | No read and no write |
@@ -270,7 +289,7 @@ Phase 1 of D7 may add G5 through G12 and the D5 columns, because they are new ob
 
 ## RLS and triggers the epics must read
 
-Before E01 codes signup, read `handle_new_lpa_user`, `sync_trainer_email_from_auth`, and `trainers_guard_profile_only`.
+Before E01 codes signup, read `handle_new_lpa_user`, `sync_trainer_email_from_auth`, and `trainers_guard_profile_only`. Phase 1 sends `signup_source = 'lpa_panel'` and does not change the trigger. Phase 2 creates a trainer only when that flag is present. A signup without the flag, including the `backup` user, creates no trainer. pgTAP covers that case (V-05). Roles are never read from metadata (D4).
 
 Before E02 codes facility save, read `facilities_guard_owner`.
 

@@ -2,7 +2,7 @@
 title: "Architecture spine — Panel LPA v1"
 template: arch-spine
 status: draft
-review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-06 accepted. Step 07 (validation) and step 08 pending."
+review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-07 accepted. Step 08 pending."
 created: 2026-12-13
 updated: 2026-12-14
 sources:
@@ -20,7 +20,7 @@ companions:
 
 Architecture spine for the initiative [Panel LPA v1](../initiative-panel-lpa-v1.md). The installed method retires `bmad-create-architecture`. This run uses the replacement template `arch-spine`. The column-level map lives in [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) because the owner asked for a requirement-to-table map of the existing `lpa` schema.
 
-**Review status.** Interactive re-review in progress since 2026-12-14. Steps 02 through 06 are accepted. Step 07 (validation) and step 08 are pending. This file is still a draft.
+**Review status.** Interactive re-review in progress since 2026-12-14. Steps 02 through 07 are accepted. Step 08 is pending. This file is still a draft.
 
 AD-1 through AD-5 were accepted on 2026-12-13 and stay accepted. Step 04 accepts the rules it reopened. OD-2, the daily-only cron, dashboard-only SQL, and "no extra APM vendor" are superseded 2026-12-14 (step 04). The owner applies each production migration. No agent or automation applies a migration to production. The repository stays public: no staff names, no trainer addresses, no bank data, no rates, and no secrets.
 
@@ -114,7 +114,7 @@ OQ-8 (where the licence rate comes from) is answered by AD-12 and by D5 (step 04
 The production Supabase project is shared with unrelated schemas `core` and `speakers`.
 
 - The service-role key is project-wide. It bypasses RLS on every schema in the project, not only `lpa`.
-- An Auth trigger on `auth.users` fires for every signup in the project, including signups that are not for this panel.
+- An Auth trigger on `auth.users` fires for every signup in the project, including signups that are not for this panel. Phase 1 leaves that trigger unchanged (V-05). Phase 2 ignores a signup that lacks `signup_source = 'lpa_panel'`, including the `backup` user and other Foundation products.
 - A point-in-time restore rolls back every schema in the project. Paid PITR is rejected for that reason (D10).
 
 Schema changes are versioned SQL migrations in the repo (D8, accepted 2026-12-14). The baseline is the owner's `supabase db pull`. The repo does not hold that baseline yet. CI, local Supabase, and the shared test project apply migrations automatically. Production is applied only by the owner, manually, after approval. That flow closes the drift question. Superseded 2026-12-14 (step 04): applying changes as dashboard SQL with no history, and leaving drift open.
@@ -168,13 +168,13 @@ Cross-epic signals from the PRD "Saved for this epic" notes. Single-screen field
 
 One modular monolith. The browser talks to Next.js on Vercel. It does not run business rules against Postgres (D11, accepted 2026-12-14). Server components read. Server actions write, with Zod validation, using the signed-in user's JWT under RLS. Report submit is one database function in one transaction: it checks the files, freezes the licence amount and the rate-row reference, and sets the status. A partial submit is not possible.
 
-Postgres RLS in schema `lpa` is one authorization boundary. Supabase Storage policies are a second boundary. The server issues a short-lived signed upload URL. The browser sends the file bytes to Storage. The admin may read a confirmation file only when the related monthly report is submitted. The server then issues a signed download URL of about 60 seconds. Rejected: the browser talking to Supabase for those rules.
+Postgres RLS in schema `lpa` is one authorization boundary. Supabase Storage policies are a second boundary. The server issues a signed upload URL of about 60 seconds. The browser sends the file bytes to Storage. Superseded 2026-12-14 (step 07, V-08): "a short-lived signed upload URL" with no lifetime. The admin may read a confirmation file only when the related monthly report is submitted. The server then issues a signed download URL of about 60 seconds. Rejected: the browser talking to Supabase for those rules.
 
 Superseded 2026-12-14 (step 04): "the browser uploads with the user JWT" and no signed URL.
 
-The service-role key never reaches the browser. D3 (accepted 2026-12-14, step 04) resolves the earlier contradiction. The key is used only in the daily reminder-mail cron route. Admin exports, admin reads, and the licence amount use the signed-in user's JWT. The earlier sentence that also allowed the service role inside licence calculation is superseded 2026-12-14 (step 04).
+The service-role key never reaches the browser. D3 (accepted 2026-12-14, step 04) resolves the earlier contradiction. The key is used only in the hourly production cron route. That route sends reminders on send days and deletes orphan uploads every run (V-03). Admin exports, admin reads, and the licence amount use the signed-in user's JWT. Superseded 2026-12-14 (step 07, V-07): "the daily reminder-mail cron route." The earlier sentence that also allowed the service role inside licence calculation is superseded 2026-12-14 (step 04).
 
-The only asynchronous work is the daily mail route. There is no queue, no cache tier, and no separate API service.
+The only asynchronous work is that cron route. There is no queue, no cache tier, and no separate API service. Superseded 2026-12-14 (step 07, V-07): "the daily mail route."
 
 ```mermaid
 flowchart LR
@@ -212,14 +212,15 @@ Telemetry for the OKRs is the matrix and the export routes. Logs count events. L
 
 ## Invariants and decisions
 
-AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and stay accepted. Step 04 (2026-12-14) accepts AD-6 through AD-9, AD-11's cutover sequencing, AD-12, and AD-16 through AD-19. AD-10, AD-13, AD-15, and AD-20 were not reopened. Their recorded rules stay. AD-14's library pin is superseded 2026-12-14 (step 04). Each decision was checked against INV-1–INV-11 and against the empty OKR bands. None of them invents a numeric threshold the PRD refused.
+AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and stay accepted. Step 04 (2026-12-14) accepts AD-6 through AD-9, AD-12, and AD-16 through AD-19. Step 07 (V-07) accepts AD-10, the AD-11 read rule, AD-13, AD-15, and AD-20. AD-14's library pin is superseded 2026-12-14 (step 04). Superseded 2026-12-14 (step 07, V-07): "AD-10, AD-13, AD-15, and AD-20 were not reopened." Each decision was checked against INV-1–INV-11 and against the empty OKR bands. None of them invents a numeric threshold the PRD refused.
 
 ### AD-6 — User JWT and RLS
 
 - **Status:** Accepted 2026-12-14 (step 04, D3)
 - **Binds:** all
 - **Prevents:** a browser holding the service-role key, UI-only access control, and the service role inside forms or exports
-- **Rule:** Reads and writes use the signed-in user's JWT under RLS. The service-role key is used only in the daily reminder-mail cron route.
+- **Rule:** Reads and writes use the signed-in user's JWT under RLS. The service-role key is used only in the hourly production cron route.
+- **Superseded 2026-12-14 (step 07, V-07):** "only in the daily reminder-mail cron route."
 - **Why:** INV-3 and NFR-04 fail if a client can bypass the UI. The browser never receives the service-role key. A bug that used the service role in a form or an export would bypass RLS on every schema, including `core` and `speakers`.
 - **Superseded 2026-12-14 (step 04):** "The service role runs only in cron and in licence calculation." Licence calculation now uses the user JWT. See G12.
 
@@ -228,7 +229,8 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 - **Status:** Accepted 2026-12-14 (step 04, D11)
 - **Binds:** all
 - **Prevents:** the browser querying Postgres, posting a 10 MB file through a Vercel function, generating `.xlsx` in the browser, and a partial submit
-- **Rule:** Server components read. Server actions write, with Zod, under the user JWT and RLS. Submit is one database function in one transaction. Exports and cron are route handlers. The server issues a short-lived signed upload URL. The browser sends the bytes to Storage.
+- **Rule:** Server components read. Server actions write, with Zod, under the user JWT and RLS. The action orchestrates: validate, repository read, pure domain function, repository write (V-02). `lpa.submit_monthly_report` is one transaction and the only writer of `submitted`, `frozen_amount_grosz`, and `agreement_rate_id` (V-06). Exports and cron are route handlers. The server issues a signed upload URL of about 60 seconds. The browser sends the bytes to Storage.
+- **Superseded 2026-12-14 (step 07, V-02 and V-08):** "the domain layer" implied as the caller of the repository, and "a short-lived signed upload URL" with no lifetime.
 - **Why:** Vercel functions accept 4.5 MB bodies by default. A confirmation file may be 10 MB. Verified against Vercel function limits on 2026-12-13. Putting the business rules in the browser would enlarge the attack surface and the test surface.
 - **Superseded 2026-12-14 (step 04):** "The browser uploads the file straight to Storage" with the user JWT and no signed URL.
 - **Rejected:** the browser talks to Supabase directly and the rules live only in triggers.
@@ -238,7 +240,8 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 - **Status:** Accepted 2026-12-14 (step 04, D7 and D8)
 - **Binds:** all
 - **Prevents:** editing production from this repo, any `DROP TABLE` on `lpa`, removing an old-app policy before cutover, auto-deploy of migrations to production, and dashboard SQL with no file
-- **Rule:** The owner pulls schema `lpa` into `supabase/migrations`. Each later change is a migration file reviewed in the same PR as the code. CI, local Supabase, and the shared test project apply those files automatically. Production is one command, run by the owner, after approval, with an explicit confirmation. Phase 1 stays backward compatible. Phase 2, after the old app is off, replaces the admin write policies (G1, G2).
+- **Rule:** The owner pulls schema `lpa` into `supabase/migrations`. Each later change is a migration file reviewed in the same PR as the code. CI, local Supabase, and the shared test project apply those files automatically. Production is one command, run by the owner, after approval, with an explicit confirmation. Phase 1 stays backward compatible. Phase 2, after the old app is off, follows the schema map policy list (V-01).
+- **Superseded 2026-12-14 (step 07, V-01):** "Phase 2 replaces the admin write policies (G1, G2)" as the whole list.
 - **Why:** The schema is not in the repo yet. The old application still uses `lpa`. See [Cutover](#cutover).
 - **Superseded 2026-12-14 (step 04):** "The owner applies schema changes by hand in the dashboard" as the only history.
 - **Rejected:** auto-deploy to production on merge, and manual dashboard SQL.
@@ -248,24 +251,27 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 - **Status:** Accepted 2026-12-14 (step 04, D1 and D4)
 - **Binds:** E01, E06
 - **Prevents:** a public admin signup, a facility login, an accounting role, a login before email confirmation, and a JWT custom claim as the role source
-- **Rule:** Public signup inserts `trainer`, leaves `certification_verified` false, and sets `activation_status` to `active`. Supabase Auth "Confirm email" is on, so the first login waits for that link. One user may hold both roles. The UI switches „Mój raport” and „Administracja”. RLS reads `lpa.user_roles` on every query.
+- **Rule:** Public signup from this panel sends Auth metadata `signup_source = 'lpa_panel'`, leaves `certification_verified` false, and sets `activation_status` to `active`. Supabase Auth "Confirm email" is on, so the first login waits for that link. Phase 1 leaves `handle_new_lpa_user` unchanged. Phase 2 creates `lpa.trainers` and the trainer role only when that flag is present. Roles are never read from metadata. One user may hold both roles. The UI switches „Mój raport” and „Administracja”. RLS reads `lpa.user_roles` on every query.
+- **Superseded 2026-12-14 (step 07, V-05):** "Public signup inserts `trainer`" with no phase and no flag. The trigger still inserts the trainer in phase 1, for every Auth signup, so the old app keeps working.
 - **Why:** FR-01, FR-58, FR-71, FR-55, and D-UX-3. The trigger body is not in the snapshot. See OD-4. OD-2 is superseded 2026-12-14 (step 04).
 - **Rejected:** a separate admin account, and "admin wins" (that would block the person's own report).
 
 ### AD-10 — Report lifecycle
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 07, V-07)
 - **Binds:** E03, E04, E06
 - **Prevents:** a second report row per trainer per month, a workshop move, and a late-submit block
-- **Rule:** One `monthly_reports` row per trainer per month moves from draft to submitted. Timing is computed in Europe/Warsaw. Late still submits.
+- **Rule:** One `monthly_reports` row per trainer per month moves from draft to submitted. Timing is computed in Europe/Warsaw. Late still submits. Only `lpa.submit_monthly_report` may set `submitted` (V-06).
 - **Why:** INV-8, INV-10, INV-11, and FR-31–FR-38.
+- **Superseded 2026-12-14 (step 07, V-07):** status "Preliminary".
 
 ### AD-11 — Admin reads submitted bodies only
 
-- **Status:** Preliminary for the read rule. Sequencing of G1 and G2 is accepted 2026-12-14 (step 04, D7)
+- **Status:** Accepted 2026-12-14 (step 07, V-07) for the read rule. Phase 2 sequencing is V-01
 - **Binds:** E03, E06
 - **Prevents:** an admin update, an accept action, a return action, and a draft body in the admin API
-- **Rule:** The admin UI is read-only, including a report the admin wrote as a trainer. G1 and G2 wait for cutover (D7). Until then the database still allows an admin write from the old app.
+- **Rule:** The admin UI is read-only, including a report the admin wrote as a trainer. Phase 2, after the old app is off, closes G1, G2, G3, `item_reviews_insert_admin`, and admin DELETE on workshops, documents, and facilities. Until then the database still allows an admin write from the old app.
+- **Superseded 2026-12-14 (step 07, V-01):** "G1 and G2 wait for cutover" as the whole phase-2 list. Status "Preliminary for the read rule" is superseded 2026-12-14 (step 07, V-07).
 - **Why:** INV-6, INV-7, FR-12, FR-13, FR-43, and FR-45. Today `monthly_reports_all_admin` is `ALL`.
 - **Superseded 2026-12-14 (step 04):** "A follow-up policy migration" with no phase. D7 puts G1 and G2 in phase 2.
 
@@ -274,17 +280,19 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 - **Status:** Accepted 2026-12-14 (step 04, D5)
 - **Binds:** E03, E06
 - **Prevents:** a rate screen, a rate constant in git, a client `SELECT` on `agreement_rates`, and recomputing a submitted month from a later rate
-- **Rule:** While the report is a draft, the amount is computed live from the current dated rate. At submit the amount is frozen on the workshop with a reference to the rate row that applied (`valid_from`). The screen shows that fee or „Kwota niedostępna”. It never shows the unit rate. The admin screen does not show the rate.
+- **Rule:** While the report is a draft, `lpa.licence_amount(workshop_id uuid)` computes the amount live and returns an integer or null. At submit, `lpa.submit_monthly_report` writes `workshops.frozen_amount_grosz` and `workshops.agreement_rate_id`. The screen shows that fee or „Kwota niedostępna”. It never shows the unit rate. The admin screen does not show the rate.
+- **Superseded 2026-12-14 (step 07, V-08):** "frozen on the workshop with a reference to the rate row" with no column names.
 - **Why:** FR-28, FR-30, UX A11, CAP-4, and OQ-8. The caller is `authenticated`, not the service role (D3). The function checks that the workshop belongs to the caller or that the caller is admin, and it does not return the rate. A trainer who sees the fee can divide it by the child count. That exposure is a requirement, not a gap. Hiding the fee on the trainer screen was rejected on 2026-12-14.
 - **Rejected:** always computing from the current rate. That would change a past month's export.
 
 ### AD-13 — One confirmation file
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 07, V-07)
 - **Binds:** E03
 - **Prevents:** a second stored file for one workshop, and an upload of another type
-- **Rule:** Storage holds one private object per workshop: PDF, JPEG, or PNG, at most 10 MB. Replace deletes the previous object.
+- **Rule:** Storage holds one private object per workshop: PDF, JPEG, or PNG, at most 10 MB. The bucket sets that MIME list and `file_size_limit`. A signed upload URL lasts about 60 seconds. Replace deletes the previous object.
 - **Why:** D-UX-4, FR-22, FR-62, and FR-63. 10 MB means 10 × 1024 × 1024 bytes.
+- **Superseded 2026-12-14 (step 07, V-07):** status "Preliminary".
 
 ### AD-14 — Workbook library on the server
 
@@ -297,9 +305,10 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 
 ### AD-15 — Command menu from FREE parts
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 07, V-07)
 - **Binds:** E06
 - **Prevents:** the PRO `command-menu` package and any create or block command
+- **Superseded 2026-12-14 (step 07, V-07):** status "Preliminary".
 - **Rule:** From 1024 px the admin shell opens a FREE modal and input on Ctrl/Cmd+K. Items navigate or start the two exports.
 - **Why:** D-UX-10 and the UX PRD delta.
 
@@ -317,7 +326,8 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 - **Status:** Accepted 2026-12-14 (step 04, D11 and D15)
 - **Binds:** E05
 - **Prevents:** a mail send from the database, a second notice for the same month, and the cron running outside production
-- **Rule:** On the Vercel Pro plan the notice route runs hourly during send days, and only in production. It computes the civil day in Europe/Warsaw, sends MSG-01 on day 1 and MSG-02 once after the 5th, batches inside Resend limits, and retries a missing send on the next run. `notification_sends` is the idempotency record. A successful run writes a heartbeat.
+- **Rule:** On the Vercel Pro plan the cron route runs hourly every day, and only in production. The reminder module sends MSG-01 on Warsaw day 1 and MSG-02 once after the 5th, batches inside Resend limits, and retries a missing send on the next run. `notification_sends` is the idempotency record. The same route deletes orphan uploads (V-03). A successful run calls the n8n webhook with the job name only (V-04b).
+- **Superseded 2026-12-14 (step 07, V-03):** "runs hourly during send days." Superseded 2026-12-14 (step 07, V-04b): "a successful run writes a heartbeat" into a table.
 - **Why:** FR-64, FR-65, FR-66, and UX A19. Backlog months are skipped. The cron secret stays in Vercel. Hobby is rejected because its terms are non-commercial and its cron is daily only.
 - **Superseded 2026-12-14 (step 04):** a single daily run at `0 6 * * *` UTC. OD-9's "daily" is superseded the same day.
 
@@ -340,11 +350,12 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 
 ### AD-20 — Calendar and identifiers
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 07, V-07)
 - **Binds:** all
 - **Prevents:** a UTC calendar date for the 5th, and a second id style for `lpa` rows
 - **Rule:** A reporting month is a `date` on day 1. Deadline math uses Europe/Warsaw. New `lpa` keys are UUIDs.
 - **Why:** The deadline is the 5th in Poland. The snapshot already uses `uuid` and `date`.
+- **Superseded 2026-12-14 (step 07, V-07):** status "Preliminary".
 
 ## Consistency conventions
 
@@ -360,7 +371,7 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 | Workshop model | `organizer = foundation` is „zlecenie KF”. `organizer = own` plus `own_pricing` is the two own models |
 | Hours | `teaching_periods` counts 45-minute lessons |
 | Errors | Server Actions return a Polish field message. Exports that fail show „Nie udało się pobrać pliku.” |
-| Logs | Event name, actor UUID, month, result. No address, NIP, file body, or rate |
+| Logs | Event name, actor UUID, month, result. No address, phone, NIP, file body, or rate |
 | Config | `lpa.app_config.reporting_deadline_day` is 5. The app reads the row |
 | IDs in git | `AD-n` here. Product ids stay `FR`, `NFR`, `INV`, `E0n` |
 
@@ -376,13 +387,13 @@ Database names are `snake_case`. Tables are plural, for example `monthly_reports
 
 ### Structure
 
-Code is grouped by feature under `features/account`, `features/facilities`, `features/report`, and `features/admin`. The call path is Server Action, then the domain layer, then a repository. The domain layer holds pure business rules and does no I/O. Repositories are the only code that talks to Supabase. Superseded 2026-12-14 (step 06): those four names as root folders, and `lib/domain` as the only home for rules. The tree is [Project structure and boundaries](#project-structure-and-boundaries).
+Code is grouped by feature under `features/account`, `features/facilities`, `features/report`, and `features/admin`. A Server Action orchestrates: Zod validation, then a repository read, then a pure domain function, then a repository write. The domain layer does no I/O and does not call a repository. Repositories are the only code that talks to Supabase. Superseded 2026-12-14 (step 07, V-02): "Server Action, then the domain layer, then a repository" as if the domain called the repository. Superseded 2026-12-14 (step 06): those four names as root folders, and `lib/domain` as the only home for rules. The tree is [Project structure and boundaries](#project-structure-and-boundaries).
 
 One Supabase access module exposes two clients. The user client sends the signed-in JWT and is subject to RLS. The service client is importable only from the reminder-cron module. A lint rule enforces that import restriction. Superseded 2026-12-14 (step 05): a directory seed that places features only under route folders, with no domain layer and no repository boundary.
 
 ### Formats
 
-A Server Action returns one shape: success, field errors, or a form error. User-facing messages are Polish. Dates are stored in UTC. A business day is computed in Europe/Warsaw. Money is an integer count of grosz. The repository stores no rate value and no zł amount.
+A Server Action returns one shape: success, field errors, or a form error. User-facing messages are Polish. Dates are stored in UTC. A business day is computed in Europe/Warsaw. Money is an integer count of grosz. The repository stores no rate value and no currency amount.
 
 ### Process
 
@@ -435,7 +446,7 @@ Cookie auth uses `@supabase/ssr`, so a server component, a server action, and `p
 
 Rejected: the Supabase `with-supabase` template. It is built on shadcn/ui and conflicts with Untitled UI and React Aria. Rejected: a plain `create-next-app`. It adds setup and no gain.
 
-Versions in the table were checked on 2026-12-13. Verify every pin again at implementation time, including the workbook library (AD-14). Turnstile and Cloudflare R2 stay inside their free tiers. Do not add a package this table omits without a new AD. Zod is the server-side schema validator (D11). Pin it at implementation.
+Versions in the table were checked on 2026-12-13. Verify every pin again at implementation time. The workbook row is a candidate, not a pin. Choosing that library at implementation does not need a new AD (AD-14). Every other row stays a pin until that re-check. Superseded 2026-12-14 (step 07, V-07): "Do not add a package this table omits without a new AD" applied to the workbook library. Turnstile and Cloudflare R2 stay inside their free tiers. Zod is the server-side schema validator (D11). Pin it at implementation.
 
 | Name | Version | Checked |
 | --- | --- | --- |
@@ -449,7 +460,7 @@ Versions in the table were checked on 2026-12-13. Verify every pin again at impl
 | @supabase/ssr | 0.12.7 | npm, updated 2026-09-08 |
 | @supabase/supabase-js | 2.114.x | Peer of `@supabase/ssr` 0.12.7 |
 | resend | 6.44.0 | npm, updated 2026-12-11 |
-| exceljs | 4.4.0 | npm, MIT, published 2023-10-19 |
+| Workbook library | Candidate, not a pin. Last known ExcelJS 4.4.0 (2023-10-19). Chosen at implementation (AD-14) | Superseded 2026-12-14 (step 07, V-07): the row `exceljs` `4.4.0` as a required pin |
 | @untitledui/icons, tailwind-merge, tailwindcss-animate, tailwindcss-react-aria-components | current FREE install set | [Untitled UI installation](https://www.untitledui.com/react/docs/installation) |
 
 Copy only the FREE components named in the UX inventory: `button`, `input`, `textarea`, `form`, `select`, `checkbox`, `date-picker`, `file-upload-base`, `table`, `badges`, `sidebar-simple`, `slideout-menu`, `modal`, `dropdown-context-menu-simple`, `empty-state`, `loading-indicator`. Tokens come from `DESIGN.md` (Poppins, `#FFD803`, `#081A33`). The default Untitled yellow-on-white pair fails the UX contrast target. Epics follow `DESIGN.md`.
@@ -474,7 +485,7 @@ app/                         Routes only. No business logic
   (admin)/                   Admin routes: overview, matrix, trainers, facilities
   (auth)/                    Login, signup, password reset, Auth callback
   api/exports/               Streamed .xlsx route handlers, one file each
-  api/cron/notices/          Reminder cron. The only module that may import the service client
+  api/cron/notices/          Hourly production cron. Reminder on send days. Orphan cleanup every run. The only service-client importer
 proxy.ts                     Optimistic cookie redirect. No business rules
 features/account/            Signup, session, company profile, role switcher
   actions/                   Server Actions for this feature
@@ -498,25 +509,26 @@ tests/integration/           Vitest against a local ephemeral Supabase
 e2e/                         Playwright critical journeys
 scripts/                     Nightly backup and tooling. Refuses the production ref, except the owner's explicit prod-migration command
 .github/workflows/           Quality-gates workflow and nightly backup workflow
+ops/n8n/                     Exported n8n workflow JSON. No secrets
 ```
 
 Each feature folder's unit tests are co-located with `domain/`. Zod schemas sit with `actions/`.
 
 ### Boundaries
 
-A route calls a Server Action. The action calls the domain layer. The domain layer calls a repository. The repository calls Supabase with the user JWT. Storage is reached only through a signed URL issued by the server. The service-role client is imported only by `app/api/cron/notices/`. The old application is not in this repository. It keeps running against schema `lpa` until cutover, and this repo does not contain its code.
+A route calls a Server Action. The action validates with Zod, reads through a repository, calls a pure domain function, then writes through a repository. The domain function does no I/O and does not call a repository. Superseded 2026-12-14 (step 07, V-02): "The domain layer calls a repository." Transactional rules stay in SQL (D11): `lpa.submit_monthly_report` is the only writer of `submitted`, `frozen_amount_grosz`, and `agreement_rate_id` (V-06). Storage is reached only through a signed URL of about 60 seconds. The service-role client is imported only by `app/api/cron/notices/`. The old application is not in this repository. It keeps running against schema `lpa` until cutover, and this repo does not contain its code.
 
 ### Requirements to structure
 
 | Epic | Routes | Feature code | Migrations and tests |
 | --- | --- | --- | --- |
-| E01 Account | `app/(auth)/`, `app/(trainer)/` company | `features/account/` | Trainer columns, signup trigger, role policies. pgTAP, `tests/integration/`, e2e signup, existing-trainer login, password reset, dual-role switcher |
+| E01 Account | `app/(auth)/`, `app/(trainer)/` company | `features/account/` | Trainer columns, signup metadata `signup_source = 'lpa_panel'`, role policies. pgTAP includes a signup with no flag (V-05). `tests/integration/`, e2e signup, existing-trainer login, password reset, dual-role switcher |
 | E02 Facilities | `app/(trainer)/` facilities | `features/facilities/` | `postal_code` and facility policies. pgTAP and integration. Completeness rules are unit tests in `domain/` |
 | E03 Report | `app/(trainer)/` months | `features/report/` | Workshop columns, file metadata, the submit function. pgTAP, integration (atomic submit, own-prefix upload URL), e2e draft, upload, blocked submit, successful submit, zero report |
 | E04 Timing | Month screens read the result | `features/report/domain/` | No new package. Unit tests for `on_time`, `late`, `backlog`, and the obligation window |
-| E05 Mail | `app/api/cron/notices/` | Send rules in `features/report/domain/`. Delivery in `lib/mail/` | `notification_sends`. pgTAP for that table. Cron imports `lib/supabase/` service client |
-| E06 Admin | `app/(admin)/`, `app/api/exports/` | `features/admin/` | Admin select policies, phase 2 G1 and G2. pgTAP, integration (no draft body), e2e matrix, submitted report, both `.xlsx` downloads |
-| Cutover | Test hostname until the switch | No old-app code | Phase 1 migrations, then the phase 2 migration after the old app is off. pgTAP for G1 and G2. `scripts/` production command is the owner's explicit apply |
+| E05 Mail | `app/api/cron/notices/` | Send rules in `features/report/domain/`. Delivery in `lib/mail/`. Orphan cleanup in the cron module | `notification_sends`. pgTAP for that table. Cron imports `lib/supabase/` service client |
+| E06 Admin | `app/(admin)/`, `app/api/exports/` | `features/admin/` | Phase 2 admin policies (V-01). pgTAP, integration (no draft body), e2e matrix, submitted report, both `.xlsx` downloads |
+| Cutover | Test hostname until the switch | No old-app code | Phase 1 stays backward compatible. Phase 2 closes the list in the schema map. pgTAP for that phase-2 state before launch. `scripts/` production command is the owner's explicit apply |
 
 ## Structural seed and operations
 
@@ -571,7 +583,7 @@ Stage is `missing`, `draft`, or `submitted`. Kind is `zero` or `with_workshops`.
 
 A workshop date outside `report_month` is rejected on draft save too (UX A17). The trainer cannot change `report_month` after insert. Incomplete company profile does not block submit (UX A18). The month list shows the reminder.
 
-The administrator sees the stage and the timing for a draft, and the Polish line „Szkic. Treść jest niewidoczna.” The body, the workshops, and the file open only when the stage is submitted. The admin cannot edit, accept, return, block, or set a rate. That includes an admin who is also the trainer on the report (D4). The database forbids the admin write only after cutover (D7).
+The administrator sees the stage and the timing for a draft, and the Polish line „Szkic. Treść jest niewidoczna.” The body, the workshops, and the file open only when the stage is submitted. The admin cannot edit, accept, return, block, or set a rate. That includes an admin who is also the trainer on the report (D4). The database forbids the admin write only after cutover (D7, V-01).
 
 Backlog months are January 2026 through the month before `first_reporting_month`, and only when registration falls in 2026. The registration month is ordinary. A 2027 registration has no 2026 months. `final_reporting_month` is ignored while it is null. If the pull shows non-null values, the owner decides before launch (OD-11).
 
@@ -579,7 +591,7 @@ Backlog months are January 2026 through the month before `first_reporting_month`
 
 Bucket name proposal: `lpa-workshop-files`, private. Object key: `{trainer_id}/{workshop_id}/{uuid}`. The original file name is display text only.
 
-The server issues a short-lived signed upload URL (D11). The browser sends the bytes to Storage. A Server Action then reads the object size and the first bytes, checks PDF, JPEG, or PNG, checks the 10 MB cap, and inserts `workshop_documents`. Superseded 2026-12-14 (step 04): uploading with the user JWT and no signed URL. An admin view uses a signed download URL of about 60 seconds, issued only after the permission check. A failed check deletes the object. Replace uploads the new object, swaps the row, then deletes the old object. The trigger `sync_workshop_confirmation_on_documents` owns `confirmation_status`. The app does not write that column. An upload that is never attached to a workshop is deleted after 24 hours (D6). That cleanup is technical and is in v1. It is not a retention policy for attached files.
+The server issues a signed upload URL that lasts about 60 seconds (D11, V-08). The browser sends the bytes to Storage. Superseded 2026-12-14 (step 07, V-08): "a short-lived signed upload URL" with no lifetime. A Server Action then reads the object size and the first bytes, checks PDF, JPEG, or PNG, checks the 10 MB cap, and inserts `workshop_documents`. Superseded 2026-12-14 (step 04): uploading with the user JWT and no signed URL. An admin view uses a signed download URL of about 60 seconds, issued only after the permission check. A failed check deletes the object. Replace uploads the new object, swaps the row, then deletes the old object. The trigger `sync_workshop_confirmation_on_documents` owns `confirmation_status`. The app does not write that column. An upload that is never attached to a workshop is deleted after 24 hours (D6, V-03). The cron route calls a cleanup module on every hourly production run. The module uses the Storage API and the same service-role client. It deletes objects in `lpa-workshop-files` older than 24 hours that have no `workshop_documents` row. There is no second privileged client. Superseded 2026-12-14 (step 07, V-03): cleanup with no named caller. That cleanup is not a retention policy for attached files.
 
 Foundation workshops show no file field (FR-23).
 
@@ -596,7 +608,7 @@ The schedule `0 6 * * *` UTC is superseded 2026-12-14 (step 04). The route now r
 
 MSG-01 follows the UX condition and still goes out when the report is already submitted. OD-7 can narrow that.
 
-Idempotency uses the approved `lpa.notification_sends` table. The cron uses the service role, writes one row per send, batches inside Resend limits, and retries a missing send on the next hourly run. The owner or an admin is the named reader of that log and is responsible for noticing a missed or duplicated reminder. A successful run records a heartbeat. A failure or a missing run emails the owner (D14). Vercel Cron runs in UTC. The deadline and the "day 1" / "after the 5th" tests follow the Polish calendar day (Europe/Warsaw). Local mail uses the Supabase CLI mail catcher. Preview uses a separate Resend key and a recipient allow-list.
+Idempotency uses the approved `lpa.notification_sends` table. The cron uses the service role, writes one row per send, batches inside Resend limits, and retries a missing send on the next hourly run. The owner or an admin is the named reader of that log and is responsible for noticing a missed or duplicated reminder. A successful run calls the n8n webhook with the job name `reminder-cron` and no other payload (V-04b). Superseded 2026-12-14 (step 07, V-04b): "a successful run records a heartbeat" in a table, and an in-app mail when the run is missing. Vercel Cron runs in UTC. The route runs every hour. The reminder module sends only on send days. The deadline and the "day 1" / "after the 5th" tests follow the Polish calendar day (Europe/Warsaw). Local mail uses the Supabase CLI mail catcher. Preview uses a separate Resend key and a recipient allow-list.
 
 ### Exports and the command menu
 
@@ -626,7 +638,7 @@ The old application still uses schema `lpa` and will be replaced by this panel (
 
 Phase 1, while the old app is live, allows only backward-compatible changes: new tables, new columns that are nullable or have a default, and new policies beside the old ones. Before a unique key is added, the owner checks that existing rows do not violate it. The check records a count, not personal data.
 
-Phase 2 is a separate migration, and only after the old app is switched off. It applies G1 and G2: remove or replace the admin write policies. C2 and C3 stay launch-blocking. Automated RLS tests must pass before production.
+Phase 2 is a separate migration, and only after the old app is switched off. It closes every row marked phase 2 in the schema map's policy list (V-01): G1, G2, G3, `item_reviews_insert_admin`, and admin DELETE on `workshops`, `workshop_documents`, and `facilities`. The same migration changes `handle_new_lpa_user` so a trainer row is created only when `signup_source = 'lpa_panel'` (V-05). Phase 1 changes nothing the old app relies on. It is no worse than today. Superseded 2026-12-14 (step 07, V-01): "It applies G1 and G2" as the whole phase-2 list. C2 and C3 stay launch-blocking. The RLS tests verify the phase-2 policies before launch. They do not apply phase 2 to production early. On-request erasure (D6) is a documented SQL procedure the owner runs. It is not an in-app admin permission.
 
 Until cutover, the database still allows an admin edit through the old app. "No change after submit" is fully enforced by the database only after cutover.
 
@@ -636,8 +648,8 @@ Checklist:
 2. Apply phase 1. Confirm the old app still reads and writes.
 3. Before each unique key, count violating rows. Add the key only when that count is zero.
 4. Switch the old app off.
-5. Apply the phase 2 migration (G1, G2).
-6. Run the automated RLS tests for C2 and C3.
+5. Apply the phase 2 migration: G1, G2, G3, `item_reviews_insert_admin`, admin DELETE on `workshops`, `workshop_documents`, and `facilities`, and the `signup_source` check in `handle_new_lpa_user`.
+6. Confirm the C2 and C3 pgTAP tests, already green against that phase-2 state, still match production.
 7. Confirm an admin, including one who is also a trainer, cannot edit or accept a report.
 8. If the old app uses the panel hostname, switch that hostname to this panel (D12). Until then the new panel stays on a test hostname.
 
@@ -657,9 +669,21 @@ Env var names: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUP
 
 The required pull-request checks are the [Quality gates](#quality-gates). Superseded 2026-12-14 (step 05): a shorter CI list, and Playwright limited to E01 and E03. CI uses keys from `supabase start`. It does not hold a production key and does not reach the production project. Tests do not use the shared test project. That project still receives migrations for Preview. Production does not. The seed is deterministic and is never a copy of production. Addresses in fixtures use `@example.com`.
 
-Production logs are Vercel runtime logs and the Supabase logs for this project. Sentry, on the free plan and in the EU data region, is the extra error reporter (D14). Events are scrubbed before send: no email address, no NIP, and no form body. Superseded 2026-12-14 (step 04): "There is no extra APM vendor in v1." The cron log line is counts and a month, not a recipient list. The reminder cron and the nightly backup each record a successful run. A failure or a missing run emails the owner.
+Production logs are Vercel runtime logs and the Supabase logs for this project. Sentry, on the free plan and in the EU data region, is the extra error reporter (D14). Events are scrubbed before send: no email address, no street address, no phone, no NIP, no form body, and no rate. Superseded 2026-12-14 (step 07, V-08): a scrub list of email, NIP, and form body only. Superseded 2026-12-14 (step 04): "There is no extra APM vendor in v1." The cron log line is counts and a month, not a recipient list.
 
-Backups have two layers (D10 and D13). Supabase keeps its daily project backup. That backup does not include Storage objects, and a restore of the project also rolls back `core` and `speakers`. A separate nightly GitHub Actions job dumps schema `lpa` and the panel's Storage files. It connects with a dedicated read-only database role limited to `lpa`, not the service role. It encrypts the archive before upload. Only the owner holds the decryption key. The destination is Cloudflare R2 with EU jurisdiction, kept for 30 days. The archive is not stored in GitHub. The job's credentials live in protected GitHub environment secrets. A periodic restore drill is documented. The panel can then be restored without rolling back `core` and `speakers`.
+The owner's self-hosted n8n (Hetzner, EU) is the external watcher (V-04b). The cron route and the backup job each call a secret n8n webhook on success and send only the job name. An n8n workflow stores the last ping. On an hourly schedule it emails the owner when a ping is stale: about 2 hours for the cron, about 26 hours for the backup. n8n also sends a weekly "alive" email so an outage of n8n itself is noticed. n8n holds no database credential and no Storage credential. The workflow export is JSON with no secrets, at `ops/n8n/`. Superseded 2026-12-14 (step 07, V-04b): the cron and the backup "record a successful run" in a table, and the app emails the owner when a run is missing.
+
+Backups have two layers (D10 and D13). Supabase keeps its daily project backup. That backup does not include Storage objects, and a restore of the project also rolls back `core` and `speakers`. A separate nightly GitHub Actions job dumps schema `lpa` and the panel's Storage files. The dump uses a dedicated read-only database role limited to `lpa`, not the service role. The files use a technical Supabase Auth user named `backup` (V-04a). That user has no panel role. A Storage policy allows it `SELECT` only on bucket `lpa-workshop-files`. It cannot write, delete, or read another bucket. The signup trigger ignores this user (V-05). If the account needs an email, it is `backup@example.com`. The job encrypts the archive before upload. Only the owner holds the decryption key. The destination is Cloudflare R2 with EU jurisdiction, kept for 30 days. The archive is not stored in GitHub. The database role, the backup user's key, and the n8n webhook URL live in protected GitHub environment secrets. On success the job calls the n8n webhook with the job name `nightly-backup` only.
+
+Restore procedure (V-04). Do not use a project-wide point-in-time restore for a panel-only incident. That would roll back `core` and `speakers`.
+
+1. Decrypt a copy of the archive. Restore schema `lpa` only.
+2. Restore the panel Storage objects into `lpa-workshop-files`.
+3. Read-only check: table counts and object counts. No personal data in the notes.
+
+Restore drill. Once before production launch, then once each quarter. Run the two steps on an ephemeral project that contains only `lpa`. Record the counts. Discard the drill project. Do not point the drill at production.
+
+Superseded 2026-12-14 (step 07, V-04a): "the job connects with a read-only database role" for both the dump and the files. Superseded 2026-12-14 (step 07, V-04): "a periodic restore drill is documented" with no steps.
 
 Rejected: paid point-in-time recovery, because it is still project-wide. Rejected: daily Supabase backups with no Storage copy. Rejected: AWS S3 in the EU, on cost and complexity. Rejected: a second Supabase project, because it is the same vendor and account.
 
@@ -678,7 +702,7 @@ Superseded 2026-12-14 (step 04): "The app has no backup job and commits no dump,
 | File | May contain personal data the app cannot redact. The upload hint says the file must not contain a child's identity. See OD-13 |
 | Transport | HTTPS on Vercel and Supabase |
 | Access | RLS plus the admin draft rule in AD-11 |
-| Erasure | D6, accepted 2026-12-14. No automatic deletion of personal data in v1. Files stay in the private bucket. The data model must support erasing one person. The repo documents a manual on-request procedure. The retention period is a question for the Foundation. Automatic deletion is added after that answer. Unattached uploads are deleted after 24 hours. Rejected: automatic deletion after a fixed period from launch |
+| Erasure | D6, accepted 2026-12-14. No automatic deletion of personal data in v1. Files stay in the private bucket. The owner erases one person with a documented SQL procedure (V-01). That procedure is not an in-app admin permission. The retention period is a question for the Foundation. Automatic deletion is added after that answer. Unattached uploads are deleted after 24 hours by the cron cleanup (V-03). Rejected: automatic deletion after a fixed period from launch |
 
 This is an engineering baseline, not a legal opinion.
 
@@ -735,7 +759,7 @@ Superseded 2026-12-14 (step 06): module paths that named only `app/signup`, `app
 | Item | Owner | Revisit when |
 | --- | --- | --- |
 | Literal `status` and `state` strings, if the baseline already constrains them | E03 | The baseline SQL is in the repo |
-| Playwright journeys | E01, E03 | Those screens exist |
+| Playwright journeys | Superseded 2026-12-14 (step 07, V-07) | The testing standard lists the critical journeys. The limit to E01 and E03 is retired |
 | RLS test suite | E01 | pgTAP via `supabase test db` on ephemeral Supabase (D9). Starts when the baseline SQL is in the repo |
 | Indexes | E06 | The trainer-list size is known, or a query is slow |
 | In-app erasure and retention period | Owner, with legal advice | A privacy process is requested |
@@ -751,8 +775,8 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | # | Conflict | Recommendation |
 | --- | --- | --- |
 | C1 | FR-28 says the panel calculates children × rate. UX A11 shows „Kwota niedostępna” and does not block submit. OQ-8 leaves the rate source to architecture. `agreement_rates.rate_grosz` already exists, and `agreement_rates_select_authenticated` lets every signed-in user read it | D5, accepted 2026-12-14. Draft amounts are live. Submit freezes the amount and the rate-row reference. Dated rows (`valid_from`) keep history, so a past export matches. The client never selects `agreement_rates`. Dividing the amount by the child count still reveals the rate. That is a requirement (CAP-4), not a gap. The rate stays out of the repo and off the admin screen |
-| C2 | FR-12, FR-13, and FR-45 forbid accept, return, and edit. `monthly_reports_all_admin` is `ALL`. `workshops_update_admin` and `facilities_update_admin` allow admin writes. `item_reviews_insert_admin` allows an accept-style row | Launch-blocking. G1 and G2 are phase 2, after cutover (D7). Automated RLS tests must pass before production. Until cutover the old app can still write |
-| C3 | INV-7 hides draft content. Admin `SELECT` policies on `workshops` and `workshop_documents` are not limited to submitted reports | Launch-blocking. The policy change that hides draft workshop rows and files must have automated RLS tests before production |
+| C2 | FR-12, FR-13, and FR-45 forbid accept, return, and edit. `monthly_reports_all_admin` is `ALL`. `workshops_update_admin` and `facilities_update_admin` allow admin writes. `item_reviews_insert_admin` allows an accept-style row | Launch-blocking. Phase 2 (V-01) closes G1, G2, `item_reviews_insert_admin`, and admin DELETE. pgTAP verifies that phase-2 state before launch. Until cutover the old app can still write |
+| C3 | INV-7 hides draft content. Admin `SELECT` policies on `workshops` and `workshop_documents` are not limited to submitted reports | Launch-blocking. G3 is phase 2 (V-01). pgTAP verifies that phase-2 state before launch |
 | C4 | BR-OD08 and BR-OD03 keep contracts and the rate screen out of v1. `agreements`, `agreement_rates`, `settlement_items`, `settlement_item_versions`, `item_reviews`, `corrections`, `export_batches`, and `export_batch_items` are already in `lpa` | v1 neither reads nor writes them, except the definer in AD-12. No `DROP TABLE` |
 | C5 | The PRD exports are two generated workbooks. `export_batches` stores settlement totals and a stored file key | v1 streams workbooks and does not insert `export_batches` |
 | C6 | FR-01 activates the account at signup. The enum includes `pending` and `inactive`. A confirmation link can block the session if Supabase "Confirm email" is on | D1, accepted 2026-12-14. Confirm email is on, and it blocks the first login. OD-2 is superseded 2026-12-14 (step 04). OD-4 still covers the trainer row: if the trigger leaves it `pending`, a follow-up migration sets `active` on insert |
@@ -772,13 +796,13 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | OD-1 | How the panel is embedded. AD-16 | Reconfirmed 2026-12-14 (step 04, D12). Subdomain of the Foundation site, Foundation tokens, link in the site menu. The session cookie is host-only. Until cutover the panel uses a test hostname |
 | OD-2 | Does the confirmation email block login? C6 | Superseded 2026-12-14 (step 04, D1). Recorded answer: the session starts immediately, and Resend still sends the Auth confirmation mail. Replacement: "Confirm email" is on, and the first login waits for the link |
 | OD-3 | Recovery-link lifetime | 1 hour, set in Supabase Auth, not in git |
-| OD-4 | Signup trigger outcome. AD-9 | The owner reads `handle_new_lpa_user` in the pull. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert |
+| OD-4 | Signup trigger outcome. AD-9 | The owner reads `handle_new_lpa_user` in the pull. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert. Phase 1 also sends `signup_source = 'lpa_panel'` and leaves the trigger body unchanged (V-05). Phase 2 creates a trainer only when that flag is present |
 | OD-5 | Additive database changes. AD-8, AD-11, AD-12, AD-13 | The gap list in the schema map: company columns, postal code, `own_pricing`, unique keys, `notification_sends`, private bucket, draft-hide and admin-read policies, rate `SELECT` removed from trainers, licence definer |
 | OD-6 | Sender domain and DNS | A sending subdomain of the Foundation site in Resend. A role address on that subdomain, on the pattern `panel@updates.example.com`. The MX and TXT records Resend displays. The Auth site URL is the panel origin |
 | OD-7 | MSG-01 when the report is already submitted | Send it. The UX condition is "not backlog", and the sentence is a deadline reminder |
 | OD-8 | Shared production project. AD-18, AD-19 | Keep `lpa` on the current project. Exposure is settled: panel keys reach `lpa` only (AD-19). Superseded 2026-12-14 (step 04, D9): one empty project for both local and Preview. Local and CI are ephemeral. Preview and manual acceptance use one shared free project |
 | OD-9 | Scheduler. AD-17 | Superseded 2026-12-14 (step 04). Recorded answer: Vercel Cron, daily, `CRON_SECRET` on the route. Replacement: hourly during send days, production only, on the Pro plan |
-| OD-10 | Admin write policies. C2 | Replace admin `ALL` / update policies on reports, workshops, and facilities with select policies, and stop client inserts into `item_reviews`. Timing is superseded 2026-12-14 (step 04, D7): G1 and G2 run in phase 2, after the old app is off |
+| OD-10 | Admin write policies. C2 | Replace admin `ALL` / update policies on reports, workshops, and facilities with select policies, and stop client inserts into `item_reviews`. Timing is superseded 2026-12-14 (step 07, V-01): phase 2, after the old app is off, closes G1, G2, G3, `item_reviews_insert_admin`, and admin DELETE on workshops, documents, and facilities. Superseded 2026-12-14 (step 07, V-01): "G1 and G2" as the whole list |
 | OD-11 | `final_reporting_month` | Ignore nulls. If any row is non-null, the owner says whether that month ends the obligation |
 | OD-12 | Backups | Superseded 2026-12-14 (step 04, D10 and D13). Recorded answer: the owner confirms database and Storage backups on the existing project. Replacement: Supabase daily backups, plus a nightly encrypted copy of schema `lpa` and the panel files in Cloudflare R2 (EU) |
 | OD-13 | Files and erasure | Upload hint forbids a child's identity in the file. D6 (accepted 2026-12-14) keeps erasure manual, requires a data model that can erase one person, documents that procedure, and deletes unattached uploads after 24 hours. The retention period is still a Foundation question |
@@ -790,7 +814,9 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 - From that pull, record whether `billing` already holds company fields, without pasting values into git. The default remains: do not touch `billing`.
 - From that pull, read `handle_new_lpa_user`. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert (OD-4).
 - Create the Resend sending subdomain and publish the DNS records Resend shows (OD-6).
-- Point `panel.kaminskifoundation.life` at Vercel (OD-1).
+- Point `panel.<foundation-domain>` at Vercel (OD-1). Superseded 2026-12-14 (step 07, V-08): a real hostname in this list.
+- Create the n8n workflow, export it with no secrets to `ops/n8n/`, and store the webhook secrets (V-04b).
+- Create the technical Auth user `backup` and the Storage `SELECT` policy on `lpa-workshop-files` (V-04a).
 - Create one shared free Supabase project for Vercel Preview and manual acceptance (D9). Local and CI use `supabase start`, not that project. Superseded 2026-12-14 (step 04): one project for both local and Preview.
 - Create a Cloudflare R2 bucket with EU jurisdiction, and hold the backup decryption key (D13). Only the owner holds that key.
 - Create a Sentry project in the EU data region (D14).
@@ -800,7 +826,7 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 - Turn Supabase Auth "Confirm email" on (D1).
 - Set up Cloudflare Turnstile on signup (D1).
 - Ask the Foundation for the retention period (D6). Automatic deletion waits for that answer.
-- Agree a cutover date with the old app (D7). Phase 2 (G1, G2) runs only after that app is off.
+- Agree a cutover date with the old app (D7). Phase 2 runs only after that app is off. The list is G1, G2, G3, `item_reviews_insert_admin`, admin DELETE, and the signup-flag trigger (V-01, V-05). Superseded 2026-12-14 (step 07, V-01): "Phase 2 (G1, G2)".
 - Enable branch protection on `main` so the [Quality gates](#quality-gates) are required status checks (step 05).
 
 ## Open questions
@@ -818,7 +844,7 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 
 - A-1. The owner snapshot lists columns, enums, function names, triggers, and policies. It does not list function bodies, check constraints, unique indexes, or buckets.
 - A-2. `trainers.billing` is out of the v1 profile. The app does not read or write it.
-- A-3. `handle_new_lpa_user` runs when an Auth user is created. Its body is unverified.
+- A-3. `handle_new_lpa_user` runs when an Auth user is created. Its body is unverified. Phase 1 does not change it (V-05).
 - A-4. A month `date` is the first civil day of that month.
 - A-5. `archived_at is null` means a facility is visible. v1 does not set `archived_at`.
 - A-6. The Elementor stylesheet cited in the UX spec identifies the public site as a separate application.
@@ -837,3 +863,13 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | 2026-12-14 | 04 Data, API, Frontend, Infrastructure | Accepted D8–D15. D8: versioned SQL; baseline `supabase db pull`; auto-apply on CI, local, and the shared test project; production only by the owner, one command, after approval. Rejected auto-deploy to production and dashboard SQL. D9: ephemeral Supabase for tests (`supabase start`, pgTAP); one free project for Preview and manual acceptance; keys split by Vercel scope; fake seed; mail catcher locally, allow-listed Resend on Preview, cron off outside production; startup ref check. Branching is later. D10: Supabase daily backups plus a nightly copy of `lpa` and Storage files. Rejected paid PITR and database-only backups. D11: server components read, Zod server actions write, one submit transaction, signed upload URL, streamed exports. Rejected the browser talking to Supabase for business rules. Also settled: formula escaping, a download URL of about 60 seconds, hourly production cron, batched idempotent reminders, Polish typed errors. D12: Foundation subdomain, host-only cookie, test hostname until cutover. Rejected iframe and a reverse-proxy path. Also settled: server components first, no global state, URL filters, explicit draft save, no offline mode, React Aria, Polish copy. D13: Cloudflare R2, EU, nightly GitHub Actions, read-only `lpa` role, encrypt, owner holds the key, 30 days, not in git. Rejected AWS S3 and a second Supabase project. D14: heartbeats plus Sentry free, EU, PII scrubbed. Supersedes "no extra APM vendor". D15: existing Vercel Pro team, spend limit, Preview protection, hourly cron. Rejected Hobby. Library pins, including the workbook library, are verified at implementation. Turnstile and R2 stay on free tiers |
 | 2026-12-14 | 05 Implementation patterns and consistency rules | Accepted. Naming: `snake_case` plural tables, `camelCase`, `PascalCase`, `kebab-case`, types from `supabase gen types`. Structure: feature folders, Server Action then domain then repository, service client importable only from the reminder cron. Formats: one action result shape, Polish messages, UTC storage, Europe/Warsaw business days, integer grosz. Process: pgTAP with every policy change, unit tests with every business rule. The owner extended the step with the Testing Standard: Vitest unit (90% lines and branches on the domain layer only), Vitest integration on ephemeral Supabase, pgTAP, empty and seeded migration tests, and Playwright critical journeys. Quality gates are required checks before merge to `main`. C12 is resolved: new documents are English, existing Polish documents stay, UI copy stays Polish |
 | 2026-12-14 | 06 Project structure and boundaries | Accepted. One Next.js application, no package workspace. `app/` is routes only. Features live under `features/{account,facilities,report,admin}/` with actions, domain, repositories, components, and co-located unit tests. `lib/` holds the two Supabase clients, the production guard, Resend, Sentry, Warsaw dates, and Foundation tokens. `supabase/` holds migrations, pgTAP, and the seed generator. `tests/integration/`, `e2e/`, `scripts/`, and `.github/workflows/` hold the gates and the backup. The older directory seed is superseded. The old app stays out of this repo |
+| 2026-12-14 | V-01 Policy phasing | Accepted. Phase 1 stays fully backward compatible. Phase 2, after the old app is off, closes G1, G2, G3, `item_reviews_insert_admin`, and admin DELETE on `workshops`, `workshop_documents`, and `facilities`. On-request erasure is owner SQL, not an in-app admin permission. C2 and C3 pgTAP verify the phase-2 state before launch. Supersedes a phase-2 list of G1 and G2 only |
+| 2026-12-14 | V-02 Domain contract | Accepted. The domain layer is pure and does no I/O. A Server Action validates with Zod, reads through a repository, calls the domain function, then writes through a repository. Supersedes "the domain layer calls a repository." Transactional gates stay in SQL (D11) |
+| 2026-12-14 | V-03 Orphan cleanup | Accepted. The existing cron route, the only service-role caller, deletes Storage objects in the panel bucket older than 24 hours with no `workshop_documents` row. The route runs hourly every day in production. The reminder module sends only on send days. No new privileged client |
+| 2026-12-14 | V-04a Storage backup | Accepted. A technical Auth user `backup` may `SELECT` only on bucket `lpa-workshop-files`. The nightly job uses the read-only `lpa` role for the dump and this account for files. Credentials stay in GitHub secrets. The account is excluded from the trainer trigger (V-05) |
+| 2026-12-14 | V-04 Restore | Accepted. Restore schema `lpa` only, then Storage files. Never roll back `core` or `speakers`. Drill once before launch, then each quarter, on an ephemeral project |
+| 2026-12-14 | V-04b Dead-man watcher | Accepted. Self-hosted n8n (Hetzner, EU) stores the last success ping. The cron and the backup each send only the job name. Stale mail at about 2 hours (cron) and about 26 hours (backup). A weekly alive mail covers n8n itself. n8n holds no database or Storage credentials. The export, with no secrets, lives at `ops/n8n/`. Supersedes a heartbeat table. Sentry stays for errors |
+| 2026-12-14 | V-05 Signup trigger | Accepted. From phase 1 the panel sends `signup_source = 'lpa_panel'`. The trigger body stays unchanged in phase 1. In phase 2 it creates a trainer only when that flag is present. Other Auth users and `backup` are ignored. Roles are never taken from metadata (D4). pgTAP: a signup without the flag creates no trainer |
+| 2026-12-14 | V-06 Database invariants | Accepted. The database is the final boundary. Only `lpa.submit_monthly_report` may set `submitted`, `frozen_amount_grosz`, and `agreement_rate_id`. Column privileges and a trigger block a direct update. The function checks documents, facility, and a zero report. The bucket allows the MIME list and a 10 MB `file_size_limit`. An insert trigger on `workshop_documents` checks that the object exists, belongs to the caller, and has an allowed type and size. Server Actions still validate so the Polish messages stay. Each invariant has a pgTAP test |
+| 2026-12-14 | V-07 Documentation | Accepted with no new product decision. AD-10, the AD-11 read rule, AD-13, AD-15, and AD-20 are accepted. The cron wording is the hourly production route. FR-09 points at `features/report/domain/`. ExcelJS is a candidate, not a pin. The deferred row that limited Playwright to E01 and E03 is superseded by the testing standard |
+| 2026-12-14 | V-08 Names and scrubbing | Accepted as documentation. `workshops.frozen_amount_grosz` and `workshops.agreement_rate_id` name the freeze. `lpa.licence_amount(workshop_id uuid)` is the argument list. A signed upload URL lasts about 60 seconds. Sentry scrubbing matches the log rule and adds address, phone, and rate. The owner-action hostname is the placeholder `panel.<foundation-domain>` |
