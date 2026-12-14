@@ -31,7 +31,9 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const guardHistoryPushedRef = useRef(false);
   const skipBackGuardRef = useRef(skipBackGuard);
 
-  skipBackGuardRef.current = skipBackGuard;
+  useEffect(() => {
+    skipBackGuardRef.current = skipBackGuard;
+  }, [skipBackGuard]);
 
   const setLeaveDirty = useCallback((dirty: boolean) => {
     setIsDirty(dirty);
