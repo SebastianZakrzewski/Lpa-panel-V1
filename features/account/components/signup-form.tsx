@@ -15,7 +15,9 @@ export function SignupForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(
+    process.env.NEXT_PUBLIC_TURNSTILE_DISABLED === "true" ? "local-bypass" : null,
+  );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [checkMailEmail, setCheckMailEmail] = useState<string | null>(null);

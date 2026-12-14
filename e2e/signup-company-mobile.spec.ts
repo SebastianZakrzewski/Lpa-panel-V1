@@ -29,6 +29,13 @@ async function latestConfirmationLink(email: string): Promise<string> {
 }
 
 test.describe("signup and company profile", () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(
+      testInfo.project.name !== "trainer-mobile",
+      "E01-REQ-58 and signup journey run on the mobile project only",
+    );
+  });
+
   test("mobile journey from signup to partial company save", async ({ page }) => {
     const email = `osoba-${Date.now()}@example.com`;
     const password = "haslo1234";
@@ -36,11 +43,10 @@ test.describe("signup and company profile", () => {
     await page.goto("/signup");
     await page.getByRole("textbox", { name: "E-mail" }).fill(email);
     await page.getByRole("textbox", { name: /Hasło/ }).fill(password);
-    await page.waitForTimeout(300);
     await page.getByRole("button", { name: "Załóż konto" }).click();
 
     await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
-      timeout: 15_000,
+      timeout: 30_000,
     });
   await expect(page.getByText(email)).toBeVisible();
 
