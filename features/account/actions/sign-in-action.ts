@@ -18,7 +18,9 @@ export async function signInAction(
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
       const key = issue.path[0]?.toString() ?? "form";
-      fieldErrors[key] = issue.message;
+      if (!fieldErrors[key]) {
+        fieldErrors[key] = issue.message;
+      }
     }
     return { ok: false, fieldErrors };
   }
@@ -35,10 +37,24 @@ export async function signInAction(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: roles } = await supabase
+  if (!user) {
+    return {
+      ok: false,
+      formError: "E-mail lub hasło jest niepoprawne.",
+    };
+  }
+
+  const { data: roles, error: rolesError } = await supabase
     .from("user_roles")
     .select("role")
-    .eq("user_id", user!.id);
+    .eq("user_id", user.id);
+
+  if (rolesError) {
+    return {
+      ok: false,
+      formError: "E-mail lub hasło jest niepoprawne.",
+    };
+  }
 
   const roleSet = new Set(roles?.map((r) => r.role) ?? []);
   if (roleSet.has("trainer")) {
@@ -47,5 +63,8 @@ export async function signInAction(
   if (roleSet.has("admin")) {
     return { ok: true, redirectTo: "/admin" };
   }
-  return { ok: true, redirectTo: "/months" };
+  return {
+    ok: false,
+    formError: "E-mail lub hasło jest niepoprawne.",
+  };
 }

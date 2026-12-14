@@ -20,13 +20,16 @@ export function CheckMailPanel({ email, onUseAnotherAddress }: CheckMailPanelPro
     setPending(true);
     setFormError(null);
     setResendOk(false);
-    const result = await resendConfirmationAction(email);
-    setPending(false);
-    if (!result.ok) {
-      setFormError(result.formError ?? "Nie udało się wysłać linku.");
-      return;
+    try {
+      const result = await resendConfirmationAction(email);
+      if (!result.ok) {
+        setFormError(result.formError ?? "Nie udało się wysłać linku.");
+        return;
+      }
+      setResendOk(true);
+    } finally {
+      setPending(false);
     }
-    setResendOk(true);
   }
 
   return (

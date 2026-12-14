@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { resolveSiteUrl } from "@/lib/site-url";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? url.origin;
+  const siteUrl = resolveSiteUrl() || url.origin;
 
   const errorCode = url.searchParams.get("error_code");
   if (errorCode === "otp_expired") {

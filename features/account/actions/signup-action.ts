@@ -2,11 +2,22 @@
 
 import type { ActionResult } from "@/features/account/domain/action-result";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isTurnstileDisabled } from "@/lib/turnstile/config";
+import { resolveSiteUrl } from "@/lib/site-url";
+import { isTurnstileConfigured, isTurnstileDisabled } from "@/lib/turnstile/config";
 
 import { signupSchema } from "./signup-schema";
 
 export type SignupActionResult = ActionResult<{ view: "check-mail"; email: string }>;
+
+function isAlreadyRegisteredError(error: { message?: string; code?: string }): boolean {
+  const code = error.code?.toLowerCase() ?? "";
+  const msg = error.message?.toLowerCase() ?? "";
+  return (
+    code === "user_already_exists" ||
+    msg.includes("already registered") ||
+    msg.includes("already been registered")
+  );
+}
 
 export async function signupAction(raw: unknown): Promise<SignupActionResult> {
   const parsed = signupSchema.safeParse(raw);
@@ -22,12 +33,23 @@ export async function signupAction(raw: unknown): Promise<SignupActionResult> {
   }
 
   const { email, password, captchaToken } = parsed.data;
-  if (isTurnstileDisabled() && captchaToken === "local-bypass") {
-    // Local adapter: Auth captcha may be off; token still required by schema when widget skipped.
+
+  if (!isTurnstileDisabled() && !isTurnstileConfigured()) {
+    return {
+      ok: false,
+      fieldErrors: { captcha: "Potwierdź, że nie jesteś automatem." },
+    };
   }
 
   const supabase = await createServerSupabaseClient();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000";
+  const {
+    data: { user: sessionUser },
+  } = await supabase.auth.getUser();
+  if (sessionUser) {
+    return { ok: false, formError: "Nie udało się wysłać linku." };
+  }
+
+  const siteUrl = resolveSiteUrl();
 
   const options: {
     emailRedirectTo: string;
@@ -44,7 +66,7 @@ export async function signupAction(raw: unknown): Promise<SignupActionResult> {
     options.captchaToken = captchaToken;
   }
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options,
@@ -59,6 +81,17 @@ export async function signupAction(raw: unknown): Promise<SignupActionResult> {
 
   if (error && error.message.toLowerCase().includes("rate")) {
     return { ok: false, formError: "Nie udało się wysłać linku." };
+  }
+
+  if (error) {
+    if (isAlreadyRegisteredError(error)) {
+      return { ok: true, view: "check-mail", email };
+    }
+    return { ok: false, formError: "Nie udało się wysłać linku." };
+  }
+
+  if (data.user?.identities?.length === 0) {
+    return { ok: true, view: "check-mail", email };
   }
 
   return { ok: true, view: "check-mail", email };

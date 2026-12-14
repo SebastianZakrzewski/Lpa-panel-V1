@@ -1,0 +1,93 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { Button } from "@/components/base/buttons/button";
+
+type CompanyLeaveContextValue = {
+  setLeaveDirty: (dirty: boolean) => void;
+  attemptNavigate: (href: string) => void;
+};
+
+const CompanyLeaveContext = createContext<CompanyLeaveContextValue | null>(null);
+
+export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [isDirty, setIsDirty] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  const setLeaveDirty = useCallback((dirty: boolean) => {
+    setIsDirty(dirty);
+  }, []);
+
+  const attemptNavigate = useCallback(
+    (href: string) => {
+      if (!isDirty) {
+        router.push(href);
+        return;
+      }
+      setPendingHref(href);
+    },
+    [isDirty, router],
+  );
+
+  const value = useMemo(
+    () => ({
+      setLeaveDirty,
+      attemptNavigate,
+    }),
+    [setLeaveDirty, attemptNavigate],
+  );
+
+  return (
+    <CompanyLeaveContext.Provider value={value}>
+      {children}
+      {pendingHref && (
+        <div
+          role="dialog"
+          aria-modal
+          aria-labelledby="shell-leave-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+        >
+          <div className="w-full max-w-sm rounded-xl bg-primary p-6 shadow-lg">
+            <h2 id="shell-leave-title" className="text-lg font-semibold">
+              Masz niezapisane zmiany.
+            </h2>
+            <div className="mt-4 flex gap-3">
+              <Button type="button" color="secondary" onClick={() => setPendingHref(null)}>
+                Zostań
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  const href = pendingHref;
+                  setPendingHref(null);
+                  setIsDirty(false);
+                  router.push(href);
+                }}
+              >
+                Wyjdź
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </CompanyLeaveContext.Provider>
+  );
+}
+
+export function useCompanyLeave(): CompanyLeaveContextValue {
+  const ctx = useContext(CompanyLeaveContext);
+  if (!ctx) {
+    throw new Error("useCompanyLeave must be used within CompanyLeaveProvider");
+  }
+  return ctx;
+}

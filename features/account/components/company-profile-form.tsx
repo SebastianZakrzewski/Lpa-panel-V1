@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react"; // pendingNav uses ref
+import { useEffect, useState } from "react";
 
+import { useCompanyLeave } from "@/features/account/components/company-leave-context";
 import { saveCompanyProfileAction } from "@/features/account/actions/save-company-profile-action";
 import type { TrainerCompanyRow } from "@/features/account/repositories/trainer-profile-repository";
 import { Button } from "@/components/base/buttons/button";
@@ -15,6 +16,7 @@ type CompanyProfileFormProps = {
 
 export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const router = useRouter();
+  const { setLeaveDirty, attemptNavigate } = useCompanyLeave();
   const [saved, setSaved] = useState(initial);
   const [companyName, setCompanyName] = useState(initial.companyName ?? "");
   const [companyTaxId, setCompanyTaxId] = useState(initial.companyTaxId ?? "");
@@ -23,13 +25,16 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [leaveOpen, setLeaveOpen] = useState(false);
-  const pendingNav = useRef<string | null>(null);
 
   const isDirty =
     companyName !== (saved.companyName ?? "") ||
     companyTaxId !== (saved.companyTaxId ?? "") ||
     companyAddress !== (saved.companyAddress ?? "");
+
+  useEffect(() => {
+    setLeaveDirty(isDirty);
+    return () => setLeaveDirty(false);
+  }, [isDirty, setLeaveDirty]);
 
   useEffect(() => {
     function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -42,12 +47,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   }, [isDirty]);
 
   function tryNavigate(href: string) {
-    if (!isDirty) {
-      router.push(href);
-      return;
-    }
-    pendingNav.current = href;
-    setLeaveOpen(true);
+    attemptNavigate(href);
   }
 
   async function onSubmit(event: React.FormEvent) {
@@ -57,26 +57,30 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
     setFormError(null);
     setSuccess(null);
 
-    const result = await saveCompanyProfileAction({
-      companyName,
-      companyTaxId,
-      companyAddress,
-    });
-    setPending(false);
+    try {
+      const result = await saveCompanyProfileAction({
+        companyName,
+        companyTaxId,
+        companyAddress,
+      });
 
-    if (!result.ok) {
+      if (!result.ok) {
       setFieldErrors(result.fieldErrors ?? {});
       setFormError(result.formError ?? null);
-      return;
-    }
+        return;
+      }
 
-    setSuccess("Profil zapisany.");
-    setSaved({
-      companyName: companyName || null,
-      companyTaxId: companyTaxId || null,
-      companyAddress: companyAddress || null,
-    });
-    router.push(result.redirectTo);
+      setSuccess("Profil zapisany.");
+      setSaved({
+        companyName: companyName || null,
+        companyTaxId: companyTaxId || null,
+        companyAddress: companyAddress || null,
+      });
+      setLeaveDirty(false);
+      router.push(result.redirectTo);
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -126,37 +130,6 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
           </button>
         </p>
       </form>
-
-      {leaveOpen && (
-        <div
-          role="dialog"
-          aria-modal
-          aria-labelledby="leave-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-        >
-          <div className="w-full max-w-sm rounded-xl bg-primary p-6 shadow-lg">
-            <h2 id="leave-title" className="text-lg font-semibold">
-              Masz niezapisane zmiany.
-            </h2>
-            <div className="mt-4 flex gap-3">
-              <Button type="button" color="secondary" onClick={() => setLeaveOpen(false)}>
-                Zostań
-              </Button>
-              <Button
-                type="button"
-                onClick={() => {
-                  setLeaveOpen(false);
-                  if (pendingNav.current) {
-                    router.push(pendingNav.current);
-                  }
-                }}
-              >
-                Wyjdź
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <p className="mt-6 text-sm text-secondary">
         <Link href="/months" onClick={(e) => { e.preventDefault(); tryNavigate("/months"); }}>

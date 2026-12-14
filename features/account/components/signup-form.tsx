@@ -52,16 +52,19 @@ export function SignupForm() {
       return;
     }
 
-    const result = await signupAction({ email, password, captchaToken });
-    setPending(false);
+    try {
+      const result = await signupAction({ email, password, captchaToken });
 
-    if (!result.ok) {
-      setFieldErrors(result.fieldErrors ?? {});
-      setFormError(result.formError ?? null);
-      return;
+      if (!result.ok) {
+        setFieldErrors(result.fieldErrors ?? {});
+        setFormError(result.formError ?? null);
+        return;
+      }
+
+      setCheckMailEmail(result.email);
+    } finally {
+      setPending(false);
     }
-
-    setCheckMailEmail(result.email);
   }
 
   return (

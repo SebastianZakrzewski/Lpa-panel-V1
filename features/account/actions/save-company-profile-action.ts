@@ -31,25 +31,18 @@ export async function saveCompanyProfileAction(
     return { ok: false, fieldErrors: validated.fieldErrors };
   }
 
-  const existing = await readOwnTrainerCompany(supabase, user.id);
+  let existing;
+  try {
+    existing = await readOwnTrainerCompany(supabase, user.id);
+  } catch {
+    return { ok: false, formError: "Nie udało się zapisać." };
+  }
   if (!existing) {
     return { ok: false, formError: "Nie znaleziono." };
   }
 
-  const patch = validated.patch;
   try {
-    await writeOwnTrainerCompany(supabase, user.id, {
-      companyName:
-        patch.companyName !== undefined
-          ? patch.companyName
-          : existing.companyName,
-      companyTaxId:
-        patch.companyTaxId !== undefined ? patch.companyTaxId : existing.companyTaxId,
-      companyAddress:
-        patch.companyAddress !== undefined
-          ? patch.companyAddress
-          : existing.companyAddress,
-    });
+    await writeOwnTrainerCompany(supabase, user.id, validated.patch);
   } catch {
     return { ok: false, formError: "Nie udało się zapisać." };
   }

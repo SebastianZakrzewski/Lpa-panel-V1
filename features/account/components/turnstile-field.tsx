@@ -21,6 +21,7 @@ declare global {
         },
       ) => string;
       remove: (widgetId: string) => void;
+      reset: (widgetId: string) => void;
     };
   }
 }
@@ -37,6 +38,13 @@ export function TurnstileField({ onToken, invalid, tabIndex = 0 }: TurnstileFiel
   const [scriptReady, setScriptReady] = useState(false);
   const fieldId = useId();
 
+  const resetWidget = useCallback(() => {
+    if (widgetIdRef.current && window.turnstile) {
+      window.turnstile.reset(widgetIdRef.current);
+    }
+    onToken(null);
+  }, [onToken]);
+
   const mountWidget = useCallback(() => {
     if (isTurnstileDisabled()) {
       onToken("local-bypass");
@@ -45,13 +53,20 @@ export function TurnstileField({ onToken, invalid, tabIndex = 0 }: TurnstileFiel
     if (!window.turnstile || !containerRef.current || widgetIdRef.current) {
       return;
     }
+    let siteKey: string;
+    try {
+      siteKey = resolveTurnstileSiteKey();
+    } catch {
+      onToken(null);
+      return;
+    }
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
-      sitekey: resolveTurnstileSiteKey(),
+      sitekey: siteKey,
       callback: (token) => onToken(token),
-      "error-callback": () => onToken(null),
-      "expired-callback": () => onToken(null),
+      "error-callback": () => resetWidget(),
+      "expired-callback": () => resetWidget(),
     });
-  }, [onToken]);
+  }, [onToken, resetWidget]);
 
   useEffect(() => {
     if (isTurnstileDisabled()) {
@@ -70,7 +85,7 @@ export function TurnstileField({ onToken, invalid, tabIndex = 0 }: TurnstileFiel
   }, [scriptReady, mountWidget, onToken]);
 
   return (
-    <div>
+    <div data-testid="turnstile-field">
       {!isTurnstileDisabled() && (
         <Script
           src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"

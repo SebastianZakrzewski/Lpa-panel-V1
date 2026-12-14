@@ -10,8 +10,14 @@ export type CompanyProfileInput = {
   companyAddress?: string;
 };
 
+export type CompanyProfilePatch = {
+  companyName: string | null;
+  companyTaxId: string | null;
+  companyAddress: string | null;
+};
+
 export type CompanyProfileValidation =
-  | { ok: true; patch: CompanyProfileInput }
+  | { ok: true; patch: CompanyProfilePatch }
   | { ok: false; fieldErrors: Record<string, string> };
 
 function normalizeOptionalText(value: string | undefined): string | null {
@@ -29,9 +35,9 @@ export function validateCompanyProfileInput(
     fieldErrors.companyName = DIGIT_SEQUENCE_FIELD_MESSAGE;
   }
 
-  const tax = validateCompanyTaxId(input.companyTaxId);
-  if (!tax.ok) {
-    fieldErrors.companyTaxId = tax.message;
+  const taxResult = validateCompanyTaxId(input.companyTaxId);
+  if (!taxResult.ok) {
+    fieldErrors.companyTaxId = taxResult.message;
   }
 
   const companyAddress = normalizeOptionalText(input.companyAddress);
@@ -39,16 +45,16 @@ export function validateCompanyProfileInput(
     fieldErrors.companyAddress = DIGIT_SEQUENCE_FIELD_MESSAGE;
   }
 
-  if (Object.keys(fieldErrors).length > 0) {
+  if (Object.keys(fieldErrors).length > 0 || !taxResult.ok) {
     return { ok: false, fieldErrors };
   }
 
   return {
     ok: true,
     patch: {
-      companyName: companyName ?? undefined,
-      companyTaxId: tax.ok ? (tax.normalized ?? undefined) : undefined,
-      companyAddress: companyAddress ?? undefined,
+      companyName,
+      companyTaxId: taxResult.normalized,
+      companyAddress,
     },
   };
 }

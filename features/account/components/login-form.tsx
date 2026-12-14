@@ -40,14 +40,17 @@ export function LoginForm() {
     setPending(true);
     setFieldErrors({});
     setFormError(null);
-    const result = await signInAction({ email, password });
-    setPending(false);
-    if (!result.ok) {
-      setFieldErrors(result.fieldErrors ?? {});
-      setFormError(result.formError ?? null);
-      return;
+    try {
+      const result = await signInAction({ email, password });
+      if (!result.ok) {
+        setFieldErrors(result.fieldErrors ?? {});
+        setFormError(result.formError ?? null);
+        return;
+      }
+      router.push(result.redirectTo);
+    } finally {
+      setPending(false);
     }
-    router.push(result.redirectTo);
   }
 
   async function onResendLink() {
@@ -56,13 +59,17 @@ export function LoginForm() {
       return;
     }
     setPending(true);
-    const result = await resendConfirmationAction(email);
-    setPending(false);
-    if (!result.ok) {
-      setFormError(result.formError ?? "Nie udało się wysłać linku.");
-      return;
+    try {
+      const result = await resendConfirmationAction(email);
+      if (!result.ok) {
+        setFieldErrors(result.fieldErrors ?? {});
+        setFormError(result.formError ?? null);
+        return;
+      }
+      setCheckMailEmail(result.email);
+    } finally {
+      setPending(false);
     }
-    setCheckMailEmail(result.email);
   }
 
   return (

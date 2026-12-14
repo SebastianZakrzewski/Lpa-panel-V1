@@ -1,14 +1,17 @@
-import { scrubEvent } from "./scrub";
+import { createSentryBeforeSend as buildScrubBeforeSend, scrubEvent } from "./scrub";
 
 type BeforeSend = (event: { extra?: Record<string, unknown> }) => unknown;
 
-/** Production wires @sentry/nextjs when a Next 16–compatible pin exists; scrub runs in beforeSend. */
+/**
+ * Production Sentry (E01-REQ-53) is deferred to the owner integrations phase.
+ * The real @sentry/nextjs adapter MUST wire `createSentryBeforeSend()` in beforeSend (AD-37).
+ */
 export function createSentryBeforeSend(): BeforeSend {
-  return (event) => scrubEvent(event);
+  return buildScrubBeforeSend();
 }
 
+export { scrubEvent };
+
 export function captureExceptionNoop(_error: unknown): void {
-  if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
-    // Owner enables Sentry in production; local/CI stays no-op without a compatible SDK pin.
-  }
+  // No-op until owner pins @sentry/nextjs after integration branch wiring.
 }

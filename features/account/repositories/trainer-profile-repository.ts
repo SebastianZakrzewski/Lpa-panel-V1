@@ -42,16 +42,21 @@ export async function writeOwnTrainerCompany(
     companyAddress?: string | null;
   },
 ): Promise<void> {
-  const { error } = await client
+  const { data, error } = await client
     .from("trainers")
     .update({
       company_name: patch.companyName ?? null,
       company_tax_id: patch.companyTaxId ?? null,
       company_address: patch.companyAddress ?? null,
     })
-    .eq("id", userId);
+    .eq("id", userId)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
     throw error;
+  }
+  if (!data) {
+    throw new Error("trainer profile row was not updated");
   }
 }

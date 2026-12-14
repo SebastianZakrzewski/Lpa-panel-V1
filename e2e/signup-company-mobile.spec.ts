@@ -19,6 +19,14 @@ type MailpitMessage = {
   Text?: string;
 };
 
+function extractConfirmationHref(html: string): string {
+  const match = html.match(
+    /href="([^"]*(?:auth\/confirm|auth%2Fconfirm)[^"]*)"/i,
+  );
+  expect(match).toBeTruthy();
+  return match![1]!.replace(/&amp;/g, "&");
+}
+
 async function latestConfirmationLink(email: string): Promise<string> {
   const query = encodeURIComponent(`to:${email}`);
   for (let i = 0; i < 40; i += 1) {
@@ -29,15 +37,27 @@ async function latestConfirmationLink(email: string): Promise<string> {
         const msgRes = await fetch(`${MAILPIT_URL}/api/v1/message/${search.messages[0].ID}`);
         expect(msgRes.ok).toBeTruthy();
         const msg = (await msgRes.json()) as MailpitMessage;
-        const html = msg.HTML ?? msg.Text ?? "";
-        const match = html.match(/href="([^"]*auth\/confirm[^"]*)"/);
-        expect(match).toBeTruthy();
-        return match![1]!.replace(/&amp;/g, "&");
+        return extractConfirmationHref(msg.HTML ?? msg.Text ?? "");
       }
     }
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error("Mailpit confirmation mail not received");
+}
+
+async function submitSignup(page: import("@playwright/test").Page, email: string, password: string) {
+  await page.goto("/signup");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  const signupPost = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" && response.url().includes("/signup"),
+  );
+  await page.getByRole("button", { name: "Załóż konto" }).click();
+  await signupPost;
+  await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
+    timeout: 30_000,
+  });
 }
 
 test.describe("signup and company profile", () => {
@@ -49,20 +69,9 @@ test.describe("signup and company profile", () => {
     const email = `osoba-${Date.now()}@example.com`;
     const password = "haslo1234";
 
-    await page.goto("/signup");
-    await page.locator('input[name="email"]').fill(email);
-    await page.locator('input[name="password"]').fill(password);
-    const signupPost = page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" && response.url().includes("/signup"),
-    );
-    await page.getByRole("button", { name: "Załóż konto" }).click();
-    await signupPost;
-
-    await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
-      timeout: 30_000,
-    });
+    await submitSignup(page, email, password);
     await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByText("Link działa przez 1 godzinę.")).toBeVisible();
 
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
@@ -73,16 +82,35 @@ test.describe("signup and company profile", () => {
     await expect(page).toHaveURL(/\/months/);
   });
 
-  test("signup tab order is email, password, visibility, submit when Turnstile is off", async ({
-    page,
-  }) => {
+  test("known address still shows check-mail after a second signup", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    const password = "haslo1234";
+
+    await submitSignup(page, email, password);
+    await page.getByRole("button", { name: "Użyj innego adresu" }).click();
+    await submitSignup(page, email, password);
+    await expect(page.getByText(email)).toBeVisible();
+  });
+
+  test("signup tab order is email, password, submit when Turnstile is off", async ({ page }) => {
     await page.goto("/signup");
+    await expect(page.getByTestId("turnstile-field")).toBeVisible();
     await page.locator('input[name="email"]').focus();
     await page.keyboard.press("Tab");
     await expect(page.locator('input[name="password"]')).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Toggle password visibility" })).toBeFocused();
-    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Załóż konto" })).toBeFocused();
+  });
+
+  test("dead confirmation link shows otp_expired copy and can resend to check-mail", async ({
+    page,
+  }) => {
+    await page.goto("/login?reason=otp_expired");
+    await expect(page.getByText("Ten link nie działa.")).toBeVisible();
+    await page.locator('input[name="email"]').fill(`osoba-${Date.now()}@example.com`);
+    await page.getByRole("button", { name: "Wyślij nowy link" }).click();
+    await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
+      timeout: 30_000,
+    });
   });
 });
