@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,12 +12,12 @@ function normalizeTypes(source) {
 
   const dbStart = text.indexOf("export type Database");
   if (dbStart === -1) {
-    return text.trim();
+    return collapseForCompare(text.trim());
   }
 
   const braceStart = text.indexOf("{", dbStart);
   if (braceStart === -1) {
-    return text.trim();
+    return collapseForCompare(text.trim());
   }
 
   let depth = 0;
@@ -27,12 +27,17 @@ function normalizeTypes(source) {
     else if (ch === "}") {
       depth -= 1;
       if (depth === 0) {
-        return text.slice(dbStart, i + 1).trim();
+        return collapseForCompare(text.slice(dbStart, i + 1).trim());
       }
     }
   }
 
-  return text.trim();
+  return collapseForCompare(text.trim());
+}
+
+/** Generator output is oxfmt-style (no semicolons); committed file may differ cosmetically. */
+function collapseForCompare(text) {
+  return text.replace(/;/g, "").replace(/\s+/g, " ").trim();
 }
 
 const committed = readFileSync(committedPath, "utf8");
