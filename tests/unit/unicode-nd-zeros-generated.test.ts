@@ -54,12 +54,41 @@ describe("generated Unicode Nd zero list", () => {
     for (const zero of UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS) {
       for (let digit = 0; digit <= 9; digit += 1) {
         const cp = zero + digit;
-        if (!nd.includes(cp)) {
-          continue;
-        }
+        expect(nd.includes(cp)).toBe(true);
         const ascii = String(digit);
         const input = String.fromCodePoint(cp);
         expect(foldDecimalDigitsToAscii(input)).toBe(ascii);
+      }
+    }
+  });
+
+  it("covers every \\p{Nd} code point with ASCII or a committed zero + digit (independent scan)", () => {
+    const zeros = [...UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS];
+
+    for (let cp = 0; cp <= 0x10ffff; cp += 1) {
+      if (!/\p{Nd}/u.test(String.fromCodePoint(cp))) {
+        continue;
+      }
+      const isAscii = cp >= 0x30 && cp <= 0x39;
+      const inCommittedBlock = zeros.some((zero) => {
+        const digit = cp - zero;
+        return digit >= 0 && digit <= 9;
+      });
+      expect(
+        isAscii || inCommittedBlock,
+        `Nd U+${cp.toString(16).toUpperCase()} must be ASCII or zero+d in committed list`,
+      ).toBe(true);
+    }
+  });
+
+  it("commits only valid 10-digit Nd runs (every zero + 0..9 is \\p{Nd})", () => {
+    for (const zero of UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS) {
+      for (let digit = 0; digit <= 9; digit += 1) {
+        const cp = zero + digit;
+        expect(
+          /\p{Nd}/u.test(String.fromCodePoint(cp)),
+          `U+${cp.toString(16).toUpperCase()} (zero ${zero} + ${digit}) must be Nd`,
+        ).toBe(true);
       }
     }
   });
