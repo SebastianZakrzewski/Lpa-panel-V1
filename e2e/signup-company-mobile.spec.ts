@@ -1,37 +1,43 @@
 import { expect, test } from "@playwright/test";
 
-function resolveInbucketUrl(): string {
+function resolveMailpitUrl(): string {
   const fallback = "http://127.0.0.1:54324";
-  const raw = process.env.INBUCKET_URL ?? fallback;
+  const raw =
+    process.env.MAILPIT_URL ?? process.env.INBUCKET_URL ?? fallback;
   return raw.trim().replace(/^["']|["']$/g, "") || fallback;
 }
 
-const INBUCKET_URL = resolveInbucketUrl();
+const MAILPIT_URL = resolveMailpitUrl();
+
+type MailpitSearchResponse = {
+  messages_count: number;
+  messages: Array<{ ID: string }>;
+};
+
+type MailpitMessage = {
+  HTML?: string;
+  Text?: string;
+};
 
 async function latestConfirmationLink(email: string): Promise<string> {
-  const mailbox = encodeURIComponent(email);
-  let res: Response | undefined;
-  for (let i = 0; i < 20; i += 1) {
-    res = await fetch(`${INBUCKET_URL}/api/v1/mailbox/${mailbox}`);
-    if (res.ok) {
-      const messages = (await res.json()) as Array<{ id: string }>;
-      if (messages.length > 0) {
-        break;
+  const query = encodeURIComponent(`to:${email}`);
+  for (let i = 0; i < 40; i += 1) {
+    const searchRes = await fetch(`${MAILPIT_URL}/api/v1/search?query=${query}`);
+    if (searchRes.ok) {
+      const search = (await searchRes.json()) as MailpitSearchResponse;
+      if (search.messages_count > 0 && search.messages[0]?.ID) {
+        const msgRes = await fetch(`${MAILPIT_URL}/api/v1/message/${search.messages[0].ID}`);
+        expect(msgRes.ok).toBeTruthy();
+        const msg = (await msgRes.json()) as MailpitMessage;
+        const html = msg.HTML ?? msg.Text ?? "";
+        const match = html.match(/href="([^"]*auth\/confirm[^"]*)"/);
+        expect(match).toBeTruthy();
+        return match![1]!.replace(/&amp;/g, "&");
       }
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  if (!res?.ok) {
-    throw new Error("Inbucket mailbox fetch failed");
-  }
-  const messages = (await res.json()) as Array<{ id: string }>;
-  expect(messages.length).toBeGreaterThan(0);
-  const latest = messages[0]!;
-  const msgRes = await fetch(`${INBUCKET_URL}/api/v1/message/${latest.id}`);
-  const msg = (await msgRes.json()) as { body: { html: string } };
-  const match = msg.body.html.match(/href="([^"]*auth\/confirm[^"]*)"/);
-  expect(match).toBeTruthy();
-  return match![1]!.replace(/&amp;/g, "&");
+  throw new Error("Mailpit confirmation mail not received");
 }
 
 test.describe("signup and company profile", () => {
@@ -67,11 +73,15 @@ test.describe("signup and company profile", () => {
     await expect(page).toHaveURL(/\/months/);
   });
 
-  test("signup tab order is email, password, submit when Turnstile is off", async ({ page }) => {
+  test("signup tab order is email, password, visibility, submit when Turnstile is off", async ({
+    page,
+  }) => {
     await page.goto("/signup");
     await page.locator('input[name="email"]').focus();
     await page.keyboard.press("Tab");
     await expect(page.locator('input[name="password"]')).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Toggle password visibility" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Załóż konto" })).toBeFocused();
   });

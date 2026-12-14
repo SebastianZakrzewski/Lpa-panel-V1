@@ -22,7 +22,11 @@ const pairs: Array<[string, string | undefined]> = [
   ["SUPABASE_PROJECT_REF", resolveProjectRef()],
   ["NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000"],
   ["NEXT_PUBLIC_TURNSTILE_DISABLED", "true"],
-  ["INBUCKET_URL", stripQuotedEnv(process.env.INBUCKET_URL) ?? "http://127.0.0.1:54324"],
+  [
+    "MAILPIT_URL",
+    stripQuotedEnv(process.env.MAILPIT_URL ?? process.env.INBUCKET_URL) ??
+      "http://127.0.0.1:54324",
+  ],
 ];
 
 for (const [key, value] of pairs) {
