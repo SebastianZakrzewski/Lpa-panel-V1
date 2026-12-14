@@ -7,11 +7,14 @@ import { createMiddlewareSupabaseClient } from "@/lib/supabase/middleware-client
 async function resolveAuthenticatedHome(
   supabase: ReturnType<typeof createMiddlewareSupabaseClient>,
   userId: string,
-): Promise<string> {
-  const { data: roles } = await supabase
+): Promise<string | null> {
+  const { data: roles, error } = await supabase
     .from("user_roles")
     .select("role")
     .eq("user_id", userId);
+  if (error) {
+    return null;
+  }
   const roleSet = new Set(roles?.map((row) => row.role) ?? []);
   if (roleSet.has("trainer")) {
     return "/months";
@@ -19,7 +22,10 @@ async function resolveAuthenticatedHome(
   if (roleSet.has("admin")) {
     return "/admin";
   }
-  return "/months";
+  if (roleSet.size === 0) {
+    return null;
+  }
+  return null;
 }
 
 function redirectWithSession(
@@ -48,7 +54,9 @@ export async function proxy(request: NextRequest) {
 
   if (user && isAuthRoute) {
     const home = await resolveAuthenticatedHome(supabase, user.id);
-    return redirectWithSession(request, response, home);
+    if (home) {
+      return redirectWithSession(request, response, home);
+    }
   }
 
   if (!user && (path.startsWith("/company") || path.startsWith("/months"))) {

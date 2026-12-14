@@ -80,6 +80,9 @@ test.describe("signup and company profile", () => {
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
     await page.getByRole("button", { name: "Zapisz" }).click();
     await expect(page).toHaveURL(/\/months/);
+
+    await page.goto("/company");
+    await expect(page.locator('input[name="companyName"]')).toHaveValue("Example sp. z o.o.");
   });
 
   test("known address still shows check-mail after a second signup", async ({ page }) => {
@@ -93,6 +96,7 @@ test.describe("signup and company profile", () => {
     await page.waitForTimeout(2_000);
     await submitSignup(page, email, password);
     await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByText(/zajęt|już istnieje|already/i)).toHaveCount(0);
   });
 
   test("signup tab order is email, password, submit when Turnstile is off", async ({ page }) => {
@@ -103,6 +107,46 @@ test.describe("signup and company profile", () => {
     await expect(page.locator('input[name="password"]')).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Załóż konto" })).toBeFocused();
+  });
+
+  test("auth confirm otp_expired redirects to login with copy", async ({ page }) => {
+    await page.goto("/auth/confirm?error_code=otp_expired");
+    await expect(page).toHaveURL(/\/login\?reason=otp_expired/);
+    await expect(page.getByText("Ten link nie działa.")).toBeVisible();
+  });
+
+  test("check-mail exposes login and recovery links and resend stays on check-mail", async ({
+    page,
+  }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    await expect(page.getByRole("link", { name: "Zaloguj się" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Nie pamiętam hasła" })).toBeVisible();
+    await page.getByRole("button", { name: "Wyślij link ponownie" }).click();
+    await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible();
+  });
+
+  test("signup form exposes only email and password inputs plus Turnstile", async ({ page }) => {
+    await page.goto("/signup");
+    await expect(page.locator('input[name="email"]')).toBeVisible();
+    await expect(page.locator('input[name="password"]')).toBeVisible();
+    await expect(page.getByLabel(/certyfikat/i)).toHaveCount(0);
+    await expect(page.getByLabel(/zgoda|consent/i)).toHaveCount(0);
+    await expect(page.getByText("Hasło (co najmniej 8 znaków)")).toBeVisible();
+  });
+
+  test("dirty company profile warns before browser back", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await submitSignup(page, email, password);
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByText("Masz niezapisane zmiany.")).toBeVisible();
+    await page.getByRole("button", { name: "Zostań" }).click();
+    await expect(page).toHaveURL(/\/company/);
   });
 
   test("dead confirmation link shows otp_expired copy and can resend to check-mail", async ({

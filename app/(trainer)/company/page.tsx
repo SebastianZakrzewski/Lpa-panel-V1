@@ -12,7 +12,16 @@ export default async function CompanyPage() {
     notFound();
   }
 
-  const profile = await readOwnTrainerCompany(supabase, user.id);
+  let profile;
+  try {
+    profile = await readOwnTrainerCompany(supabase, user.id);
+  } catch {
+    return (
+      <p role="alert" className="text-sm text-error-primary">
+        Nie udało się zapisać.
+      </p>
+    );
+  }
   if (!profile) {
     notFound();
   }

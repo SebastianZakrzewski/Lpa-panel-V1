@@ -5,7 +5,7 @@ import {
   resolveSupabaseAnonKey,
   resolveSupabaseUrl,
 } from "@/lib/guard/resolve-supabase-url";
-import { resolveSiteUrl } from "@/lib/site-url";
+import { buildAuthConfirmRedirectUrl } from "@/lib/site-url";
 
 const url = resolveSupabaseUrl();
 const anon = resolveSupabaseAnonKey();
@@ -22,7 +22,7 @@ describe("integration / signup non-disclosure", () => {
         auth: { persistSession: false, autoRefreshToken: false },
       });
 
-      const redirectTo = `${resolveSiteUrl()}/auth/confirm`;
+      const redirectTo = buildAuthConfirmRedirectUrl();
       const first = await client.auth.signUp({
         email,
         password,

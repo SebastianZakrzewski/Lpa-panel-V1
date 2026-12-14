@@ -12,6 +12,8 @@ const SENSITIVE_SEGMENTS = new Set([
   "grosz",
 ]);
 
+const EMAIL_IN_TEXT = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+
 function isSensitiveKey(key: string): boolean {
   const lower = key.toLowerCase();
   if (/taxid|tax_id|^nip$/.test(lower)) {
@@ -23,6 +25,10 @@ function isSensitiveKey(key: string): boolean {
     .filter(Boolean)
     .map((part) => part.toLowerCase());
   return parts.some((part) => SENSITIVE_SEGMENTS.has(part));
+}
+
+export function scrubFreeText(value: string): string {
+  return value.replace(EMAIL_IN_TEXT, "[Filtered]");
 }
 
 export function scrubSensitiveValue(key: string, value: unknown): unknown {
@@ -40,6 +46,9 @@ export function scrubDeep(value: unknown, depth: number): unknown {
   }
   if (value === null || value === undefined) {
     return value;
+  }
+  if (typeof value === "string") {
+    return scrubFreeText(value);
   }
   if (Array.isArray(value)) {
     return value.map((item) => scrubDeep(item, depth + 1));
@@ -60,6 +69,10 @@ type ScrubbableEvent = {
   contexts?: Record<string, unknown>;
   user?: Record<string, unknown>;
   request?: Record<string, unknown>;
+  breadcrumbs?: Array<Record<string, unknown>>;
+  tags?: Record<string, unknown>;
+  exception?: Record<string, unknown>;
+  message?: string;
 };
 
 export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
@@ -75,6 +88,20 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
   }
   if (next.request) {
     next.request = scrubDeep(next.request, 0) as Record<string, unknown>;
+  }
+  if (next.breadcrumbs) {
+    next.breadcrumbs = next.breadcrumbs.map((crumb) => scrubDeep(crumb, 0)) as Array<
+      Record<string, unknown>
+    >;
+  }
+  if (next.tags) {
+    next.tags = scrubDeep(next.tags, 0) as Record<string, unknown>;
+  }
+  if (next.exception) {
+    next.exception = scrubDeep(next.exception, 0) as Record<string, unknown>;
+  }
+  if (typeof next.message === "string") {
+    next.message = scrubFreeText(next.message);
   }
   return next;
 }

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(11);
+SELECT plan(18);
 
 SELECT has_column('lpa', 'trainers', 'company_name', 'company_name exists');
 SELECT has_column('lpa', 'trainers', 'company_tax_id', 'company_tax_id exists');
@@ -25,6 +25,9 @@ SELECT ok(
 );
 
 CREATE TEMP TABLE e01_signup_probe (trainer_id uuid NOT NULL);
+CREATE TEMP TABLE e01_month_probe (trainer_id uuid NOT NULL);
+CREATE TEMP TABLE e01_preset_month_probe (trainer_id uuid NOT NULL);
+CREATE TEMP TABLE e01_no_signup_source (trainer_id uuid);
 
 SELECT lives_ok($$
   DO $do$
@@ -88,6 +91,185 @@ SELECT ok(
   'signup defaults set first_reporting_month'
 );
 
+SELECT lives_ok($$
+  DO $do$
+  DECLARE
+    uid uuid := gen_random_uuid();
+    fixed_created timestamptz := timestamptz '2025-03-20 22:00:00+00';
+    expected_month date := date_trunc(
+      'month',
+      (fixed_created AT TIME ZONE 'Europe/Warsaw')
+    )::date;
+  BEGIN
+    INSERT INTO auth.users (
+      id,
+      instance_id,
+      aud,
+      role,
+      email,
+      encrypted_password,
+      email_confirmed_at,
+      raw_app_meta_data,
+      raw_user_meta_data,
+      created_at,
+      updated_at
+    )
+    VALUES (
+      uid,
+      '00000000-0000-0000-0000-000000000000',
+      'authenticated',
+      'authenticated',
+      'warsaw-month@example.com',
+      'unused',
+      now(),
+      '{}'::jsonb,
+      jsonb_build_object('app', 'lpa'),
+      now(),
+      now()
+    );
+
+    DELETE FROM lpa.trainers WHERE id = uid;
+
+    INSERT INTO lpa.trainers (
+      id,
+      first_name,
+      last_name,
+      activation_status,
+      first_reporting_month,
+      created_at
+    )
+    VALUES (uid, 'A', 'B', 'pending', NULL, fixed_created);
+
+    DELETE FROM e01_month_probe;
+    INSERT INTO e01_month_probe (trainer_id) VALUES (uid);
+
+    IF (
+      SELECT t.first_reporting_month
+      FROM lpa.trainers t
+      WHERE t.id = uid
+    ) IS DISTINCT FROM expected_month THEN
+      RAISE EXCEPTION 'warsaw month mismatch: got % expected %',
+        (SELECT t.first_reporting_month FROM lpa.trainers t WHERE t.id = uid),
+        expected_month;
+    END IF;
+  END
+  $do$;
+$$, 'signup defaults use Warsaw month from trainer created_at');
+
+SELECT is(
+  (
+    SELECT t.first_reporting_month
+    FROM lpa.trainers t
+    INNER JOIN e01_month_probe p ON p.trainer_id = t.id
+  ),
+  date_trunc('month', timestamptz '2025-03-20 22:00:00+00' AT TIME ZONE 'Europe/Warsaw')::date,
+  'first_reporting_month equals Warsaw calendar month'
+);
+
+SELECT lives_ok($$
+  DO $do$
+  DECLARE
+    uid uuid := gen_random_uuid();
+    preset date := date '2024-11-01';
+  BEGIN
+    INSERT INTO auth.users (
+      id,
+      instance_id,
+      aud,
+      role,
+      email,
+      encrypted_password,
+      email_confirmed_at,
+      raw_app_meta_data,
+      raw_user_meta_data,
+      created_at,
+      updated_at
+    )
+    VALUES (
+      uid,
+      '00000000-0000-0000-0000-000000000000',
+      'authenticated',
+      'authenticated',
+      'preset-month@example.com',
+      'unused',
+      now(),
+      '{}'::jsonb,
+      jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'),
+      now(),
+      now()
+    );
+
+    DELETE FROM lpa.trainers WHERE id = uid;
+
+    INSERT INTO lpa.trainers (
+      id,
+      first_name,
+      last_name,
+      activation_status,
+      first_reporting_month
+    )
+    VALUES (uid, 'A', 'B', 'pending', preset);
+
+    DELETE FROM e01_preset_month_probe;
+    INSERT INTO e01_preset_month_probe (trainer_id) VALUES (uid);
+  END
+  $do$;
+$$, 'preset-month fixture keeps an existing month');
+
+SELECT is(
+  (
+    SELECT t.first_reporting_month
+    FROM lpa.trainers t
+    INNER JOIN e01_preset_month_probe p ON p.trainer_id = t.id
+  ),
+  date '2024-11-01',
+  'pre-set first_reporting_month is unchanged by signup defaults'
+);
+
+SELECT lives_ok($$
+  DO $do$
+  DECLARE
+    uid uuid := gen_random_uuid();
+  BEGIN
+    INSERT INTO auth.users (
+      id,
+      instance_id,
+      aud,
+      role,
+      email,
+      encrypted_password,
+      email_confirmed_at,
+      raw_app_meta_data,
+      raw_user_meta_data,
+      created_at,
+      updated_at
+    )
+    VALUES (
+      uid,
+      '00000000-0000-0000-0000-000000000000',
+      'authenticated',
+      'authenticated',
+      'no-signup-source@example.com',
+      'unused',
+      now(),
+      '{}'::jsonb,
+      jsonb_build_object('app', 'lpa'),
+      now(),
+      now()
+    );
+
+    DELETE FROM e01_no_signup_source;
+    INSERT INTO e01_no_signup_source (trainer_id)
+    SELECT t.id FROM lpa.trainers t WHERE t.id = uid;
+  END
+  $do$;
+$$, 'auth insert without signup_source still provisions a trainer row');
+
+SELECT ok(
+  (SELECT trainer_id IS NOT NULL FROM e01_no_signup_source),
+  'trainer row exists when signup_source metadata is absent'
+);
+
 SELECT throws_ok(
   $guard$
     UPDATE lpa.trainers
@@ -96,6 +278,46 @@ SELECT throws_ok(
   $guard$,
   'trainers: only administrators may change billing',
   'non-admin cannot change billing (E01-REQ-47)'
+);
+
+SELECT throws_ok(
+  $guard_activation$
+    UPDATE lpa.trainers
+    SET activation_status = 'inactive'::lpa.activation_status
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $guard_activation$,
+  'trainers: only administrators may change activation, certification, or reporting months',
+  'non-admin cannot change activation_status'
+);
+
+SELECT throws_ok(
+  $guard_email$
+    UPDATE lpa.trainers
+    SET email = 'other@example.com'
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $guard_email$,
+  'trainers: only administrators may change login email',
+  'non-admin cannot change trainer email'
+);
+
+SELECT throws_ok(
+  $guard_cert$
+    UPDATE lpa.trainers
+    SET certification_verified = true
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $guard_cert$,
+  'trainers: only administrators may change activation, certification, or reporting months',
+  'non-admin cannot change certification_verified'
+);
+
+SELECT throws_ok(
+  $guard_month$
+    UPDATE lpa.trainers
+    SET first_reporting_month = date '2020-01-01'
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $guard_month$,
+  'trainers: only administrators may change activation, certification, or reporting months',
+  'non-admin cannot change first_reporting_month'
 );
 
 SELECT throws_ilike(

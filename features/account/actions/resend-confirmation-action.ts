@@ -2,7 +2,7 @@
 
 import type { ActionResult } from "@/features/account/domain/action-result";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { resolveSiteUrl } from "@/lib/site-url";
+import { buildAuthConfirmRedirectUrl } from "@/lib/site-url";
 
 export type ResendConfirmationResult = ActionResult<{ view: "check-mail"; email: string }>;
 
@@ -26,13 +26,11 @@ export async function resendConfirmationAction(
     return { ok: true, view: "check-mail", email: trimmed };
   }
 
-  const siteUrl = resolveSiteUrl();
-
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: trimmed,
     options: {
-      emailRedirectTo: `${siteUrl}/auth/confirm`,
+      emailRedirectTo: buildAuthConfirmRedirectUrl(),
     },
   });
 

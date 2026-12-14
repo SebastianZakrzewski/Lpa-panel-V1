@@ -1,12 +1,21 @@
 "use client";
 
 import Script from "next/script";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 
 import {
   isTurnstileDisabled,
   resolveTurnstileSiteKey,
 } from "@/lib/turnstile/config";
+import { createTurnstileErrorHandler } from "@/lib/turnstile/error-reset";
 
 declare global {
   interface Window {
@@ -26,79 +35,103 @@ declare global {
   }
 }
 
+export type TurnstileFieldHandle = {
+  resetAfterFailure: () => void;
+};
+
 type TurnstileFieldProps = {
   onToken: (token: string | null) => void;
   invalid?: boolean;
   tabIndex?: number;
 };
 
-export function TurnstileField({ onToken, invalid, tabIndex = 0 }: TurnstileFieldProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const widgetIdRef = useRef<string | null>(null);
-  const [scriptReady, setScriptReady] = useState(false);
-  const fieldId = useId();
+export const TurnstileField = forwardRef<TurnstileFieldHandle, TurnstileFieldProps>(
+  function TurnstileField({ onToken, invalid, tabIndex = 0 }, ref) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const widgetIdRef = useRef<string | null>(null);
+    const [scriptReady, setScriptReady] = useState(false);
+    const fieldId = useId();
 
-  const resetWidget = useCallback(() => {
-    if (widgetIdRef.current && window.turnstile) {
-      window.turnstile.reset(widgetIdRef.current);
-    }
-    onToken(null);
-  }, [onToken]);
-
-  const mountWidget = useCallback(() => {
-    if (isTurnstileDisabled()) {
-      onToken("local-bypass");
-      return;
-    }
-    if (!window.turnstile || !containerRef.current || widgetIdRef.current) {
-      return;
-    }
-    let siteKey: string;
-    try {
-      siteKey = resolveTurnstileSiteKey();
-    } catch {
-      onToken(null);
-      return;
-    }
-    widgetIdRef.current = window.turnstile.render(containerRef.current, {
-      sitekey: siteKey,
-      callback: (token) => onToken(token),
-      "error-callback": () => resetWidget(),
-      "expired-callback": () => resetWidget(),
-    });
-  }, [onToken, resetWidget]);
-
-  useEffect(() => {
-    if (isTurnstileDisabled()) {
-      onToken("local-bypass");
-      return;
-    }
-    if (scriptReady) {
-      mountWidget();
-    }
-    return () => {
+    const resetTurnstileWidget = useCallback(() => {
       if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current);
-        widgetIdRef.current = null;
+        window.turnstile.reset(widgetIdRef.current);
       }
-    };
-  }, [scriptReady, mountWidget, onToken]);
+    }, []);
 
-  return (
-    <div data-testid="turnstile-field">
-      {!isTurnstileDisabled() && (
-        <Script
-          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-          onReady={() => setScriptReady(true)}
+    const errorHandlersRef = useRef(
+      createTurnstileErrorHandler(() => {
+        resetTurnstileWidget();
+      }),
+    );
+
+    const resetAfterFailure = useCallback(() => {
+      onToken(null);
+      resetTurnstileWidget();
+    }, [onToken, resetTurnstileWidget]);
+
+    useImperativeHandle(ref, () => ({ resetAfterFailure }), [resetAfterFailure]);
+
+    const mountWidget = useCallback(() => {
+      if (isTurnstileDisabled()) {
+        onToken("local-bypass");
+        return;
+      }
+      if (!window.turnstile || !containerRef.current || widgetIdRef.current) {
+        return;
+      }
+      let siteKey: string;
+      try {
+        siteKey = resolveTurnstileSiteKey();
+      } catch {
+        onToken(null);
+        return;
+      }
+      widgetIdRef.current = window.turnstile.render(containerRef.current, {
+        sitekey: siteKey,
+        callback: (token) => onToken(token),
+        "error-callback": () => {
+          onToken(null);
+          errorHandlersRef.current.onError();
+        },
+        "expired-callback": () => {
+          onToken(null);
+          errorHandlersRef.current.onExpired();
+        },
+      });
+    }, [onToken]);
+
+    useEffect(() => {
+      if (isTurnstileDisabled()) {
+        onToken("local-bypass");
+        return;
+      }
+      if (scriptReady) {
+        mountWidget();
+      }
+      return () => {
+        if (widgetIdRef.current && window.turnstile) {
+          window.turnstile.remove(widgetIdRef.current);
+          widgetIdRef.current = null;
+        }
+      };
+    }, [scriptReady, mountWidget, onToken]);
+
+    return (
+      <div data-testid="turnstile-field">
+        {!isTurnstileDisabled() && (
+          <Script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            onReady={() => setScriptReady(true)}
+          />
+        )}
+        <div
+          id={fieldId}
+          ref={containerRef}
+          tabIndex={isTurnstileDisabled() ? -1 : tabIndex}
+          aria-invalid={invalid}
+          className="min-h-[65px]"
         />
-      )}
-      <div
-        id={fieldId}
-        ref={containerRef}
-        tabIndex={isTurnstileDisabled() ? -1 : tabIndex}
-        aria-invalid={invalid}
-        className="min-h-[65px]"
-      />
-    </div>
-  );
-}
+      </div>
+    );
+  },
+);

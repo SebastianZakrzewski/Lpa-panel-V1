@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { signupAction } from "@/features/account/actions/signup-action";
-import { TurnstileField } from "@/features/account/components/turnstile-field";
+import {
+  TurnstileField,
+  type TurnstileFieldHandle,
+} from "@/features/account/components/turnstile-field";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 
@@ -22,6 +25,7 @@ export function SignupForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [checkMailEmail, setCheckMailEmail] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const turnstileRef = useRef<TurnstileFieldHandle>(null);
 
   if (checkMailEmail) {
     return (
@@ -58,6 +62,10 @@ export function SignupForm() {
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
         setFormError(result.formError ?? null);
+        turnstileRef.current?.resetAfterFailure();
+        setCaptchaToken(
+          process.env.NEXT_PUBLIC_TURNSTILE_DISABLED === "true" ? "local-bypass" : null,
+        );
         return;
       }
 
@@ -96,6 +104,7 @@ export function SignupForm() {
         hint={fieldErrors.password}
       />
       <TurnstileField
+        ref={turnstileRef}
         tabIndex={0}
         onToken={setCaptchaToken}
         invalid={Boolean(fieldErrors.captcha)}

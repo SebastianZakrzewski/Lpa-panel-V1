@@ -26,22 +26,26 @@ export async function signInAction(
   }
 
   const supabase = await createServerSupabaseClient();
+  const credentialError = "E-mail lub hasło jest niepoprawne." as const;
+
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     return {
       ok: false,
-      formError: "E-mail lub hasło jest niepoprawne.",
+      formError: credentialError,
     };
   }
+
+  const failAfterGrant = async () => {
+    await supabase.auth.signOut();
+    return { ok: false as const, formError: credentialError };
+  };
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return {
-      ok: false,
-      formError: "E-mail lub hasło jest niepoprawne.",
-    };
+    return failAfterGrant();
   }
 
   const { data: roles, error: rolesError } = await supabase
@@ -50,10 +54,7 @@ export async function signInAction(
     .eq("user_id", user.id);
 
   if (rolesError) {
-    return {
-      ok: false,
-      formError: "E-mail lub hasło jest niepoprawne.",
-    };
+    return failAfterGrant();
   }
 
   const roleSet = new Set(roles?.map((r) => r.role) ?? []);
@@ -63,8 +64,5 @@ export async function signInAction(
   if (roleSet.has("admin")) {
     return { ok: true, redirectTo: "/admin" };
   }
-  return {
-    ok: false,
-    formError: "E-mail lub hasło jest niepoprawne.",
-  };
+  return failAfterGrant();
 }

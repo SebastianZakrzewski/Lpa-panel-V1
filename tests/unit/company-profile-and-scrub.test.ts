@@ -73,7 +73,28 @@ describe("sentry scrub AD-37", () => {
       },
     });
     expect(scrubbed.extra?.email).toBe("[Filtered]");
+    expect(scrubbed.extra?.street).toBe("[Filtered]");
+    expect(scrubbed.extra?.nip).toBe("[Filtered]");
+    expect(scrubbed.extra?.formBody).toEqual("[Filtered]");
     expect(scrubbed.extra?.safeKey).toBe("ok");
+    expect(scrubbed.extra?.information).toBe("allowed");
+  });
+
+  it("scrubs breadcrumb data, tags, and exception text while keeping information", () => {
+    const scrubbed = scrubEvent({
+      breadcrumbs: [{ data: { email: "trainer@example.com" }, message: "trainer@example.com" }],
+      tags: { nip: "1234567890" },
+      exception: { values: [{ value: "Failed for trainer@example.com" }] },
+      extra: { information: "allowed" },
+    });
+    expect(scrubbed.breadcrumbs?.[0]).toEqual({
+      data: { email: "[Filtered]" },
+      message: "[Filtered]",
+    });
+    expect(scrubbed.tags?.nip).toBe("[Filtered]");
+    expect(scrubbed.exception).toEqual({
+      values: [{ value: "Failed for [Filtered]" }],
+    });
     expect(scrubbed.extra?.information).toBe("allowed");
   });
 

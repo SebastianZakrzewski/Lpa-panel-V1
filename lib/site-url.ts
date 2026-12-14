@@ -5,5 +5,13 @@ export function resolveSiteUrl(): string {
   if (!raw) {
     return DEFAULT_SITE_URL;
   }
-  return raw;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
+export function buildAuthConfirmRedirectUrl(): string {
+  return `${resolveSiteUrl()}/auth/confirm`;
 }

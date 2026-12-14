@@ -5,6 +5,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -23,6 +24,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [isDirty, setIsDirty] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [pendingBack, setPendingBack] = useState(false);
 
   const setLeaveDirty = useCallback((dirty: boolean) => {
     setIsDirty(dirty);
@@ -39,6 +41,37 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     [isDirty, router],
   );
 
+  useEffect(() => {
+    if (!isDirty) {
+      return;
+    }
+    const currentUrl = window.location.href;
+    history.pushState({ companyLeaveGuard: true }, "", currentUrl);
+    const onPopState = () => {
+      history.pushState({ companyLeaveGuard: true }, "", currentUrl);
+      setPendingBack(true);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [isDirty]);
+
+  const leaveOpen = Boolean(pendingHref || pendingBack);
+
+  const confirmLeave = useCallback(() => {
+    if (pendingBack) {
+      setPendingBack(false);
+      setIsDirty(false);
+      history.go(-2);
+      return;
+    }
+    const href = pendingHref;
+    setPendingHref(null);
+    setIsDirty(false);
+    if (href) {
+      router.push(href);
+    }
+  }, [pendingBack, pendingHref, router]);
+
   const value = useMemo(
     () => ({
       setLeaveDirty,
@@ -50,7 +83,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   return (
     <CompanyLeaveContext.Provider value={value}>
       {children}
-      {pendingHref && (
+      {leaveOpen && (
         <div
           role="dialog"
           aria-modal
@@ -62,18 +95,17 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
               Masz niezapisane zmiany.
             </h2>
             <div className="mt-4 flex gap-3">
-              <Button type="button" color="secondary" onClick={() => setPendingHref(null)}>
-                Zostań
-              </Button>
               <Button
                 type="button"
+                color="secondary"
                 onClick={() => {
-                  const href = pendingHref;
                   setPendingHref(null);
-                  setIsDirty(false);
-                  router.push(href);
+                  setPendingBack(false);
                 }}
               >
+                Zostań
+              </Button>
+              <Button type="button" onClick={confirmLeave}>
                 Wyjdź
               </Button>
             </div>
