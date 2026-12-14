@@ -1,0 +1,70 @@
+# E02 stories. Owner accepted the split on 2026-12-14 04:48 Europe/Warsaw.
+# Files stay drafts until the owner approves the text.
+# Table order is build order. One kind only: [[entry]].
+
+[[entry]]
+id = 1
+type = "story"
+title = "Trener prowadzi własne placówki"
+description = "A confirmed trainer lists, creates, and updates only their own facilities, including an incomplete save that shows „Niekompletna”. Before that save is coded, the owner commits the lpa baseline and reports kind codes, kind nullability, the guard body, and a violating-row count."
+verify = "On a mobile viewport a confirmed trainer with no facilities saves an incomplete row and sees „Niekompletna” on that row."
+covers = ["FR-05", "FR-06", "FR-07", "FR-08", "FR-09", "FR-10", "FR-57", "FR-68", "FR-71", "FR-72", "NFR-03", "NFR-04", "NFR-07"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-3", "INV-4"]
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/ux-epic-placowki-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy.html",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+references = [
+  "design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#screens-and-routes",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#key-flows",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#state-patterns",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#microcopy-and-accessibility",
+  "design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy.html",
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-38--routes-and-the-admin-page",
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-39--completeness-predicate",
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-40--shape-versus-incomplete-save",
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-42--guard-and-phase-1-policies",
+]
+after = ["1.1"]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Administrator czyta wszystkie placówki"
+description = "An administrator reads every facility on one paged list and opens a read-only preview. The list uses the facilities and the completeness chip from the trainer story, and this story adds no migration."
+verify = "On a desktop viewport an administrator sees the fallback company name, opens the preview, and finds no edit control. A trainer session on /admin/facilities sees „Nie znaleziono.”"
+covers = ["FR-70", "NFR-04", "NFR-07"]
+okrs = ["OKR-1"]
+invariants = ["INV-3"]
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/ux-epic-placowki-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy.html",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+references = [
+  "design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#screens-and-routes",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#key-flows",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#state-patterns",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#component-patterns",
+  "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/EXPERIENCE.md#microcopy-and-accessibility",
+  "design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy.html",
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-38--routes-and-the-admin-page",
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-41--admin-list-query",
+]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
