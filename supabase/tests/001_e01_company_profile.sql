@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(18);
+SELECT plan(21);
 
 SELECT has_column('lpa', 'trainers', 'company_name', 'company_name exists');
 SELECT has_column('lpa', 'trainers', 'company_tax_id', 'company_tax_id exists');
