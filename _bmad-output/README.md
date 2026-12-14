@@ -19,4 +19,5 @@ Uruchom skill `bmad` w Cursor, Claude Code lub Codex, aby rozpocząć planowanie
 - [Brief produktu — panel LPA (pierwsza wersja)](brief-panel-lpa/brief-panel-lpa.md) — status accepted; właściciel zaakceptował 2026-12-13
 - [Inicjatywa Panel LPA v1](initiative-panel-lpa-v1/initiative-panel-lpa-v1.md) — kontener `initiative-panel-lpa-v1` zaakceptowany przez właściciela 2026-12-13
 - [PRD Panel LPA v1](initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md) — status accepted 2026-12-13
-- [System UX Panel LPA v1 (szkic)](initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-system-panel-lpa-v1.md) — status draft; Sally. Untitled UI FREE jest fundamentem tokenów. Linear, Attio i Stripe zostają wzorcami zachowania. Otwarte: typ pliku [Z] i menu poleceń. Architektura jeszcze nie rozpoczęta
+- [System UX Panel LPA v1](initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-system-panel-lpa-v1.md) — status accepted; właściciel zaakceptował 2026-12-14. Untitled UI FREE jest fundamentem tokenów. Linear, Attio i Stripe zostają wzorcami zachowania
+- [Architecture spine Panel LPA v1](initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) — status complete; właściciel zaakceptował 2026-12-14

@@ -1,11 +1,12 @@
 ---
 name: Panel LPA v1
-status: draft
+status: accepted
+accepted: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../../brief-panel-lpa/brief-panel-lpa.md
   - ../../discovery/discovery-sesja-01.md
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Doświadczenie — Panel LPA v1

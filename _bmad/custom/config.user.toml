@@ -1,0 +1,5 @@
+# Local BMad override. No secrets.
+# active_initiative is the container folder under core.output_folder.
+
+[core]
+active_initiative = "initiative-panel-lpa-v1"

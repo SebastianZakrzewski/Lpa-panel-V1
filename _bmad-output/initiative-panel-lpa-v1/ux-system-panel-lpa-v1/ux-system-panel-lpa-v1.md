@@ -1,9 +1,10 @@
 ---
 title: "System UX — Panel LPA v1"
 template: ux-system
-status: draft
+status: accepted
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-14
+accepted: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../../brief-panel-lpa/brief-panel-lpa.md
@@ -16,7 +17,7 @@ companions:
 
 # System UX — Panel LPA v1
 
-Szkic umowy UX dla inicjatywy `initiative-panel-lpa-v1`. Status: **draft**. Czytelnik: właściciel projektu, potem architekt i epiki UX.
+Umowa UX dla inicjatywy `initiative-panel-lpa-v1`. Status: **accepted** (zaakceptowany przez właściciela 2026-12-14). Czytelnik: właściciel projektu, architekt i epiki UX.
 
 Wybrany szablon to `ux-system`, bo kontener jest inicjatywą, a nie pojedynczym epikiem. Wspólne tokeny są w [`DESIGN.md`](DESIGN.md). Wspólne nawigacja, stany, dostępność i przepływy są w [`EXPERIENCE.md`](EXPERIENCE.md). Inwentarz ekranów jest w systemie, bo właściciel zamówił jeden szkic przed cięciem `ux-epic`. Pole jednego epiku nie dostaje tu osobnej makiety produkcyjnej.
 

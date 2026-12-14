@@ -1,0 +1,65 @@
+# Draft epic split for Panel LPA v1. Table order is build order.
+# Taken verbatim from the PRD Epic map (E01–E06). Epic folders are not created until the owner approves.
+# One kind only: [[epic]].
+
+[[epic]]
+id = 1
+slug = "epic-konto-i-profil-trenera"
+title = "Konto i profil trenera"
+description = "Trener zakłada konto aktywne od razu i uzupełnia profil firmy."
+covers = ["CAP-1", "E01"]
+okrs = ["OKR-1"]
+
+[[epic]]
+id = 2
+slug = "epic-placowki-trenera"
+title = "Placówki trenera"
+description = "Trener prowadzi własne placówki."
+covers = ["CAP-2", "E02"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "the trainer account" }]
+
+[[epic]]
+id = 3
+slug = "epic-raport-miesiaca-i-warsztaty"
+title = "Raport miesiąca i warsztaty"
+description = "Trener składa raport z warsztatami albo zerowy, w trzech modelach, z licencją tylko przy modelu odpłatnym."
+covers = ["CAP-3", "CAP-4", "E03"]
+okrs = ["OKR-1", "OKR-2", "OKR-3"]
+after = [
+  { epic = 1, needs = "the trainer account" },
+  { epic = 2, needs = "the trainer's own facilities" },
+]
+
+[[epic]]
+id = 4
+slug = "epic-terminy-i-statusy"
+title = "Terminy i statusy"
+description = "Trener i administrator widzą, czy miesiąc jest zwykły, spóźniony czy zaległy za 2026."
+covers = ["CAP-5", "E04"]
+okrs = ["OKR-1", "OKR-2"]
+after = [
+  { epic = 1, needs = "the trainer account and the registration month" },
+  { epic = 3, needs = "the month report, zero or with workshops" },
+]
+
+[[epic]]
+id = 5
+slug = "epic-powiadomienia"
+title = "Powiadomienia"
+description = "Trener dostaje przypomnienie o obowiązku i sygnał spóźnienia."
+covers = ["CAP-6", "E05"]
+okrs = ["OKR-1"]
+after = [{ epic = 4, needs = "month class: ordinary, late, or 2026 backlog" }]
+
+[[epic]]
+id = 6
+slug = "epic-panel-administratora-i-eksporty"
+title = "Panel administratora i eksporty"
+description = "Administrator widzi macierz, czyta treść dopiero po przesłaniu i pobiera dwa zestawienia."
+covers = ["CAP-7", "E06"]
+okrs = ["OKR-2", "OKR-3"]
+after = [
+  { epic = 3, needs = "a submitted report, a zero report, or a missing month" },
+  { epic = 4, needs = "stage, kind, and timing on that month" },
+]
