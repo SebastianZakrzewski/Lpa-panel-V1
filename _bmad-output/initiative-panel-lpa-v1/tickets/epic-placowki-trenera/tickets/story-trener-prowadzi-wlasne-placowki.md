@@ -14,7 +14,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
 after: ["1.1"]
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -160,6 +160,7 @@ Verify: On a mobile viewport a confirmed trainer with no facilities saves an inc
 ## Notes
 
 - Decision: 2026-12-14 04:48 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text.
+- Decision: 2026-12-14 05:04 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started.
 - Open question: Kind codes, whether `kind` disallows null, the body of `facilities_guard_owner`, and the violating-row count. The owner answers after the baseline pull. Counts and codes only. No row contents in git.
 - Assumption: A 9-digit phone does not match the E01 digit check. The screen sentence does not contain PESEL.
 - High-risk check: trainer A cannot read or update trainer B, and a checksum-shaped 11-digit run is not stored.

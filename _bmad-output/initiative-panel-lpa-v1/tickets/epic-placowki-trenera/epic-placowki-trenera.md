@@ -16,7 +16,7 @@ companions:
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/ux-epic-placowki-trenera/ux-epic-placowki-trenera.md
 after:
   - epic-konto-i-profil-trenera
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -24,7 +24,7 @@ risk: medium
 
 ## Description
 
-CAP-2. A trainer keeps their own facilities, including a postal code. An incomplete facility can be saved and is marked. It blocks report submit. The administrator's read-only list of every facility is this epic's page (FR-70). E06 only links to it. Two story drafts are written. This epic stays unrefined until the owner approves both.
+CAP-2. A trainer keeps their own facilities, including a postal code. An incomplete facility can be saved and is marked. It blocks report submit. The administrator's read-only list of every facility is this epic's page (FR-70). E06 only links to it. Both stories are approved. This epic is refined.
 
 ## Outcome
 
@@ -34,7 +34,7 @@ Trener prowadzi własne placówki.
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1 and story 2, drafts 2026-12-14 04:48 Europe/Warsaw |
+| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1 and story 2, approved 2026-12-14 05:04 Europe/Warsaw |
 
 ## Invariants
 
@@ -91,6 +91,7 @@ Parent PRD clauses this epic owns. Story files hold the journey detail. OKR-1 ha
 - Decision: 2026-12-14 04:39 Europe/Warsaw — The owner requested full Winston and Sally reviews.
 - Decision: 2026-12-14 04:48 Europe/Warsaw — The owner accepted the E02 decision pack. Page size is 25. The digit-sequence check reuses E01 on notes, contact person, and phone. Below 1024 px the admin preview is a full-width overlay of SCR-10. Each list row has a muted second line: the street, or „Bez ulicy”. Local decisions are AD-38 through AD-42. AD-43 through AD-49 stay reserved. E03 starts at AD-50. No new screen id. SCR-19 stays free.
 - Decision: 2026-12-14 04:48 Europe/Warsaw — Two stories, in this order. Story 1 depends on E01 story 1. Story 2 depends on story 1. The story files stay drafts (`refined: false`). This epic stays `refined: false` until the owner approves both.
+- Decision: 2026-12-14 05:04 Europe/Warsaw — Owner approved both story drafts. Both stories are `refined: true`. This epic is `refined: true`. Plans are `ready-for-dev`. Work has not started.
 - Source conflict: Parent SCR-06 and `placowka.html` mark a missing field as a field error. The accepted pack marks only a bad postal code or a bad email, and uses a gap list after a successful incomplete save.
 - Decision: 2026-12-14 04:48 Europe/Warsaw — The ux-epic wins over `placowka.html` and over that SCR-06 inventory cell.
 - Source conflict: `docs/engineering/integrations/ux-design-policy.md` still says the UX phase has not started. The UX system was accepted on 2026-12-14.

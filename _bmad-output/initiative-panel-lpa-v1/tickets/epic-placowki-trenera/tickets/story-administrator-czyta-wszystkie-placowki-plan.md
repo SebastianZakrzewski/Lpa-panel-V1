@@ -1,5 +1,5 @@
 ---
 title: "Administrator czyta wszystkie placówki"
 ticket: 2
-status: draft
+status: ready-for-dev
 ---

@@ -14,7 +14,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---
@@ -104,4 +104,5 @@ Verify: On a desktop viewport an administrator sees the fallback company name, o
 ## Notes
 
 - Decision: 2026-12-14 04:48 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. This story waits on story 1.
+- Decision: 2026-12-14 05:04 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1.
 - Assumption: Offset paging stays correct while facilities stay in the hundreds or a few thousand. Tens of thousands would need a different tool, and nothing in the sources suggests that count.
