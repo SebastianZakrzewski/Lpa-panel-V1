@@ -13,7 +13,7 @@
     "lint": "eslint . && node scripts/check-kebab-filenames.mjs && node scripts/check-test-skips.mjs",
     "test:unit": "vitest run --config vitest.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:pgtap": "supabase test db",
+    "test:pgtap": "npx supabase test db",
     "test:migrations": "tsx scripts/test-migrations.ts",
     "test:e2e": "playwright test",
     "test:types-drift": "node scripts/check-types-drift.mjs",

@@ -19,13 +19,15 @@ const SKIP_PREFIXES = [
 ];
 
 const SKIP_SUFFIXES = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".lock"];
+const SKIP_FILES = new Set(["package-lock.json", "npm-shrinkwrap.json"]);
 
 const files = execSync("git ls-files -z", { encoding: "buffer" })
   .toString("utf8")
   .split("\0")
   .filter(Boolean)
   .filter((rel) => !SKIP_PREFIXES.some((p) => rel === p || rel.startsWith(p)))
-  .filter((rel) => !SKIP_SUFFIXES.some((s) => rel.endsWith(s)));
+  .filter((rel) => !SKIP_SUFFIXES.some((s) => rel.endsWith(s)))
+  .filter((rel) => !SKIP_FILES.has(rel));
 
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@(?!example\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const PESEL_RE = /(?<!\d)\b\d{11}\b(?!\d)/g;

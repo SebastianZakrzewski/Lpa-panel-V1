@@ -54,7 +54,6 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - uses: supabase/setup-cli@v1
       - run: npm ci
       - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
       - run: npx supabase status -o env >> $GITHUB_ENV
@@ -66,7 +65,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
       - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
       - run: npm run test:pgtap
 
@@ -79,7 +82,6 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - uses: supabase/setup-cli@v1
       - run: npm ci
       - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
       - run: npx supabase status -o env >> $GITHUB_ENV
@@ -94,7 +96,6 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - uses: supabase/setup-cli@v1
       - run: npm ci
       - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
       - run: npx supabase status -o env >> $GITHUB_ENV
@@ -143,7 +144,6 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - uses: supabase/setup-cli@v1
       - run: npm ci
       - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
       - run: npm run test:types-drift
