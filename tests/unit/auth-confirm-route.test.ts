@@ -8,6 +8,10 @@ vi.mock("@/lib/supabase/server", () => ({
   })),
 }));
 
+/** Panel origin from resolveSiteUrl() — must differ from the Request URL origin (E01-REQ-51). */
+const PANEL_SITE_URL = "http://127.0.0.1:3000";
+const FOREIGN_REQUEST_ORIGIN = "http://127.0.0.1:3999";
+
 describe("GET /auth/confirm", () => {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
 
@@ -26,52 +30,56 @@ describe("GET /auth/confirm", () => {
   });
 
   it("redirects otp_expired to login with reason", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "http://127.0.0.1:3000";
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
     const { GET } = await import("@/app/auth/confirm/route");
     const response = await GET(
-      new Request("http://127.0.0.1:3000/auth/confirm?error_code=otp_expired"),
+      new Request(
+        `${FOREIGN_REQUEST_ORIGIN}/auth/confirm?error_code=otp_expired`,
+      ),
     );
     expect(response.status).toBeGreaterThanOrEqual(300);
     expect(response.status).toBeLessThan(400);
     expect(response.headers.get("location")).toBe(
-      "http://127.0.0.1:3000/login?reason=otp_expired",
+      `${PANEL_SITE_URL}/login?reason=otp_expired`,
     );
+    expect(new URL(response.headers.get("location")!).origin).toBe(PANEL_SITE_URL);
   });
 
   it("redirects successful code exchange to company on the panel origin (E01-REQ-51)", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "http://127.0.0.1:3000";
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
     const { GET } = await import("@/app/auth/confirm/route");
     const response = await GET(
-      new Request("http://127.0.0.1:3000/auth/confirm?code=exchange-code"),
+      new Request(`${FOREIGN_REQUEST_ORIGIN}/auth/confirm?code=exchange-code`),
     );
-    expect(response.headers.get("location")).toBe("http://127.0.0.1:3000/company");
+    expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/company`);
+    expect(new URL(response.headers.get("location")!).origin).toBe(PANEL_SITE_URL);
     expect(exchangeCodeForSession).toHaveBeenCalledWith("exchange-code");
   });
 
   it("redirects missing code to login on the panel origin (E01-REQ-51)", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "http://127.0.0.1:3000";
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
     const { GET } = await import("@/app/auth/confirm/route");
-    const response = await GET(new Request("http://127.0.0.1:3000/auth/confirm"));
+    const response = await GET(new Request(`${FOREIGN_REQUEST_ORIGIN}/auth/confirm`));
     expect(response.status).toBeGreaterThanOrEqual(300);
     expect(response.status).toBeLessThan(400);
     const location = response.headers.get("location");
-    expect(location).toBe("http://127.0.0.1:3000/login?reason=otp_expired");
-    expect(new URL(location!).origin).toBe("http://127.0.0.1:3000");
+    expect(location).toBe(`${PANEL_SITE_URL}/login?reason=otp_expired`);
+    expect(new URL(location!).origin).toBe(PANEL_SITE_URL);
     expect(exchangeCodeForSession).not.toHaveBeenCalled();
   });
 
   it("redirects failed code exchange to login on the panel origin (E01-REQ-51)", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "http://127.0.0.1:3000";
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
     exchangeCodeForSession.mockResolvedValue({
       error: { message: "invalid_grant" },
     });
     const { GET } = await import("@/app/auth/confirm/route");
     const response = await GET(
-      new Request("http://127.0.0.1:3000/auth/confirm?code=bad-code"),
+      new Request(`${FOREIGN_REQUEST_ORIGIN}/auth/confirm?code=bad-code`),
     );
     const location = response.headers.get("location");
-    expect(location).toBe("http://127.0.0.1:3000/login?reason=otp_expired");
-    expect(new URL(location!).origin).toBe("http://127.0.0.1:3000");
+    expect(location).toBe(`${PANEL_SITE_URL}/login?reason=otp_expired`);
+    expect(new URL(location!).origin).toBe(PANEL_SITE_URL);
     expect(exchangeCodeForSession).toHaveBeenCalledWith("bad-code");
   });
 });
