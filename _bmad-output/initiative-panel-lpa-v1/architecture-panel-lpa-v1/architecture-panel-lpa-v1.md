@@ -1,10 +1,13 @@
 ---
 title: "Architecture spine — Panel LPA v1"
 template: arch-spine
-status: draft
-review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-07 accepted. Step 08 pending."
+status: complete
+workflow_status: complete
+review_status: "Steps 02-08 accepted. Workflow complete on 2026-12-14, approved by the owner."
 created: 2026-12-13
 updated: 2026-12-14
+completed: 2026-12-14
+approved_by: owner
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../ux-system-panel-lpa-v1/ux-system-panel-lpa-v1.md
@@ -20,7 +23,11 @@ companions:
 
 Architecture spine for the initiative [Panel LPA v1](../initiative-panel-lpa-v1.md). The installed method retires `bmad-create-architecture`. This run uses the replacement template `arch-spine`. The column-level map lives in [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) because the owner asked for a requirement-to-table map of the existing `lpa` schema.
 
-**Review status.** Interactive re-review in progress since 2026-12-14. Steps 02 through 07 are accepted. Step 08 is pending. This file is still a draft.
+**Review status.** Steps 02 through 08 are accepted. Workflow status is complete. Completion date 2026-12-14. Approved by the owner.
+
+**What this phase produced.** This spine and [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) are the architecture for Panel LPA v1. Together they record the stack, AD-1 through AD-20, decisions D1 through D15, validation fixes V-01 through V-08, the project tree and boundaries, the testing standard and quality gates, and the requirement-to-table map of schema `lpa`.
+
+**Next phase.** Epics and Stories (`bmad-create-epics-and-stories`). That phase starts only on the owner's explicit go-ahead. Implementation starts only after that phase is approved.
 
 AD-1 through AD-5 were accepted on 2026-12-13 and stay accepted. Step 04 accepts the rules it reopened. OD-2, the daily-only cron, dashboard-only SQL, and "no extra APM vendor" are superseded 2026-12-14 (step 04). The owner applies each production migration. No agent or automation applies a migration to production. The repository stays public: no staff names, no trainer addresses, no bank data, no rates, and no secrets.
 
@@ -801,7 +808,7 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | OD-6 | Sender domain and DNS | A sending subdomain of the Foundation site in Resend. A role address on that subdomain, on the pattern `panel@updates.example.com`. The MX and TXT records Resend displays. The Auth site URL is the panel origin |
 | OD-7 | MSG-01 when the report is already submitted | Send it. The UX condition is "not backlog", and the sentence is a deadline reminder |
 | OD-8 | Shared production project. AD-18, AD-19 | Keep `lpa` on the current project. Exposure is settled: panel keys reach `lpa` only (AD-19). Superseded 2026-12-14 (step 04, D9): one empty project for both local and Preview. Local and CI are ephemeral. Preview and manual acceptance use one shared free project |
-| OD-9 | Scheduler. AD-17 | Superseded 2026-12-14 (step 04). Recorded answer: Vercel Cron, daily, `CRON_SECRET` on the route. Replacement: hourly during send days, production only, on the Pro plan |
+| OD-9 | Scheduler. AD-17 | Superseded 2026-12-14 (step 04). Recorded answer: Vercel Cron, daily, `CRON_SECRET` on the route. Superseded again 2026-12-14 (step 07, V-03): the production route runs hourly every day. The reminder module sends only on send days |
 | OD-10 | Admin write policies. C2 | Replace admin `ALL` / update policies on reports, workshops, and facilities with select policies, and stop client inserts into `item_reviews`. Timing is superseded 2026-12-14 (step 07, V-01): phase 2, after the old app is off, closes G1, G2, G3, `item_reviews_insert_admin`, and admin DELETE on workshops, documents, and facilities. Superseded 2026-12-14 (step 07, V-01): "G1 and G2" as the whole list |
 | OD-11 | `final_reporting_month` | Ignore nulls. If any row is non-null, the owner says whether that month ends the obligation |
 | OD-12 | Backups | Superseded 2026-12-14 (step 04, D10 and D13). Recorded answer: the owner confirms database and Storage backups on the existing project. Replacement: Supabase daily backups, plus a nightly encrypted copy of schema `lpa` and the panel files in Cloudflare R2 (EU) |
@@ -816,7 +823,8 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 - Create the Resend sending subdomain and publish the DNS records Resend shows (OD-6).
 - Point `panel.<foundation-domain>` at Vercel (OD-1). Superseded 2026-12-14 (step 07, V-08): a real hostname in this list.
 - Create the n8n workflow, export it with no secrets to `ops/n8n/`, and store the webhook secrets (V-04b).
-- Create the technical Auth user `backup` and the Storage `SELECT` policy on `lpa-workshop-files` (V-04a).
+- Create the technical Auth user `backup` and the Storage `SELECT` policy on `lpa-workshop-files` (V-04a). No write, no delete, no other bucket, and no panel role.
+- Configure bucket `lpa-workshop-files` with allowed MIME types PDF, JPEG, and PNG, and `file_size_limit` of 10 MB (V-06, AD-13).
 - Create one shared free Supabase project for Vercel Preview and manual acceptance (D9). Local and CI use `supabase start`, not that project. Superseded 2026-12-14 (step 04): one project for both local and Preview.
 - Create a Cloudflare R2 bucket with EU jurisdiction, and hold the backup decryption key (D13). Only the owner holds that key.
 - Create a Sentry project in the EU data region (D14).
@@ -827,7 +835,7 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 - Set up Cloudflare Turnstile on signup (D1).
 - Ask the Foundation for the retention period (D6). Automatic deletion waits for that answer.
 - Agree a cutover date with the old app (D7). Phase 2 runs only after that app is off. The list is G1, G2, G3, `item_reviews_insert_admin`, admin DELETE, and the signup-flag trigger (V-01, V-05). Superseded 2026-12-14 (step 07, V-01): "Phase 2 (G1, G2)".
-- Enable branch protection on `main` so the [Quality gates](#quality-gates) are required status checks (step 05).
+- Enable branch protection on `main` so these [Quality gates](#quality-gates) are required status checks before merge (step 05): typecheck; lint, including the service-client import restriction; unit tests; integration tests; pgTAP; migration tests, empty and seeded; end-to-end tests of the critical journeys; production build; secret scan; generated-types drift check.
 
 ## Open questions
 
@@ -873,3 +881,4 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | 2026-12-14 | V-06 Database invariants | Accepted. The database is the final boundary. Only `lpa.submit_monthly_report` may set `submitted`, `frozen_amount_grosz`, and `agreement_rate_id`. Column privileges and a trigger block a direct update. The function checks documents, facility, and a zero report. The bucket allows the MIME list and a 10 MB `file_size_limit`. An insert trigger on `workshop_documents` checks that the object exists, belongs to the caller, and has an allowed type and size. Server Actions still validate so the Polish messages stay. Each invariant has a pgTAP test |
 | 2026-12-14 | V-07 Documentation | Accepted with no new product decision. AD-10, the AD-11 read rule, AD-13, AD-15, and AD-20 are accepted. The cron wording is the hourly production route. FR-09 points at `features/report/domain/`. ExcelJS is a candidate, not a pin. The deferred row that limited Playwright to E01 and E03 is superseded by the testing standard |
 | 2026-12-14 | V-08 Names and scrubbing | Accepted as documentation. `workshops.frozen_amount_grosz` and `workshops.agreement_rate_id` name the freeze. `lpa.licence_amount(workshop_id uuid)` is the argument list. A signed upload URL lasts about 60 seconds. Sentry scrubbing matches the log rule and adds address, phone, and rate. The owner-action hostname is the placeholder `panel.<foundation-domain>` |
+| 2026-12-14 | 08 Completion | Accepted by the owner. The architecture workflow is complete. This spine and the schema map are the record. Next phase is Epics and Stories (`bmad-create-epics-and-stories`), and it starts only on the owner's explicit go-ahead. Implementation starts only after that phase is approved |
