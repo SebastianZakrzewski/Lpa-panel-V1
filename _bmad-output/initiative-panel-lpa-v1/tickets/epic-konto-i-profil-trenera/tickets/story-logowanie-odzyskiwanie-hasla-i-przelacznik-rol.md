@@ -14,7 +14,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
 after: [1]
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -45,7 +45,7 @@ A trainer who already confirmed in the registration story signs in, recovers a p
 - **E01-REQ-75 — Recovery mail:** The recovery mail shall use short HTML with one button.
 - **E01-REQ-76 — No mail password:** The recovery mail shall not include a password.
 - **E01-REQ-77 — Recovery lifetime:** The recovery link shall last 3600 seconds.
-- **E01-REQ-78 — New-password label:** The new-password label shall state the 8-character minimum before typing.
+- **E01-REQ-78 — New-password label:** The new-password label shall include „co najmniej 8 znaków” before typing.
 - **E01-REQ-79 — Kept hashes:** The migration shall not change existing trainer password hashes.
 - **E01-REQ-80 — Hide switcher:** IF the account has one role, THEN the panel shall hide the role switcher.
 - **E01-REQ-81 — Show switcher:** IF the account has both roles, THEN the panel shall show the role switcher.
@@ -103,8 +103,8 @@ Verify: A seeded confirmed trainer signs in, resets the password through the 1-h
 
 ## Notes
 
-- Decision: 2026-12-14 — Draft. `status: draft` on the plan. `refined: false` until the owner approves this text. Depends on story 1.
+- Decision: 2026-12-14 04:38 Europe/Warsaw — Owner approved this story. `refined: true`. It still waits on story 1.
+- Decision: 2026-12-14 04:38 Europe/Warsaw — Epic UX wording wins. The new-password label includes „co najmniej 8 znaków”.
 - Decision: 2026-12-14 — The owner pastes the recovery HTML template into Auth for production and for Preview. Link lifetime and the 8-character minimum are the story 1 Auth settings.
-- Source conflict: The new-password label has the same two wordings as story 1. „co najmniej 8 znaków” in the epic UX, „minimum 8 znaków” in the architecture. This draft states the 8-character minimum and does not choose the sentence.
 - Assumption: The gate mock shows login and recovery without SCR-16, the 8-character label, or the role-home ending. The epic EXPERIENCE.md and the parent DESIGN.md win where that file differs.
 - High-risk check: a seeded existing trainer signs in with the original password after the migration.

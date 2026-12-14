@@ -102,11 +102,11 @@ Profile DTO, camelCase in TypeScript and `snake_case` in the database:
 | `companyTaxId` | `company_tax_id` | Empty, or 10 digits after stripping spaces and dashes |
 | `companyAddress` | `company_address` | One line, or empty |
 
-Signup collects email and password only (S4, 2026-12-14). The password label contains „minimum 8 znaków“ before the person types, on signup and on the new-password screen (S2).
+Signup collects email and password only (S4, 2026-12-14). The password label contains „co najmniej 8 znaków” before the person types, on signup and on the new-password screen (S2). Editorial alignment 2026-12-14 04:38 Europe/Warsaw: the epic UX wording wins over the earlier „minimum 8 znaków”.
 
 Check-mail screen (S1, 2026-12-14) shows the typed address, resend, „Użyj innego adresu“, „Zaloguj się“, and „Nie pamiętam hasła“. A login attempt before confirmation uses the same message as a wrong email or password.
 
-NIP field error, when the value is non-empty and is not 10 digits: „NIP ma 10 cyfr.“ That sentence does not contain „PESEL“. A rejected digit sequence on any of the three fields uses „To pole ma niedozwolony ciąg cyfr.“ That sentence does not contain „PESEL“.
+NIP field error, when the value is non-empty and is not 10 digits: „NIP ma 10 cyfr.“ That sentence does not contain „PESEL“. A rejected digit sequence on any of the three fields uses „To pole nie przyjmuje tego ciągu cyfr.” That sentence does not contain „PESEL”. Editorial alignment 2026-12-14 04:38 Europe/Warsaw: the epic UX wording wins over the earlier „To pole ma niedozwolony ciąg cyfr.”
 
 Confirmation and recovery templates are short HTML the owner pastes into Supabase Auth (S3). Each template contains the Foundation name as text, one sentence, and one button. The button uses the panel tokens from DESIGN.md (`#FFD803` on `#081A33`). A template contains no image, no password, and no report data.
 
@@ -241,7 +241,7 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Status:** Accepted 2026-12-14 (S2)
 - **Binds:** E01
 - **Prevents:** a character-class rule and a silent rejection of a short new password
-- **Rule:** Auth requires a new password of at least 8 characters in production and in Preview. The password label states „minimum 8 znaków“ before typing. Existing password hashes stay valid.
+- **Rule:** Auth requires a new password of at least 8 characters in production and in Preview. The password label states „co najmniej 8 znaków” before typing. Existing password hashes stay valid. Editorial alignment 2026-12-14 04:38 Europe/Warsaw: epic UX wording.
 - **Why:** S2. The Auth setting is the enforcement. The label is the warning.
 
 ### AD-27 — Auth email templates
@@ -265,7 +265,7 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Status:** Settled 2026-12-14
 - **Binds:** E01
 - **Prevents:** a stored PESEL and a NIP error that names PESEL
-- **Rule:** The profile action saves a partial update. The domain checks NIP only when the field is non-empty. A bad NIP returns „NIP ma 10 cyfr.“ The domain and the column CHECK reject a PESEL check-digit match. The field error does not contain „PESEL“.
+- **Rule:** The profile action saves a partial update. The domain checks NIP only when the field is non-empty. A bad NIP returns „NIP ma 10 cyfr.” A PESEL check-digit match returns „To pole nie przyjmuje tego ciągu cyfr.” That sentence does not contain „PESEL”. Editorial alignment 2026-12-14 04:38 Europe/Warsaw: epic UX wording.
 - **Why:** INV-1 and FR-04. The shared weights are in the migration section.
 
 ### AD-30 — Spent or expired confirmation link
@@ -362,7 +362,7 @@ The parent spine needs these amendments. This epic does not edit that file.
 
 Contract index: no new row. G9 and the session are the seam.
 
-Deferred to `bmad-build`: route matchers, component files, the Sentry version pin, Playwright steps, and any Polish sentence EXPERIENCE.md replaces except „NIP ma 10 cyfr.“ and „To pole ma niedozwolony ciąg cyfr.“
+Deferred to `bmad-build`: route matchers, component files, the Sentry version pin, Playwright steps, and any Polish sentence EXPERIENCE.md replaces except „NIP ma 10 cyfr.” and „To pole nie przyjmuje tego ciągu cyfr.” Editorial alignment 2026-12-14 04:38 Europe/Warsaw: those two sentences are the epic UX wording.
 
 ## Open questions
 

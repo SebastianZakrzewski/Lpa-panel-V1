@@ -13,7 +13,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
 after: []
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -47,7 +47,7 @@ A new trainer registers, confirms the email link, and saves a company profile. T
 - **E01-REQ-19 — New link:** WHEN the trainer chooses „Wyślij nowy link”, the panel shall open „Sprawdź skrzynkę”.
 - **E01-REQ-20 — Non-disclosure:** The panel shall not state whether a signup address exists.
 - **E01-REQ-21 — Short password:** IF the password has fewer than 8 characters, THEN the panel shall show „Hasło ma mniej niż 8 znaków.”
-- **E01-REQ-22 — Password label:** The password label shall state the 8-character minimum before typing.
+- **E01-REQ-22 — Password label:** The password label shall include „co najmniej 8 znaków” before typing.
 - **E01-REQ-23 — Empty email:** IF the email field is empty, THEN the panel shall show „Uzupełnij e-mail.”
 - **E01-REQ-24 — Empty password:** IF the password field is empty, THEN the panel shall show „Uzupełnij hasło.”
 - **E01-REQ-25 — Turnstile copy:** IF Turnstile fails, THEN the panel shall show „Potwierdź, że nie jesteś automatem.”
@@ -60,7 +60,7 @@ A new trainer registers, confirms the email link, and saves a company profile. T
 - **E01-REQ-32 — No checksum:** The panel shall not require a NIP checksum.
 - **E01-REQ-33 — No unique NIP:** The panel shall not require a unique NIP.
 - **E01-REQ-34 — Digit reject:** IF a company field matches the PESEL check digit, THEN the panel shall reject that value.
-- **E01-REQ-35 — No PESEL word:** The panel shall omit the word PESEL from that field error.
+- **E01-REQ-35 — Digit sentence:** The panel shall show „To pole nie przyjmuje tego ciągu cyfr.” for that rejection.
 - **E01-REQ-36 — No PESEL store:** The panel shall not store a PESEL value.
 - **E01-REQ-37 — Blank profile:** IF the company profile is blank, THEN the panel shall still open /months from the shell.
 - **E01-REQ-38 — Leave warning:** IF profile fields differ from the saved values, THEN the panel shall warn before navigation.
@@ -100,7 +100,7 @@ A new trainer registers, confirms the email link, and saves a company profile. T
 | E01-REQ-15, E01-REQ-16 | Valid confirmation code within 3600 seconds | Session starts and `/company` opens | Playwright, mobile |
 | E01-REQ-17, E01-REQ-18 | `otp_expired` on the confirm route | Login shows „Ten link nie działa.” | Playwright |
 | E01-REQ-28, E01-REQ-29, E01-REQ-31 | Save with one field, then a 9-digit NIP | Partial row stored. „NIP ma 10 cyfr.” on the bad NIP | Vitest integration, user JWT |
-| E01-REQ-34, E01-REQ-36 | 11 digits whose last digit is the PESEL check digit | Value rejected. Stored row has no PESEL. Error omits PESEL | Vitest unit and pgTAP |
+| E01-REQ-34, E01-REQ-35, E01-REQ-36 | 11 digits whose last digit is the PESEL check digit | Value rejected. Stored row has no PESEL. Error is „To pole nie przyjmuje tego ciągu cyfr.” | Vitest unit and pgTAP |
 | E01-REQ-40, E01-REQ-41, E01-REQ-47 | Another trainer, an anonymous caller, and a write to email | Read refused. Three company columns update. Refused columns stay | pgTAP |
 | E01-REQ-43, E01-REQ-44, E01-REQ-45, E01-REQ-49 | Pending insert, null month, set month, no signup_source | Active, Warsaw day-1 month, kept month, trainer still created | pgTAP |
 | E01-REQ-48 | Migration file against the owner baseline | Existing signup trigger body is unchanged | Migration test, empty and seeded |
@@ -127,9 +127,9 @@ Verify: On a mobile viewport a new `osoba@example.com` account reaches „Sprawd
 
 ## Notes
 
-- Decision: 2026-12-14 — Draft. `status: draft` on the plan. `refined: false` until the owner approves this text.
+- Decision: 2026-12-14 04:38 Europe/Warsaw — Owner approved this story. `refined: true`.
+- Decision: 2026-12-14 04:38 Europe/Warsaw — Epic UX wording wins. The password label includes „co najmniej 8 znaków”. A rejected digit sequence shows „To pole nie przyjmuje tego ciągu cyfr.” and does not name PESEL.
 - Decision: 2026-12-14 — The owner, before the production and Preview ship, sets `auth.email.otp_expiry` to 3600 seconds, sets the minimum password length to 8, turns Confirm email on, sets Turnstile as the Auth captcha, and pastes the confirmation HTML template. The same four Auth settings apply in Preview. The public host placeholder is `panel.<foundation-domain>`.
-- Source conflict: The epic UX microcopy uses „To pole nie przyjmuje tego ciągu cyfr.” and „co najmniej 8 znaków”. The architecture locks „To pole ma niedozwolony ciąg cyfr.” and „minimum 8 znaków”. This draft rejects the value and omits the word PESEL, and it states the 8-character minimum, without choosing either sentence.
 - Assumption: The Sentry package version is pinned at implementation. AD-37 names no version.
 - Assumption: Until cutover the running host is the test hostname in AD-16. This story writes no real hostname.
 - Assumption: A null registration month on an existing trainer waits for the owner backfill after the baseline pull. A new null insert follows AD-32.
