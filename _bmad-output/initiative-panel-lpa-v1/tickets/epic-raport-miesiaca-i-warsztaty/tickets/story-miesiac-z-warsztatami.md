@@ -8,7 +8,7 @@ okrs: [OKR-1, OKR-2, OKR-3]
 invariants: [INV-2, INV-4, INV-5, INV-6, INV-10, INV-11]
 context: [_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-raport-miesiaca-i-warsztaty/ux-epic-raport-miesiaca-i-warsztaty/EXPERIENCE.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-raport-miesiaca-i-warsztaty/ux-epic-raport-miesiaca-i-warsztaty/ux-epic-raport-miesiaca-i-warsztaty.md, _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic.html, _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-mobile.html, _bmad-output/initiative-panel-lpa-v1/tickets/epic-raport-miesiaca-i-warsztaty/arch-epic-raport-miesiaca-i-warsztaty/arch-epic-raport-miesiaca-i-warsztaty.md, _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md]
 after: ['1.1', '2.1']
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -189,6 +189,7 @@ Verify: On a mobile viewport a confirmed trainer saves a workshop draft, uploads
 ## Notes
 
 - Decision: 2026-12-14 05:04 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on E01 story 1 and E02 story 1.
+- Decision: 2026-12-14 05:24 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on E01 story 1 and E02 story 1.
 - Decision: 2026-12-14 05:04 Europe/Warsaw — This story carries G6, G7, G8, G11, G12, the D5 columns, the submit function, the document insert trigger, and the separate Storage bucket migration. G6 and G7 land only when each violating-row count is zero.
 - Open question: Kind of `state` and `status` values, whether `agreement_rates.valid_from` is present, and the violating-row counts. The owner answers after the baseline pull. Counts and presence only. No row contents in git.
 - Open question: Whether the old app updates a submitted month. Until that answer, this story refuses the write in the panel action and does not add the trainer lock trigger.

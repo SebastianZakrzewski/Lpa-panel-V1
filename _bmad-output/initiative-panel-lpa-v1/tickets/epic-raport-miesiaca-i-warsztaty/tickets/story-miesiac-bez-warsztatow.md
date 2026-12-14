@@ -8,7 +8,7 @@ okrs: [OKR-1]
 invariants: [INV-6, INV-10]
 context: [_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-raport-miesiaca-i-warsztaty/ux-epic-raport-miesiaca-i-warsztaty/EXPERIENCE.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-raport-miesiaca-i-warsztaty/ux-epic-raport-miesiaca-i-warsztaty/ux-epic-raport-miesiaca-i-warsztaty.md, _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic.html, _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-mobile.html, _bmad-output/initiative-panel-lpa-v1/tickets/epic-raport-miesiaca-i-warsztaty/arch-epic-raport-miesiaca-i-warsztaty/arch-epic-raport-miesiaca-i-warsztaty.md, _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md]
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---
@@ -78,4 +78,5 @@ Verify: On a mobile viewport a trainer with no workshops chooses the zero action
 ## Notes
 
 - Decision: 2026-12-14 05:04 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. This story waits on story 1.
+- Decision: 2026-12-14 05:24 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1.
 - Assumption: The timing chip place is visible and empty of E04 words. Story 1 already reserved that place on the month list.

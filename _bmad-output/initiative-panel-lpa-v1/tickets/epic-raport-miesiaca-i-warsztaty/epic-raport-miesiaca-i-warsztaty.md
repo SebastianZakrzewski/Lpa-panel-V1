@@ -17,7 +17,7 @@ companions:
 after:
   - epic-konto-i-profil-trenera
   - epic-placowki-trenera
-refined: false
+refined: true
 risk: high
 ---
 
@@ -25,7 +25,7 @@ risk: high
 
 ## Description
 
-CAP-3 and CAP-4. A trainer files one report for a month, either zero or with workshops in the three models. A licence line exists only on paid own-delivery. The fee is shown or replaced with „Kwota niedostępna”. The unit rate stays out of git. E04 later labels that same report ordinary, late, or backlog. The owner accepted the decision pack on 2026-12-14 05:04 Europe/Warsaw. Two story drafts are written. This epic stays unrefined until the owner approves both.
+CAP-3 and CAP-4. A trainer files one report for a month, either zero or with workshops in the three models. A licence line exists only on paid own-delivery. The fee is shown or replaced with „Kwota niedostępna”. The unit rate stays out of git. E04 later labels that same report ordinary, late, or backlog. The owner accepted the decision pack on 2026-12-14 05:04 Europe/Warsaw. Both stories are approved. This epic is refined.
 
 ## Outcome
 
@@ -35,9 +35,9 @@ Trener składa raport z warsztatami albo zerowy, w trzech modelach, z licencją 
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1 and story 2, drafts 2026-12-14 05:04 Europe/Warsaw |
-| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca. | story 1, draft 2026-12-14 05:04 Europe/Warsaw |
-| OKR-3 | Czy zestawienie do rozliczeń powstaje jednym kliknięciem | Ręczna praca | Brak progu w źródle | Tak (KS-3) | Jak Good | Eksport miesiąca w E06. | story 1, draft 2026-12-14 05:04 Europe/Warsaw |
+| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1 and story 2, approved 2026-12-14 05:24 Europe/Warsaw |
+| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca. | story 1, approved 2026-12-14 05:24 Europe/Warsaw |
+| OKR-3 | Czy zestawienie do rozliczeń powstaje jednym kliknięciem | Ręczna praca | Brak progu w źródle | Tak (KS-3) | Jak Good | Eksport miesiąca w E06. | story 1, approved 2026-12-14 05:24 Europe/Warsaw |
 
 ## Invariants
 
@@ -112,6 +112,7 @@ Parent PRD clauses this epic owns. Story files hold the journey detail. OKR-1, O
 - Waits on epic-placowki-trenera because: a workshop points at the trainer's own facility.
 - Decision: 2026-12-14 05:04 Europe/Warsaw — The owner accepted the E03 decision pack. Local decisions are AD-50 through AD-57. A second submit writes nothing. The client sends `version`. „Wybierz plik” saves the workshop first. Panel actions refuse trainer writes after submit. The licence amount is SQL only. An empty „Zapisz szkic” is refused. Workshops stack on SCR-07. A switch to KF deletes a stored file on save. The currency format is `pl-PL` and `PLN` with two fraction digits, and git holds no sample amount.
 - Decision: 2026-12-14 05:04 Europe/Warsaw — Two stories, in this order. Story 1 depends on E01 story 1 and E02 story 1. Story 2 depends on story 1. The story files stay drafts (`refined: false`). This epic stays `refined: false` until the owner approves both.
+- Decision: 2026-12-14 05:24 Europe/Warsaw — Owner approved both story drafts. Both stories are `refined: true`. This epic is `refined: true`. Plans are `ready-for-dev`. Work has not started.
 - Source conflict: PRD OQ-8 still says the rate source waits for architecture. UX A11 still says the mechanism stays at OQ-8.
 - Decision: 2026-12-14 05:04 Europe/Warsaw — AD-12 and D5 win. This pass does not edit the PRD or the parent UX sentence.
 - Source conflict: `docs/engineering/integrations/ux-design-policy.md` still says the UX phase has not started. The UX system was accepted on 2026-12-14.
