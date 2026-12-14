@@ -5,6 +5,7 @@ import {
   parseDeniedRefs,
 } from "@/lib/guard/project-ref-guard";
 import { resolveProjectRef } from "@/lib/guard/resolve-project-ref";
+import { resolveSupabaseUrl } from "@/lib/guard/resolve-supabase-url";
 
 function run(cmd: string) {
   console.log(`> ${cmd}`);
@@ -13,7 +14,7 @@ function run(cmd: string) {
 
 const guard = assertSafeProjectRef({
   projectRef: resolveProjectRef(),
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  supabaseUrl: resolveSupabaseUrl(),
   deniedRefs: parseDeniedRefs(process.env.LPA_DENIED_PROJECT_REFS),
 });
 

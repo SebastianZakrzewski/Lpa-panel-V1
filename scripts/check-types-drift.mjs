@@ -5,6 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const committedPath = "lib/supabase/database.types.ts";
+function normalizeTypes(source) {
+  return source.replace(/^\/\*\*[\s\S]*?\*\/\s*/m, "").trim();
+}
+
 const committed = readFileSync(committedPath, "utf8");
 
 const dir = mkdtempSync(join(tmpdir(), "lpa-types-"));
@@ -16,7 +20,7 @@ try {
     env: process.env,
   });
   const generated = readFileSync(generatedPath, "utf8");
-  if (generated.trim() !== committed.trim()) {
+  if (normalizeTypes(generated) !== normalizeTypes(committed)) {
     console.error("types-drift: committed database.types.ts does not match `supabase gen types --local --schema lpa`.");
     console.error("Regenerate with: npx supabase gen types --local --schema lpa > lib/supabase/database.types.ts");
     process.exit(1);

@@ -11,8 +11,22 @@ export function resolveProjectRef(): string | undefined {
   }
   try {
     const temp = readFileSync("supabase/.temp/project-ref", "utf8").trim();
-    return temp || undefined;
+    if (temp) {
+      return temp;
+    }
   } catch {
-    return undefined;
+    // local CLI temp state not available
   }
+
+  try {
+    const config = readFileSync("supabase/config.toml", "utf8");
+    const match = config.match(/^project_id\s*=\s*"([^"]+)"/m);
+    if (match?.[1]?.trim()) {
+      return match[1].trim();
+    }
+  } catch {
+    // not in a supabase project root
+  }
+
+  return undefined;
 }

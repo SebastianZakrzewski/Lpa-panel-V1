@@ -4,6 +4,11 @@ import {
   assertSafeProjectRef,
   parseDeniedRefs,
 } from "@/lib/guard/project-ref-guard";
+import { resolveProjectRef } from "@/lib/guard/resolve-project-ref";
+import {
+  resolveSupabaseAnonKey,
+  resolveSupabaseUrl,
+} from "@/lib/guard/resolve-supabase-url";
 
 describe("integration / AD-18 guard with process env", () => {
   it("refuses when env points at a remote Supabase host", () => {
@@ -16,8 +21,8 @@ describe("integration / AD-18 guard with process env", () => {
   });
 
   it("allows CI-local env variables when URL is localhost", () => {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
-    const ref = process.env.SUPABASE_PROJECT_REF ?? "local-dev-ref";
+    const url = resolveSupabaseUrl() ?? "http://127.0.0.1:54321";
+    const ref = resolveProjectRef() ?? "local-dev-ref";
     const result = assertSafeProjectRef({
       projectRef: ref,
       supabaseUrl: url,
@@ -27,8 +32,8 @@ describe("integration / AD-18 guard with process env", () => {
   });
 
   it("reaches the lpa API profile on local Supabase", async () => {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const url = resolveSupabaseUrl();
+    const anon = resolveSupabaseAnonKey();
     expect(url).toBeTruthy();
     expect(anon).toBeTruthy();
 
