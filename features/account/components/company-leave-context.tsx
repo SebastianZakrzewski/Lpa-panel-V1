@@ -43,21 +43,6 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     skipBackGuardRef.current = skipBackGuard;
   }, [skipBackGuard]);
 
-  const setLeaveDirty = useCallback((dirty: boolean) => {
-    if (suppressDirtyRef.current && dirty) {
-      return;
-    }
-    setIsDirty(dirty);
-    if (!dirty) {
-      setSkipBackGuard(false);
-    }
-  }, []);
-
-  const clearPendingLeave = useCallback(() => {
-    setPendingHref(null);
-    setPendingBack(false);
-  }, []);
-
   const releaseBackGuard = useCallback(() => {
     if (guardHistoryPushedRef.current && !skipBackGuardRef.current) {
       guardHistoryPushedRef.current = false;
@@ -67,6 +52,27 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
         ignorePopStateRef.current = false;
       });
     }
+  }, []);
+
+  const setLeaveDirty = useCallback(
+    (dirty: boolean) => {
+      if (suppressDirtyRef.current && dirty) {
+        return;
+      }
+      if (!dirty && !suppressDirtyRef.current) {
+        releaseBackGuard();
+      }
+      setIsDirty(dirty);
+      if (!dirty) {
+        setSkipBackGuard(false);
+      }
+    },
+    [releaseBackGuard],
+  );
+
+  const clearPendingLeave = useCallback(() => {
+    setPendingHref(null);
+    setPendingBack(false);
   }, []);
 
   const beginConfirmedNavigation = useCallback(() => {
@@ -107,12 +113,6 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("popstate", onPopState);
     };
   }, [isDirty, skipBackGuard]);
-
-  useEffect(() => {
-    if (!isDirty) {
-      releaseBackGuard();
-    }
-  }, [isDirty, releaseBackGuard]);
 
   const leaveOpen = Boolean(pendingHref || pendingBack);
 

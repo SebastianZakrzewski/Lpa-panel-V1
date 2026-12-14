@@ -18,7 +18,6 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const {
     setLeaveDirty,
     clearPendingLeave,
-    releaseBackGuard,
     beginConfirmedNavigation,
     resetLeaveSuppress,
   } = useCompanyLeave();
@@ -84,7 +83,6 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
         companyTaxId: companyTaxId || null,
         companyAddress: companyAddress || null,
       });
-      releaseBackGuard();
       beginConfirmedNavigation();
       setLeaveDirty(false);
       clearPendingLeave();
