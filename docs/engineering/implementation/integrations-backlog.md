@@ -6,8 +6,12 @@ Each story that introduces an external seam appends one row before its pull requ
 
 | Service | Adapter path | Local or fake behavior | Env vars the owner supplies | Story |
 | --- | --- | --- | --- | --- |
+| Cloudflare Turnstile (Auth captcha) | `lib/turnstile/config.ts`, `features/account/components/turnstile-field.tsx` | Test site key or `NEXT_PUBLIC_TURNSTILE_DISABLED=true` with `local-bypass` token; signup passes token to Auth only (no siteverify) | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, Turnstile secret in Supabase Auth captcha dashboard | SEL-200 |
+| Sentry EU | `lib/sentry/client.ts`, `lib/sentry/scrub.ts` | No-op when `NEXT_PUBLIC_SENTRY_DSN` unset; scrub before send when set | `NEXT_PUBLIC_SENTRY_DSN`, Sentry org/project in EU | SEL-200 |
+| Supabase Auth (captcha, 1h link, 8-char password, confirm email) | `supabase/config.toml` (local/CI); production via dashboard | Local matches production: `otp_expiry` 3600, `minimum_password_length` 8, `enable_confirmations` true | Supabase Auth settings in production and Preview | SEL-200 |
+| Confirmation email HTML template | `docs/engineering/email/auth-confirmation-template.html` | Owner pastes into Supabase Auth template; local uses Inbucket | Auth template editor (production + Preview) | SEL-200 |
 
-No seam exists yet. The first story that adds an adapter appends the row.
+No other seams in this story.
 
 Services the owner still wires at the end, once a story has added the adapter: Resend (email DNS), Cloudflare Turnstile, Sentry EU, n8n, Cloudflare R2 and the age backup key, GitHub environment secrets, and the live Supabase Auth settings. A service with no adapter in the tree has no row.
 

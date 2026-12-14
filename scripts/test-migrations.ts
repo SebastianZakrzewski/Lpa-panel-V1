@@ -24,5 +24,7 @@ if (!guard.ok) {
 }
 
 run("npx supabase db reset --no-seed");
+run("node scripts/verify-handle-new-lpa-user-unchanged.mjs");
 run("npx supabase db reset");
+run("node scripts/verify-handle-new-lpa-user-unchanged.mjs");
 console.log("test-migrations: empty and seeded resets passed");
