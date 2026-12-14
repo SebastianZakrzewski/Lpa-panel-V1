@@ -128,13 +128,12 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     }
     const href = pendingHref;
     setPendingHref(null);
-    releaseBackGuard();
     beginConfirmedNavigation();
     setLeaveDirty(false);
     if (href) {
       router.push(href);
     }
-  }, [pendingBack, pendingHref, beginConfirmedNavigation, releaseBackGuard, router, setLeaveDirty]);
+  }, [pendingBack, pendingHref, beginConfirmedNavigation, router, setLeaveDirty]);
 
   const value = useMemo(
     () => ({

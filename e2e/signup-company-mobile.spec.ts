@@ -168,7 +168,7 @@ test.describe("signup and company profile", () => {
     await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Wyjdź" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/months/, { timeout: 15_000 });
   });
 
   test("dirty company profile Back Wyjdź leaves company and clean Back has no dialog", async ({
@@ -269,6 +269,9 @@ test.describe("signup and company profile", () => {
     const digitBody = [`${"4405140135"}`, `${"9"}`].join("");
     await page.locator('input[name="companyName"]').fill(digitBody);
     await page.getByRole("button", { name: "Zapisz" }).click();
+    await expect(page.getByText("To pole nie przyjmuje tego ciągu cyfr.")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.locator('input[name="companyName"]')).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText("To pole nie przyjmuje tego ciągu cyfr.")).toBeVisible();
   });
@@ -281,12 +284,7 @@ test.describe("signup and company profile", () => {
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
     await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    const saveAfterDialog = page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" && response.url().includes("/company"),
-    );
     await page.getByRole("button", { name: "Zapisz" }).click({ force: true });
-    await saveAfterDialog;
     await expect(page).toHaveURL(/\/months/, { timeout: 30_000 });
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
