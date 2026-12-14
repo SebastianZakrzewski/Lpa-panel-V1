@@ -110,6 +110,13 @@ OKR-1's share is not a numeric pass until the Foundation trainer list exists. Se
 - ux — `_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md`
 - architecture — `_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md`, Requirements to structure, Cutover, Capability map, Conflicts
 - architecture — `_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md`
+- architecture — `_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md`, E01, AD-21–AD-37
+
+## Owner action items
+
+- Set Supabase Auth email OTP expiration to 86400 seconds in production and in the shared Preview project (W1). That value is the 24-hour confirmation lifetime. Current Auth uses this one control for the recovery link as well.
+- Set the Auth minimum password length to 8 characters in production and in the shared Preview project (S2). Leave character-class rules off. Existing passwords stay valid.
+- Paste the confirmation HTML template and the recovery HTML template into Supabase Auth in production and in the shared Preview project (S3). Text wordmark, one sentence, one button, no image, no password, no report data.
 
 ## Notes
 
@@ -120,6 +127,10 @@ OKR-1's share is not a numeric pass until the Foundation trainer list exists. Se
 - Decision: 2026-12-14 — The accepted UX floor includes WCAG 2.2 AA. NFR-05 remains the PRD keyboard floor. The UX spec states the wider target on purpose.
 - Decision: 2026-12-14 — The admin command menu (D-UX-10, C11) is inside E06. It is not a seventh epic.
 - Decision: 2026-12-14 — D1 wins over immediate login. The account is usable only after the trainer confirms the email link. Flow: register, „Sprawdź skrzynkę” with resend, the email link, first login, then the company profile. `activation_status` still does not wait for an administrator. FR-01, UJ-1, and the E01 outcome are updated.
+- Decision: 2026-12-14 — W1. The confirmation-link lifetime is 24 hours, recorded as Auth `otp_expiry` of 86400 seconds in production and in Preview. The owner also keeps the recovery ask at 1 hour (OD-3). Current GoTrue has one email OTP expiry, so that single value covers both links. AD-21.
+- Decision: 2026-12-14 — W2. The confirm callback exchanges the code, starts the session, and redirects to `/company`. The link is the first login. Every later login, including the 18 existing trainers and a login after password reset, opens the role home (`/months`; an admin-only account opens `/admin`). A blank company profile is allowed and never blocks. FR-01 matches this.
+- Decision: 2026-12-14 — W3. NIP has no unique constraint and no checksum. A non-empty NIP is 10 digits after stripping spaces and dashes. An empty NIP is valid.
+- Decision: 2026-12-14 — W4. A dual-role account lands on „Mój raport“ (`/months`). The switcher navigates to „Administracja“. There is no last-used-role cookie. Roles are always read from `lpa.user_roles`.
 - Decision: 2026-12-14 — No E07. Turnstile and the Foundation subdomain fold into the first E01 journey. Sentry EU folds into the E01 story that ships the first production code. The nightly R2 copy and the n8n watcher fold into E05. Phase-2 cutover is the Done when gate, executed by the owner after rollout.
 - Decision: 2026-12-14 — The PRD OKR Epiki column now matches the Epic Map and the Capabilities Matrix. OKR-1 owners are E01–E05. E06 is the matrix instrument and is not an OKR-1 owner. OKR-2 is E03, E04, E06. OKR-3 is E03, E06.
 - Decision: 2026-12-14 — FR-70 stays owned by E02. E06 needs a read-only view of every facility and does not take the requirement.

@@ -165,7 +165,7 @@ Kroki są zdolnościami, nie ekranami. Epik przy kroku.
 
 ### UJ-1 — Konto gotowe do pracy
 
-Trener bez konta kończy profilem firmy dopiero po pierwszym logowaniu. Rejestracja pokazuje „Sprawdź skrzynkę” i link da się wysłać ponownie (E01). Link z e-maila otwiera pierwsze logowanie, a potem profil firmy (E01). Profil przyjmuje tylko dane firmy (E01).
+Trener bez konta kończy profilem firmy dopiero po pierwszym logowaniu. Rejestracja pokazuje „Sprawdź skrzynkę” i link da się wysłać ponownie (E01). Link z e-maila jest pierwszym logowaniem i otwiera profil firmy (E01). Profil przyjmuje tylko dane firmy (E01).
 
 ### UJ-2 — Miesiąc z warsztatami
 
@@ -248,7 +248,7 @@ Saved for this epic: przypomnienie e-mailem 1. dnia miesiąca i powiadomienie o 
 
 ### E06: Panel administratora i eksporty
 
-CAP-7. Administrator widzi macierz, czyta treść dopiero po przesłaniu i pobiera dwa zestawienia. Sprawdzenie: wersja robocza nie oddaje treści; zestawienie ma wiersz zerowy i wiersz braku. Rusza OKR-2 i OKR-3. Potrzebuje E03 i E04.
+CAP-7. Administrator widzi macierz, czyta treść dopiero po przesłaniu i pobiera dwa zestawienia. Sprawdzenie: wersja robocza nie oddaje treści; zestawienie ma wiersz zerowy i wiersz braku. Rusza OKR-2 i OKR-3. Potrzebuje E02 (lista placówek tylko do odczytu), E03 i E04.
 
 Saved for this epic: tabela trenerzy × miesiące; data rejestracji; brak akceptacji i brak edycji; lista warsztatów; zestawienie per trener; oba pliki .xlsx; bez blokady konta i bez konfiguracji stawki. Placówki wszystkich trenerów są tu tylko do odczytu; właścicielem FR-70 zostaje E02. Wiersze FR-41–FR-55, FR-67, FR-69.
 
@@ -258,7 +258,7 @@ Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji. Jedno `shall
 
 | ID | Wymaganie | Źródło | Epik |
 | --- | --- | --- | --- |
-| FR-01 | WHEN trener potwierdzi link z e-maila, panel shall umożliwić pierwsze logowanie. | BR-003, BR-006 | E01 |
+| FR-01 | WHEN trener otworzy link z e-maila, panel shall wykonać pierwsze logowanie na profil firmy. | BR-003, BR-006 | E01 |
 | FR-02 | WHEN trener się loguje, panel shall otworzyć konto tego trenera. | BR-003 | E01 |
 | FR-03 | Panel shall ograniczyć profil do nazwy firmy, NIP i adresu. | BR-004 | E01 |
 | FR-04 | Panel shall odrzucić w profilu PESEL i inne dane wrażliwe trenera. | BR-005 | E01 |
@@ -491,3 +491,5 @@ Zostają ustalenia spoza briefu, które nie blokują przeglądu:
 ## Changelog
 
 2026-12-14, owner. D1 wins: the account is usable only after the trainer confirms the email link. FR-01, UJ-1, the account noun, BR-OD01, and the E01 outcome no longer say the account is usable immediately. `activation_status` still does not wait for an administrator. The OKR Epiki column now matches the Epic Map and the Capabilities Matrix: OKR-1 is E01–E05, and E06 is the matrix instrument; OKR-2 is E03, E04, E06; OKR-3 is E03, E06. The KS rows follow that column. FR-70 stays owned by E02. E06 shows every facility read-only.
+
+2026-12-14, owner. W2: the email link is the first login and opens the company profile. FR-01 and the UJ-1 sentence now say that. A later login is unchanged in FR-02. E06 now depends on E02 for the read-only facility list. FR-70 stays owned by E02.

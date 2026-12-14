@@ -12,6 +12,7 @@ companions:
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
+  - _bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md
 after: []
 refined: false
 risk: high
@@ -67,4 +68,4 @@ Trener potwierdza e-mail, loguje się po raz pierwszy i uzupełnia profil firmy.
 
 - Decision: 2026-12-14 — D1 wins. Usable only after the email link. Flow: register, „Sprawdź skrzynkę” with resend, link, first login, company profile.
 - Decision: 2026-12-14 — Turnstile and the Foundation subdomain are in the first journey. Sentry EU is in the first production story. No separate setup story.
-- Assumption: The confirmation-link lifetime stays the Supabase Auth default until the owner sets one. The recovery link is 1 hour (OD-3).
+- Decision: 2026-12-14 — W1. The confirmation-link lifetime is 24 hours (`otp_expiry` 86400 seconds). AD-21. This closes the assumption that the lifetime stays the Auth default. Current GoTrue uses that same value for the recovery link.
