@@ -14,15 +14,43 @@ SELECT ok(
   'harmless digits pass profile_text_rejects_pesel'
 );
 
--- Signup defaults: pending -> active, null month -> Warsaw month
+-- Signup defaults: pending -> active, null month -> Warsaw month (via auth.users -> trigger chain)
 SELECT lives_ok($$
   DO $do$
   DECLARE
     uid uuid := gen_random_uuid();
   BEGIN
-    INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, first_reporting_month)
-    VALUES (uid, 'A', 'B', 'pending', NULL);
-    PERFORM 1 FROM lpa.trainers t
+  INSERT INTO auth.users (
+    id,
+    instance_id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    created_at,
+    updated_at
+  )
+  VALUES (
+    uid,
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated',
+    'authenticated',
+    'trainer-defaults@example.com',
+    'unused',
+    now(),
+    '{}'::jsonb,
+    jsonb_build_object('app', 'lpa'),
+    now(),
+    now()
+  );
+  UPDATE lpa.trainers
+  SET activation_status = 'pending',
+      first_reporting_month = NULL
+  WHERE id = uid;
+  PERFORM 1 FROM lpa.trainers t
     WHERE t.id = uid
       AND t.activation_status = 'active'
       AND t.first_reporting_month IS NOT NULL;

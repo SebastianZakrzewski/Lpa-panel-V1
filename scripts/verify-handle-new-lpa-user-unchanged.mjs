@@ -5,21 +5,10 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const baselinePath = join(
-  root,
-  "supabase/migrations/20251214060000_lpa_baseline.sql",
-);
-const baselineSql = readFileSync(baselinePath, "utf8");
-
-const match = baselineSql.match(
-  /CREATE OR REPLACE FUNCTION lpa\.handle_new_lpa_user\(\)[\s\S]*?AS \$function\$(?<body>[\s\S]*?)\$function\$/m,
-);
-if (!match?.groups?.body) {
-  console.error("verify-handle-new-lpa-user: could not parse baseline function body");
-  process.exit(1);
-}
-
-const expectedHash = createHash("sha256").update(match.groups.body).digest("hex");
+const expectedHash = readFileSync(
+  join(root, "supabase/tests/fixtures/handle-new-lpa-user.prosrc.sha256"),
+  "utf8",
+).trim();
 
 const dbUrl =
   process.env.DATABASE_URL ??
