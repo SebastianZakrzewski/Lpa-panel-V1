@@ -64,6 +64,7 @@ description = "Administrator widzi macierz, czyta treść dopiero po przesłaniu
 covers = ["CAP-7", "E06"]
 okrs = ["OKR-2", "OKR-3"]
 after = [
+  { epic = 1, needs = "the dual-role switcher, so an admin who is also a trainer can open Administracja" },
   { epic = 2, needs = "a read-only view of every facility; FR-70 stays owned by E02" },
   { epic = 3, needs = "a submitted report, a zero report, or a missing month" },
   { epic = 4, needs = "stage, kind, and timing on that month" },
