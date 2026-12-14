@@ -33,7 +33,7 @@ Leave Linear unread. One story, one branch `cursor/<story-slug>`, one pull reque
 
 ## Reviewer
 
-Model: `grok-4.7`. If the host cannot select that model, stop and tell Delivery. Do not substitute.
+Model: `grok-4.7`. Fast off. If the host cannot select that model, stop and tell Delivery. Do not substitute.
 
 This session has not seen the coder's chat. Load:
 

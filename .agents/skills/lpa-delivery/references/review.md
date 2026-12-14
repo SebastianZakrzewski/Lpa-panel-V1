@@ -9,7 +9,7 @@ You need the story leaf path, the plan path beside it, the pull request number, 
 ## 2. Start the session
 
 - Skill: `bmad-code-review`, review `thorough`. The team override locks `thorough` and adds the `lpa-leak-and-invariants` lens (emails outside `example.com`, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the `INV-*` ids the story names).
-- Model: `grok-4.7`. When the host cannot select that model, stop and tell the owner. Do not substitute.
+- Model: `grok-4.7` with fast mode off: launch with model_params `{"fast": "false"}` (string value). Never fast. When the host cannot guarantee fast off, stop and tell the owner. Do not substitute.
 - Context: the reviewer section of `references/context-pack.md`.
 - The session may apply an ordinary patch finding on the story branch. It does not merge and does not push to `main` or to `integration/panel-v1`. A security, database, or production finding is reported, not fixed in that session. Delivery then follows `references/escalate.md` with no automatic fix attempt.
 
