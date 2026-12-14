@@ -23,7 +23,7 @@ risk: high
 
 ## Description
 
-CAP-1. A new trainer can register and reach a company profile only after confirming the email link. This epic also holds login and password reset. Turnstile and the Foundation subdomain fold into the first journey. Sentry in the EU folds into the first story that ships production code. No stories are written yet.
+CAP-1. A new trainer can register and reach a company profile only after confirming the email link. This epic also holds login and password reset. Turnstile and the Foundation subdomain fold into the first journey. Sentry in the EU folds into the first story that ships production code. Two story drafts exist. This epic stays unrefined until the owner approves both.
 
 ## Outcome
 
@@ -33,11 +33,25 @@ Trener potwierdza e-mail, loguje się po raz pierwszy i uzupełnia profil firmy.
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | not sliced |
+| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1 and story 2, both draft |
 
 ## Invariants
 
 - **INV-1 — Brak PESEL:** Panel shall nie przechowywać PESEL trenera.
+
+## Requirements
+
+Parent PRD clauses this epic owns. Story files hold the journey detail. OKR-1 has no numeric band. The matrix in E06 measures it.
+
+- **FR-01 (OKR-1) — Pierwsze logowanie:** WHEN trener otworzy link z e-maila, panel shall wykonać pierwsze logowanie na profil firmy.
+- **FR-02 (OKR-1) — Kolejne logowanie:** WHEN trener się loguje, panel shall otworzyć konto tego trenera.
+- **FR-03 — Profil firmy:** Panel shall ograniczyć profil do nazwy firmy, NIP i adresu.
+- **FR-04 — Bez danych wrażliwych:** Panel shall odrzucić w profilu PESEL i inne dane wrażliwe trenera.
+- **FR-58 — Bez certyfikatu:** Panel shall przyjąć rejestrację bez sprawdzania certyfikatu LPA.
+- **NFR-02 — Bez PESEL:** Panel shall nie przyjąć danych wrażliwych trenera, w tym PESEL.
+- **NFR-04 — Izolacja:** Panel shall odmówić trenerowi odczytu danych innego trenera.
+- **NFR-05 — Klawiatura:** Panel shall umożliwić klawiaturą rejestrację, złożenie raportu i odczyt macierzy.
+- **NFR-07 — Sesja:** Panel shall wymagać logowania przed danymi trenera i administratora.
 
 ## Done when
 
@@ -48,6 +62,9 @@ Trener potwierdza e-mail, loguje się po raz pierwszy i uzupełnia profil firmy.
 - Signup does not ask for an LPA certificate (FR-58).
 - The first journey includes Turnstile and the host `panel.<foundation-domain>`.
 - The first production deploy of this epic reports errors to Sentry in the EU, with personal data scrubbed.
+- A later login opens the role home. A dual-role account opens `/months` and can switch to `/admin`.
+- Password recovery uses a 1-hour link, keeps the old password until save, and then opens the role home.
+- Existing trainer password hashes stay valid.
 
 ## Boundaries
 
@@ -70,3 +87,4 @@ Trener potwierdza e-mail, loguje się po raz pierwszy i uzupełnia profil firmy.
 - Decision: 2026-12-14 — D1 wins. Usable only after the email link. Flow: register, „Sprawdź skrzynkę” with resend, link, first login, company profile.
 - Decision: 2026-12-14 — Turnstile and the Foundation subdomain are in the first journey. Sentry EU is in the first production story. No separate setup story.
 - Decision: 2026-12-14 — W1, superseded the same day. The shared lifetime of the confirmation link and the recovery link is 1 hour (`otp_expiry` 3600 seconds). AD-21. This closes the assumption that the lifetime stays the Auth default. OD-3 stays consistent.
+- Decision: 2026-12-14 — Owner approved this two-story slice, in this order. The story files are drafts (`status: draft`, `refined: false`). This epic stays `refined: false` until the owner approves both.

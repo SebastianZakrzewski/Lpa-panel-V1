@@ -1,0 +1,45 @@
+# E01 stories. Owner approved this split on 2026-12-14. Files stay drafts until the owner approves the text.
+# Table order is build order. One kind only: [[entry]].
+
+[[entry]]
+id = 1
+type = "story"
+title = "Rejestracja, potwierdzenie i profil firmy"
+description = "A new trainer registers, confirms the email link, and saves a company profile. The owner sets Auth captcha, the 1-hour link, the 8-character password, and pastes the confirmation template in production and in Preview before that ship."
+verify = "On a mobile viewport a new osoba@example.com account reaches Sprawdź skrzynkę, opens the 1-hour link, lands on the company profile, and saves a partial profile."
+covers = ["FR-01", "FR-03", "FR-04", "FR-58", "NFR-02", "NFR-04", "NFR-05"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/ux-epic-konto-i-profil-trenera/EXPERIENCE.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/ux-epic-konto-i-profil-trenera/ux-epic-konto-i-profil-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Logowanie, odzyskiwanie hasła i przełącznik ról"
+description = "A trainer who already confirmed in the registration story signs in, recovers a password, and a dual-role account switches shells. The owner pastes the recovery template in production and in Preview."
+verify = "A seeded confirmed trainer signs in, resets the password through the 1-hour link, and a dual-role account opens Mój raport then Administracja."
+covers = ["FR-02", "NFR-07"]
+okrs = ["OKR-1"]
+invariants = []
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/logowanie.html",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/ux-epic-konto-i-profil-trenera/EXPERIENCE.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/ux-epic-konto-i-profil-trenera/ux-epic-konto-i-profil-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
