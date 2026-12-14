@@ -68,4 +68,4 @@ Trener potwierdza e-mail, loguje się po raz pierwszy i uzupełnia profil firmy.
 
 - Decision: 2026-12-14 — D1 wins. Usable only after the email link. Flow: register, „Sprawdź skrzynkę” with resend, link, first login, company profile.
 - Decision: 2026-12-14 — Turnstile and the Foundation subdomain are in the first journey. Sentry EU is in the first production story. No separate setup story.
-- Decision: 2026-12-14 — W1. The confirmation-link lifetime is 24 hours (`otp_expiry` 86400 seconds). AD-21. This closes the assumption that the lifetime stays the Auth default. Current GoTrue uses that same value for the recovery link.
+- Decision: 2026-12-14 — W1, superseded the same day. The shared lifetime of the confirmation link and the recovery link is 1 hour (`otp_expiry` 3600 seconds). AD-21. This closes the assumption that the lifetime stays the Auth default. OD-3 stays consistent.

@@ -56,7 +56,7 @@ Binding parent decisions, read-only:
 | AD-20 | Calendar and identifiers | A month is a `date` on day 1. New keys are UUIDs |
 | D14, V-08 | Sentry | EU region. Scrub email, street, phone, NIP, form body, and rate |
 | V-05 | Signup trigger | Phase 1 sends `signup_source = 'lpa_panel'` and leaves the trigger body unchanged |
-| OD-3 | Recovery lifetime | The owner asked for 1 hour. See AD-21 for the shared Auth limit |
+| OD-3 | Recovery lifetime | Confirmation and recovery both last 1 hour (AD-21) |
 | OD-4 | Active on insert | A follow-up may set `active` without editing `handle_new_lpa_user` |
 | OD-6 | Auth site URL | Redirects use the panel origin |
 
@@ -197,11 +197,12 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 
 ### AD-21 — Confirmation link lifetime
 
-- **Status:** Accepted by the owner 2026-12-14 (W1). Platform limit recorded the same day
+- **Status:** Accepted by the owner 2026-12-14. Supersedes the same-day 24-hour value
 - **Binds:** E01
-- **Prevents:** an unrecorded confirmation lifetime
-- **Rule:** The owner sets `auth.email.otp_expiry` to 86400 seconds in production and in Preview. That value is the 24-hour confirmation lifetime. Current GoTrue applies the same value to the recovery link. The panel adds no second expiry clock.
-- **Why:** W1 asks for 24 hours. OD-3 asks for a 1-hour recovery link. GoTrue has one email OTP expiry for both. The docs checked on 2026-12-14 state that limit, and they treat 86400 seconds as the long value.
+- **Prevents:** an unrecorded confirmation lifetime and a second expiry clock
+- **Rule:** The owner sets `auth.email.otp_expiry` to 3600 seconds in production and in Preview. That one value is the lifetime of the confirmation link and of the recovery link.
+- **Why:** GoTrue has one email OTP expiry for both links. The owner chose 1 hour for both. That matches OD-3.
+- **Superseded 2026-12-14:** the earlier W1 rule that set `otp_expiry` to 86400 seconds so the confirmation link would last 24 hours. A separate 1-hour recovery value is not available, so the owner kept the shared lifetime at 1 hour.
 
 ### AD-22 — Confirm callback is the first login
 
@@ -343,7 +344,7 @@ Inherited pins stay in the spine table. Re-check them at implementation. This ep
 | `@sentry/nextjs` | Pin at implementation | EU project. AD-37 |
 | Turnstile | Auth captcha, no npm verifier | Secret in the Auth dashboard |
 
-Local and CI Auth config uses `auth.email.otp_expiry` of 86400 and a minimum password length of 8, so ephemeral Supabase matches production. The spine's quality gates cover this epic. No new gate is added.
+Local and CI Auth config uses `auth.email.otp_expiry` of 3600 and a minimum password length of 8, so ephemeral Supabase matches production. The spine's quality gates cover this epic. No new gate is added.
 
 ## Spine impact and deferred
 
@@ -351,7 +352,6 @@ The parent spine needs these amendments. This epic does not edit that file.
 
 | Drift | Where | Resolution in this epic |
 | --- | --- | --- |
-| Recovery lifetime of 1 hour (OD-3) and confirmation lifetime of 24 hours (W1) | Auth section and OD-3 | One `otp_expiry`. AD-21 sets 86400 seconds for both links |
 | Taken email routes the person to login | Existing data | S1 and AD-25: signup stays on „Sprawdź skrzynkę“ |
 | Next screen after confirm, without the later-login rule | Auth flow table | AD-22 |
 | C6 still says FR-01 activates the account at signup | Conflicts | D1 and the updated FR-01 |
