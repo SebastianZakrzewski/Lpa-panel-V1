@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-const INBUCKET_URL = process.env.INBUCKET_URL ?? "http://127.0.0.1:54324";
+function resolveInbucketUrl(): string {
+  const fallback = "http://127.0.0.1:54324";
+  const raw = process.env.INBUCKET_URL ?? fallback;
+  return raw.trim().replace(/^["']|["']$/g, "") || fallback;
+}
+
+const INBUCKET_URL = resolveInbucketUrl();
 
 async function latestConfirmationLink(email: string): Promise<string> {
   const mailbox = encodeURIComponent(email);
@@ -50,7 +56,7 @@ test.describe("signup and company profile", () => {
     await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
       timeout: 30_000,
     });
-  await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByText(email)).toBeVisible();
 
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
@@ -61,13 +67,11 @@ test.describe("signup and company profile", () => {
     await expect(page).toHaveURL(/\/months/);
   });
 
-  test("signup tab order is email, password, turnstile, submit", async ({ page }) => {
+  test("signup tab order is email, password, submit when Turnstile is off", async ({ page }) => {
     await page.goto("/signup");
     await page.locator('input[name="email"]').focus();
     await page.keyboard.press("Tab");
     await expect(page.locator('input[name="password"]')).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(page.locator(":focus")).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Załóż konto" })).toBeFocused();
   });

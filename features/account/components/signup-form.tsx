@@ -31,7 +31,9 @@ export function SignupForm() {
           setCheckMailEmail(null);
           setEmail("");
           setPassword("");
-          setCaptchaToken(null);
+          setCaptchaToken(
+            process.env.NEXT_PUBLIC_TURNSTILE_DISABLED === "true" ? "local-bypass" : null,
+          );
           router.replace("/signup");
         }}
       />

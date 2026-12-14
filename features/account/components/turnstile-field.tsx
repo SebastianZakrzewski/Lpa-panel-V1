@@ -54,6 +54,10 @@ export function TurnstileField({ onToken, invalid, tabIndex = 0 }: TurnstileFiel
   }, [onToken]);
 
   useEffect(() => {
+    if (isTurnstileDisabled()) {
+      onToken("local-bypass");
+      return;
+    }
     if (scriptReady) {
       mountWidget();
     }
@@ -63,7 +67,7 @@ export function TurnstileField({ onToken, invalid, tabIndex = 0 }: TurnstileFiel
         widgetIdRef.current = null;
       }
     };
-  }, [scriptReady, mountWidget]);
+  }, [scriptReady, mountWidget, onToken]);
 
   return (
     <div>
@@ -76,7 +80,7 @@ export function TurnstileField({ onToken, invalid, tabIndex = 0 }: TurnstileFiel
       <div
         id={fieldId}
         ref={containerRef}
-        tabIndex={tabIndex}
+        tabIndex={isTurnstileDisabled() ? -1 : tabIndex}
         aria-invalid={invalid}
         className="min-h-[65px]"
       />
