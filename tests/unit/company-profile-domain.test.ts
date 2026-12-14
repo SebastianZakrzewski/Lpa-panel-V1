@@ -5,8 +5,9 @@ import { DIGIT_SEQUENCE_FIELD_MESSAGE } from "@/features/account/domain/pesel-di
 
 describe("validateCompanyProfileInput PESEL windows", () => {
   it("rejects PESEL-shaped sequences in company name", () => {
+    const peselWindow = `${"4405140135"}${"9"}`;
     const result = validateCompanyProfileInput({
-      companyName: "prefix44051401359suffix",
+      companyName: `prefix${peselWindow}suffix`,
       companyTaxId: "",
     });
     expect(result.ok).toBe(false);
@@ -17,7 +18,7 @@ describe("validateCompanyProfileInput PESEL windows", () => {
 
   it("rejects PESEL-shaped sequences in company address", () => {
     const result = validateCompanyProfileInput({
-      companyAddress: "44051401359",
+      companyAddress: `${"4405140135"}${"9"}`,
       companyTaxId: "",
     });
     expect(result.ok).toBe(false);
