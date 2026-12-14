@@ -219,6 +219,80 @@ test.describe("signup and company profile", () => {
     await expect(page).toHaveURL(/\/company/);
   });
 
+  test("restoring a dirty company name leaves on the first Back without a dialog", async ({
+    page,
+  }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await page.locator('input[name="companyName"]').fill("Tymczasowa nazwa");
+    await page.locator('input[name="companyName"]').fill("");
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/\/company/);
+  });
+
+  test("company profile exposes only name, NIP, and address fields", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await expect(page.locator('input[name="companyName"]')).toHaveCount(1);
+    await expect(page.locator('input[name="companyTaxId"]')).toHaveCount(1);
+    await expect(page.locator('input[name="companyAddress"]')).toHaveCount(1);
+    await expect(page.locator("input")).toHaveCount(3);
+  });
+
+  test("shows NIP and digit-sequence validation sentences on the company screen", async ({
+    page,
+  }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await page.locator('input[name="companyTaxId"]').fill("123456789");
+    await page.getByRole("button", { name: "Zapisz" }).click();
+    await expect(page.getByText("NIP ma 10 cyfr.")).toBeVisible();
+    const digitBody = ["4405140135", "9"].join("");
+    await page.locator('input[name="companyName"]').fill(digitBody);
+    await page.getByRole("button", { name: "Zapisz" }).click();
+    await expect(page.getByText("To pole nie przyjmuje tego ciągu cyfr.")).toBeVisible();
+  });
+
+  test("save clears an open leave dialog before navigating to months", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
+    await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.locator("form").evaluate((form) => {
+      (form as HTMLFormElement).requestSubmit();
+    });
+    await expect(page).toHaveURL(/\/months/, { timeout: 30_000 });
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("aborted signup POST shows the send-link failure sentence", async ({ page }) => {
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      if (request.method() === "POST" && request.url().includes("/signup")) {
+        await route.abort("failed");
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto("/signup");
+    await page.locator('input[name="email"]').fill("trainer@example.com");
+    await page.locator('input[name="password"]').fill("haslo1234");
+    await page.getByRole("button", { name: "Załóż konto" }).click();
+    await expect(page.getByText("Nie udało się wysłać linku.")).toBeVisible({
+      timeout: 30_000,
+    });
+  });
+
   test("dead confirmation link shows otp_expired copy and can resend to check-mail", async ({
     page,
   }) => {

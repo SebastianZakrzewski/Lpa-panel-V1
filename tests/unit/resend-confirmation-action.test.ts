@@ -27,7 +27,7 @@ describe("resendConfirmationAction", () => {
     expect(resend).not.toHaveBeenCalled();
   });
 
-  it("returns check-mail even when Auth resend fails", async () => {
+  it("returns the resend error sentence when Auth resend fails", async () => {
     getUser.mockResolvedValue({ data: { user: null } });
     resend.mockResolvedValue({ error: { message: "rate limited" } });
     vi.resetModules();
@@ -35,9 +35,9 @@ describe("resendConfirmationAction", () => {
       "@/features/account/actions/resend-confirmation-action"
     );
     const result = await resendConfirmationAction("trainer@example.com");
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.view).toBe("check-mail");
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.formError).toBe("Nie udało się wysłać linku.");
     }
   });
 

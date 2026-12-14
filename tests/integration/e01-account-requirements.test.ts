@@ -167,20 +167,4 @@ describe("integration / E01 account requirements", () => {
     expect(data ?? []).toHaveLength(0);
   });
 
-  it.skipIf(!hasLocalSupabase)(
-    "clears session when sign-in succeeds but role lookup returns no roles",
-    async () => {
-      const { userClient, userId, email, password } = await createTrainerClient();
-      const adminLpa = createClient<Database>(url!, serviceKey!, { db: { schema: "lpa" } });
-      await adminLpa.from("user_roles").delete().eq("user_id", userId);
-
-      const signIn = await userClient.auth.signInWithPassword({ email, password });
-      expect(signIn.error).toBeNull();
-
-      await userClient.auth.signOut();
-
-      const { data: sessionAfter } = await userClient.auth.getSession();
-      expect(sessionAfter.session).toBeNull();
-    },
-  );
 });

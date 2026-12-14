@@ -35,7 +35,7 @@ export async function resendConfirmationAction(
   });
 
   if (error) {
-    return { ok: true, view: "check-mail", email: trimmed };
+    return { ok: false, formError: "Nie udało się wysłać linku." };
   }
 
   return { ok: true, view: "check-mail", email: trimmed };

@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -27,6 +28,10 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [pendingBack, setPendingBack] = useState(false);
   const [skipBackGuard, setSkipBackGuard] = useState(false);
+  const guardHistoryPushedRef = useRef(false);
+  const skipBackGuardRef = useRef(skipBackGuard);
+
+  skipBackGuardRef.current = skipBackGuard;
 
   const setLeaveDirty = useCallback((dirty: boolean) => {
     setIsDirty(dirty);
@@ -57,6 +62,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     }
     const currentUrl = window.location.href;
     history.pushState({ companyLeaveGuard: true }, "", currentUrl);
+    guardHistoryPushedRef.current = true;
     const onPopState = () => {
       history.pushState({ companyLeaveGuard: true }, "", currentUrl);
       setPendingBack(true);
@@ -64,6 +70,10 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     window.addEventListener("popstate", onPopState);
     return () => {
       window.removeEventListener("popstate", onPopState);
+      if (guardHistoryPushedRef.current && !skipBackGuardRef.current) {
+        guardHistoryPushedRef.current = false;
+        history.back();
+      }
     };
   }, [isDirty, skipBackGuard]);
 
@@ -73,6 +83,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     if (pendingBack) {
       setPendingBack(false);
       setSkipBackGuard(true);
+      guardHistoryPushedRef.current = false;
       queueMicrotask(() => {
         history.go(-2);
       });

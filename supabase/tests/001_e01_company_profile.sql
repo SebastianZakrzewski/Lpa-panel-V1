@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(32);
+SELECT plan(39);
 
 SELECT has_column('lpa', 'trainers', 'company_name', 'company_name exists');
 SELECT has_column('lpa', 'trainers', 'company_tax_id', 'company_tax_id exists');
@@ -445,6 +445,86 @@ SELECT throws_ok(
   $pesel_addr_fw$,
   'new row for relation "trainers" violates check constraint "trainers_company_address_rejects_pesel"',
   'fullwidth PESEL window rejected on company_address'
+);
+
+SELECT ok(
+  lpa.profile_text_rejects_pesel(
+    translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(1632) || chr(1633) || chr(1634) || chr(1635) || chr(1636)
+        || chr(1637) || chr(1638) || chr(1639) || chr(1640) || chr(1641)
+    )
+  ) = false,
+  'Arabic-Indic PESEL window fails profile_text_rejects_pesel'
+);
+
+SELECT is(
+  lpa.fold_decimal_digits_to_ascii(
+    translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(1632) || chr(1633) || chr(1634) || chr(1635) || chr(1636)
+        || chr(1637) || chr(1638) || chr(1639) || chr(1640) || chr(1641)
+    )
+  ),
+  concat('4405140135', '9'),
+  'SQL fold_decimal_digits_to_ascii maps Arabic-Indic (TS/SQL parity fixture)'
+);
+
+SELECT throws_ok(
+  $pesel_name_ar$
+    UPDATE lpa.trainers
+    SET company_name = translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(1632) || chr(1633) || chr(1634) || chr(1635) || chr(1636)
+        || chr(1637) || chr(1638) || chr(1639) || chr(1640) || chr(1641)
+    )
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_name_ar$,
+  'new row for relation "trainers" violates check constraint "trainers_company_name_rejects_pesel"',
+  'Arabic-Indic PESEL window rejected on company_name'
+);
+
+SELECT is(
+  (SELECT company_name FROM lpa.trainers WHERE id = (SELECT trainer_id FROM e01_signup_probe)),
+  'Safe Co',
+  'company_name unchanged after rejected Arabic-Indic PESEL update'
+);
+
+SELECT throws_ok(
+  $pesel_addr_deva$
+    UPDATE lpa.trainers
+    SET company_address = translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(2406) || chr(2407) || chr(2408) || chr(2409) || chr(2410)
+        || chr(2411) || chr(2412) || chr(2413) || chr(2414) || chr(2415)
+    )
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_addr_deva$,
+  'new row for relation "trainers" violates check constraint "trainers_company_address_rejects_pesel"',
+  'Devanagari PESEL window rejected on company_address'
+);
+
+SELECT is(
+  (SELECT company_address FROM lpa.trainers WHERE id = (SELECT trainer_id FROM e01_signup_probe)),
+  'ul. Testowa 1',
+  'company_address unchanged after rejected Devanagari PESEL update'
+);
+
+SELECT is(
+  (
+    SELECT count(*)::int
+    FROM pg_policies
+    WHERE schemaname = 'lpa'
+      AND tablename = 'trainers'
+      AND cmd = 'UPDATE'
+      AND policyname ILIKE '%company%'
+  ),
+  0,
+  'no company-scoped trainer update policy (E01-REQ-42)'
 );
 
 SELECT finish();

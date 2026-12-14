@@ -1,15 +1,30 @@
-const FULLWIDTH_ZERO = 0xff10;
+import { UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS } from "./unicode-nd-blocks";
 
-/** Fold Unicode decimal digits (e.g. fullwidth) to ASCII 0-9 before digit-only scans (INV-1). */
-export function foldDecimalDigitsToAscii(value: string): string {
-  let folded = value;
-  for (let digit = 0; digit <= 9; digit += 1) {
-    const fullwidth = String.fromCodePoint(FULLWIDTH_ZERO + digit);
-    folded = folded.replaceAll(fullwidth, String(digit));
+function decimalDigitValue(codePoint: number): number | null {
+  if (codePoint >= 0x30 && codePoint <= 0x39) {
+    return codePoint - 0x30;
   }
-  folded = folded.replace(/\p{Decimal_Number}/gu, (ch) => {
-    const parsed = Number.parseInt(ch, 10);
-    return Number.isFinite(parsed) ? String(parsed) : "";
-  });
-  return folded;
+  for (const zero of UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS) {
+    const offset = codePoint - zero;
+    if (offset >= 0 && offset <= 9) {
+      return offset;
+    }
+  }
+  return null;
+}
+
+/** Fold every Unicode Nd digit to ASCII 0-9; other code points are kept unchanged (INV-1). */
+export function foldDecimalDigitsToAscii(value: string): string {
+  let result = "";
+  for (let index = 0; index < value.length; ) {
+    const codePoint = value.codePointAt(index)!;
+    const digit = decimalDigitValue(codePoint);
+    if (digit !== null) {
+      result += String(digit);
+    } else {
+      result += String.fromCodePoint(codePoint);
+    }
+    index += codePoint > 0xffff ? 2 : 1;
+  }
+  return result;
 }

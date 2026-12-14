@@ -1,9 +1,21 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GET } from "@/app/auth/confirm/route";
+const exchangeCodeForSession = vi.fn();
+
+vi.mock("@/lib/supabase/server", () => ({
+  createServerSupabaseClient: vi.fn(async () => ({
+    auth: { exchangeCodeForSession },
+  })),
+}));
 
 describe("GET /auth/confirm", () => {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+    exchangeCodeForSession.mockResolvedValue({ error: null });
+  });
 
   afterEach(() => {
     if (previous === undefined) {
@@ -15,6 +27,7 @@ describe("GET /auth/confirm", () => {
 
   it("redirects otp_expired to login with reason", async () => {
     process.env.NEXT_PUBLIC_SITE_URL = "http://127.0.0.1:3000";
+    const { GET } = await import("@/app/auth/confirm/route");
     const response = await GET(
       new Request("http://127.0.0.1:3000/auth/confirm?error_code=otp_expired"),
     );
@@ -23,5 +36,15 @@ describe("GET /auth/confirm", () => {
     expect(response.headers.get("location")).toBe(
       "http://127.0.0.1:3000/login?reason=otp_expired",
     );
+  });
+
+  it("redirects successful code exchange to company on the panel origin (E01-REQ-51)", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "http://127.0.0.1:3000";
+    const { GET } = await import("@/app/auth/confirm/route");
+    const response = await GET(
+      new Request("http://127.0.0.1:3000/auth/confirm?code=exchange-code"),
+    );
+    expect(response.headers.get("location")).toBe("http://127.0.0.1:3000/company");
+    expect(exchangeCodeForSession).toHaveBeenCalledWith("exchange-code");
   });
 });
