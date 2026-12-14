@@ -15,7 +15,9 @@ async function latestConfirmationLink(email: string): Promise<string> {
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  expect(res?.ok).toBeTruthy();
+  if (!res?.ok) {
+    throw new Error("Inbucket mailbox fetch failed");
+  }
   const messages = (await res.json()) as Array<{ id: string }>;
   expect(messages.length).toBeGreaterThan(0);
   const latest = messages[0]!;
@@ -46,7 +48,7 @@ test.describe("signup and company profile", () => {
     await page.goto(confirmUrl);
     await expect(page).toHaveURL(/\/company/);
 
-    await page.getByLabel("Nazwa firmy").fill("Example sp. z o.o.");
+    await page.getByRole("textbox", { name: "Nazwa firmy" }).fill("Example sp. z o.o.");
     await page.getByRole("button", { name: "Zapisz" }).click();
     await expect(page).toHaveURL(/\/months/);
   });
