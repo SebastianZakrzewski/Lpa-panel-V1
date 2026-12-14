@@ -1,36 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const getUser = vi.fn();
+const signOut = vi.fn().mockResolvedValue({ error: null });
 const signInWithPassword = vi.fn();
-const signOut = vi.fn();
+const getUser = vi.fn();
+const roleQuery = {
+  select: vi.fn().mockReturnThis(),
+  eq: vi.fn(),
+};
 
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabaseClient: vi.fn(async () => ({
-    auth: {
-      getUser,
-      signInWithPassword,
-      signOut,
-    },
-    from: vi.fn(() => ({
-      select: vi.fn().mockReturnValue({
-        eq: vi.fn().mockResolvedValue({ data: [], error: null }),
-      }),
-    })),
+    auth: { signInWithPassword, signOut, getUser },
+    from: vi.fn(() => roleQuery),
   })),
 }));
 
 describe("integration / signInAction role failure", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.resetModules();
-    signInWithPassword.mockResolvedValue({
-      data: { user: { id: "trainer-1" } },
-      error: null,
-    });
-    signOut.mockResolvedValue({ error: null });
+    roleQuery.select.mockReturnValue(roleQuery);
+    signInWithPassword.mockResolvedValue({ error: null });
+    getUser.mockResolvedValue({ data: { user: { id: "trainer-1" } } });
+    roleQuery.eq.mockResolvedValue({ data: [], error: null });
   });
 
   it("signs out through signInAction when the role lookup returns no roles", async () => {
+    vi.resetModules();
     const { signInAction } = await import("@/features/account/actions/sign-in-action");
     const result = await signInAction({
       email: "trainer@example.com",

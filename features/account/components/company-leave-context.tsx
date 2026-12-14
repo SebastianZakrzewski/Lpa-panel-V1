@@ -18,6 +18,8 @@ type CompanyLeaveContextValue = {
   setLeaveDirty: (dirty: boolean) => void;
   attemptNavigate: (href: string) => void;
   clearPendingLeave: () => void;
+  /** Drops the synthetic guard history entry without leaving the page (e.g. before save redirect). */
+  releaseBackGuard: () => void;
 };
 
 const CompanyLeaveContext = createContext<CompanyLeaveContextValue | null>(null);
@@ -45,6 +47,13 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const clearPendingLeave = useCallback(() => {
     setPendingHref(null);
     setPendingBack(false);
+  }, []);
+
+  const releaseBackGuard = useCallback(() => {
+    if (guardHistoryPushedRef.current && !skipBackGuardRef.current) {
+      guardHistoryPushedRef.current = false;
+      history.back();
+    }
   }, []);
 
   const attemptNavigate = useCallback(
@@ -104,8 +113,9 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
       setLeaveDirty,
       attemptNavigate,
       clearPendingLeave,
+      releaseBackGuard,
     }),
-    [setLeaveDirty, attemptNavigate, clearPendingLeave],
+    [setLeaveDirty, attemptNavigate, clearPendingLeave, releaseBackGuard],
   );
 
   return (

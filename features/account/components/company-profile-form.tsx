@@ -15,7 +15,7 @@ type CompanyProfileFormProps = {
 
 export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const router = useRouter();
-  const { setLeaveDirty, clearPendingLeave } = useCompanyLeave();
+  const { setLeaveDirty, clearPendingLeave, releaseBackGuard } = useCompanyLeave();
   const [saved, setSaved] = useState(initial);
   const [companyName, setCompanyName] = useState(initial.companyName ?? "");
   const [companyTaxId, setCompanyTaxId] = useState(initial.companyTaxId ?? "");
@@ -71,6 +71,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
         companyTaxId: companyTaxId || null,
         companyAddress: companyAddress || null,
       });
+      releaseBackGuard();
       setLeaveDirty(false);
       clearPendingLeave();
       router.push(result.redirectTo);

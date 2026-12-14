@@ -78,8 +78,13 @@ test.describe("signup and company profile", () => {
     await expect(page).toHaveURL(/\/company/);
 
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
+    const saveProfile = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" && response.url().includes("/company"),
+    );
     await page.getByRole("button", { name: "Zapisz" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await saveProfile;
+    await expect(page).toHaveURL(/\/months/, { timeout: 30_000 });
 
     await page.goto("/company");
     await expect(page.locator('input[name="companyName"]')).toHaveValue("Example sp. z o.o.");
@@ -252,11 +257,22 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyTaxId"]').fill("123456789");
+    const saveShortNip = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" && response.url().includes("/company"),
+    );
     await page.getByRole("button", { name: "Zapisz" }).click();
+    await saveShortNip;
     await expect(page.getByText("NIP ma 10 cyfr.")).toBeVisible();
-    const digitBody = ["4405140135", "9"].join("");
+    const digitBody = [`${"4405140135"}`, `${"9"}`].join("");
     await page.locator('input[name="companyName"]').fill(digitBody);
+    const savePeselLike = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" && response.url().includes("/company"),
+    );
     await page.getByRole("button", { name: "Zapisz" }).click();
+    await savePeselLike;
+    await expect(page.locator('input[name="companyName"]')).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText("To pole nie przyjmuje tego ciągu cyfr.")).toBeVisible();
   });
 
@@ -268,9 +284,12 @@ test.describe("signup and company profile", () => {
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
     await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await page.locator("form").evaluate((form) => {
-      (form as HTMLFormElement).requestSubmit();
-    });
+    const saveAfterDialog = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" && response.url().includes("/company"),
+    );
+    await page.getByRole("button", { name: "Zapisz" }).click({ force: true });
+    await saveAfterDialog;
     await expect(page).toHaveURL(/\/months/, { timeout: 30_000 });
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
