@@ -18,7 +18,7 @@ after:
   - epic-konto-i-profil-trenera
   - epic-raport-miesiaca-i-warsztaty
   - epic-terminy-i-statusy
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -26,7 +26,7 @@ risk: medium
 
 ## Description
 
-CAP-6. A trainer receives the 1st-of-month reminder for the previous month and one late notice. A backlog month receives neither. The Vercel cron job `reminder-cron` sends that mail, deletes orphan uploads, and pings n8n. A separate nightly GitHub Actions job `nightly-backup` copies schema `lpa` and the panel files, then pings the same watcher. Two story drafts wait for the owner.
+CAP-6. A trainer receives the 1st-of-month reminder for the previous month and one late notice. A backlog month receives neither. The Vercel cron job `reminder-cron` sends that mail, deletes orphan uploads, and pings n8n. A separate nightly GitHub Actions job `nightly-backup` copies schema `lpa` and the panel files, then pings the same watcher. Both stories are approved. This epic is refined.
 
 ## Outcome
 
@@ -36,7 +36,7 @@ Trener dostaje przypomnienie o obowiązku i sygnał spóźnienia.
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1, draft 2026-12-14 05:40 Europe/Warsaw |
+| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1, approved 2026-12-14 05:49 Europe/Warsaw |
 
 ## Invariants
 
@@ -82,6 +82,7 @@ Parent PRD clauses this epic owns. Story files hold the journey detail. OKR-1 ha
 - Decision: 2026-12-14 — The nightly R2 copy and the n8n watcher fold into this epic. No E07.
 - Source conflict: The first decision said the copy shares the cron route with the reminder. The spine uses two jobs and one watcher.
 - Decision: 2026-12-14 05:40 Europe/Warsaw — Owner accepted the E05 pack and chose these short notes instead of separate full reviews. The mail route is the Vercel cron job `reminder-cron`. The copy is the GitHub Actions job `nightly-backup`. One n8n watcher receives both job names. Local decisions are AD-66 through AD-74. AD-75 through AD-79 stay reserved. The story files stay drafts (`refined: false`). This epic stays `refined: false` until the owner approves both stories.
+- Decision: 2026-12-14 05:49 Europe/Warsaw — Owner approved both story drafts. Both stories are `refined: true`. This epic is `refined: true`. Plans are `ready-for-dev`. Work has not started.
 - Source conflict: The spine Mail section still says the route runs hourly during send days. AD-17 superseded that phrase. This pass does not edit the spine.
 - Waits on epic-terminy-i-statusy because: the mail uses the month class and skips a backlog month.
 - Waits on epic-konto-i-profil-trenera because: the mail goes to a confirmed trainer, and a mail login returns to the month URL.

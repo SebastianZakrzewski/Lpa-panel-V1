@@ -1,5 +1,5 @@
 ---
 title: "Przypomnienie i spóźnienie"
 ticket: 1
-status: draft
+status: ready-for-dev
 ---

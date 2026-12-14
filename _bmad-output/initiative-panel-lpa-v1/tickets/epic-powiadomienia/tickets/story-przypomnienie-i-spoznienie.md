@@ -8,7 +8,7 @@ okrs: [OKR-1]
 invariants: []
 context: [_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-powiadomienia/ux-epic-powiadomienia/EXPERIENCE.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-powiadomienia/ux-epic-powiadomienia/ux-epic-powiadomienia.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-powiadomienia/ux-epic-powiadomienia/msg-przypomnienie.html, _bmad-output/initiative-panel-lpa-v1/tickets/epic-powiadomienia/arch-epic-powiadomienia/arch-epic-powiadomienia.md, _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md]
 after: ['4.1', '1.1', '3.1']
-refined: false
+refined: true
 hitl: false
 risk: high
 ---
@@ -124,6 +124,7 @@ Verify: On a mobile viewport a confirmed trainer opens the month from the mail, 
 ## Notes
 
 - Decision: 2026-12-14 05:40 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on E04 story 1, E01 story 1, and E03 story 1.
+- Decision: 2026-12-14 05:49 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on E04 story 1, E01 story 1, and E03 story 1.
 - Decision: 2026-12-14 05:40 Europe/Warsaw — MSG-02 does not backfill months already past day 6. AD-17 in the spine is not edited.
 - Assumption: 2026-03-29 and 2026-10-25 stand for the two Warsaw offset changes. Day 1 on 2026-03-01 and 2026-11-01, and day 6 on 2026-03-06 and 2026-11-06, cover both offsets.
 - Open question: The provider idempotency-key lifetime is checked at implementation. No number is stored until that check.

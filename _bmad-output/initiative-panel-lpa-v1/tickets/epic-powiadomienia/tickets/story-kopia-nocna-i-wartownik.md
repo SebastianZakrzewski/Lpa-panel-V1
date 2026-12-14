@@ -8,7 +8,7 @@ okrs: []
 invariants: []
 context: [_bmad-output/initiative-panel-lpa-v1/tickets/epic-powiadomienia/arch-epic-powiadomienia/arch-epic-powiadomienia.md, _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md, _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md]
 after: ['3.1', 1]
-refined: false
+refined: true
 hitl: true
 risk: high
 ---
@@ -84,6 +84,7 @@ Verify: The owner checklist records table counts and object counts from an ephem
 ## Notes
 
 - Decision: 2026-12-14 05:40 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on E03 story 1 and on story 1.
+- Decision: 2026-12-14 05:49 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on E03 story 1 and on story 1.
 - Decision: 2026-12-14 05:40 Europe/Warsaw — The owner adds `ops/backup/backup-recipient.pub` before the first run. This story commits no key bytes.
 - Open question: Trainer-row count for the `backup` Auth user. Count only. Story 1 already excludes that user from mail.
 - Open question: GitHub environment secrets, the R2 bucket, and the n8n alert address. Owner, outside the repo.
