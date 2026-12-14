@@ -27,6 +27,19 @@ describe("validateCompanyProfileInput PESEL windows", () => {
     }
   });
 
+  it("returns NIP and company name errors when both values are invalid", () => {
+    const digitBody = `${"4405140135"}${"9"}`;
+    const result = validateCompanyProfileInput({
+      companyName: digitBody,
+      companyTaxId: "123456789",
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.fieldErrors.companyName).toBe(DIGIT_SEQUENCE_FIELD_MESSAGE);
+      expect(result.fieldErrors.companyTaxId).toBe("NIP ma 10 cyfr.");
+    }
+  });
+
   it("accepts a ten-digit tax id without checksum validation", () => {
     const result = validateCompanyProfileInput({
       companyTaxId: "0000000000",

@@ -65,14 +65,19 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
 
     const formData = new FormData(event.currentTarget);
     const submitInput = {
-      companyName: String(formData.get("companyName") ?? ""),
-      companyTaxId: String(formData.get("companyTaxId") ?? ""),
-      companyAddress: String(formData.get("companyAddress") ?? ""),
+      companyName: String(formData.get("companyName") ?? companyName),
+      companyTaxId: String(formData.get("companyTaxId") ?? companyTaxId),
+      companyAddress: String(formData.get("companyAddress") ?? companyAddress),
     };
 
-    const clientValidated = validateCompanyProfileInput(submitInput);
-    if (!clientValidated.ok) {
-      setFieldErrors(clientValidated.fieldErrors);
+    try {
+      const clientValidated = validateCompanyProfileInput(submitInput);
+      if (!clientValidated.ok) {
+        setFieldErrors(clientValidated.fieldErrors);
+        return;
+      }
+    } catch {
+      setFormError("Nie udało się zapisać.");
       return;
     }
 
@@ -106,7 +111,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       <h1 className="text-display-xs font-semibold text-primary">Profil firmy</h1>
       {success && <p role="status">{success}</p>}
       {formError && (
