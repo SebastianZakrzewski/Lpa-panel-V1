@@ -20,3 +20,12 @@ persistent_facts = [
   "Krytyczne zmiany architektury, bezpieczeństwa, schematu bazy danych lub wdrożeń produkcyjnych wymagają wyraźnej zgody właściciela projektu przed realizacją.",
   "Preferuj minimalną, poprawną złożoność — bez nadmiarowej abstrakcji i bez zbędnych zależności.",
 ]
+
+[[rules]]
+id = "lpa-implementation"
+match = ["bmad-build", "bmad-build-auto", "bmad-code-review"]
+
+[rules.workflow]
+persistent_facts = [
+  "LPA implementation phase: one story is one branch and one pull request. Halt when a required quality gate fails. At most one automatic fix attempt for a failed CI check, then escalate to the project owner with the diagnosis and the options. Security, database, and production failures escalate immediately, with no fix attempt. Never merge. Never push to the default branch. Never apply a migration or any other write to a live database. This repository is public: no secrets, no personal data, no amounts or rates, no real email addresses (example.com only), no real hostnames (use panel.<foundation-domain>).",
+]

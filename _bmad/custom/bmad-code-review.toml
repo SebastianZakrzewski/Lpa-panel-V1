@@ -1,0 +1,39 @@
+# Team override for bmad-code-review. Sparse: shipped defaults stay on update.
+# `review` is already thorough upstream; the assignment locks that if the
+# shipped default changes. There is no retry-cap or halt key.
+
+[workflow]
+review = "thorough"
+
+persistent_facts = [
+  "file:{project-root}/docs/engineering/implementation/quality-gates.md",
+  "file:{project-root}/docs/engineering/implementation/implementation-management.md",
+  "file:{project-root}/docs/engineering/implementation/context-packs.md",
+]
+
+activation_steps_append = [
+  "LPA: do not modify code for a security, database, or production finding. Report it so Delivery can escalate. Do not merge and do not push.",
+]
+
+on_complete = """
+LPA: do not merge and do not push. A finding about security, the database, or production is an escalation to the project owner, not a silent fix.
+"""
+
+[[workflow.thorough_lenses]]
+id = "lpa-leak-and-invariants"
+name = "LPA public-repo and invariant check"
+instruction = """
+Launch a context-free subagent with this prompt:
+
+Read the story or ticket file `{ticket_file}` and the invariant ids it names. Read the unified diff at `{diff_file}`.
+
+Report only these, each as a Markdown list item with the location, what is wrong, and the evidence:
+
+- An email address whose domain is not example.com.
+- A currency amount, a rate, or a price.
+- A hostname other than the placeholder panel.<foundation-domain>.
+- A secret, credential, token, private key, or other key material.
+- A change that conflicts with an INV-* id named on the story. Read that invariant in the architecture spine only when the story names it. Do not invent an invariant.
+
+If none of these are present, say that the leak and invariant check found nothing. Review by inspection only. Do not modify code, run builds or tests, or invoke quality gates. Do not invoke any skill, and do not spawn subagents of your own — you are the reviewer. Return your findings as text in your final message.
+"""

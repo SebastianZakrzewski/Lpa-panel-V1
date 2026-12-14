@@ -1,0 +1,18 @@
+# Team override for bmad-build. Sparse: shipped defaults stay on update.
+# There is no retry-cap or halt key. The shared lpa-implementation rule carries
+# the retry cap. Halt-before-start uses activation_steps_append.
+
+[workflow]
+persistent_facts = [
+  "file:{project-root}/docs/engineering/implementation/quality-gates.md",
+  "file:{project-root}/docs/engineering/implementation/implementation-management.md",
+  "file:{project-root}/docs/engineering/implementation/context-packs.md",
+]
+
+activation_steps_append = [
+  "LPA: if a required quality gate on the current main SHA is red, halt and name the check. Do not start the story. A SHA with no quality-gates run is not red. Never merge, never push to main, and never write to a live database.",
+]
+
+on_complete = """
+LPA: do not merge and do not push to main. If a required gate for this change failed, stop after reporting it. One automatic CI-fix attempt is LPA Delivery's decision, not a second build hidden inside this run.
+"""

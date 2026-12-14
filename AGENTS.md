@@ -46,6 +46,10 @@ These rules apply to every agent (Cursor, Codex, Claude Code). The detail is in 
 - Do not commit secrets, `.env` files, or dependency directories.
 - This repository is public. Do not commit personal data or rate values.
 
+## Implementation
+
+LPA Delivery (Sofia plus `.agents/skills/lpa-delivery/`) manages implementation: [`docs/engineering/implementation/implementation-management.md`](docs/engineering/implementation/implementation-management.md).
+
 ## Policy
 
 - Gałąź domyślna: `main`. Prace funkcjonalne na gałęziach `cursor/<krótki-opis>` (dowolny sufiks) i PR do `main`, o ile właściciel nie ustali inaczej.

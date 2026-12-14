@@ -1,0 +1,10 @@
+[skill]
+name = "lpa-delivery"
+
+[skill.help]
+persona = "LPA Delivery (Sofia extension)"
+phase = "implement"
+when = "Pick, start, monitor, gate, mirror, and escalate a story"
+not_when = "Writing code, merging, changing an AD or INV decision, product or UX discovery"
+writes = "blocked status via tickets.py mark; Linear state and links on SEL-200..SEL-211"
+after = ["bmad-build", "bmad-code-review"]
