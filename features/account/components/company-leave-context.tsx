@@ -37,6 +37,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const guardHistoryPushedRef = useRef(false);
   const skipBackGuardRef = useRef(skipBackGuard);
   const suppressDirtyRef = useRef(false);
+  const ignorePopStateRef = useRef(false);
 
   useEffect(() => {
     skipBackGuardRef.current = skipBackGuard;
@@ -60,7 +61,11 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const releaseBackGuard = useCallback(() => {
     if (guardHistoryPushedRef.current && !skipBackGuardRef.current) {
       guardHistoryPushedRef.current = false;
+      ignorePopStateRef.current = true;
       history.back();
+      queueMicrotask(() => {
+        ignorePopStateRef.current = false;
+      });
     }
   }, []);
 
@@ -91,6 +96,9 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     history.pushState({ companyLeaveGuard: true }, "", currentUrl);
     guardHistoryPushedRef.current = true;
     const onPopState = () => {
+      if (ignorePopStateRef.current || skipBackGuardRef.current) {
+        return;
+      }
       history.pushState({ companyLeaveGuard: true }, "", currentUrl);
       setPendingBack(true);
     };
