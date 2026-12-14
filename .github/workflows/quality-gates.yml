@@ -55,8 +55,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npx supabase stop --no-backup || true
-      - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
+      - run: bash scripts/ci-supabase-start.sh
       - run: npx supabase status -o env >> $GITHUB_ENV
       - run: npx tsx scripts/export-supabase-github-env.ts >> $GITHUB_ENV
       - run: npx tsx scripts/assert-safe-supabase-env.ts
@@ -72,8 +71,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npx supabase stop --no-backup || true
-      - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
+      - run: bash scripts/ci-supabase-start.sh
       - run: npm run test:pgtap
 
   migrations:
@@ -86,8 +84,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npx supabase stop --no-backup || true
-      - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
+      - run: bash scripts/ci-supabase-start.sh
       - run: npx supabase status -o env >> $GITHUB_ENV
       - run: npx tsx scripts/export-supabase-github-env.ts >> $GITHUB_ENV
       - run: npm run test:migrations
@@ -102,8 +99,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npx supabase stop --no-backup || true
-      - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
+      - run: bash scripts/ci-supabase-start.sh
       - run: npx supabase status -o env >> $GITHUB_ENV
       - run: npx tsx scripts/export-supabase-github-env.ts >> $GITHUB_ENV
       - run: npm run build
@@ -152,8 +148,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npx supabase stop --no-backup || true
-      - run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor
+      - run: bash scripts/ci-supabase-start.sh
       - run: npm run test:types-drift
 
   specs:
