@@ -1,7 +1,7 @@
 ---
 title: Polityka integracji BMAD ↔ Linear
 status: aktywna
-updated: 2026-12-13
+updated: 2026-12-14
 audience: właściciel projektu, agenci BMAD, zespół inżynierski
 ---
 
@@ -11,12 +11,25 @@ Dokument jest niezależny od konkretnego modelu AI i środowiska agenta (Cursor,
 
 ## Status bieżący projektu
 
-| Element | Stan |
+| Obszar | Stan (2026-12-14) |
 | --- | --- |
-| Discovery biznesowe | zakończone |
-| Brief produktu | zakończony w zakresie treści; status artefaktu — draft do akceptacji właściciela |
-| PRD (inżynieria wymagań produktowych) | w toku (osobna gałąź / PR) |
-| Zadania implementacyjne | brak — implementacja dopiero po zaakceptowanych wymaganiach i kontekście technicznym |
+| Faza projektowa (PRD, UX, architektura, epiki E01–E06) | **Zamknięta** — artefakty scalone na `main` (m.in. PR [#9](https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/9)–[#13](https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/13)) |
+| Tabela trace PRD (BR, markery, mapowanie Linear) | Źródło prawdy dla markerów i kart BR — [`prd-panel-lpa-v1.md` → Traceability](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md#traceability) |
+| Karty story implementacyjne | **12** kart (**SEL-200** … **SEL-211**), status workflow Linear: **Backlog** |
+| Indeks artefaktów BMad | [`_bmad-output/README.md`](../../../_bmad-output/README.md) |
+
+---
+
+## BR label sync with PRD trace table
+
+After every **owner approval** or **marker change** in the repository (for example `[Z]`→`[F]`), and **once per merged design phase**, an agent or operator shall—**with owner approval before any Linear write**—reconcile BR cards against the PRD trace table:
+
+1. Open the authoritative trace table: [`prd-panel-lpa-v1.md` → Traceability](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md#traceability).
+2. For each BR row that has a Linear issue, compare the card’s **LPA-Status** labels (`fakt`, `zalozenie`, `poza-v1`) and the narrative marker **[F]** / **[Z]** / **[OD]** with the trace table.
+3. When Linear drifts from the trace table, prepare label or description updates; apply them in Linear only after the owner confirms.
+4. The **PRD trace table is authoritative for markers**; the historical BR register draft is not.
+
+Do not modify Linear without explicit owner approval for that sync pass.
 
 ---
 
@@ -79,7 +92,7 @@ Po zakończeniu Business Discovery:
 4. Nadaj spójne identyfikatory (`BR-001`, `BR-002`, …).
 5. Uwzględnij cele biznesowe, uzasadnienie, oczekiwane efekty i interesariuszy (**rolę**, nie nazwisko).
 6. Każde wymaganie linkuj do autorytatywnego źródła w BMAD.
-7. Odróżniaj wymagania zatwierdzone **[F]** od założeń **[Z]** i otwartych decyzji **[OD]**.
+7. Odróżniaj wymagania zatwierdzone **[F]** od założeń **[Z]** i pozycji świadomie odłożonych poza v1 **[OD]**.
 8. Przed utworzeniem issue **wyszukaj** istniejące — unikaj duplikatów (patrz **Status workflow** i **Wyszukiwanie duplikatów** poniżej).
 9. **Na tym etapie nie twórz** zadań implementacyjnych.
 
@@ -89,7 +102,7 @@ Wszystkie issue **rejestru wymagań biznesowych** (markery **[F]**, **[Z]**, **[
 
 Statusy **Todo** i **In Progress** są zarezerwowane wyłącznie dla **zadań implementacyjnych** (`zadanie-implementacyjne`), tworzonych dopiero po zatwierdzeniu PRD i architektury.
 
-**Zatwierdzenie merytoryczne** wymagania (fakt vs założenie vs otwarta decyzja) widać w **etykiecie grupy Status-BMAD** (`fakt`, `zalozenie`, `otwarta-decyzja` — w workspace współdzielonym z prefiksem `LPA-Status:…`), **nie** w statusie workflow zespołu SEL (workflow jest współdzielony z innymi projektami — **nie zmieniaj** definicji statusów zespołu).
+**Zatwierdzenie merytoryczne** wymagania (fakt vs założenie vs poza v1) widać w **etykiecie grupy Status-BMAD** (`fakt`, `zalozenie`, `poza-v1` — w workspace współdzielonym z prefiksem `LPA-Status:…`), **nie** w statusie workflow zespołu SEL (workflow jest współdzielony z innymi projektami — **nie zmieniaj** definicji statusów zespołu).
 
 ### Wyszukiwanie duplikatów
 
@@ -98,7 +111,21 @@ Przed utworzeniem issue BR:
 1. Wyszukaj po **prefiksie tytułu** z identyfikatorem, np. `[BR-003]` (zgodnie z konwencją z sekcji 9).
 2. **Nie używaj** `includeArchived: true` w zapytaniach wyszukiwania (w konektorze Linear psuje trafność wyników i prowadzi do fałszywych duplikatów — patrz SEL-199).
 
-Szkic rejestru do przeglądu: [`linear-br-register-draft.md`](./linear-br-register-draft.md).
+Szkic rejestru (archiwum): [`linear-br-register-draft.md`](./linear-br-register-draft.md) — **nie jest** źródłem prawdy dla markerów; patrz tabela trace PRD.
+
+---
+
+## Story implementation cards
+
+Story cards in Linear (for example **SEL-200**–**SEL-211** and later IDs) track **implementation work** against the ticket tree on `main`. They are not a substitute for story files in `_bmad-output/`.
+
+| Field | Rule |
+| --- | --- |
+| **Title** | `[Exx.n]` + story title (aligned with the ticket file name / heading). |
+| **Description** | Two to three sentences; **epic name**; **repo status** (e.g. not started, in PR); **dependencies**; **links** to the story markdown on `main` and to the PR that introduces or completes that story. |
+| **Labels** | `zadanie-implementacyjne` and `implementacja` (plus workspace `LPA-Typ` / `LPA-Faza` when applicable). |
+| **Workflow status** | **Backlog** until the owner or team moves a card to Todo / In Progress. |
+| **Priority / assignee** | Do **not** set in automated agent workflows unless the owner explicitly requests it. |
 
 ---
 
@@ -158,7 +185,7 @@ Issue w Linear na dowolnym poziomie powinno zawierać stabilne identyfikatory i 
 | --- | --- | --- | --- |
 | **[F]** | Fakt / zatwierdzone przez właściciela lub klienta | `fakt` | Może być kandydatem do rejestru wymagań biznesowych |
 | **[Z]** | Założenie do potwierdzenia | `zalozenie` | **Nigdy** nie traktować jako zatwierdzone wymaganie |
-| **[OD]** | Otwarta decyzja (świadomie odłożona) | `otwarta-decyzja` | **Nigdy** nie traktować jako zatwierdzone wymaganie; issue typu pytanie / ryzyko / decyzja |
+| **[OD]** | Świadomie odłożone poza zakresem v1 | `poza-v1` | **Nigdy** nie traktować jako zatwierdzone wymaganie na v1; issue typu pytanie / ryzyko / prośba o funkcję |
 
 Każdy marker **[Z]** i **[OD]** na issue powinien być widoczny w etykiecie `Status-BMAD`, niezależnie od typu issue.
 
@@ -197,12 +224,12 @@ Wymagania produktowe w tytule issue: np. `[FR-012] …` po nadaniu ID w PRD.
 | `zmiana` | Change request |
 | `bug` | Defekt |
 | `ryzyko` | Ryzyko projektu |
-| `pytanie-otwarte` | Pytanie / decyzja [OD] |
+| `pytanie-otwarte` | Pytanie / zakres poza v1 [OD] |
 | `zadanie-implementacyjne` | Praca developerska (dopiero po zatwierdzeniu zakresu) |
 
 **Status-BMAD** (marker merytoryczny, można łączyć z Typ):
 
-- `fakt`, `zalozenie`, `otwarta-decyzja`
+- `fakt`, `zalozenie`, `poza-v1` (deliberately deferred outside v1)
 
 **Faza** (faza życia projektu BMAD):
 
@@ -277,4 +304,5 @@ Przed włączeniem zautomatyzowanych workflow wykonaj **kontrolowany test** (rę
 | Instrukcje agentów | [`AGENTS.md`](../../../AGENTS.md) |
 | Discovery sesja 01 | `_bmad-output/discovery/discovery-sesja-01.md` |
 | Brief panelu LPA | `_bmad-output/brief-panel-lpa/brief-panel-lpa.md` |
-| Szkic rejestru BR | [`linear-br-register-draft.md`](./linear-br-register-draft.md) |
+| Szkic rejestru BR (archiwum) | [`linear-br-register-draft.md`](./linear-br-register-draft.md) — authoritative markers: [PRD trace table](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md#traceability) |
+| Tabela trace PRD | [`prd-panel-lpa-v1.md` → Traceability](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md#traceability) |

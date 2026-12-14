@@ -38,7 +38,7 @@ Ten plik uzupełnia oficjalne skille BMad Method zainstalowane w repozytorium. *
 
 These rules apply to every agent (Cursor, Codex, Claude Code). The detail is in [Implementation patterns and consistency rules](_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#implementation-patterns-and-consistency-rules) and [Testing standard](_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#testing-standard). Follow those sections. Do not copy a second version of them here.
 
-- Layering is Server Action, then a pure domain layer, then repositories. Only repositories talk to Supabase.
+- Layering (V-02): see [Implementation patterns](_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#implementation-patterns-and-consistency-rules) — Server Action, then Zod, repository read, pure domain, repository write. Only repositories talk to Supabase.
 - Naming: database `snake_case` and plural tables; TypeScript `camelCase`; components `PascalCase`; files `kebab-case`. Database types come from `supabase gen types`, never from a hand-written file.
 - The service-role client is importable only from the reminder-cron module.
 - Unit tests are mandatory for every business rule. pgTAP is mandatory for every RLS or policy change. The Quality Gates in the Testing Standard are required before merge to `main`.
@@ -48,7 +48,7 @@ These rules apply to every agent (Cursor, Codex, Claude Code). The detail is in 
 
 ## Policy
 
-- Gałąź domyślna: `main`. Prace funkcjonalne na gałęziach `cursor/<opis>-1aaf` i PR do `main`, o ile właściciel nie ustali inaczej.
+- Gałąź domyślna: `main`. Prace funkcjonalne na gałęziach `cursor/<krótki-opis>` (dowolny sufiks) i PR do `main`, o ile właściciel nie ustali inaczej.
 - Nie zmieniaj widoczności repozytorium ani uprawnień bez polecenia właściciela.
 
 ## Integracja Linear (BMAD)
@@ -60,6 +60,8 @@ Przy każdej pracy dotyczącej **Linear**, **rejestracji wymagań biznesowych lu
 Przy pracy nad **UX/UI** (Sally, skill `bmad-agent-ux-designer` lub pokrewne workflow badawcze, nie implementacja) — przed użyciem zewnętrznych bibliotek referencyjnych przeczytaj [`docs/engineering/integrations/ux-design-policy.md`](docs/engineering/integrations/ux-design-policy.md). Wnioski z badań zapisuj w artefaktach `_bmad-output/` aktywnej inicjatywy; MCP w repo służy odkrywaniu wzorców, nie zastępuje dokumentacji projektowej.
 
 ## Running and verifying
+
+Required PR gates before merge to `main` are listed in the architecture spine [Quality gates](_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#quality-gates). Locally: `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run test:integration`, `npm run test:pgtap`, `npm run test:migrations`, `npm run test:e2e`, `npm run build`, `npm run secret-scan`, `npm run test:types-drift`.
 
 ```bash
 # Status BMad
