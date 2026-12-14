@@ -37,7 +37,11 @@ function normalizeTypes(source) {
 
 /** Generator output is oxfmt-style (no semicolons); committed file may differ cosmetically. */
 function collapseForCompare(text) {
-  return text.replace(/;/g, "").replace(/\s+/g, " ").trim();
+  return text
+    .replace(/;/g, "")
+    .replace(/"([A-Za-z_][\w]*)":/g, "$1:")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 const committed = readFileSync(committedPath, "utf8");
