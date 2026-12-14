@@ -1,0 +1,11 @@
+# Defaults for lpa-delivery. Team overrides:
+# {project-root}/_bmad/custom/lpa-delivery.toml
+# {project-root}/_bmad/custom/lpa-delivery.user.toml
+# Merge: strings replace, lists append, tables merge key by key.
+
+[workflow]
+persistent_facts = [
+  "file:{project-root}/docs/engineering/implementation/implementation-management.md",
+  "file:{project-root}/docs/engineering/implementation/quality-gates.md",
+  "file:{project-root}/docs/engineering/implementation/context-packs.md",
+]
