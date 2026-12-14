@@ -15,10 +15,14 @@ export default async function AdminLayout({
     redirect("/login");
   }
 
-  const { data: roles } = await supabase
+  const { data: roles, error: rolesError } = await supabase
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id);
+
+  if (rolesError) {
+    redirect("/login");
+  }
 
   const isAdmin = roles?.some((row) => row.role === "admin") ?? false;
   if (!isAdmin) {

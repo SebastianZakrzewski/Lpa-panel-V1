@@ -70,6 +70,12 @@ export function SignupForm() {
       }
 
       setCheckMailEmail(result.email);
+    } catch {
+      setFormError("Nie udało się wysłać linku.");
+      turnstileRef.current?.resetAfterFailure();
+      setCaptchaToken(
+        process.env.NEXT_PUBLIC_TURNSTILE_DISABLED === "true" ? "local-bypass" : null,
+      );
     } finally {
       setPending(false);
     }

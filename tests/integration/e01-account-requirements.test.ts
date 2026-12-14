@@ -134,6 +134,39 @@ describe("integration / E01 account requirements", () => {
     expect(emailCol.error?.message).toContain("login email");
   });
 
+  it.skipIf(!hasLocalSupabase)("allows two trainers to store the same NIP (E01-REQ-33)", async () => {
+    const trainerA = await createTrainerClient();
+    const trainerB = await createTrainerClient();
+    const nip = "9876543210";
+    const patch = validateCompanyProfileInput({
+      companyName: "Example",
+      companyTaxId: nip,
+    });
+    expect(patch.ok).toBe(true);
+    if (!patch.ok) {
+      return;
+    }
+    await writeOwnTrainerCompany(trainerA.userClient, trainerA.userId, patch.patch);
+    await writeOwnTrainerCompany(trainerB.userClient, trainerB.userId, patch.patch);
+    const a = await readOwnTrainerCompany(trainerA.userClient, trainerA.userId);
+    const b = await readOwnTrainerCompany(trainerB.userClient, trainerB.userId);
+    expect(a?.companyTaxId).toBe(nip);
+    expect(b?.companyTaxId).toBe(nip);
+  });
+
+  it.skipIf(!hasLocalSupabase)("denies selecting another trainer row under RLS (NFR-04)", async () => {
+    const trainerA = await createTrainerClient();
+    const trainerB = await createTrainerClient();
+
+    const { data, error } = await trainerA.userClient
+      .from("trainers")
+      .select("company_name")
+      .eq("id", trainerB.userId);
+
+    expect(error).toBeNull();
+    expect(data ?? []).toHaveLength(0);
+  });
+
   it.skipIf(!hasLocalSupabase)(
     "clears session when sign-in succeeds but role lookup returns no roles",
     async () => {

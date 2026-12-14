@@ -135,6 +135,76 @@ test.describe("signup and company profile", () => {
     await expect(page.getByText("Hasło (co najmniej 8 znaków)")).toBeVisible();
   });
 
+  test("single Miesiące control on company profile", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Miesiące" })).toHaveCount(1);
+    await expect(page.getByText("Miesiące (link)")).toHaveCount(0);
+  });
+
+  test("blank profile opens months from shell without a dirty warning", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
+    await expect(page).toHaveURL(/\/months/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("shell Miesiące warns when company profile is dirty", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
+    await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Wyjdź" }).click();
+    await expect(page).toHaveURL(/\/months/);
+  });
+
+  test("dirty company profile Back Wyjdź leaves company and clean Back has no dialog", async ({
+    page,
+  }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    const confirmUrl = await latestConfirmationLink(email);
+    await page.goto(confirmUrl);
+    await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Wyjdź" }).click();
+    await expect(page).not.toHaveURL(/\/company/);
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("empty signup fields show validation sentences on screen", async ({ page }) => {
+    await page.goto("/signup");
+    await page.getByRole("button", { name: "Załóż konto" }).click();
+    await expect(page.getByText("Uzupełnij e-mail.")).toBeVisible();
+    await expect(page.getByText("Uzupełnij hasło.")).toBeVisible();
+  });
+
+  test("short password shows the length sentence on screen", async ({ page }) => {
+    await page.goto("/signup");
+    await page.locator('input[name="email"]').fill("trainer@example.com");
+    await page.locator('input[name="password"]').fill("short");
+    await page.getByRole("button", { name: "Załóż konto" }).click();
+    await expect(page.getByText("Hasło ma mniej niż 8 znaków.")).toBeVisible();
+  });
+
+  test("Użyj innego adresu clears email and password inputs", async ({ page }) => {
+    const email = `osoba-${Date.now()}@example.com`;
+    await submitSignup(page, email, "haslo1234");
+    await page.getByRole("button", { name: "Użyj innego adresu" }).click();
+    await expect(page.locator('input[name="email"]')).toHaveValue("");
+    await expect(page.locator('input[name="password"]')).toHaveValue("");
+  });
+
   test("dirty company profile warns before browser back", async ({ page }) => {
     const email = `osoba-${Date.now()}@example.com`;
     const password = "haslo1234";

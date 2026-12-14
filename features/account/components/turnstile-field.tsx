@@ -58,11 +58,13 @@ export const TurnstileField = forwardRef<TurnstileFieldHandle, TurnstileFieldPro
       }
     }, []);
 
-    const errorHandlersRef = useRef(
-      createTurnstileErrorHandler(() => {
+    const errorHandlersRef = useRef<ReturnType<typeof createTurnstileErrorHandler> | null>(null);
+    if (!errorHandlersRef.current) {
+      errorHandlersRef.current = createTurnstileErrorHandler(() => {
         resetTurnstileWidget();
-      }),
-    );
+      });
+    }
+    const errorHandlers = errorHandlersRef.current;
 
     const resetAfterFailure = useCallback(() => {
       onToken(null);
@@ -73,6 +75,7 @@ export const TurnstileField = forwardRef<TurnstileFieldHandle, TurnstileFieldPro
 
     const mountWidget = useCallback(() => {
       if (isTurnstileDisabled()) {
+        errorHandlers.onTokenReceived();
         onToken("local-bypass");
         return;
       }
@@ -88,20 +91,24 @@ export const TurnstileField = forwardRef<TurnstileFieldHandle, TurnstileFieldPro
       }
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
-        callback: (token) => onToken(token),
+        callback: (token) => {
+          errorHandlers.onTokenReceived();
+          onToken(token);
+        },
         "error-callback": () => {
           onToken(null);
-          errorHandlersRef.current.onError();
+          errorHandlers.onError();
         },
         "expired-callback": () => {
           onToken(null);
-          errorHandlersRef.current.onExpired();
+          errorHandlers.onExpired();
         },
       });
-    }, [onToken]);
+    }, [errorHandlers, onToken]);
 
     useEffect(() => {
       if (isTurnstileDisabled()) {
+        errorHandlers.onTokenReceived();
         onToken("local-bypass");
         return;
       }
@@ -109,6 +116,7 @@ export const TurnstileField = forwardRef<TurnstileFieldHandle, TurnstileFieldPro
         mountWidget();
       }
       return () => {
+        errorHandlers.onRemount();
         if (widgetIdRef.current && window.turnstile) {
           window.turnstile.remove(widgetIdRef.current);
           widgetIdRef.current = null;

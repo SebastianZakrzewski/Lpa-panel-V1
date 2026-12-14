@@ -8,6 +8,14 @@ import { validateCompanyTaxId } from "@/features/account/domain/company-tax-id";
 import { validateCompanyProfileInput } from "@/features/account/domain/company-profile";
 
 describe("pesel digit sequence", () => {
+  it("detects a fullwidth PESEL check-digit window after folding Unicode digits", () => {
+    const body = "4405140135";
+    const digit = peselCheckDigit(body);
+    const ascii = `${body}${digit}`;
+    const fullwidth = ascii.replace(/\d/g, (d) => String.fromCodePoint(0xff10 + Number(d)));
+    expect(containsPeselLikeDigitSequence(fullwidth)).toBe(true);
+  });
+
   it("detects an 11-digit PESEL check-digit match inside a longer string", () => {
     const body = "4405140135";
     const digit = peselCheckDigit(body);

@@ -12,7 +12,7 @@ export function TrainerShellNav() {
     currentPath.startsWith(path) ? "font-semibold underline" : "underline";
 
   return (
-    <nav className="mx-auto flex max-w-4xl gap-4 text-sm">
+    <nav aria-label="Nawigacja trenera" className="mx-auto flex max-w-4xl gap-4 text-sm">
       <a
         href="/months"
         className={linkClass("/months")}

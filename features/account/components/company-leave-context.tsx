@@ -16,6 +16,7 @@ import { Button } from "@/components/base/buttons/button";
 type CompanyLeaveContextValue = {
   setLeaveDirty: (dirty: boolean) => void;
   attemptNavigate: (href: string) => void;
+  clearPendingLeave: () => void;
 };
 
 const CompanyLeaveContext = createContext<CompanyLeaveContextValue | null>(null);
@@ -25,9 +26,18 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const [isDirty, setIsDirty] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [pendingBack, setPendingBack] = useState(false);
+  const [skipBackGuard, setSkipBackGuard] = useState(false);
 
   const setLeaveDirty = useCallback((dirty: boolean) => {
     setIsDirty(dirty);
+    if (!dirty) {
+      setSkipBackGuard(false);
+    }
+  }, []);
+
+  const clearPendingLeave = useCallback(() => {
+    setPendingHref(null);
+    setPendingBack(false);
   }, []);
 
   const attemptNavigate = useCallback(
@@ -42,7 +52,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (!isDirty) {
+    if (!isDirty || skipBackGuard) {
       return;
     }
     const currentUrl = window.location.href;
@@ -52,16 +62,20 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
       setPendingBack(true);
     };
     window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, [isDirty]);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [isDirty, skipBackGuard]);
 
   const leaveOpen = Boolean(pendingHref || pendingBack);
 
   const confirmLeave = useCallback(() => {
     if (pendingBack) {
       setPendingBack(false);
-      setIsDirty(false);
-      history.go(-2);
+      setSkipBackGuard(true);
+      queueMicrotask(() => {
+        history.go(-2);
+      });
       return;
     }
     const href = pendingHref;
@@ -76,8 +90,9 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     () => ({
       setLeaveDirty,
       attemptNavigate,
+      clearPendingLeave,
     }),
-    [setLeaveDirty, attemptNavigate],
+    [setLeaveDirty, attemptNavigate, clearPendingLeave],
   );
 
   return (
@@ -101,6 +116,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
                 onClick={() => {
                   setPendingHref(null);
                   setPendingBack(false);
+                  setSkipBackGuard(false);
                 }}
               >
                 Zostań

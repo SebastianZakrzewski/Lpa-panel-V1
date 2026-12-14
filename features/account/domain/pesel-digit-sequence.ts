@@ -1,3 +1,5 @@
+import { foldDecimalDigitsToAscii } from "./fold-decimal-digits";
+
 const WEIGHTS = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3] as const;
 
 /** PESEL check digit for the first 10 digits (INV-1; no PESEL storage). */
@@ -14,7 +16,7 @@ export function peselCheckDigit(firstTenDigits: string): number {
 
 /** True when `value` contains an 11-digit sequence that passes the PESEL check-digit rule. */
 export function containsPeselLikeDigitSequence(value: string): boolean {
-  const digitsOnly = value.replace(/\D/g, "");
+  const digitsOnly = foldDecimalDigitsToAscii(value).replace(/[^0-9]/g, "");
   if (digitsOnly.length < 11) {
     return false;
   }

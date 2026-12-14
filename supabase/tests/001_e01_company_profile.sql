@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(21);
+SELECT plan(33);
 
 SELECT has_column('lpa', 'trainers', 'company_name', 'company_name exists');
 SELECT has_column('lpa', 'trainers', 'company_tax_id', 'company_tax_id exists');
@@ -95,7 +95,7 @@ SELECT lives_ok($$
   DO $do$
   DECLARE
     uid uuid := gen_random_uuid();
-    fixed_created timestamptz := timestamptz '2025-03-20 22:00:00+00';
+    fixed_created timestamptz := timestamptz '2025-01-31 23:00:00+00';
     expected_month date := date_trunc(
       'month',
       (fixed_created AT TIME ZONE 'Europe/Warsaw')
@@ -162,8 +162,8 @@ SELECT is(
     FROM lpa.trainers t
     INNER JOIN e01_month_probe p ON p.trainer_id = t.id
   ),
-  date_trunc('month', timestamptz '2025-03-20 22:00:00+00' AT TIME ZONE 'Europe/Warsaw')::date,
-  'first_reporting_month equals Warsaw calendar month'
+  date_trunc('month', timestamptz '2025-01-31 23:00:00+00' AT TIME ZONE 'Europe/Warsaw')::date,
+  'first_reporting_month equals Warsaw calendar month when UTC month differs'
 );
 
 SELECT lives_ok($$
@@ -328,6 +328,123 @@ SELECT throws_ilike(
   $nip$,
   '%trainers_company_tax_id_ten_digits%',
   'company_tax_id must be 10 digits when set'
+);
+
+SELECT ok(
+  lpa.profile_text_rejects_pesel(
+    translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(65296) || chr(65297) || chr(65298) || chr(65299) || chr(65300)
+        || chr(65301) || chr(65302) || chr(65303) || chr(65304) || chr(65305)
+    )
+  ) = false,
+  'fullwidth PESEL window fails profile_text_rejects_pesel'
+);
+
+SELECT lives_ok(
+  $seed$
+    UPDATE lpa.trainers
+    SET
+      company_name = 'Safe Co',
+      company_tax_id = '1234567890',
+      company_address = 'ul. Testowa 1'
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $seed$,
+  'seed company profile for PESEL update checks'
+);
+
+SELECT throws_ok(
+  $pesel_name$
+    UPDATE lpa.trainers
+    SET company_name = concat('4405140135', '9')
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_name$,
+  'new row for relation "trainers" violates check constraint "trainers_company_name_rejects_pesel"',
+  'ASCII PESEL window rejected on company_name'
+);
+
+SELECT is(
+  (SELECT company_name FROM lpa.trainers WHERE id = (SELECT trainer_id FROM e01_signup_probe)),
+  'Safe Co',
+  'company_name unchanged after rejected PESEL update'
+);
+
+SELECT throws_ok(
+  $pesel_name_fw$
+    UPDATE lpa.trainers
+    SET company_name = translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(65296) || chr(65297) || chr(65298) || chr(65299) || chr(65300)
+        || chr(65301) || chr(65302) || chr(65303) || chr(65304) || chr(65305)
+    )
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_name_fw$,
+  'new row for relation "trainers" violates check constraint "trainers_company_name_rejects_pesel"',
+  'fullwidth PESEL window rejected on company_name'
+);
+
+SELECT throws_ok(
+  $pesel_tax$
+    UPDATE lpa.trainers
+    SET company_tax_id = concat('4405140135', '9')
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_tax$,
+  'new row for relation "trainers" violates check constraint "trainers_company_tax_id_rejects_pesel"',
+  'ASCII PESEL window rejected on company_tax_id'
+);
+
+SELECT is(
+  (SELECT company_tax_id FROM lpa.trainers WHERE id = (SELECT trainer_id FROM e01_signup_probe)),
+  '1234567890',
+  'company_tax_id unchanged after rejected PESEL update'
+);
+
+SELECT throws_ok(
+  $pesel_tax_fw$
+    UPDATE lpa.trainers
+    SET company_tax_id = translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(65296) || chr(65297) || chr(65298) || chr(65299) || chr(65300)
+        || chr(65301) || chr(65302) || chr(65303) || chr(65304) || chr(65305)
+    )
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_tax_fw$,
+  'new row for relation "trainers" violates check constraint "trainers_company_tax_id_rejects_pesel"',
+  'fullwidth PESEL window rejected on company_tax_id'
+);
+
+SELECT throws_ok(
+  $pesel_addr$
+    UPDATE lpa.trainers
+    SET company_address = concat('4405140135', '9')
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_addr$,
+  'new row for relation "trainers" violates check constraint "trainers_company_address_rejects_pesel"',
+  'ASCII PESEL window rejected on company_address'
+);
+
+SELECT is(
+  (SELECT company_address FROM lpa.trainers WHERE id = (SELECT trainer_id FROM e01_signup_probe)),
+  'ul. Testowa 1',
+  'company_address unchanged after rejected PESEL update'
+);
+
+SELECT throws_ok(
+  $pesel_addr_fw$
+    UPDATE lpa.trainers
+    SET company_address = translate(
+      concat('4405140135', '9'),
+      '0123456789',
+      chr(65296) || chr(65297) || chr(65298) || chr(65299) || chr(65300)
+        || chr(65301) || chr(65302) || chr(65303) || chr(65304) || chr(65305)
+    )
+    WHERE id = (SELECT trainer_id FROM e01_signup_probe);
+  $pesel_addr_fw$,
+  'new row for relation "trainers" violates check constraint "trainers_company_address_rejects_pesel"',
+  'fullwidth PESEL window rejected on company_address'
 );
 
 SELECT finish();

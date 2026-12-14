@@ -1,4 +1,4 @@
-/** Error path: clear token once; avoid calling Turnstile reset in a tight loop. */
+/** Error path: clear token once; avoid calling Turnstile reset in a tight loop until a new token or remount. */
 export function createTurnstileErrorHandler(resetTurnstile: () => void) {
   let resetInFlight = false;
 
@@ -9,9 +9,12 @@ export function createTurnstileErrorHandler(resetTurnstile: () => void) {
       }
       resetInFlight = true;
       resetTurnstile();
-      queueMicrotask(() => {
-        resetInFlight = false;
-      });
+    },
+    onTokenReceived() {
+      resetInFlight = false;
+    },
+    onRemount() {
+      resetInFlight = false;
     },
     onExpired() {
       resetTurnstile();

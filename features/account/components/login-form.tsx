@@ -48,6 +48,8 @@ export function LoginForm() {
         return;
       }
       router.push(result.redirectTo);
+    } catch {
+      setFormError("E-mail lub hasło jest niepoprawne.");
     } finally {
       setPending(false);
     }
@@ -67,6 +69,8 @@ export function LoginForm() {
         return;
       }
       setCheckMailEmail(result.email);
+    } catch {
+      setFormError("Nie udało się wysłać linku.");
     } finally {
       setPending(false);
     }

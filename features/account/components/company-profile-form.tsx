@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -16,7 +15,7 @@ type CompanyProfileFormProps = {
 
 export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const router = useRouter();
-  const { setLeaveDirty, attemptNavigate } = useCompanyLeave();
+  const { setLeaveDirty, clearPendingLeave } = useCompanyLeave();
   const [saved, setSaved] = useState(initial);
   const [companyName, setCompanyName] = useState(initial.companyName ?? "");
   const [companyTaxId, setCompanyTaxId] = useState(initial.companyTaxId ?? "");
@@ -46,10 +45,6 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [isDirty]);
 
-  function tryNavigate(href: string) {
-    attemptNavigate(href);
-  }
-
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setPending(true);
@@ -65,8 +60,8 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
       });
 
       if (!result.ok) {
-      setFieldErrors(result.fieldErrors ?? {});
-      setFormError(result.formError ?? null);
+        setFieldErrors(result.fieldErrors ?? {});
+        setFormError(result.formError ?? null);
         return;
       }
 
@@ -77,65 +72,51 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
         companyAddress: companyAddress || null,
       });
       setLeaveDirty(false);
+      clearPendingLeave();
       router.push(result.redirectTo);
+    } catch {
+      setFormError("Nie udało się zapisać.");
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <h1 className="text-display-xs font-semibold text-primary">Profil firmy</h1>
-        {success && <p role="status">{success}</p>}
-        {formError && (
-          <p role="alert" className="text-sm text-error-primary">
-            {formError}
-          </p>
-        )}
-        <Input
-          label="Nazwa firmy"
-          name="companyName"
-          value={companyName}
-          onChange={setCompanyName}
-          isInvalid={Boolean(fieldErrors.companyName)}
-          hint={fieldErrors.companyName}
-        />
-        <Input
-          label="NIP"
-          name="companyTaxId"
-          value={companyTaxId}
-          onChange={setCompanyTaxId}
-          isInvalid={Boolean(fieldErrors.companyTaxId)}
-          hint={fieldErrors.companyTaxId}
-        />
-        <Input
-          label="Adres"
-          name="companyAddress"
-          value={companyAddress}
-          onChange={setCompanyAddress}
-          isInvalid={Boolean(fieldErrors.companyAddress)}
-          hint={fieldErrors.companyAddress}
-        />
-        <Button type="submit" isDisabled={pending}>
-          Zapisz
-        </Button>
-        <p>
-          <button
-            type="button"
-            className="text-sm underline"
-            onClick={() => tryNavigate("/months")}
-          >
-            Miesiące
-          </button>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <h1 className="text-display-xs font-semibold text-primary">Profil firmy</h1>
+      {success && <p role="status">{success}</p>}
+      {formError && (
+        <p role="alert" className="text-sm text-error-primary">
+          {formError}
         </p>
-      </form>
-
-      <p className="mt-6 text-sm text-secondary">
-        <Link href="/months" onClick={(e) => { e.preventDefault(); tryNavigate("/months"); }}>
-          Miesiące (link)
-        </Link>
-      </p>
-    </>
+      )}
+      <Input
+        label="Nazwa firmy"
+        name="companyName"
+        value={companyName}
+        onChange={setCompanyName}
+        isInvalid={Boolean(fieldErrors.companyName)}
+        hint={fieldErrors.companyName}
+      />
+      <Input
+        label="NIP"
+        name="companyTaxId"
+        value={companyTaxId}
+        onChange={setCompanyTaxId}
+        isInvalid={Boolean(fieldErrors.companyTaxId)}
+        hint={fieldErrors.companyTaxId}
+      />
+      <Input
+        label="Adres"
+        name="companyAddress"
+        value={companyAddress}
+        onChange={setCompanyAddress}
+        isInvalid={Boolean(fieldErrors.companyAddress)}
+        hint={fieldErrors.companyAddress}
+      />
+      <Button type="submit" isDisabled={pending}>
+        Zapisz
+      </Button>
+    </form>
   );
 }

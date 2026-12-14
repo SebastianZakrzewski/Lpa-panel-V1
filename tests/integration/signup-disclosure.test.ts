@@ -1,49 +1,40 @@
-import { createClient } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  resolveSupabaseAnonKey,
-  resolveSupabaseUrl,
-} from "@/lib/guard/resolve-supabase-url";
-import { buildAuthConfirmRedirectUrl } from "@/lib/site-url";
+const getUser = vi.fn();
+const signUp = vi.fn();
 
-const url = resolveSupabaseUrl();
-const anon = resolveSupabaseAnonKey();
+vi.mock("@/lib/supabase/server", () => ({
+  createServerSupabaseClient: vi.fn(async () => ({
+    auth: { getUser, signUp },
+  })),
+}));
 
-const hasLocalSupabase = Boolean(url?.includes("127.0.0.1") && anon);
+describe("integration / signup non-disclosure via signupAction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+    process.env.NEXT_PUBLIC_TURNSTILE_DISABLED = "true";
+    getUser.mockResolvedValue({ data: { user: null } });
+  });
 
-describe("integration / signup non-disclosure", () => {
-  it.skipIf(!hasLocalSupabase)(
-    "returns success for a repeated signUp with the same address",
-    async () => {
-      const email = `osoba-${crypto.randomUUID()}@example.com`;
-      const password = "haslo1234";
-      const client = createClient(url!, anon!, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
+  it("returns check-mail through signupAction without a taken-address sentence", async () => {
+    signUp.mockResolvedValue({
+      data: { user: null },
+      error: { message: "User already registered" },
+    });
 
-      const redirectTo = buildAuthConfirmRedirectUrl();
-      const first = await client.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: redirectTo },
-      });
-      expect(first.error).toBeNull();
+    const { signupAction } = await import("@/features/account/actions/signup-action");
+    const result = await signupAction({
+      email: "trainer@example.com",
+      password: "haslo1234",
+      captchaToken: "local-bypass",
+    });
 
-      await new Promise((r) => setTimeout(r, 1_500));
-
-      const second = await client.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: redirectTo },
-      });
-
-      const identityCount = second.data.user?.identities?.length;
-      const duplicateOk =
-        second.error === null ||
-        second.error.message.toLowerCase().includes("already") ||
-        identityCount === 0;
-      expect(duplicateOk).toBe(true);
-    },
-  );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.view).toBe("check-mail");
+    }
+    const serialized = JSON.stringify(result);
+    expect(serialized).not.toMatch(/zajęt|już istnieje|already registered/i);
+  });
 });

@@ -11,6 +11,8 @@ Each story that introduces an external seam appends one row before its pull requ
 | Supabase Auth (captcha, 1h link, 8-char password, confirm email) | `supabase/config.toml` (local/CI); production via dashboard | Local matches production: `otp_expiry` 3600, `minimum_password_length` 8, `enable_confirmations` true | Supabase Auth settings in production and Preview | SEL-200 |
 | Supabase Auth captcha on resend / sign-in | `features/account/actions/resend-confirmation-action.ts`, `features/account/actions/sign-in-action.ts` | Local/CI unchanged: no `captchaToken` on resend or `signInWithPassword` (AD-34 names signup only). Owner verifies after enabling Auth captcha in dashboard: if resend or sign-in are rejected without a token, wire Turnstile on those flows or accept non-disclosure resend UX. | Turnstile secret + Auth captcha provider | SEL-200 |
 | Confirmation email HTML template | `docs/engineering/email/auth-confirmation-template.html` | Owner pastes into Supabase Auth template; local uses Inbucket | Auth template editor (production + Preview) | SEL-200 |
+| Panel root `lang` attribute | `app/layout.tsx` | Pre-existing `lang="en"`; owner sets `lang="pl"` when panel language is taken as a whole (outside SEL-200) | n/a | Follow-up |
+| Auth confirmation mail content (E01-REQ-55..57) | `docs/engineering/email/auth-confirmation-template.html` | Local/CI Auth does not send the pasted HTML file; owner pastes template in dashboard. Automated content tests deferred to integrations or manual verify. | Auth template editor | SEL-200 |
 
 No other seams in this story.
 

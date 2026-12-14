@@ -27,6 +27,8 @@ export function CheckMailPanel({ email, onUseAnotherAddress }: CheckMailPanelPro
         return;
       }
       setResendOk(true);
+    } catch {
+      setFormError("Nie udało się wysłać linku.");
     } finally {
       setPending(false);
     }
