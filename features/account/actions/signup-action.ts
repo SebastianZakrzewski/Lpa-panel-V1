@@ -15,7 +15,9 @@ function isAlreadyRegisteredError(error: { message?: string; code?: string }): b
   return (
     code === "user_already_exists" ||
     msg.includes("already registered") ||
-    msg.includes("already been registered")
+    msg.includes("already been registered") ||
+    msg.includes("already exists") ||
+    msg.includes("user already")
   );
 }
 

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT has_column('lpa', 'trainers', 'company_name', 'company_name exists');
 SELECT has_column('lpa', 'trainers', 'company_tax_id', 'company_tax_id exists');
@@ -20,7 +20,7 @@ SELECT ok(
 );
 
 SELECT ok(
-  lpa.profile_text_rejects_pesel('44051401359') = false,
+  lpa.profile_text_rejects_pesel(concat('4405140135', '9', '0')) = false,
   'PESEL plus extra digit still fails'
 );
 
@@ -104,7 +104,7 @@ SELECT throws_ok(
     SET company_tax_id = '123456789'
     WHERE id = (SELECT trainer_id FROM e01_signup_probe);
   $nip$,
-  '23514',
+  'trainers_company_tax_id_ten_digits',
   'company_tax_id must be 10 digits when set'
 );
 

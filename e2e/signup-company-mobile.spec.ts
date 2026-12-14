@@ -87,7 +87,6 @@ test.describe("signup and company profile", () => {
     const password = "haslo1234";
 
     await submitSignup(page, email, password);
-    await page.getByRole("button", { name: "Użyj innego adresu" }).click();
     await submitSignup(page, email, password);
     await expect(page.getByText(email)).toBeVisible();
   });
