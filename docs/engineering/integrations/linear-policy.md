@@ -11,12 +11,7 @@ Dokument jest niezależny od konkretnego modelu AI i środowiska agenta (Cursor,
 
 ## Status bieżący projektu
 
-| Element | Stan |
-| --- | --- |
-| Discovery biznesowe | zakończone |
-| Brief produktu | zakończony w zakresie treści; status artefaktu — draft do akceptacji właściciela |
-| PRD (inżynieria wymagań produktowych) | w toku (osobna gałąź / PR) |
-| Zadania implementacyjne | brak — implementacja dopiero po zaakceptowanych wymaganiach i kontekście technicznym |
+Aktualny stan artefaktów BMad i inicjatyw: [`_bmad-output/README.md`](../../../_bmad-output/README.md).
 
 ---
 

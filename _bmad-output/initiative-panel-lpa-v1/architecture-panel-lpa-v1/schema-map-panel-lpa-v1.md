@@ -18,7 +18,7 @@ sources:
 
 Companion to [architecture-panel-lpa-v1.md](architecture-panel-lpa-v1.md). This file maps the accepted PRD and the UX spec onto the live `lpa` schema. The evidence is the structure snapshot of 2026-12-13. This run did not connect to the database.
 
-**Review status.** Steps 02 through 08 are accepted. Workflow status is complete. Completion date 2026-12-14. Approved by the owner. This map and the architecture spine are the architecture record. Next phase is Epics and Stories (`bmad-create-epics-and-stories`). That phase starts only on the owner's explicit go-ahead. Implementation starts only after that phase is approved. Owner actions, including the n8n watcher, the `backup` Auth account, the bucket MIME and size limits, and branch protection, are listed in the spine.
+**Review status.** Steps 02 through 08 are accepted. Workflow status is complete. Completion date 2026-12-14. Approved by the owner. This map and the architecture spine are the architecture record. Epics, stories, and implementation gating: see [`tickets/tickets.toml`](../tickets/tickets.toml) when present. Owner actions, including the n8n watcher, the `backup` Auth account, the bucket MIME and size limits, and branch protection, are listed in the spine.
 
 The snapshot names columns, three enums, functions, triggers, and policies. It does not include function bodies, check constraints, unique indexes, or Storage buckets. Where a unique key is "not in the snapshot", the pull must confirm it before a migration adds one.
 

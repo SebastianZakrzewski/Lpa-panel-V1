@@ -28,13 +28,30 @@ __pycache__/
 .venv/
 venv/
 
-# Artefakty buildu aplikacji (gdy powstaną)
+# Artefakty buildu aplikacji
 dist/
 build/
 .next/
 out/
 coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Tool caches
+.cache/
 
 # Logi
 *.log
 npm-debug.log*
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
