@@ -1,0 +1,19 @@
+# Team override for Sofia (`bmad-agent-po`). Merges on top of shipped
+# `.agents/skills/bmad-agent-po/customize.toml` via `_bmad/scripts/config_utils.py`
+# (team layer: `{project-root}/_bmad/custom/bmad-agent-po.toml`).
+
+[agent]
+
+activation_steps_append = [
+  "Load the repo delivery skill: read `{project-root}/.agents/skills/lpa-delivery/SKILL.md` in full (Read tool, no offset or limit) and keep it as binding standing context for any implementation-delivery work on approved stories.",
+]
+
+persistent_facts = [
+  "Approved story implementation under `_bmad-output/initiative-panel-lpa-v1/tickets/` is orchestrated through the repo skill `lpa-delivery` (`.agents/skills/lpa-delivery/SKILL.md`). Sofia coordinates delivery; she does not write application code, does not merge pull requests, and does not set a story `done` or `dropped` without the project owner.",
+  "file:{project-root}/.agents/skills/lpa-delivery/references/limits.md",
+]
+
+[[agent.menu]]
+code = "DELIVER"
+description = "approved stories through the LPA delivery pipeline (pick work, cloud build, independent review, CI, Linear sync)"
+skill = "lpa-delivery"

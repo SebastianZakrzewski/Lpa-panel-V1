@@ -59,6 +59,10 @@ Przy każdej pracy dotyczącej **Linear**, **rejestracji wymagań biznesowych lu
 
 Przy pracy nad **UX/UI** (Sally, skill `bmad-agent-ux-designer` lub pokrewne workflow badawcze, nie implementacja) — przed użyciem zewnętrznych bibliotek referencyjnych przeczytaj [`docs/engineering/integrations/ux-design-policy.md`](docs/engineering/integrations/ux-design-policy.md). Wnioski z badań zapisuj w artefaktach `_bmad-output/` aktywnej inicjatywy; MCP w repo służy odkrywaniu wzorców, nie zastępuje dokumentacji projektowej.
 
+## Story implementation delivery (Sofia)
+
+Approved stories under `_bmad-output/initiative-panel-lpa-v1/tickets/` are delivered via repo skill [`lpa-delivery`](.agents/skills/lpa-delivery/SKILL.md) (Sofia loads it through [`_bmad/custom/bmad-agent-po.toml`](_bmad/custom/bmad-agent-po.toml)). Index: [`docs/engineering/implementation/README.md`](docs/engineering/implementation/README.md).
+
 ## Running and verifying
 
 ```bash
