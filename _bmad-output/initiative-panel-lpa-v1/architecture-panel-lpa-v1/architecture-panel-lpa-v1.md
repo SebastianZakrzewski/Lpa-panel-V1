@@ -2,7 +2,7 @@
 title: "Architecture spine — Panel LPA v1"
 template: arch-spine
 status: draft
-review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-05 accepted. Steps 06-08 pending."
+review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-06 accepted. Step 07 (validation) and step 08 pending."
 created: 2026-12-13
 updated: 2026-12-14
 sources:
@@ -20,7 +20,7 @@ companions:
 
 Architecture spine for the initiative [Panel LPA v1](../initiative-panel-lpa-v1.md). The installed method retires `bmad-create-architecture`. This run uses the replacement template `arch-spine`. The column-level map lives in [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) because the owner asked for a requirement-to-table map of the existing `lpa` schema.
 
-**Review status.** Interactive re-review in progress since 2026-12-14. Steps 02, 03, 04, and 05 are accepted. Steps 06–08 are pending. This file is still a draft.
+**Review status.** Interactive re-review in progress since 2026-12-14. Steps 02 through 06 are accepted. Step 07 (validation) and step 08 are pending. This file is still a draft.
 
 AD-1 through AD-5 were accepted on 2026-12-13 and stay accepted. Step 04 accepts the rules it reopened. OD-2, the daily-only cron, dashboard-only SQL, and "no extra APM vendor" are superseded 2026-12-14 (step 04). The owner applies each production migration. No agent or automation applies a migration to production. The repository stays public: no staff names, no trainer addresses, no bank data, no rates, and no secrets.
 
@@ -86,6 +86,7 @@ Owner decisions of 2026-12-13. These are fixed. Linear can cite them as ADR-001 
 - [Testing standard](#testing-standard)
 - [Stack](#stack)
 - [Starter (step 03)](#starter-step-03)
+- [Project structure and boundaries](#project-structure-and-boundaries)
 - [Structural seed and operations](#structural-seed-and-operations)
 - [Cutover](#cutover)
 - [Contract index](#contract-index)
@@ -375,7 +376,7 @@ Database names are `snake_case`. Tables are plural, for example `monthly_reports
 
 ### Structure
 
-Code is grouped by feature: `account`, `facilities`, `report`, and `admin`. The call path is Server Action, then the domain layer, then a repository. The domain layer holds pure business rules and does no I/O. Repositories are the only code that talks to Supabase.
+Code is grouped by feature under `features/account`, `features/facilities`, `features/report`, and `features/admin`. The call path is Server Action, then the domain layer, then a repository. The domain layer holds pure business rules and does no I/O. Repositories are the only code that talks to Supabase. Superseded 2026-12-14 (step 06): those four names as root folders, and `lib/domain` as the only home for rules. The tree is [Project structure and boundaries](#project-structure-and-boundaries).
 
 One Supabase access module exposes two clients. The user client sends the signed-in JWT and is subject to RLS. The service client is importable only from the reminder-cron module. A lint rule enforces that import restriction. Superseded 2026-12-14 (step 05): a directory seed that places features only under route folders, with no domain layer and no repository boundary.
 
@@ -457,35 +458,73 @@ Next.js 16 renames `middleware.ts` to `proxy.ts`. The panel uses `proxy.ts` for 
 
 The workbook library is server-only. At implementation, choose among actively maintained libraries. ExcelJS 4.4.0 remains the recorded candidate, and its age is a maintenance concern (AD-14). Do not add SheetJS Pro. Superseded 2026-12-14 (step 04): switching only to SheetJS CE if ExcelJS fails to load, as if that were the whole choice.
 
+## Project structure and boundaries
+
+Accepted by the owner on 2026-12-14 (step 06).
+
+One Next.js application. There is no application monorepo and no `packages/` workspace. A second package would be unused complexity. Planning folders such as `_bmad/` and `_bmad-output/` stay in this repository. They are not application packages. There is no `src/` directory.
+
+Superseded 2026-12-14 (step 06): the directory seed that put screens, `lib/domain`, `lib/validation`, `lib/email`, and `components/ui` in place of the tree below. Also superseded: `supabase/seed.sql` as a single file. The seed is now `supabase/seed/`.
+
+### Directory tree
+
+```text
+app/                         Routes only. No business logic
+  (trainer)/                 Trainer routes: months, facilities, company
+  (admin)/                   Admin routes: overview, matrix, trainers, facilities
+  (auth)/                    Login, signup, password reset, Auth callback
+  api/exports/               Streamed .xlsx route handlers, one file each
+  api/cron/notices/          Reminder cron. The only module that may import the service client
+proxy.ts                     Optimistic cookie redirect. No business rules
+features/account/            Signup, session, company profile, role switcher
+  actions/                   Server Actions for this feature
+  domain/                    Pure rules. No I/O. Unit tests sit beside them
+  repositories/              The only Supabase access for this feature
+  components/                Feature UI, including client parts
+features/facilities/        Trainer places. Same four folders as account
+features/report/             Month report, workshops, submit, timing. Same four folders
+features/admin/              Matrix, read-only report, command menu. Same four folders
+lib/supabase/                User client (JWT, RLS). Service client, lint-restricted to the cron module
+lib/env/                     Startup check that the environment matches the Supabase project ref
+lib/mail/                    Resend adapter for MSG-01 and MSG-02
+lib/sentry/                  Sentry setup. Scrub before send
+lib/dates/                   Europe/Warsaw business days. Storage stays UTC
+lib/ui/                      Foundation visual tokens applied over Untitled UI FREE
+supabase/migrations/         Versioned SQL. Baseline pull, then additive files
+supabase/tests/              pgTAP: RLS, Storage, functions, triggers, constraints
+supabase/seed/               Deterministic fake-data generator. Fixed ids and dates
+supabase/config.toml         CLI config. schemas = ["lpa"]
+tests/integration/           Vitest against a local ephemeral Supabase
+e2e/                         Playwright critical journeys
+scripts/                     Nightly backup and tooling. Refuses the production ref, except the owner's explicit prod-migration command
+.github/workflows/           Quality-gates workflow and nightly backup workflow
+```
+
+Each feature folder's unit tests are co-located with `domain/`. Zod schemas sit with `actions/`.
+
+### Boundaries
+
+A route calls a Server Action. The action calls the domain layer. The domain layer calls a repository. The repository calls Supabase with the user JWT. Storage is reached only through a signed URL issued by the server. The service-role client is imported only by `app/api/cron/notices/`. The old application is not in this repository. It keeps running against schema `lpa` until cutover, and this repo does not contain its code.
+
+### Requirements to structure
+
+| Epic | Routes | Feature code | Migrations and tests |
+| --- | --- | --- | --- |
+| E01 Account | `app/(auth)/`, `app/(trainer)/` company | `features/account/` | Trainer columns, signup trigger, role policies. pgTAP, `tests/integration/`, e2e signup, existing-trainer login, password reset, dual-role switcher |
+| E02 Facilities | `app/(trainer)/` facilities | `features/facilities/` | `postal_code` and facility policies. pgTAP and integration. Completeness rules are unit tests in `domain/` |
+| E03 Report | `app/(trainer)/` months | `features/report/` | Workshop columns, file metadata, the submit function. pgTAP, integration (atomic submit, own-prefix upload URL), e2e draft, upload, blocked submit, successful submit, zero report |
+| E04 Timing | Month screens read the result | `features/report/domain/` | No new package. Unit tests for `on_time`, `late`, `backlog`, and the obligation window |
+| E05 Mail | `app/api/cron/notices/` | Send rules in `features/report/domain/`. Delivery in `lib/mail/` | `notification_sends`. pgTAP for that table. Cron imports `lib/supabase/` service client |
+| E06 Admin | `app/(admin)/`, `app/api/exports/` | `features/admin/` | Admin select policies, phase 2 G1 and G2. pgTAP, integration (no draft body), e2e matrix, submitted report, both `.xlsx` downloads |
+| Cutover | Test hostname until the switch | No old-app code | Phase 1 migrations, then the phase 2 migration after the old app is off. pgTAP for G1 and G2. `scripts/` production command is the owner's explicit apply |
+
 ## Structural seed and operations
 
 ### Directory seed
 
-```text
-app/
-  login/  signup/  forgot-password/  reset-password/
-  months/  facilities/  company/
-  admin/  admin/matrix/  admin/trainers/  admin/facilities/
-  auth/callback/route.ts
-  api/exports/workshops/route.ts
-  api/exports/trainers/route.ts
-  api/cron/notices/route.ts
-proxy.ts
-components/ui/          copied FREE files
-components/admin/command-menu.tsx
-lib/supabase/           browser, server, proxy helpers
-lib/domain/             month class, completeness, submit gates
-lib/validation/         Zod schemas for server actions
-lib/email/              MSG-01 and MSG-02
-supabase/config.toml    schemas = ["lpa"] after the owner links the CLI
-supabase/migrations/    owner pull, then additive files
-supabase/tests/         pgTAP, including RLS
-supabase/seed.sql       fake trainers, facilities, and reports
-```
+Superseded 2026-12-14 (step 06). The current tree is [Project structure and boundaries](#project-structure-and-boundaries). The earlier seed put business code under `app/`, `lib/domain`, `lib/email`, and `components/`.
 
-Feature code lives under `account`, `facilities`, `report`, and `admin`. Superseded 2026-12-14 (step 05): treating the route folders above as the only code layout. See [Implementation patterns and consistency rules](#implementation-patterns-and-consistency-rules).
-
-No `src/` directory. Server components fetch data. Client components are the workshop form, the file picker, the admin command menu, and controls React Aria must hydrate. There is no global state library and no offline mode. Admin filters, sort, and pagination live in the URL and are computed on the server. A draft save is explicit, and a dirty form warns before navigation. Zod validates server inputs. Typed errors are shown as Polish messages. `lib/domain` returns those messages. UI copy is Polish.
+No `src/` directory. Server components fetch data. Client components are the workshop form, the file picker, the admin command menu, and controls React Aria must hydrate. There is no global state library and no offline mode. Admin filters, sort, and pagination live in the URL and are computed on the server. A draft save is explicit, and a dirty form warns before navigation. Zod validates server inputs. Typed errors are shown as Polish messages. `features/report/domain/` returns those messages. UI copy is Polish. Superseded 2026-12-14 (step 06): "`lib/domain` returns those messages."
 
 ### Frontend
 
@@ -673,7 +712,7 @@ Epic designs will cite this spine and the schema map. They do not copy a second 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
 | Requirement-to-table map | Draft, with this spine | E01–E06 | [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) |
-| Month class and submit gates | Accepted in AD-10 | E03, E04 | `lib/domain` when the app exists |
+| Month class and submit gates | Accepted in AD-10 | E03, E04 | `features/report/domain/` when the app exists. Superseded 2026-12-14 (step 06): `lib/domain` |
 | Export columns | Accepted in AD-14 | E06 | export route handlers when the app exists |
 | Mail copy | Accepted UX strings | E05 | [EXPERIENCE.md](../ux-system-panel-lpa-v1/EXPERIENCE.md) Messages |
 | Visual tokens | Accepted UX | all | [DESIGN.md](../ux-system-panel-lpa-v1/DESIGN.md) |
@@ -682,12 +721,14 @@ Epic designs will cite this spine and the schema map. They do not copy a second 
 
 | Epic | Capability | Module | Governing ADs |
 | --- | --- | --- | --- |
-| E01 | Account and company profile | `app/signup`, `app/company`, Auth SMTP | AD-5, AD-6, AD-9, AD-18 |
-| E02 | Facilities | `app/facilities` | AD-6, AD-8, AD-10 |
-| E03 | Month report and workshops | `app/months`, Storage | AD-7, AD-10, AD-12, AD-13 |
-| E04 | Timing and backlog | `lib/domain` | AD-10, AD-20 |
-| E05 | Reminder and late notice | `app/api/cron/notices` | AD-5, AD-17 |
-| E06 | Admin matrix, read-only report, exports, command menu | `app/admin`, export routes | AD-11, AD-14, AD-15, AD-16 |
+| E01 | Account and company profile | `features/account/`, `app/(auth)/`, `app/(trainer)/` company | AD-5, AD-6, AD-9, AD-18 |
+| E02 | Facilities | `features/facilities/`, `app/(trainer)/` facilities | AD-6, AD-8, AD-10 |
+| E03 | Month report and workshops | `features/report/`, `app/(trainer)/` months, Storage | AD-7, AD-10, AD-12, AD-13 |
+| E04 | Timing and backlog | `features/report/domain/` | AD-10, AD-20 |
+| E05 | Reminder and late notice | `app/api/cron/notices/`, `lib/mail/` | AD-5, AD-17 |
+| E06 | Admin matrix, read-only report, exports, command menu | `features/admin/`, `app/(admin)/`, `app/api/exports/` | AD-11, AD-14, AD-15, AD-16 |
+
+Superseded 2026-12-14 (step 06): module paths that named only `app/signup`, `app/months`, and `lib/domain`. The file scope for each story is the [Requirements to structure](#requirements-to-structure) table.
 
 ## Explicitly deferred decisions
 
@@ -795,3 +836,4 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | 2026-12-14 | 04 Authentication and Security | Accepted D1–D7. D1: Confirm email required, Turnstile, Auth rate limits (OD-2 superseded). D2: no admin MFA in v1; residual risk accepted; TOTP and `aal2` stay possible later. Rejected mandatory TOTP in RLS and in the app. D3: service role only in the reminder cron; licence amount is a security-definer for `authenticated`. Rejected service role in forms and exports. D4: both roles on one account, switcher „Mój raport” / „Administracja”, roles read from the table on each query. Rejected a separate admin account and "admin wins". D5: live amount on draft, frozen at submit with a `valid_from` rate row. Rejected always using the current rate. D6: no automatic personal-data deletion; model supports erasure; manual procedure; 24 h cleanup of unattached uploads. Rejected a fixed deletion period from launch. D7: phase 1 backward compatible; phase 2 (G1, G2) after the old app is off. Rejected one immediate phase, and never removing the old policies. Also settled: signup does not check certification; panel keys reach `lpa` only. C2 and C3 stay launch-blocking |
 | 2026-12-14 | 04 Data, API, Frontend, Infrastructure | Accepted D8–D15. D8: versioned SQL; baseline `supabase db pull`; auto-apply on CI, local, and the shared test project; production only by the owner, one command, after approval. Rejected auto-deploy to production and dashboard SQL. D9: ephemeral Supabase for tests (`supabase start`, pgTAP); one free project for Preview and manual acceptance; keys split by Vercel scope; fake seed; mail catcher locally, allow-listed Resend on Preview, cron off outside production; startup ref check. Branching is later. D10: Supabase daily backups plus a nightly copy of `lpa` and Storage files. Rejected paid PITR and database-only backups. D11: server components read, Zod server actions write, one submit transaction, signed upload URL, streamed exports. Rejected the browser talking to Supabase for business rules. Also settled: formula escaping, a download URL of about 60 seconds, hourly production cron, batched idempotent reminders, Polish typed errors. D12: Foundation subdomain, host-only cookie, test hostname until cutover. Rejected iframe and a reverse-proxy path. Also settled: server components first, no global state, URL filters, explicit draft save, no offline mode, React Aria, Polish copy. D13: Cloudflare R2, EU, nightly GitHub Actions, read-only `lpa` role, encrypt, owner holds the key, 30 days, not in git. Rejected AWS S3 and a second Supabase project. D14: heartbeats plus Sentry free, EU, PII scrubbed. Supersedes "no extra APM vendor". D15: existing Vercel Pro team, spend limit, Preview protection, hourly cron. Rejected Hobby. Library pins, including the workbook library, are verified at implementation. Turnstile and R2 stay on free tiers |
 | 2026-12-14 | 05 Implementation patterns and consistency rules | Accepted. Naming: `snake_case` plural tables, `camelCase`, `PascalCase`, `kebab-case`, types from `supabase gen types`. Structure: feature folders, Server Action then domain then repository, service client importable only from the reminder cron. Formats: one action result shape, Polish messages, UTC storage, Europe/Warsaw business days, integer grosz. Process: pgTAP with every policy change, unit tests with every business rule. The owner extended the step with the Testing Standard: Vitest unit (90% lines and branches on the domain layer only), Vitest integration on ephemeral Supabase, pgTAP, empty and seeded migration tests, and Playwright critical journeys. Quality gates are required checks before merge to `main`. C12 is resolved: new documents are English, existing Polish documents stay, UI copy stays Polish |
+| 2026-12-14 | 06 Project structure and boundaries | Accepted. One Next.js application, no package workspace. `app/` is routes only. Features live under `features/{account,facilities,report,admin}/` with actions, domain, repositories, components, and co-located unit tests. `lib/` holds the two Supabase clients, the production guard, Resend, Sentry, Warsaw dates, and Foundation tokens. `supabase/` holds migrations, pgTAP, and the seed generator. `tests/integration/`, `e2e/`, `scripts/`, and `.github/workflows/` hold the gates and the backup. The older directory seed is superseded. The old app stays out of this repo |
