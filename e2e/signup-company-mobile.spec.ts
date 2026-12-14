@@ -30,10 +30,7 @@ async function latestConfirmationLink(email: string): Promise<string> {
 
 test.describe("signup and company profile", () => {
   test.beforeEach(({}, testInfo) => {
-    test.skip(
-      testInfo.project.name !== "trainer-mobile",
-      "E01-REQ-58 and signup journey run on the mobile project only",
-    );
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-200: mobile signup specs");
   });
 
   test("mobile journey from signup to partial company save", async ({ page }) => {
@@ -41,9 +38,14 @@ test.describe("signup and company profile", () => {
     const password = "haslo1234";
 
     await page.goto("/signup");
-    await page.getByRole("textbox", { name: "E-mail" }).fill(email);
-    await page.getByRole("textbox", { name: /Hasło/ }).fill(password);
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    const signupPost = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" && response.url().includes("/signup"),
+    );
     await page.getByRole("button", { name: "Załóż konto" }).click();
+    await signupPost;
 
     await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
       timeout: 30_000,
@@ -54,16 +56,16 @@ test.describe("signup and company profile", () => {
     await page.goto(confirmUrl);
     await expect(page).toHaveURL(/\/company/);
 
-    await page.getByRole("textbox", { name: "Nazwa firmy" }).fill("Example sp. z o.o.");
+    await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
     await page.getByRole("button", { name: "Zapisz" }).click();
     await expect(page).toHaveURL(/\/months/);
   });
 
   test("signup tab order is email, password, turnstile, submit", async ({ page }) => {
     await page.goto("/signup");
-    await page.getByRole("textbox", { name: "E-mail" }).focus();
+    await page.locator('input[name="email"]').focus();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("textbox", { name: /Hasło/ })).toBeFocused();
+    await expect(page.locator('input[name="password"]')).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus")).toBeVisible();
     await page.keyboard.press("Tab");
