@@ -8,7 +8,7 @@ okrs: [OKR-1, OKR-2]
 invariants: [INV-8]
 context: [_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/ux-epic-terminy-i-statusy.md, _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/miesiace-trenera.html, _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-mobile.html, _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md, _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md]
 after: [1, '3.1']
-refined: false
+refined: true
 hitl: false
 risk: high
 ---
@@ -83,5 +83,6 @@ Verify: On a mobile viewport a trainer files a late month and a backlog month. T
 ## Notes
 
 - Decision: 2026-12-14 05:17 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on story 1 and on E03 story 1 for the submit path.
+- Decision: 2026-12-14 05:27 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1 and on E03 story 1.
 - Decision: 2026-12-14 05:17 Europe/Warsaw — Clock cases for day 5 and day 6, including the October 2026 daylight-saving month, live in story 1. This story reuses that function.
 - High-risk check: a late month with no E03 gap still reaches stage Złożony, and the chip stays Spóźniony.

@@ -8,7 +8,7 @@ okrs: [OKR-1]
 invariants: []
 context: [_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md, _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/ux-epic-terminy-i-statusy.md, _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/miesiace-trenera.html, _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md, _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md]
 after: ['1.1']
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---
@@ -101,6 +101,7 @@ Verify: On a mobile viewport a 2026 registration sees Zaległy before the regist
 ## Notes
 
 - Decision: 2026-12-14 05:17 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on E01 story 1.
+- Decision: 2026-12-14 05:27 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on E01 story 1.
 - Decision: 2026-12-14 05:17 Europe/Warsaw — The month route is E03. This story fills the chip E03 reserved. It does not submit.
 - Assumption: October 2026 stands for the daylight-saving month. The 5 October and 6 October pair uses civil dates, including the fall-back on 25 October 2026. The March pair covers the spring-forward month.
 - Risk: medium. A wrong window hides a 2026 month or shows a future month. The unit table is the check.

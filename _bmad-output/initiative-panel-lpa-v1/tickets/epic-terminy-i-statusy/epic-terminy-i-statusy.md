@@ -17,7 +17,7 @@ companions:
 after:
   - epic-konto-i-profil-trenera
   - epic-raport-miesiaca-i-warsztaty
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -25,7 +25,7 @@ risk: medium
 
 ## Description
 
-CAP-5. Trainer and administrator see whether a month is ordinary, late, or a 2026 backlog month. A late report can still be submitted. The registration month is ordinary. A 2027 registration has no 2026 months. Timing rules live in `features/report/domain/` beside E03. Two story drafts wait for the owner.
+CAP-5. Trainer and administrator see whether a month is ordinary, late, or a 2026 backlog month. A late report can still be submitted. The registration month is ordinary. A 2027 registration has no 2026 months. Timing rules live in `features/report/domain/` beside E03. Both stories are approved. This epic is refined.
 
 ## Outcome
 
@@ -35,8 +35,8 @@ Trener i administrator widzą, czy miesiąc jest zwykły, spóźniony czy zaleg�
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1 and story 2, draft 2026-12-14 05:17 Europe/Warsaw |
-| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca. | story 2, draft 2026-12-14 05:17 Europe/Warsaw |
+| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista. E06 is the instrument. | story 1 and story 2, approved 2026-12-14 05:27 Europe/Warsaw |
+| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca. | story 2, approved 2026-12-14 05:27 Europe/Warsaw |
 
 ## Invariants
 
@@ -84,6 +84,7 @@ Parent PRD clauses this epic owns. Story files hold the journey detail. OKR-1 an
 - Waits on epic-raport-miesiaca-i-warsztaty because: timing is a label on that report, not a second report.
 - Decision: 2026-12-14 05:17 Europe/Warsaw — The owner accepted the E04 decision pack. Local decisions are AD-62 through AD-65. One pure classifier. Warsaw civil dates. The whole of day 5 is on time. A null `first_reporting_month` lists no months. The timing chip shows on a missing month. Trainer and administrator share the chip words. Imperative sentences stay on the trainer screens.
 - Decision: 2026-12-14 05:17 Europe/Warsaw — Short architecture and UX notes stand in for separate full reviews. The story files stay drafts (`refined: false`). This epic stays `refined: false` until the owner approves both stories.
+- Decision: 2026-12-14 05:27 Europe/Warsaw — Owner approved both story drafts. Both stories are `refined: true`. This epic is `refined: true`. Plans are `ready-for-dev`. Work has not started.
 - Source conflict: The parent UX matrix line shows timing only when a report exists. UJ-4 shows Zaległy before a report exists.
 - Decision: 2026-12-14 05:17 Europe/Warsaw — The timing chip shows on every obligation month, including stage Brak. This pass does not edit the parent UX line.
 - Open question: After the baseline pull, how many trainers have a null `first_reporting_month`? The owner picks the backfill from that count only. Until then a null lists no months (AD-65). No row contents in git.
