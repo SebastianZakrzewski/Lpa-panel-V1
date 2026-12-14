@@ -6,7 +6,10 @@ import { join } from "node:path";
 
 const committedPath = "lib/supabase/database.types.ts";
 function normalizeTypes(source) {
-  return source.replace(/^\/\*\*[\s\S]*?\*\/\s*/m, "").trim();
+  let text = source.replace(/^\/\*\*[\s\S]*?\*\/\s*/m, "").trim();
+  // PostgREST version metadata varies between ephemeral local stacks (supabase/cli#6390).
+  text = text.replace(/\n\s*__InternalSupabase:\s*\{[\s\S]*?\}\s*,?/m, "");
+  return text.trim();
 }
 
 const committed = readFileSync(committedPath, "utf8");

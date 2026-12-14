@@ -17,7 +17,11 @@ export default defineConfig({
   projects: [
     {
       name: "trainer-mobile",
-      use: { ...devices["iPhone 13"] },
+      use: {
+        ...devices["iPhone 13"],
+        // CI installs Chromium only; mobile coverage uses Chromium viewport emulation.
+        browserName: "chromium",
+      },
     },
     {
       name: "admin-desktop",
