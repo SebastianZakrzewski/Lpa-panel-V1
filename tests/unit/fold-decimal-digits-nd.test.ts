@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { foldDecimalDigitsToAscii } from "@/features/account/domain/fold-decimal-digits";
 import {
   UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS,
-  UNICODE_ND_BLOCK_COUNT,
   asciiDigitStringToNdBlock,
 } from "@/features/account/domain/unicode-nd-blocks";
+import { enumerateUnicodeNdZeroCodePoints } from "../../scripts/generate-unicode-nd-zeros.mjs";
 import {
   containsPeselLikeDigitSequence,
   peselCheckDigit,
@@ -18,9 +18,10 @@ function samplePeselAscii(): string {
 }
 
 describe("Unicode Nd fold parity", () => {
-  it("keeps the same Nd block count as the SQL fold migration", () => {
-    expect(UNICODE_ND_BLOCK_COUNT).toBe(51);
-    expect(UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS).toHaveLength(51);
+  it("uses the generated Nd zero list length", () => {
+    expect(UNICODE_DECIMAL_DIGIT_ZERO_CODE_POINTS.length).toBe(
+      enumerateUnicodeNdZeroCodePoints().length,
+    );
   });
 
   it("leaves non-digit text unchanged apart from folding", () => {

@@ -2,6 +2,7 @@ const SENSITIVE_SEGMENTS = new Set([
   "email",
   "mail",
   "street",
+  "address",
   "phone",
   "nip",
   "taxid",

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(39);
+SELECT plan(42);
 
 SELECT has_column('lpa', 'trainers', 'company_name', 'company_name exists');
 SELECT has_column('lpa', 'trainers', 'company_tax_id', 'company_tax_id exists');
@@ -525,6 +525,65 @@ SELECT is(
   ),
   0,
   'no company-scoped trainer update policy (E01-REQ-42)'
+);
+
+\ir generated_unicode_nd_zeros.sql
+
+CREATE OR REPLACE FUNCTION e01_test_nd_block_pesel_rejected(p_column text)
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  rec record;
+  pesel_nd text;
+  ascii_run constant text := '0123456789';
+  nd_run text;
+  trainer_id uuid;
+  before_val text;
+  after_val text;
+  i int;
+BEGIN
+  SELECT trainer_id INTO trainer_id FROM e01_signup_probe;
+  EXECUTE format('SELECT %I FROM lpa.trainers WHERE id = $1', p_column)
+    INTO strict before_val USING trainer_id;
+
+  FOR rec IN SELECT zero_cp FROM generated_unicode_nd_zeros ORDER BY zero_cp
+  LOOP
+    nd_run := '';
+    FOR i IN 0..9 LOOP
+      nd_run := nd_run || chr(rec.zero_cp + i);
+    END LOOP;
+    pesel_nd := translate(concat('4405140135', '9'), ascii_run, nd_run);
+    BEGIN
+      EXECUTE format('UPDATE lpa.trainers SET %I = $1 WHERE id = $2', p_column)
+        USING pesel_nd, trainer_id;
+      RAISE EXCEPTION 'expected check violation for column % zero %', p_column, rec.zero_cp;
+    EXCEPTION
+      WHEN check_violation THEN
+        NULL;
+    END;
+    EXECUTE format('SELECT %I FROM lpa.trainers WHERE id = $1', p_column)
+      INTO after_val USING trainer_id;
+    IF after_val IS DISTINCT FROM before_val THEN
+      RAISE EXCEPTION 'column % mutated after rejected update (zero %)', p_column, rec.zero_cp;
+    END IF;
+  END LOOP;
+END;
+$$;
+
+SELECT lives_ok(
+  $$ SELECT e01_test_nd_block_pesel_rejected('company_name') $$,
+  'every Nd block: PESEL window rejected on company_name and value unchanged'
+);
+
+SELECT lives_ok(
+  $$ SELECT e01_test_nd_block_pesel_rejected('company_address') $$,
+  'every Nd block: PESEL window rejected on company_address and value unchanged'
+);
+
+SELECT lives_ok(
+  $$ SELECT e01_test_nd_block_pesel_rejected('company_tax_id') $$,
+  'every Nd block: PESEL window rejected on company_tax_id and stored NIP unchanged'
 );
 
 SELECT finish();

@@ -64,6 +64,7 @@ describe("sentry scrub AD-37", () => {
       extra: {
         email: "trainer@example.com",
         street: "Ulica 1",
+        companyAddress: "ul. Testowa 1",
         phone: "123456789",
         nip: "1234567890",
         formBody: { secret: true },
@@ -74,6 +75,7 @@ describe("sentry scrub AD-37", () => {
     });
     expect(scrubbed.extra?.email).toBe("[Filtered]");
     expect(scrubbed.extra?.street).toBe("[Filtered]");
+    expect(scrubbed.extra?.companyAddress).toBe("[Filtered]");
     expect(scrubbed.extra?.nip).toBe("[Filtered]");
     expect(scrubbed.extra?.formBody).toEqual("[Filtered]");
     expect(scrubbed.extra?.safeKey).toBe("ok");
@@ -116,6 +118,11 @@ describe("sentry scrub AD-37", () => {
     expect(scrubbed.request?.data).toEqual({ body: "[Filtered]" });
     expect(scrubbed.contexts?.profile).toEqual({ phone: "[Filtered]", note: "ok" });
     expect(scrubbed.extra?.nested).toEqual({ taxId: "[Filtered]" });
+  });
+
+  it("filters top-level companyAddress like street", () => {
+    const scrubbed = scrubEvent({ extra: { companyAddress: "ul. Testowa 1" } });
+    expect(scrubbed.extra?.companyAddress).toBe("[Filtered]");
   });
 
   it("uses a non-numeric rate sentinel in scrub output", () => {
