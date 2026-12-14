@@ -19,7 +19,7 @@ companions: []
 
 Epic technical design for [Konto i profil trenera](../epic-konto-i-profil-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions start at AD-21. AD-1 through AD-20 stay in the spine.
 
-Owner decisions W1–W4 and UX decisions S1–S4 are accepted 2026-12-14. The grounding checkpoint stays open until the owner commits the `lpa` baseline pull. This file does not change `handle_new_lpa_user` in phase 1 (V-05).
+Owner decisions W1–W4 and UX decisions S1–S4 are accepted 2026-12-14. The grounding checkpoint is satisfied on `integration/panel-v1`: production schema `lpa` baseline is in `supabase/migrations/20251214060000_lpa_baseline.sql`. This file does not change `handle_new_lpa_user` in phase 1 (V-05).
 
 ## Table of Contents
 
@@ -368,5 +368,5 @@ Deferred to `bmad-build`: route matchers, component files, the Sentry version pi
 
 | Question | Who answers | Needed by |
 | --- | --- | --- |
-| Owner baseline pull of schema `lpa`, including the body of `handle_new_lpa_user` | Owner | Grounding checkpoint. This design stays draft until that SQL is in the repo |
+| Owner baseline pull of schema `lpa`, including the body of `handle_new_lpa_user` | Owner | **Resolved** on `integration/panel-v1` via `20251214060000_lpa_baseline.sql` |
 | If any existing trainer has a null `first_reporting_month`, which backfill rule applies | Owner, after the pull reports a count and no row contents | E04 obligation window. New rows are already covered by AD-32 |
