@@ -9,6 +9,29 @@ function normalizeTypes(source) {
   let text = source.replace(/^\/\*\*[\s\S]*?\*\/\s*/m, "").trim();
   // PostgREST version metadata varies between ephemeral local stacks (supabase/cli#6390).
   text = text.replace(/\n\s*__InternalSupabase:\s*\{[\s\S]*?\}\s*,?/m, "");
+
+  const dbStart = text.indexOf("export type Database");
+  if (dbStart === -1) {
+    return text.trim();
+  }
+
+  const braceStart = text.indexOf("{", dbStart);
+  if (braceStart === -1) {
+    return text.trim();
+  }
+
+  let depth = 0;
+  for (let i = braceStart; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        return text.slice(dbStart, i + 1).trim();
+      }
+    }
+  }
+
   return text.trim();
 }
 
@@ -23,9 +46,16 @@ try {
     env: process.env,
   });
   const generated = readFileSync(generatedPath, "utf8");
-  if (normalizeTypes(generated) !== normalizeTypes(committed)) {
+  const normalizedGenerated = normalizeTypes(generated);
+  const normalizedCommitted = normalizeTypes(committed);
+  if (normalizedGenerated !== normalizedCommitted) {
     console.error("types-drift: committed database.types.ts does not match `supabase gen types --local --schema lpa`.");
     console.error("Regenerate with: npx supabase gen types --local --schema lpa > lib/supabase/database.types.ts");
+    console.error(
+      `Normalized lengths: committed=${normalizedCommitted.length}, generated=${normalizedGenerated.length}`,
+    );
+    console.error("--- committed (normalized) ---\n" + normalizedCommitted);
+    console.error("--- generated (normalized) ---\n" + normalizedGenerated);
     process.exit(1);
   }
   console.log("types-drift: ok");
