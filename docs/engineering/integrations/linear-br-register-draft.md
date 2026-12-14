@@ -1,7 +1,7 @@
 ---
 title: Szkic rejestru wymagań biznesowych (BR) — integracja Linear
-status: draft-do-przegladu-wlasciciela
-updated: 2026-12-13
+status: archiwum-historyczne
+updated: 2026-12-14
 sources_readonly:
   - _bmad-output/discovery/discovery-sesja-01.md
   - _bmad-output/brief-panel-lpa/brief-panel-lpa.md
@@ -10,7 +10,9 @@ linear: nie-rejestrowac-w-tym-etapie
 
 # Szkic rejestru wymagań biznesowych (BR)
 
-**Status:** draft do przeglądu właściciela. **Nie tworzono** issue w Linear. Identyfikatory `BR-NNN` są propozycją porządkującą — do akceptacji razem z [`linear-policy.md`](./linear-policy.md).
+> **Dokument historyczny (2026-12-14).** Ten szkic wspierał początkową ekstrakcję BR z discovery i brief. **Źródłem prawdy dla markerów [F]/[Z]/[OD] i mapowania na issue Linear jest tabela trace w PRD:** [`prd-panel-lpa-v1.md` → Traceability](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md#traceability). Przy synchronizacji etykiet `LPA-Status` (w tym `poza-v1` zamiast dawnej `otwarta-decyzja`) stosuj [`linear-policy.md`](./linear-policy.md), nie ten plik.
+
+**Status (archiwum):** pierwotny draft do przeglądu właściciela. Identyfikatory `BR-NNN` pozostają pomocniczą konwencją; rejestr operacyjny utrzymuj według PRD trace.
 
 **Zakres ekstrakcji:** wyłącznie jawne stwierdzenia w discovery i brief (bez wymyślania). Duplikaty między plikami scalone do jednego wpisu ze wskazaniem obu źródeł, gdy treść jest taka sama.
 
