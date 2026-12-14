@@ -1,0 +1,35 @@
+# E04 stories. Owner accepted the split on 2026-12-14 05:17 Europe/Warsaw.
+# Files stay drafts until the owner approves the text.
+# Table order is build order. One kind only: [[entry]].
+
+[[entry]]
+id = 1
+type = "story"
+title = "Okno obowiązku i zaległe"
+description = "A trainer sees the obligation window, including each 2026 backlog month, and a 2027 registration sees no 2026 month. The month route itself stays in E03."
+verify = "On a mobile viewport a 2026 registration sees Zaległy before the registration month, and a 2027 registration sees no 2026 month."
+covers = ["FR-33", "FR-34", "FR-35", "FR-37", "FR-38"]
+okrs = ["OKR-1"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/ux-epic-terminy-i-statusy.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/miesiace-trenera.html", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md", "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md"]
+after = ["1.1"]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#screens-and-routes", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#microcopy-and-accessibility", "design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/miesiace-trenera.html", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#story-seam-contracts", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#ad-62--pure-classifier", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#ad-63--obligation-window", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#ad-64--civil-date-and-backlog", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#ad-65--null-registration-month", "architecture — _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#testing-standard"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Spóźnienie nie blokuje"
+description = "A trainer files a late month and a 2026 backlog month. Lateness does not block submit. The backlog chip stays Zaległy after day 5."
+verify = "On a mobile viewport a trainer files a late month and a backlog month. The late submit succeeds. The backlog chip stays Zaległy."
+covers = ["FR-31", "FR-32", "FR-36", "FR-38"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-8"]
+context = ["_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/ux-epic-terminy-i-statusy.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/miesiace-trenera.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-mobile.html", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md", "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md"]
+after = [1, "3.1"]
+hitl = false
+risk = "high"
+references = ["design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#screens-and-routes", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#key-flows", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#state-patterns", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#component-patterns", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/ux-epic-terminy-i-statusy/EXPERIENCE.md#microcopy-and-accessibility", "design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/miesiace-trenera.html", "design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-mobile.html", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#story-seam-contracts", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#ad-62--pure-classifier", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy/arch-epic-terminy-i-statusy/arch-epic-terminy-i-statusy.md#ad-64--civil-date-and-backlog", "architecture — _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#testing-standard"]
+refine = true
