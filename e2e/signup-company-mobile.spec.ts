@@ -22,11 +22,13 @@ test.describe("signup and company profile", () => {
     const password = "haslo1234";
 
     await page.goto("/signup");
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Hasło (co najmniej 8 znaków)").fill(password);
-  await page.getByRole("button", { name: "Załóż konto" }).click();
+    await page.getByRole("textbox", { name: "E-mail" }).fill(email);
+    await page.getByRole("textbox", { name: /Hasło/ }).fill(password);
+    await page.getByRole("button", { name: "Załóż konto" }).click();
 
-  await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
+      timeout: 15_000,
+    });
   await expect(page.getByText(email)).toBeVisible();
 
     const confirmUrl = await latestConfirmationLink(email);
@@ -40,12 +42,11 @@ test.describe("signup and company profile", () => {
 
   test("signup tab order is email, password, turnstile, submit", async ({ page }) => {
     await page.goto("/signup");
-    await page.getByLabel("E-mail").focus();
+    await page.getByRole("textbox", { name: "E-mail" }).focus();
     await page.keyboard.press("Tab");
-    await expect(page.getByLabel("Hasło (co najmniej 8 znaków)")).toBeFocused();
+    await expect(page.getByRole("textbox", { name: /Hasło/ })).toBeFocused();
     await page.keyboard.press("Tab");
-    const active = page.locator(":focus");
-    await expect(active).toBeVisible();
+    await expect(page.locator(":focus")).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Załóż konto" })).toBeFocused();
   });

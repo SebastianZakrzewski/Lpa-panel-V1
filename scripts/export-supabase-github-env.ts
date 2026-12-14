@@ -12,6 +12,8 @@ const pairs: Array<[string, string | undefined]> = [
   ["NEXT_PUBLIC_SUPABASE_URL", resolveSupabaseUrl()],
   ["NEXT_PUBLIC_SUPABASE_ANON_KEY", resolveSupabaseAnonKey()],
   ["SUPABASE_PROJECT_REF", resolveProjectRef()],
+  ["NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000"],
+  ["NEXT_PUBLIC_TURNSTILE_DISABLED", "true"],
 ];
 
 for (const [key, value] of pairs) {
