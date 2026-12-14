@@ -6,7 +6,7 @@ match = "bmad-*"
 
 [rules.agent]
 persistent_facts = [
-  "Język komunikacji z użytkownikiem oraz język dokumentów i artefaktów planistycznych (folder _bmad-output/): polski.",
+  "Language: new and later repo documents are English. Existing Polish documents are not translated. Panel UI copy stays Polish. Resolved 2026-12-14 (step 05), conflict C12.",
   "Projekt: Life Plan Academy (LPA) — platforma dla Fundacji Kamińskiego, realizowana przez SellGenius.",
 ]
 

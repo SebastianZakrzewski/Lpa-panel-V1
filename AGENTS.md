@@ -12,7 +12,7 @@ Ten plik uzupełnia oficjalne skille BMad Method zainstalowane w repozytorium. *
 
 ## Zasady projektu
 
-- Komunikacja z ludźmi i **treść dokumentów planistycznych po polsku**.
+- **Language:** new and later repo documents are English. Existing Polish documents in this file are not translated. Panel UI copy stays Polish. The rule is `lpa-language` in `_bmad/custom/rules.toml`.
 - **Repozytorium jest źródłem prawdy** — decyzje zapisuj w artefaktach `_bmad-output/` i utrzymuj zgodność z kodem.
 - **Bez zbędnej złożoności** — minimalny poprawny zakres zmian.
 - **Krytyczne zmiany** (architektura, bezpieczeństwo, schemat bazy, produkcja) **tylko po wyraźnej zgodzie właściciela** projektu.
@@ -33,6 +33,18 @@ Ten plik uzupełnia oficjalne skille BMad Method zainstalowane w repozytorium. *
 - **Node.js 22+** i npm (instalator skilli)
 - **uv** — [https://docs.astral.sh/uv/](https://docs.astral.sh/uv/) (skrypty `_bmad/scripts/`, `uv run …`)
 - **Git**
+
+## Engineering rules
+
+These rules apply to every agent (Cursor, Codex, Claude Code). The detail is in [Implementation patterns and consistency rules](_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#implementation-patterns-and-consistency-rules) and [Testing standard](_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#testing-standard). Follow those sections. Do not copy a second version of them here.
+
+- Layering is Server Action, then a pure domain layer, then repositories. Only repositories talk to Supabase.
+- Naming: database `snake_case` and plural tables; TypeScript `camelCase`; components `PascalCase`; files `kebab-case`. Database types come from `supabase gen types`, never from a hand-written file.
+- The service-role client is importable only from the reminder-cron module.
+- Unit tests are mandatory for every business rule. pgTAP is mandatory for every RLS or policy change. The Quality Gates in the Testing Standard are required before merge to `main`.
+- Tests run on a clean ephemeral Supabase (`supabase start`) and the deterministic seed. They never use the shared test project or production. Seed and test scripts refuse the production project ref.
+- Do not commit secrets, `.env` files, or dependency directories.
+- This repository is public. Do not commit personal data or rate values.
 
 ## Policy
 
@@ -68,6 +80,6 @@ uv run _bmad/scripts/resolve_config.py --project-root . --check
 ## Kontekst zarządzany przez BMad
 
 - Planowanie: folder `_bmad-output/`; aktywna inicjatywa ustawiana przez skill `bmad` / `bmad-agent-po`.
-- Język artefaktów: polski (reguły w `_bmad/custom/rules.toml`).
+- Language: new and later repo documents are English. Existing Polish documents are not translated. Panel UI copy stays Polish (`_bmad/custom/rules.toml`, rule `lpa-language`).
 
 <!-- /bmad:context -->
