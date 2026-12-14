@@ -4,7 +4,7 @@ template: arch-spine
 status: draft
 created: 2026-12-13
 updated: 2026-12-14
-review_status: "Interactive re-review in progress since 2026-12-14. Steps 02 and 03 accepted. Step 04 accepted in all five categories (authentication and security, data, API and communication, frontend, infrastructure). Steps 05-08 pending."
+review_status: "Interactive re-review in progress since 2026-12-14. Steps 02-05 accepted. Steps 06-08 pending."
 sources:
   - architecture-panel-lpa-v1.md
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
