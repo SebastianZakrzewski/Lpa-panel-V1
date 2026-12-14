@@ -1,6 +1,6 @@
 # REVIEW — independent review
 
-The reviewer is a new session. It does not receive this chat, the coding agent's chat, or a summary of how the code was written.
+The reviewer is a new session. It does not receive this chat, the coding agent's chat, or a summary of how the code was written. Merge conditions are in `{project-root}/docs/engineering/implementation/implementation-management.md`.
 
 ## 1. Confirm the handoff
 
@@ -11,8 +11,12 @@ You need the story leaf path, the plan path beside it, the pull request number, 
 - Skill: `bmad-code-review`, review `thorough`. The team override locks `thorough` and adds the `lpa-leak-and-invariants` lens (emails outside `example.com`, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the `INV-*` ids the story names).
 - Model: `grok-4.7`. When the host cannot select that model, stop and tell the owner. Do not substitute.
 - Context: the reviewer section of `references/context-pack.md`.
-- The session may apply an ordinary patch finding on the story branch. It does not merge and does not push to `main`. A security, database, or production finding is reported, not fixed in that session. Delivery then follows `references/escalate.md` with no automatic fix attempt.
+- The session may apply an ordinary patch finding on the story branch. It does not merge and does not push to `main` or to `integration/panel-v1`. A security, database, or production finding is reported, not fixed in that session. Delivery then follows `references/escalate.md` with no automatic fix attempt.
 
 ## 3. Bring the result back
 
-Record whether the review found nothing, left patch findings on the branch, or escalated. You do not re-review the diff in this chat. When the review changed the branch, the pull request's checks must run again before the owner is asked to merge. Follow `references/gates.md`.
+Record whether the review found nothing, left patch findings on the branch, or escalated. You do not re-review the diff in this chat.
+
+A blocking finding, or a failed public-repo leak check, stops the story merge. Follow `references/escalate.md`.
+
+When the review reports no blocking findings and the leak check passed, and the branch changed, the pull request's checks must run again. Follow `references/gates.md`. Delivery squash-merges only when implementation-management.md says every merge condition holds. Delivery does not ask the owner to merge the story.

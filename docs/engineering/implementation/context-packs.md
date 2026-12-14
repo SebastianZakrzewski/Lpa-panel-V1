@@ -29,7 +29,7 @@ Load, before editing:
 - Every path in that story's `context:` list, in full. That list is the pack. Do not add files it does not name, except the shared facts above and `AGENTS.md`.
 - The plan file `bmad-build` writes beside the story.
 
-Leave Linear unread. One story, one branch, one pull request into `main`. Do not merge.
+Leave Linear unread. One story, one branch `cursor/<story-slug>`, one pull request into `integration/panel-v1`. Do not merge. Do not push to `main` or to `integration/panel-v1`. External services use a local or fake adapter. Add a row to [`integrations-backlog.md`](integrations-backlog.md) for each seam.
 
 ## Reviewer
 
@@ -42,7 +42,7 @@ This session has not seen the coder's chat. Load:
 - The shared facts above.
 - Each `INV-*` id the story names, from the architecture spine's invariants section, and no other decision unless the diff cites it.
 
-Run `bmad-code-review` with review `thorough`. The LPA lens checks non-`example.com` emails, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the named invariants. Do not merge.
+Run `bmad-code-review` with review `thorough`. The LPA lens checks non-`example.com` emails, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the named invariants. Do not merge. Do not push to `main` or to `integration/panel-v1`.
 
 ## Architect (Winston)
 

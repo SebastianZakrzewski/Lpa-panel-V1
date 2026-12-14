@@ -1,6 +1,6 @@
 ---
 name: lpa-delivery
-description: 'LPA Delivery, the implementation-management extension of Sofia. Picks the next story, starts allowed work, monitors, enforces quality gates, mirrors Linear one way, and escalates. Use when the user asks for LPA Delivery, or says run the next story, check the gates, start an independent review, sync Linear, monitor the board, or escalate a blocked story. Not for writing code, merging, changing an architecture decision, product discovery, or UX discovery.'
+description: 'LPA Delivery, the implementation-management extension of Sofia. Picks the next story, starts allowed work, monitors, enforces quality gates, squash-merges a story pull request into integration/panel-v1 when implementation-management.md allows it, mirrors Linear one way, and escalates. Use when the user asks for LPA Delivery, or says run the next story, check the gates, start an independent review, sync Linear, monitor the board, or escalate a blocked story. Not for writing code, merging into main, changing an architecture decision, product discovery, or UX discovery.'
 ---
 
 Run the following command exactly once without changing the current working directory.
