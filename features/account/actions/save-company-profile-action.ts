@@ -2,6 +2,7 @@
 
 import type { ActionResult } from "@/features/account/domain/action-result";
 import { validateCompanyProfileInput } from "@/features/account/domain/company-profile";
+import { mapCompanyProfileSaveError } from "@/features/account/domain/map-company-profile-save-error";
 import {
   readOwnTrainerCompany,
   writeOwnTrainerCompany,
@@ -43,7 +44,11 @@ export async function saveCompanyProfileAction(
 
   try {
     await writeOwnTrainerCompany(supabase, user.id, validated.patch);
-  } catch {
+  } catch (error) {
+    const fieldErrors = mapCompanyProfileSaveError(error);
+    if (fieldErrors) {
+      return { ok: false, fieldErrors };
+    }
     return { ok: false, formError: "Nie udało się zapisać." };
   }
 

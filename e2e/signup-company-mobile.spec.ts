@@ -284,7 +284,15 @@ test.describe("signup and company profile", () => {
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
     await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await page.getByRole("button", { name: "Zapisz" }).click({ force: true });
+    await page.getByRole("button", { name: "Zostań" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/company/);
+    const saveProfile = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" && response.url().includes("/company"),
+    );
+    await page.getByRole("button", { name: "Zapisz" }).click();
+    await saveProfile;
     await expect(page).toHaveURL(/\/months/, { timeout: 30_000 });
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });

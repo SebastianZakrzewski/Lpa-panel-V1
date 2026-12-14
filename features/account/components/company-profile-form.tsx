@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { useCompanyLeave } from "@/features/account/components/company-leave-context";
 import { saveCompanyProfileAction } from "@/features/account/actions/save-company-profile-action";
+import { validateCompanyProfileInput } from "@/features/account/domain/company-profile";
 import type { TrainerCompanyRow } from "@/features/account/repositories/trainer-profile-repository";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
@@ -59,10 +60,21 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setPending(true);
-    setFieldErrors({});
     setFormError(null);
     setSuccess(null);
+
+    const clientValidated = validateCompanyProfileInput({
+      companyName,
+      companyTaxId,
+      companyAddress,
+    });
+    if (!clientValidated.ok) {
+      setFieldErrors(clientValidated.fieldErrors);
+      return;
+    }
+
+    setPending(true);
+    setFieldErrors({});
 
     try {
       const result = await saveCompanyProfileAction({

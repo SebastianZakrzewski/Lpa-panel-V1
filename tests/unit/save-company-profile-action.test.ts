@@ -50,4 +50,45 @@ describe("saveCompanyProfileAction", () => {
       }),
     );
   });
+
+  it("returns digit-sequence field errors before calling the repository", async () => {
+    const peselWindow = `${"4405140135"}${"9"}`;
+    const { saveCompanyProfileAction } = await import(
+      "@/features/account/actions/save-company-profile-action"
+    );
+    const result = await saveCompanyProfileAction({
+      companyName: peselWindow,
+      companyTaxId: "",
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.fieldErrors?.companyName).toBe(
+        "To pole nie przyjmuje tego ciągu cyfr.",
+      );
+    }
+    expect(writeOwnTrainerCompany).not.toHaveBeenCalled();
+  });
+
+  it("maps a PESEL check constraint failure from the repository to field errors", async () => {
+    writeOwnTrainerCompany.mockRejectedValue(
+      new Error(
+        'new row for relation "trainers" violates check constraint "trainers_company_name_rejects_pesel"',
+      ),
+    );
+    const { saveCompanyProfileAction } = await import(
+      "@/features/account/actions/save-company-profile-action"
+    );
+    const result = await saveCompanyProfileAction({
+      companyName: "Example sp. z o.o.",
+      companyTaxId: "1234567890",
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.fieldErrors?.companyName).toBe(
+        "To pole nie przyjmuje tego ciągu cyfr.",
+      );
+    }
+  });
 });
