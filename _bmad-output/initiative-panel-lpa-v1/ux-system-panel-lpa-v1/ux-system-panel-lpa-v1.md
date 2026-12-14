@@ -84,7 +84,7 @@ Podróże mają bohatera, kroki, punkt kulminacyjny i porażkę: [Key flows](EXP
 
 | Podróż | Ekrany | Epiki |
 | --- | --- | --- |
-| UJ-1 Konto gotowe do pracy | SCR-02, SCR-04, SCR-03 | E01 |
+| UJ-1 Konto gotowe do pracy | SCR-02, „Sprawdź skrzynkę”, SCR-01, SCR-04, SCR-03 | E01 |
 | UJ-2 Miesiąc z warsztatami | SCR-05, SCR-06, SCR-07 | E02, E03, E04 |
 | UJ-3 Miesiąc bez warsztatów | SCR-07 | E03, E04 |
 | UJ-4 Miesiące 2026 przed rejestracją | SCR-03, SCR-07 | E03, E04 |
@@ -304,3 +304,7 @@ Założenia, które nie są decyzją z 2026-12-13.
 - A17. Data spoza miesiąca raportu nie zapisuje się także w szkicu.
 - A18. Niekompletny profil firmy nie blokuje raportu. Lista miesięcy przypomina o uzupełnieniu.
 - A19. Sygnał spóźnienia wychodzi raz, gdy miesiąc staje się spóźniony, i tylko gdy miesiąc nie jest zaległy.
+
+## Changelog
+
+2026-12-14, owner. D1 wins. UJ-1 now includes „Sprawdź skrzynkę” and the email link before the company profile. The 2026-12-13 command-menu delta is unchanged.

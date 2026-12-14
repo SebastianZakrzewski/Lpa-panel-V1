@@ -1,12 +1,12 @@
-# Draft epic split for Panel LPA v1. Table order is build order.
-# Taken verbatim from the PRD Epic map (E01–E06). Epic folders are not created until the owner approves.
+# Epic split for Panel LPA v1. Table order is build order.
+# Owner approved E01–E06 on 2026-12-14. E01's outcome follows D1 (email link before first login).
 # One kind only: [[epic]].
 
 [[epic]]
 id = 1
 slug = "epic-konto-i-profil-trenera"
 title = "Konto i profil trenera"
-description = "Trener zakłada konto aktywne od razu i uzupełnia profil firmy."
+description = "Trener potwierdza e-mail, loguje się po raz pierwszy i uzupełnia profil firmy."
 covers = ["CAP-1", "E01"]
 okrs = ["OKR-1"]
 
@@ -17,7 +17,7 @@ title = "Placówki trenera"
 description = "Trener prowadzi własne placówki."
 covers = ["CAP-2", "E02"]
 okrs = ["OKR-1"]
-after = [{ epic = 1, needs = "the trainer account" }]
+after = [{ epic = 1, needs = "a trainer account that has confirmed its email" }]
 
 [[epic]]
 id = 3
@@ -27,7 +27,7 @@ description = "Trener składa raport z warsztatami albo zerowy, w trzech modelac
 covers = ["CAP-3", "CAP-4", "E03"]
 okrs = ["OKR-1", "OKR-2", "OKR-3"]
 after = [
-  { epic = 1, needs = "the trainer account" },
+  { epic = 1, needs = "a trainer account that has confirmed its email" },
   { epic = 2, needs = "the trainer's own facilities" },
 ]
 
@@ -39,7 +39,7 @@ description = "Trener i administrator widzą, czy miesiąc jest zwykły, spóźn
 covers = ["CAP-5", "E04"]
 okrs = ["OKR-1", "OKR-2"]
 after = [
-  { epic = 1, needs = "the trainer account and the registration month" },
+  { epic = 1, needs = "a confirmed trainer account and the registration month" },
   { epic = 3, needs = "the month report, zero or with workshops" },
 ]
 
@@ -60,6 +60,7 @@ description = "Administrator widzi macierz, czyta treść dopiero po przesłaniu
 covers = ["CAP-7", "E06"]
 okrs = ["OKR-2", "OKR-3"]
 after = [
+  { epic = 2, needs = "a read-only view of every facility; FR-70 stays owned by E02" },
   { epic = 3, needs = "a submitted report, a zero report, or a missing month" },
   { epic = 4, needs = "stage, kind, and timing on that month" },
 ]

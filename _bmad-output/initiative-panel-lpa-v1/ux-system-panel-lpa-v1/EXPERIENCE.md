@@ -23,7 +23,7 @@ Decyzja właściciela z 2026-12-13: panel trenera jest mobile-first. Trener skł
 
 Decyzja właściciela z 2026-12-13: konto to e-mail i hasło. Nazwa firmy, NIP i adres są w osobnym profilu. Publiczna rejestracja tworzy tylko trenera. Konto administratora dodaje się ręcznie. Mechanizm tego dodania jest wejściem dla architektury, nie ekranem v1.
 
-Konto trenera jest aktywne od razu po rejestracji (FR-01). Rejestracja nie pyta o certyfikat (FR-58). Profil przyjmuje tylko nazwę firmy, NIP i adres (FR-03). Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
+Konto trenera staje się używalne dopiero po linku z e-maila (FR-01). Po rejestracji panel pokazuje „Sprawdź skrzynkę” i da się wysłać link ponownie. Pierwsze logowanie otwiera profil firmy. Rejestracja nie pyta o certyfikat (FR-58). Profil przyjmuje tylko nazwę firmy, NIP i adres (FR-03). Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
 
 Na logowaniu jest „Nie pamiętam hasła”. To decyzja właściciela z 2026-12-13. Przepływ jest w UJ-7.
 
@@ -42,7 +42,7 @@ Poniżej 640 px trener nie widzi szyny. Te same cele są w dolnej belce: Miesią
 | Powierzchnia | Kto | Cel | Epik |
 | --- | --- | --- | --- |
 | Logowanie | trener, administrator | Wejście do własnej roli. Link „Nie pamiętam hasła” | E01, E06 |
-| Rejestracja | osoba bez konta | Konto trenera, aktywne od razu. Tylko e-mail i hasło | E01 |
+| Rejestracja | osoba bez konta | E-mail i hasło, potem „Sprawdź skrzynkę”. Wejście dopiero po linku | E01 |
 | Nowe hasło | trener | Żądanie linku, ustawienie hasła, link wygasły | E01 |
 
 Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto administratora dodaje się ręcznie. Ta sama brama logowania prowadzi trenera na miesiące, a administratora na macierz. Ekranu „dodaj administratora” w v1 nie ma.
@@ -101,7 +101,8 @@ flowchart TD
   allv[Placówki administratora]
   login --> months
   login --> matrix
-  reg --> months
+  reg --> check[Sprawdź skrzynkę]
+  check --> login
   months --> report
   months --> venues
   months --> profile
@@ -307,13 +308,15 @@ Panel shall umożliwić klawiaturą rejestrację, złożenie raportu i odczyt ma
 Bohater: trener bez konta. Epik: E01. Wymagania: FR-01, FR-02, FR-03, FR-04, FR-58, NFR-02, NFR-05, NFR-07.
 
 1. Trener otwiera rejestrację i podaje e-mail oraz hasło. Certyfikatu nie ma na formularzu. Decyzja właściciela z 2026-12-13: to są jedyne pola konta.
-2. Panel aktywuje konto i otwiera Profil firmy. Dane firmy nie są na rejestracji.
-3. Trener wpisuje nazwę firmy, NIP i adres. Formularz nie ma pola PESEL ani innej danej wrażliwej.
-4. Trener zapisuje profil i ląduje na Miesiącach.
+2. Panel pokazuje „Sprawdź skrzynkę” i daje wysłanie linku ponownie. Profil firmy jest jeszcze zamknięty.
+3. Trener otwiera link z e-maila.
+4. Pierwsze logowanie otwiera Profil firmy. Dane firmy nie są na rejestracji.
+5. Trener wpisuje nazwę firmy, NIP i adres. Formularz nie ma pola PESEL ani innej danej wrażliwej.
+6. Trener zapisuje profil i ląduje na Miesiącach.
 
-Punkt kulminacyjny: konto jest aktywne, a profil ma tylko dane firmy.
+Punkt kulminacyjny: konto jest używalne dopiero po linku, a profil ma tylko dane firmy.
 
-Porażka: e-mail jest już zajęty albo pole jest puste. Panel zostawia wpis i pokazuje błąd przy polu. Konto nie powstaje w połowie.
+Porażka: e-mail jest już zajęty, pole jest puste albo link nie działa. Panel zostawia wpis i pokazuje błąd przy polu. Profil nie otwiera się przed linkiem.
 
 ### UJ-2 — Miesiąc z warsztatami
 
@@ -430,7 +433,7 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 | ID | Ekran | Rola | Epik | FR / NFR | Pusty | Ładowanie | Błąd | Walidacja | Szkic | Złożony | Uprawnienia |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SCR-01 | Logowanie | obie | E01, E06 | FR-02, NFR-07 | — | szkielet bramy | baner zapisu | pola puste lub zła para | — | — | rola wybiera cel; link do SCR-11 |
-| SCR-02 | Rejestracja | trener | E01 | FR-01, FR-58, NFR-05 | — | — | e-mail zajęty | puste pola | — | — | tylko trener; e-mail i hasło |
+| SCR-02 | Rejestracja | trener | E01 | FR-01, FR-58, NFR-05 | — | — | e-mail zajęty | puste pola | — | — | tylko trener; e-mail i hasło; potem „Sprawdź skrzynkę” i ponowny link |
 | SCR-11 | Żądanie linku | trener | E01 | decyzja 2026-12-13 | pole e-mail | — | baner wysyłki | pusty e-mail | — | — | ten sam komunikat, gdy konta nie ma |
 | SCR-12 | Nowe hasło | trener | E01 | decyzja 2026-12-13 | dwa pola hasła | — | link zły: SCR-13 | hasła różne | — | — | po zapisie: miesiące |
 | SCR-13 | Link wygasły | trener | E01 | decyzja 2026-12-13 | zdanie i droga do SCR-11 | — | — | — | — | — | nie ujawnia, czy konto jest |
@@ -474,3 +477,7 @@ The trainer never sees this menu. NFR-05 still covers forms and buttons without 
 WHEN jest 1. dzień miesiąca, panel shall przypomnieć o raporcie miesiąca poprzedniego. (FR-64, decyzja 2026-12-13)
 
 Wiadomość nie zawiera stawki, PESEL, danych dzieci ani raportu innego trenera.
+
+## Changelog
+
+2026-12-14, owner. D1 wins. UJ-1 is now: register, „Sprawdź skrzynkę” with a resend, the email link, first login, then the company profile. The account is not usable before that link.
