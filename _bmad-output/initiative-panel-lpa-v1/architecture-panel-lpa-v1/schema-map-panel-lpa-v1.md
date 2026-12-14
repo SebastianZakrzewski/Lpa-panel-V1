@@ -4,7 +4,7 @@ template: arch-spine
 status: draft
 created: 2026-12-13
 updated: 2026-12-14
-review_status: "Interactive re-review in progress since 2026-12-14. Step 02 accepted. Step 03 accepted. Step 04 Authentication and Security accepted. Remaining step 04 categories (data, API, frontend, infrastructure) and steps 05-08 pending."
+review_status: "Interactive re-review in progress since 2026-12-14. Steps 02 and 03 accepted. Step 04 accepted in all five categories (authentication and security, data, API and communication, frontend, infrastructure). Steps 05-08 pending."
 sources:
   - architecture-panel-lpa-v1.md
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
@@ -17,7 +17,7 @@ Companion to [architecture-panel-lpa-v1.md](architecture-panel-lpa-v1.md). This 
 
 The snapshot names columns, three enums, functions, triggers, and policies. It does not include function bodies, check constraints, unique indexes, or Storage buckets. Where a unique key is "not in the snapshot", the pull must confirm it before a migration adds one.
 
-v1 writes a subset of the tables. v1 does not drop or rewrite any table. The additive gap list was approved in principle on 2026-12-14 (OD-5, including OD-10 and the AD-12 definer). The owner applies each migration. An agent does not apply a migration to the live database.
+v1 writes a subset of the tables. v1 does not drop or rewrite any table. The additive gap list was approved in principle on 2026-12-14 (OD-5, including OD-10 and the AD-12 definer). Each change is a migration file (D8). CI, local Supabase, and the shared test project apply it automatically. The owner applies production, manually, after approval. An agent does not apply a migration to production. Superseded 2026-12-14 (step 04): dashboard SQL as the only change path.
 
 ## How v1 uses the existing tables
 
@@ -202,7 +202,7 @@ Delete policies: the trainer can delete a draft (`workshops_delete_owner_draft`)
 | --- | --- |
 | `workshop_id` | One row. Proposed unique index |
 | `trainer_id` | Trigger `workshop_documents_set_trainer` |
-| `object_key`, `mime_type`, `size_bytes`, `original_name` | Metadata. The bytes live in Storage |
+| `object_key`, `mime_type`, `size_bytes`, `original_name` | Metadata. The bytes live in Storage. The browser uploads through a short-lived signed URL issued by the server (D11). An admin download URL lasts about 60 seconds and is issued only after the permission check |
 | `created_by` | The uploader |
 
 Policies: the owner inserts, selects, and deletes. The admin selects and deletes. Admin select should follow the submitted-report rule (G3). Admin delete is unused by the app.
@@ -220,6 +220,8 @@ Policies: the owner inserts, selects, and deletes. The admin selects and deletes
 | `submitted_by` | The trainer |
 
 `monthly_reports_guard_trainer` and `report_revisions_guard_trainer` run on the write. `in_submit_ctx` is part of that path. E03 reads both function bodies before coding the submit action.
+
+Submit is one database function in one transaction (D11, accepted 2026-12-14). It checks the files, freezes the licence amount and the rate-row reference, and sets the status. A partial submit is not possible. This is a requirement feature, not a numbered gap. The earlier path of several server writes with no single transaction is superseded 2026-12-14 (step 04).
 
 Admin policies `monthly_reports_all_admin` and `report_revisions_all_admin` are `ALL`. That is wider than FR-45. OD-10.
 

@@ -2,7 +2,7 @@
 title: "Architecture spine — Panel LPA v1"
 template: arch-spine
 status: draft
-review_status: "Interactive re-review in progress since 2026-12-14. Step 02 accepted. Step 03 accepted. Step 04 Authentication and Security accepted. Remaining step 04 categories (data, API, frontend, infrastructure) and steps 05-08 pending."
+review_status: "Interactive re-review in progress since 2026-12-14. Steps 02 and 03 accepted. Step 04 accepted in all five categories (authentication and security, data, API and communication, frontend, infrastructure). Steps 05-08 pending."
 created: 2026-12-13
 updated: 2026-12-14
 sources:
@@ -20,9 +20,9 @@ companions:
 
 Architecture spine for the initiative [Panel LPA v1](../initiative-panel-lpa-v1.md). The installed method retires `bmad-create-architecture`. This run uses the replacement template `arch-spine`. The column-level map lives in [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) because the owner asked for a requirement-to-table map of the existing `lpa` schema.
 
-**Review status.** Interactive re-review in progress since 2026-12-14. Step 02 (context) is accepted. Step 03 (starter) is accepted. Step 04 category Authentication and Security is accepted (D1–D7). The remaining step 04 categories are data, API, frontend, and infrastructure. Steps 05–08 are pending. This file is still a draft.
+**Review status.** Interactive re-review in progress since 2026-12-14. Step 02 (context) and step 03 (starter) are accepted. Step 04 is accepted in all five categories: Authentication and Security (D1–D7), Data (D8–D10), API and Communication (D11), Frontend (D12), and Infrastructure (D13–D15). Steps 05–08 are pending. This file is still a draft.
 
-AD-1 through AD-5 were accepted on 2026-12-13 and stay accepted. Step 04 accepts AD-6, AD-9, AD-12, and AD-19 for this category, and the cutover sequencing on AD-8 and AD-11. OD-2 is superseded 2026-12-14 (step 04). The other AD and OD answers stay on record and stay under re-review. The owner applies each migration. An agent does not apply a migration to the live database. The repository stays public: no staff names, no trainer addresses, no bank data, no rates, and no secrets.
+AD-1 through AD-5 were accepted on 2026-12-13 and stay accepted. Step 04 accepts the rules it reopened. OD-2, the daily-only cron, dashboard-only SQL, and "no extra APM vendor" are superseded 2026-12-14 (step 04). The owner applies each production migration. No agent or automation applies a migration to production. The repository stays public: no staff names, no trainer addresses, no bank data, no rates, and no secrets.
 
 ## Accepted decisions
 
@@ -61,7 +61,7 @@ Owner decisions of 2026-12-13. These are fixed. Linear can cite them as ADR-001 
 - **Binds:** all
 - **Prevents:** a second application host for the panel
 - **Rule:** Vercel hosts the Next.js application for local, preview, and production.
-- **Why:** Owner decision 2026-12-13.
+- **Why:** Owner decision 2026-12-13. D15 (accepted 2026-12-14) places the panel on the owner's existing Vercel Pro team, with a hard spend limit and Preview deployment protection. Hobby is rejected.
 - [ADOPTED]
 
 ### AD-5 — Resend for every panel email
@@ -112,9 +112,9 @@ The production Supabase project is shared with unrelated schemas `core` and `spe
 
 - The service-role key is project-wide. It bypasses RLS on every schema in the project, not only `lpa`.
 - An Auth trigger on `auth.users` fires for every signup in the project, including signups that are not for this panel.
-- A point-in-time restore rolls back every schema in the project.
+- A point-in-time restore rolls back every schema in the project. Paid PITR is rejected for that reason (D10).
 
-Schema changes are applied manually by the owner. The repo does not yet hold a versioned copy of the schema. A separate empty Supabase project is planned for local and preview (OD-8). Drift among production, preview, and the repo stays open for the infrastructure category of step 04.
+Schema changes are versioned SQL migrations in the repo (D8, accepted 2026-12-14). The baseline is the owner's `supabase db pull`. The repo does not hold that baseline yet. CI, local Supabase, and the shared test project apply migrations automatically. Production is applied only by the owner, manually, after approval. That flow closes the drift question. Superseded 2026-12-14 (step 04): applying changes as dashboard SQL with no history, and leaving drift open.
 
 Growth is a quality attribute. The owner states that the system must handle steadily increasing traffic over time. Later steps carry these implications forward, and this step adds no heavier architecture:
 
@@ -163,7 +163,11 @@ Cross-epic signals from the PRD "Saved for this epic" notes. Single-screen field
 
 ## Design paradigm and boundaries
 
-One modular monolith. The browser talks to Next.js on Vercel. Next.js talks to Supabase with the signed-in user JWT. Postgres RLS in schema `lpa` is one authorization boundary. Supabase Storage policies are a second boundary, because the browser uploads a confirmation file directly to Storage. The admin may read that file only when the related monthly report is submitted.
+One modular monolith. The browser talks to Next.js on Vercel. It does not run business rules against Postgres (D11, accepted 2026-12-14). Server components read. Server actions write, with Zod validation, using the signed-in user's JWT under RLS. Report submit is one database function in one transaction: it checks the files, freezes the licence amount and the rate-row reference, and sets the status. A partial submit is not possible.
+
+Postgres RLS in schema `lpa` is one authorization boundary. Supabase Storage policies are a second boundary. The server issues a short-lived signed upload URL. The browser sends the file bytes to Storage. The admin may read a confirmation file only when the related monthly report is submitted. The server then issues a signed download URL of about 60 seconds. Rejected: the browser talking to Supabase for those rules.
+
+Superseded 2026-12-14 (step 04): "the browser uploads with the user JWT" and no signed URL.
 
 The service-role key never reaches the browser. D3 (accepted 2026-12-14, step 04) resolves the earlier contradiction. The key is used only in the daily reminder-mail cron route. Admin exports, admin reads, and the licence amount use the signed-in user's JWT. The earlier sentence that also allowed the service role inside licence calculation is superseded 2026-12-14 (step 04).
 
@@ -205,7 +209,7 @@ Telemetry for the OKRs is the matrix and the export routes. Logs count events. L
 
 ## Invariants and decisions
 
-AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and stay accepted. AD-6, AD-9, AD-12, and AD-19 are accepted for Authentication and Security (step 04, 2026-12-14). The other decisions in this section stay preliminary until the remaining step 04 categories. Each one was checked against INV-1–INV-11 and against the empty OKR bands. None of them invents a numeric threshold the PRD refused.
+AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and stay accepted. Step 04 (2026-12-14) accepts AD-6 through AD-9, AD-11's cutover sequencing, AD-12, and AD-16 through AD-19. AD-10, AD-13, AD-15, and AD-20 were not reopened. Their recorded rules stay. AD-14's library pin is superseded 2026-12-14 (step 04). Each decision was checked against INV-1–INV-11 and against the empty OKR bands. None of them invents a numeric threshold the PRD refused.
 
 ### AD-6 — User JWT and RLS
 
@@ -218,19 +222,23 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 
 ### AD-7 — Actions, routes, and direct upload
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 04, D11)
 - **Binds:** all
-- **Prevents:** posting a 10 MB file through a Vercel function, and generating `.xlsx` in the browser
-- **Rule:** Forms use Server Actions. Auth callback, both exports, and cron use route handlers. The browser uploads the file straight to Storage.
-- **Why:** Vercel functions accept 4.5 MB bodies by default. A confirmation file may be 10 MB. Verified against Vercel function limits on 2026-12-13.
+- **Prevents:** the browser querying Postgres, posting a 10 MB file through a Vercel function, generating `.xlsx` in the browser, and a partial submit
+- **Rule:** Server components read. Server actions write, with Zod, under the user JWT and RLS. Submit is one database function in one transaction. Exports and cron are route handlers. The server issues a short-lived signed upload URL. The browser sends the bytes to Storage.
+- **Why:** Vercel functions accept 4.5 MB bodies by default. A confirmation file may be 10 MB. Verified against Vercel function limits on 2026-12-13. Putting the business rules in the browser would enlarge the attack surface and the test surface.
+- **Superseded 2026-12-14 (step 04):** "The browser uploads the file straight to Storage" with the user JWT and no signed URL.
+- **Rejected:** the browser talks to Supabase directly and the rules live only in triggers.
 
 ### AD-8 — Baseline pull, then additive migrations
 
-- **Status:** Preliminary for the pull itself. The two-phase sequence is accepted 2026-12-14 (step 04, D7)
+- **Status:** Accepted 2026-12-14 (step 04, D7 and D8)
 - **Binds:** all
-- **Prevents:** editing the live database from this repo before a pull, any `DROP TABLE` on `lpa`, and removing an old-app policy before cutover
-- **Rule:** The owner pulls schema `lpa` into `supabase/migrations`. Phase 1 adds only backward-compatible objects. Phase 2, after the old app is off, replaces the admin write policies (G1, G2).
-- **Why:** The schema is not in the repo. The old application still uses `lpa`. See [Cutover](#cutover).
+- **Prevents:** editing production from this repo, any `DROP TABLE` on `lpa`, removing an old-app policy before cutover, auto-deploy of migrations to production, and dashboard SQL with no file
+- **Rule:** The owner pulls schema `lpa` into `supabase/migrations`. Each later change is a migration file reviewed in the same PR as the code. CI, local Supabase, and the shared test project apply those files automatically. Production is one command, run by the owner, after approval, with an explicit confirmation. Phase 1 stays backward compatible. Phase 2, after the old app is off, replaces the admin write policies (G1, G2).
+- **Why:** The schema is not in the repo yet. The old application still uses `lpa`. See [Cutover](#cutover).
+- **Superseded 2026-12-14 (step 04):** "The owner applies schema changes by hand in the dashboard" as the only history.
+- **Rejected:** auto-deploy to production on merge, and manual dashboard SQL.
 
 ### AD-9 — Two roles, public trainer signup
 
@@ -275,13 +283,14 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 - **Rule:** Storage holds one private object per workshop: PDF, JPEG, or PNG, at most 10 MB. Replace deletes the previous object.
 - **Why:** D-UX-4, FR-22, FR-62, and FR-63. 10 MB means 10 × 1024 × 1024 bytes.
 
-### AD-14 — ExcelJS on the server
+### AD-14 — Workbook library on the server
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 04) as a server stream. The package is chosen at implementation
 - **Binds:** E06
 - **Prevents:** a browser spreadsheet library and a SheetJS Pro dependency
-- **Rule:** The export route handlers build `.xlsx` with ExcelJS 4.4.0 on the server and stream the response.
-- **Why:** MIT licence, one dependency, `write` to a stream. The last stable release is 4.4.0 (2023-10-19). The alternative is SheetJS Community Edition `xlsx` 0.18.5, Apache-2.0.
+- **Rule:** A route handler builds `.xlsx` on the server and streams it. Cells that start with `=`, `+`, `-`, `@`, a tab, or a carriage return are escaped. The package is chosen at implementation from libraries that are still maintained. ExcelJS 4.4.0 is the recorded candidate. Its last stable release is 2023-10-19, so maintenance is a concern. Verify the pin then.
+- **Why:** One server dependency and a stream. OD-14 is superseded 2026-12-14 (step 04) where it locked ExcelJS before that check.
+- **Superseded 2026-12-14 (step 04):** "The export route handlers build `.xlsx` with ExcelJS 4.4.0" as a final pin.
 
 ### AD-15 — Command menu from FREE parts
 
@@ -293,27 +302,30 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 
 ### AD-16 — Subdomain embed
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 04, D12). Reconfirms OD-1
 - **Binds:** all
-- **Prevents:** an iframe shell and a path mounted on the current public site
-- **Rule:** The panel is served at `panel.kaminskifoundation.life`. The public site keeps its own host.
-- **Why:** The public site is an Elementor site. A path needs a reverse proxy. An iframe breaks the Auth cookie and the command-menu focus trap. See OD-1.
+- **Prevents:** an iframe shell, a path on the public site, and a session cookie on the parent domain
+- **Rule:** The panel is a subdomain of the Foundation site, uses the Foundation tokens, and is linked from the site menu. The session cookie is scoped to the panel host only. Until cutover the panel uses a test hostname. At cutover the domain switches if the old app uses it.
+- **Why:** The public site is WordPress. The UX spec also cites an Elementor stylesheet. A path would change that hosting and would share the cookie domain. An iframe is blocked as a third-party cookie, weakens clickjacking protection, and is a poor mobile shell.
+- **Rejected:** an iframe, and a reverse-proxy path on the main domain.
 
-### AD-17 — Daily Vercel cron
+### AD-17 — Reminder cron
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 04, D11 and D15)
 - **Binds:** E05
-- **Prevents:** a mail send from the database, and a second notice for the same month
-- **Rule:** The daily notice route sends MSG-01 on Warsaw day 1 and MSG-02 once after the 5th.
-- **Why:** FR-64, FR-65, FR-66, and UX A19. Backlog months are skipped. The cron secret stays in Vercel.
+- **Prevents:** a mail send from the database, a second notice for the same month, and the cron running outside production
+- **Rule:** On the Vercel Pro plan the notice route runs hourly during send days, and only in production. It computes the civil day in Europe/Warsaw, sends MSG-01 on day 1 and MSG-02 once after the 5th, batches inside Resend limits, and retries a missing send on the next run. `notification_sends` is the idempotency record. A successful run writes a heartbeat.
+- **Why:** FR-64, FR-65, FR-66, and UX A19. Backlog months are skipped. The cron secret stays in Vercel. Hobby is rejected because its terms are non-commercial and its cron is daily only.
+- **Superseded 2026-12-14 (step 04):** a single daily run at `0 6 * * *` UTC. OD-9's "daily" is superseded the same day.
 
 ### AD-18 — Environments and secrets
 
-- **Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04
+- **Status:** Accepted 2026-12-14 (step 04, D9)
 - **Binds:** all
-- **Prevents:** a secret in git, and a preview deployment pointed at production data
-- **Rule:** Local, preview, and production use env vars only. Preview and local use a separate Supabase project that contains only `lpa`.
-- **Why:** The git ignore already blocks `.env` and `.env.*`. The production project also holds `core` and `speakers`.
+- **Prevents:** a secret in git, a preview deployment pointed at production data, CI holding a production key, and a seed run against production
+- **Rule:** Vercel Production, Preview, and Development each have their own keys. Production keys exist only in the Production scope. Local and CI use the keys from `supabase start`. Preview and manual acceptance use one shared free Supabase project. The app refuses to start when the environment does not match the Supabase project ref. Seed and test scripts refuse the production ref.
+- **Why:** The git ignore already blocks `.env` and `.env.*`. The production project also holds `core` and `speakers`. The free test project can pause after inactivity. Supabase Branching is a later option, when parallel work justifies it.
+- **Superseded 2026-12-14 (step 04):** "Preview and local use a separate Supabase project" as one shared database for both.
 
 ### AD-19 — Schema isolation
 
@@ -361,7 +373,7 @@ Cookie auth uses `@supabase/ssr`, so a server component, a server action, and `p
 
 Rejected: the Supabase `with-supabase` template. It is built on shadcn/ui and conflicts with Untitled UI and React Aria. Rejected: a plain `create-next-app`. It adds setup and no gain.
 
-Versions in the table were checked on 2026-12-13. Verify every pin again at implementation time. Do not add a package this table omits without a new AD.
+Versions in the table were checked on 2026-12-13. Verify every pin again at implementation time, including the workbook library (AD-14). Turnstile and Cloudflare R2 stay inside their free tiers. Do not add a package this table omits without a new AD. Zod is the server-side schema validator (D11). Pin it at implementation.
 
 | Name | Version | Checked |
 | --- | --- | --- |
@@ -382,7 +394,7 @@ Copy only the FREE components named in the UX inventory: `button`, `input`, `tex
 
 Next.js 16 renames `middleware.ts` to `proxy.ts`. The panel uses `proxy.ts` for the optimistic cookie redirect only. Each Server Action and route handler checks the session again.
 
-ExcelJS is server-only. The E06 epic confirms `exceljs@4.4.0` loads on Node 22 before the export route depends on it. If it does not load, switch to SheetJS CE `xlsx@0.18.5` and record that in the epic. Do not add SheetJS Pro.
+The workbook library is server-only. At implementation, choose among actively maintained libraries. ExcelJS 4.4.0 remains the recorded candidate, and its age is a maintenance concern (AD-14). Do not add SheetJS Pro. Superseded 2026-12-14 (step 04): switching only to SheetJS CE if ExcelJS fails to load, as if that were the whole choice.
 
 ## Structural seed and operations
 
@@ -402,12 +414,21 @@ components/ui/          copied FREE files
 components/admin/command-menu.tsx
 lib/supabase/           browser, server, proxy helpers
 lib/domain/             month class, completeness, submit gates
+lib/validation/         Zod schemas for server actions
 lib/email/              MSG-01 and MSG-02
 supabase/config.toml    schemas = ["lpa"] after the owner links the CLI
 supabase/migrations/    owner pull, then additive files
+supabase/tests/         pgTAP, including RLS
+supabase/seed.sql       fake trainers, facilities, and reports
 ```
 
-No `src/` directory. Server Components fetch data. Client Components are the command menu, the file picker, and controls React Aria must hydrate. There is no client data cache and no form library. `lib/domain` validates inputs and returns Polish errors.
+No `src/` directory. Server components fetch data. Client components are the workshop form, the file picker, the admin command menu, and controls React Aria must hydrate. There is no global state library and no offline mode. Admin filters, sort, and pagination live in the URL and are computed on the server. A draft save is explicit, and a dirty form warns before navigation. Zod validates server inputs. Typed errors are shown as Polish messages. `lib/domain` returns those messages. UI copy is Polish.
+
+### Frontend
+
+D12 was accepted on 2026-12-14 and reconfirms OD-1 and AD-16. The panel is a subdomain of the Foundation site, with the Foundation tokens, and a link in the site menu. The session cookie is limited to the panel host. It is not visible to the WordPress site. Until cutover the new panel lives on a test hostname. At cutover the domain switches if the old app uses that name.
+
+Rejected: an iframe, and a reverse-proxy path on the main domain.
 
 ### Auth
 
@@ -456,7 +477,7 @@ Backlog months are January 2026 through the month before `first_reporting_month`
 
 Bucket name proposal: `lpa-workshop-files`, private. Object key: `{trainer_id}/{workshop_id}/{uuid}`. The original file name is display text only.
 
-The browser uploads with the user JWT. A Server Action then reads the object size and the first bytes, checks PDF, JPEG, or PNG, checks the 10 MB cap, and inserts `workshop_documents`. A failed check deletes the object. Replace uploads the new object, swaps the row, then deletes the old object. The trigger `sync_workshop_confirmation_on_documents` owns `confirmation_status`. The app does not write that column. An upload that is never attached to a workshop is deleted after 24 hours (D6). That cleanup is technical and is in v1. It is not a retention policy for attached files.
+The server issues a short-lived signed upload URL (D11). The browser sends the bytes to Storage. A Server Action then reads the object size and the first bytes, checks PDF, JPEG, or PNG, checks the 10 MB cap, and inserts `workshop_documents`. Superseded 2026-12-14 (step 04): uploading with the user JWT and no signed URL. An admin view uses a signed download URL of about 60 seconds, issued only after the permission check. A failed check deletes the object. Replace uploads the new object, swaps the row, then deletes the old object. The trigger `sync_workshop_confirmation_on_documents` owns `confirmation_status`. The app does not write that column. An upload that is never attached to a workshop is deleted after 24 hours (D6). That cleanup is technical and is in v1. It is not a retention policy for attached files.
 
 Foundation workshops show no file field (FR-23).
 
@@ -466,20 +487,20 @@ SMTP for Supabase Auth, from Resend's documented settings: host `smtp.resend.com
 
 | Cron | Warsaw civil date | Action |
 | --- | --- | --- |
-| `0 6 * * *` UTC | Day 1 | MSG-01 for the previous month when that month is an obligation and is not backlog |
+| Hourly, production only | Day 1 | MSG-01 for the previous month when that month is an obligation and is not backlog |
 | same route | After the 5th | MSG-02 once per trainer per month when that month is late and is not backlog |
 
-06:00 UTC is 07:00 CET and 08:00 CEST. The route computes the civil date in Europe/Warsaw, so the calendar day matches. MSG-01 copy: „Raport za {poprzedni miesiąc}. Termin: 5 {bieżący miesiąc}.” MSG-02 copy: „Raport za {miesiąc} jest spóźniony. Złożenie jest nadal możliwe.” Both include a link to that trainer's month. Neither includes a rate, a PESEL, a child identity, or another trainer's data.
+The schedule `0 6 * * *` UTC is superseded 2026-12-14 (step 04). The route now runs hourly during send days and computes the civil date in Europe/Warsaw. It does not run in Preview or local. MSG-01 copy: „Raport za {poprzedni miesiąc}. Termin: 5 {bieżący miesiąc}.” MSG-02 copy: „Raport za {miesiąc} jest spóźniony. Złożenie jest nadal możliwe.” Both include a link to that trainer's month. Neither includes a rate, a PESEL, a child identity, or another trainer's data.
 
 MSG-01 follows the UX condition and still goes out when the report is already submitted. OD-7 can narrow that.
 
-Idempotency uses the approved `lpa.notification_sends` table. The cron uses the service role, writes one row per send, and retries a missing late notice on later days. The owner or an admin is the named reader of that log and is responsible for noticing a missed or duplicated reminder. Vercel Cron runs in UTC. The deadline and the "day 1" / "after the 5th" tests follow the Polish calendar day (Europe/Warsaw).
+Idempotency uses the approved `lpa.notification_sends` table. The cron uses the service role, writes one row per send, batches inside Resend limits, and retries a missing send on the next hourly run. The owner or an admin is the named reader of that log and is responsible for noticing a missed or duplicated reminder. A successful run records a heartbeat. A failure or a missing run emails the owner (D14). Vercel Cron runs in UTC. The deadline and the "day 1" / "after the 5th" tests follow the Polish calendar day (Europe/Warsaw). Local mail uses the Supabase CLI mail catcher. Preview uses a separate Resend key and a recipient allow-list.
 
 ### Exports and the command menu
 
 Both files cover the selected month, including zero reports and trainers with no report. The screen filter does not narrow the file. Each button and each menu item downloads one file in one click.
 
-Workshop columns: company name, facility, dates, model, children, hours, fee. Trainer columns: KF hours, paid-model children, licence amount, unpaid children, plus a zero row or a missing row. The fee cell is the definer result or „Kwota niedostępna”. The file has no rate column.
+Workshop columns: company name, facility, dates, model, children, hours, fee. Trainer columns: KF hours, paid-model children, licence amount, unpaid children, plus a zero row or a missing row. The fee cell is the definer result or „Kwota niedostępna”. The file has no rate column. A cell whose text starts with `=`, `+`, `-`, `@`, a tab, or a carriage return is escaped before it is written, so the workbook cannot treat trainer text as a formula.
 
 The command menu is a client dialog, `role="dialog"`, `aria-modal="true"`, mounted from 1024 px. A sidebar button and Ctrl/Cmd+K open it. Focus moves to the input and stays inside. Arrows move options. Enter runs the option. Esc closes and restores focus. An empty filter shows „Nic nie pasuje.” `prefers-reduced-motion` drops the animation. Items are Przegląd, Macierz, Trenerzy, Placówki, and the two exports for the `month` query already on the admin URL. The trainer shell does not mount the menu.
 
@@ -489,10 +510,10 @@ This run does not connect to Supabase.
 
 1. The owner installs the Supabase CLI locally and logs in. The access token stays on that machine.
 2. The owner runs a schema pull limited to `lpa` and commits the SQL as the baseline migration. `supabase/config.toml` lists `schemas = ["lpa"]`.
-3. The pull is a read. The owner applies an approved migration to production later. An agent does not.
+3. The pull is a read. Later files are reviewed in the PR with the code. CI, local `supabase start`, and the shared test project apply them automatically. Production is one command, by the owner, after approval, with an explicit confirmation. No agent or automation applies it. Superseded 2026-12-14 (step 04): applying production SQL from the dashboard with no migration file.
 4. Review the SQL before commit. It must contain `lpa` types, functions, triggers, policies, and grants. It must not contain `core` or `speakers`.
 5. Storage buckets live in the `storage` schema. The bucket migration is a separate file the owner applies after accepting AD-13. It is not part of the `lpa` pull.
-6. Seeds contain no people, no rates, and no copies of production rows.
+6. Seeds are a deterministic fake-data generator for trainers, facilities, and reports. They contain no real people, no rates, and no copies of production rows. A seed or test script refuses to run when the project ref is production.
 7. Function bodies in the baseline become the source of truth for guards. Epics read them before hard-coding `state` or `status` strings.
 
 `supabase db pull` is the intended command. The owner passes the schema flag the installed CLI provides for a single schema. If that flag is missing, the owner dumps schema `lpa` only, with `pg_dump --schema-only --schema=lpa`, from a machine that already has database access. This repo never stores the database URL.
@@ -516,33 +537,40 @@ Checklist:
 5. Apply the phase 2 migration (G1, G2).
 6. Run the automated RLS tests for C2 and C3.
 7. Confirm an admin, including one who is also a trainer, cannot edit or accept a report.
+8. If the old app uses the panel hostname, switch that hostname to this panel (D12). Until then the new panel stays on a test hostname.
 
 ### Environments
 
-| Environment | App | Database |
-| --- | --- | --- |
-| Local | Developer machine | A new Supabase project, or local Supabase, containing only the pulled `lpa` baseline. No production rows |
-| Preview | Vercel preview | The same non-production project. Preview env vars |
-| Production | Vercel production | The existing project, schema `lpa` only |
+| Environment | App | Database | Mail |
+| --- | --- | --- | --- |
+| Local and CI | Developer machine, or `supabase start` in GitHub Actions | Ephemeral Supabase. Migrations apply from scratch on every run. Keys come from that start. No production rows | Supabase CLI mail catcher. Reminder cron off |
+| Preview and manual acceptance | Vercel Preview, protection on | One shared free Supabase project. It can pause after inactivity. Preview keys only | A separate Resend key and a recipient allow-list. Reminder cron off |
+| Production | Vercel Production, on the owner's Pro team, with a hard spend limit | The existing project, schema `lpa` only. Production keys exist only in this scope | Resend production key. Reminder cron on |
+
+Superseded 2026-12-14 (step 04): local and Preview sharing one database. The app checks at startup that the environment matches the Supabase project ref and refuses to run on a mismatch.
 
 Env var names: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, plus the Turnstile site key and secret. Verify those Turnstile names at implementation time. The anon key is public by Supabase design and still stays out of git because this repository is public and the project is shared. The service-role key, the Resend key, `CRON_SECRET`, and the Turnstile secret are server-only. `SUPABASE_SERVICE_ROLE_KEY` is read only by the cron route (D3).
 
 ### CI, tests, observability, backups
 
-CI on pull requests runs typecheck, lint, and unit tests of `lib/domain`. CI has no Supabase key and does not reach the live project.
+CI on pull requests runs typecheck, lint, and unit tests of `lib/domain`. It also runs `supabase start`, applies the migrations from scratch, and runs pgTAP with `supabase test db`. Those runs cover integration, RLS, and the migrations themselves. CI uses the local keys from that start. It does not hold a production key and does not reach the production project. The shared test project receives the same migrations automatically. Production does not.
 
-Unit tests cover month class, the one-report key, facility completeness, the three workshop models, and the submit gates. The clock is injected. Fixtures use `@example.com`. Playwright starts with E01 and E03, after a UI exists. RLS tests start after the baseline SQL is in the repo, and they run on local Supabase.
+Unit tests cover month class, the one-report key, facility completeness, the three workshop models, and the submit gates. The clock is injected. Fixtures use `@example.com`. Playwright starts with E01 and E03, after a UI exists. The fake seed is deterministic and is never a copy of production.
 
-Production logs are Vercel runtime logs and the Supabase logs for this project. There is no extra APM vendor in v1. The cron log line is counts and a month, not a recipient list.
+Production logs are Vercel runtime logs and the Supabase logs for this project. Sentry, on the free plan and in the EU data region, is the extra error reporter (D14). Events are scrubbed before send: no email address, no NIP, and no form body. Superseded 2026-12-14 (step 04): "There is no extra APM vendor in v1." The cron log line is counts and a month, not a recipient list. The reminder cron and the nightly backup each record a successful run. A failure or a missing run emails the owner.
 
-Backups stay with the existing Supabase project. The owner confirms that database backups and Storage objects are both covered (OD-12). A restore of that project restores `core` and `speakers` too. The app has no backup job and commits no dump.
+Backups have two layers (D10 and D13). Supabase keeps its daily project backup. That backup does not include Storage objects, and a restore of the project also rolls back `core` and `speakers`. A separate nightly GitHub Actions job dumps schema `lpa` and the panel's Storage files. It connects with a dedicated read-only database role limited to `lpa`, not the service role. It encrypts the archive before upload. Only the owner holds the decryption key. The destination is Cloudflare R2 with EU jurisdiction, kept for 30 days. The archive is not stored in GitHub. The job's credentials live in protected GitHub environment secrets. A periodic restore drill is documented. The panel can then be restored without rolling back `core` and `speakers`.
+
+Rejected: paid point-in-time recovery, because it is still project-wide. Rejected: daily Supabase backups with no Storage copy. Rejected: AWS S3 in the EU, on cost and complexity. Rejected: a second Supabase project, because it is the same vendor and account.
+
+Superseded 2026-12-14 (step 04): "The app has no backup job and commits no dump," and OD-12's open confirmation that Storage is covered. The job is GitHub Actions, not the Next.js app, and the dump is encrypted in R2, not committed.
 
 ### Data protection
 
 | Topic | v1 rule |
 | --- | --- |
 | Controller | Kamiński Foundation. SellGenius builds the panel |
-| Processors | Supabase, Vercel, Resend |
+| Processors | Supabase, Vercel, Resend, Cloudflare (Turnstile and R2). Sentry receives scrubbed events only |
 | Trainer account | Email, password hash inside Supabase Auth |
 | Company profile | Company name, NIP, one address line. No PESEL |
 | Facility | Name, kind, city, postal code, street, one contact name, one phone, one email, notes |
@@ -606,12 +634,13 @@ Epic designs will cite this spine and the schema map. They do not copy a second 
 | --- | --- | --- |
 | Literal `status` and `state` strings, if the baseline already constrains them | E03 | The baseline SQL is in the repo |
 | Playwright journeys | E01, E03 | Those screens exist |
-| RLS test suite on local Supabase | E01 | The baseline SQL is in the repo |
+| RLS test suite | E01 | pgTAP via `supabase test db` on ephemeral Supabase (D9). Starts when the baseline SQL is in the repo |
 | Indexes | E06 | The trainer-list size is known, or a query is slow |
 | In-app erasure and retention period | Owner, with legal advice | A privacy process is requested |
 | Settlement, contracts, corrections, account block, rate screen | Later product decision | The matching BR-OD returns to scope |
 | GetResponse | Out of v1 | A later mail decision |
-| Extra APM vendor | Out of v1 | Vercel and Supabase logs are not enough |
+| Extra APM vendor | Superseded 2026-12-14 (step 04, D14) | Sentry free plan, EU region, with PII scrubbing. The earlier rationale "Vercel and Supabase logs are not enough" is replaced by that decision |
+| Supabase Branching | Later, if parallel work justifies it | D9. Not in v1 |
 
 ## Conflicts
 
@@ -634,34 +663,37 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 
 ## Owner decisions (answers recorded 2026-12-14)
 
-**Status:** Preliminary — owner answers recorded 2026-12-14, under re-review in step 04, except where a row below says superseded. The answers stay as inputs. OD-5 includes OD-10 and the AD-12 definer. OD-2 is superseded 2026-12-14 (step 04, D1).
+**Status:** Step 04 re-review is complete. The answers stay as the record. A row that says superseded keeps the earlier answer and names the replacement. OD-5 includes OD-10 and the AD-12 definer. OD-2 is superseded 2026-12-14 (step 04, D1).
 
 | ID | Decision | Accepted |
 | --- | --- | --- |
-| OD-1 | How the panel is embedded. AD-16 | Subdomain `panel.kaminskifoundation.life` |
+| OD-1 | How the panel is embedded. AD-16 | Reconfirmed 2026-12-14 (step 04, D12). Subdomain of the Foundation site, Foundation tokens, link in the site menu. The session cookie is host-only. Until cutover the panel uses a test hostname |
 | OD-2 | Does the confirmation email block login? C6 | Superseded 2026-12-14 (step 04, D1). Recorded answer: the session starts immediately, and Resend still sends the Auth confirmation mail. Replacement: "Confirm email" is on, and the first login waits for the link |
 | OD-3 | Recovery-link lifetime | 1 hour, set in Supabase Auth, not in git |
 | OD-4 | Signup trigger outcome. AD-9 | The owner reads `handle_new_lpa_user` in the pull. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert |
 | OD-5 | Additive database changes. AD-8, AD-11, AD-12, AD-13 | The gap list in the schema map: company columns, postal code, `own_pricing`, unique keys, `notification_sends`, private bucket, draft-hide and admin-read policies, rate `SELECT` removed from trainers, licence definer |
 | OD-6 | Sender domain and DNS | A sending subdomain of the Foundation site in Resend. A role address on that subdomain, on the pattern `panel@updates.example.com`. The MX and TXT records Resend displays. The Auth site URL is the panel origin |
 | OD-7 | MSG-01 when the report is already submitted | Send it. The UX condition is "not backlog", and the sentence is a deadline reminder |
-| OD-8 | Shared production project. AD-18, AD-19 | Keep `lpa` on the current project. Point local and preview at a separate empty project. Exposure is settled: panel keys reach `lpa` only (AD-19, step 04). The "confirm exposure" question is superseded 2026-12-14 (step 04) |
-| OD-9 | Scheduler. AD-17 | Vercel Cron, daily, `CRON_SECRET` on the route |
+| OD-8 | Shared production project. AD-18, AD-19 | Keep `lpa` on the current project. Exposure is settled: panel keys reach `lpa` only (AD-19). Superseded 2026-12-14 (step 04, D9): one empty project for both local and Preview. Local and CI are ephemeral. Preview and manual acceptance use one shared free project |
+| OD-9 | Scheduler. AD-17 | Superseded 2026-12-14 (step 04). Recorded answer: Vercel Cron, daily, `CRON_SECRET` on the route. Replacement: hourly during send days, production only, on the Pro plan |
 | OD-10 | Admin write policies. C2 | Replace admin `ALL` / update policies on reports, workshops, and facilities with select policies, and stop client inserts into `item_reviews`. Timing is superseded 2026-12-14 (step 04, D7): G1 and G2 run in phase 2, after the old app is off |
 | OD-11 | `final_reporting_month` | Ignore nulls. If any row is non-null, the owner says whether that month ends the obligation |
-| OD-12 | Backups | The owner confirms database and Storage backups on the existing project before production |
+| OD-12 | Backups | Superseded 2026-12-14 (step 04, D10 and D13). Recorded answer: the owner confirms database and Storage backups on the existing project. Replacement: Supabase daily backups, plus a nightly encrypted copy of schema `lpa` and the panel files in Cloudflare R2 (EU) |
 | OD-13 | Files and erasure | Upload hint forbids a child's identity in the file. D6 (accepted 2026-12-14) keeps erasure manual, requires a data model that can erase one person, documents that procedure, and deletes unattached uploads after 24 hours. The retention period is still a Foundation question |
-| OD-14 | ExcelJS age. AD-14 | ExcelJS 4.4.0 on the server if it loads on Node 22 |
+| OD-14 | ExcelJS age. AD-14 | Superseded 2026-12-14 (step 04). Recorded answer: ExcelJS 4.4.0 on the server if it loads on Node 22. Replacement: choose an actively maintained workbook library at implementation. ExcelJS stays the candidate, and its age is the concern |
 
 ## Owner action items
 
-- Pull schema `lpa` and record the guard values for `workshops.state` and `monthly_reports.status`.
+- Run `supabase db pull` for schema `lpa` and commit it as the baseline migration (D8). From that file, record the guard values for `workshops.state` and `monthly_reports.status`.
 - From that pull, record whether `billing` already holds company fields, without pasting values into git. The default remains: do not touch `billing`.
 - From that pull, read `handle_new_lpa_user`. If it leaves the trainer `pending`, a follow-up migration sets `active` on insert (OD-4).
 - Create the Resend sending subdomain and publish the DNS records Resend shows (OD-6).
 - Point `panel.kaminskifoundation.life` at Vercel (OD-1).
-- Create a separate empty Supabase project for local and preview (OD-8).
-- Confirm database and Storage backups on the existing project (OD-12).
+- Create one shared free Supabase project for Vercel Preview and manual acceptance (D9). Local and CI use `supabase start`, not that project. Superseded 2026-12-14 (step 04): one project for both local and Preview.
+- Create a Cloudflare R2 bucket with EU jurisdiction, and hold the backup decryption key (D13). Only the owner holds that key.
+- Create a Sentry project in the EU data region (D14).
+- Set a hard Vercel spend limit and turn Preview deployment protection on (D15). The panel joins the existing Pro team.
+- Create a Preview Resend key and a recipient allow-list (D9).
 - Set the recovery link lifetime to 1 hour in Supabase Auth (OD-3).
 - Turn Supabase Auth "Confirm email" on (D1).
 - Set up Cloudflare Turnstile on signup (D1).
@@ -677,7 +709,7 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | Which home a user with both `trainer` and `admin` sees | Step 04 | E01, E06 | Answered 2026-12-14 (step 04, D4). A role switcher |
 | Retention, deletion, and data-subject requests | Owner and the Foundation | Personal data and lifecycle | v1 process answered by D6. The retention period is still open, for the Foundation |
 | Who maintains the rate over time, what a mid-year change does, and how a past month's export is reproduced | Step 04 | C1, AD-12 | Answered 2026-12-14 (step 04, D5). Dated rows and a frozen amount |
-| How production, preview, and the repo stay in step while the owner applies schema changes by hand | Remaining step 04 (infrastructure) | AD-8, OD-8 | Open |
+| How production, preview, and the repo stay in step | Step 04 | AD-8, OD-8 | Answered 2026-12-14 (step 04, D8). Versioned migrations. Production applied only by the owner |
 
 ## Assumptions
 
@@ -699,3 +731,4 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | 2026-12-14 | 02 Context | Advanced elicitation used the stakeholder lens, an assumption audit, and a pre-mortem. The owner accepted changes 1–10 of this step. Steps 03–07 were pending at that time |
 | 2026-12-14 | 03 Starter | Accepted: `npx untitledui@latest init --nextjs` (MIT, FREE only, no licence key) plus `@supabase/ssr`. Rejected: Supabase `with-supabase` (shadcn/ui), and plain `create-next-app`. Version pins are verified again at implementation time |
 | 2026-12-14 | 04 Authentication and Security | Accepted D1–D7. D1: Confirm email required, Turnstile, Auth rate limits (OD-2 superseded). D2: no admin MFA in v1; residual risk accepted; TOTP and `aal2` stay possible later. Rejected mandatory TOTP in RLS and in the app. D3: service role only in the reminder cron; licence amount is a security-definer for `authenticated`. Rejected service role in forms and exports. D4: both roles on one account, switcher „Mój raport” / „Administracja”, roles read from the table on each query. Rejected a separate admin account and "admin wins". D5: live amount on draft, frozen at submit with a `valid_from` rate row. Rejected always using the current rate. D6: no automatic personal-data deletion; model supports erasure; manual procedure; 24 h cleanup of unattached uploads. Rejected a fixed deletion period from launch. D7: phase 1 backward compatible; phase 2 (G1, G2) after the old app is off. Rejected one immediate phase, and never removing the old policies. Also settled: signup does not check certification; panel keys reach `lpa` only. C2 and C3 stay launch-blocking |
+| 2026-12-14 | 04 Data, API, Frontend, Infrastructure | Accepted D8–D15. D8: versioned SQL; baseline `supabase db pull`; auto-apply on CI, local, and the shared test project; production only by the owner, one command, after approval. Rejected auto-deploy to production and dashboard SQL. D9: ephemeral Supabase for tests (`supabase start`, pgTAP); one free project for Preview and manual acceptance; keys split by Vercel scope; fake seed; mail catcher locally, allow-listed Resend on Preview, cron off outside production; startup ref check. Branching is later. D10: Supabase daily backups plus a nightly copy of `lpa` and Storage files. Rejected paid PITR and database-only backups. D11: server components read, Zod server actions write, one submit transaction, signed upload URL, streamed exports. Rejected the browser talking to Supabase for business rules. Also settled: formula escaping, a download URL of about 60 seconds, hourly production cron, batched idempotent reminders, Polish typed errors. D12: Foundation subdomain, host-only cookie, test hostname until cutover. Rejected iframe and a reverse-proxy path. Also settled: server components first, no global state, URL filters, explicit draft save, no offline mode, React Aria, Polish copy. D13: Cloudflare R2, EU, nightly GitHub Actions, read-only `lpa` role, encrypt, owner holds the key, 30 days, not in git. Rejected AWS S3 and a second Supabase project. D14: heartbeats plus Sentry free, EU, PII scrubbed. Supersedes "no extra APM vendor". D15: existing Vercel Pro team, spend limit, Preview protection, hourly cron. Rejected Hobby. Library pins, including the workbook library, are verified at implementation. Turnstile and R2 stay on free tiers |
