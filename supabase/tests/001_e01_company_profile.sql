@@ -527,7 +527,24 @@ SELECT is(
   'no company-scoped trainer update policy (E01-REQ-42)'
 );
 
-\ir ../sql/generated_unicode_nd_zeros.sql
+-- BEGIN GENERATED unicode_nd_zeros (scripts/generate-unicode-nd-zeros.mjs)
+CREATE TEMP TABLE IF NOT EXISTS generated_unicode_nd_zeros (zero_cp int NOT NULL);
+
+TRUNCATE generated_unicode_nd_zeros;
+
+INSERT INTO generated_unicode_nd_zeros (zero_cp)
+SELECT unnest(ARRAY[
+    1632, 1776, 1984, 2406, 2534, 2662, 2790, 2918, 3046, 3174,
+    3302, 3430, 3558, 3664, 3792, 3872, 4160, 4240, 6112, 6160,
+    6470, 6608, 6784, 6800, 6992, 7088, 7232, 7248, 42528, 43216,
+    43264, 43472, 43504, 43600, 44016, 65296, 66720, 68912, 68928, 69734,
+    69872, 69942, 70096, 70384, 70736, 70864, 71248, 71360, 71376, 71386,
+    71472, 71904, 72016, 72688, 72784, 73040, 73120, 73184, 73552, 90416,
+    92768, 92864, 93008, 93552, 118000, 120782, 120792, 120802, 120812, 120822,
+    123200, 123632, 124144, 124401, 125264, 130032
+]::int[]);
+
+-- END GENERATED unicode_nd_zeros
 
 CREATE OR REPLACE FUNCTION e01_test_nd_block_pesel_rejected(p_column text)
 RETURNS void
