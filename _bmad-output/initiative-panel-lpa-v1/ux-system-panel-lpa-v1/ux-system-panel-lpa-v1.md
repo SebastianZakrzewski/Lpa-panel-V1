@@ -54,7 +54,7 @@ Przy konflikcie z plikiem w `mockups/` wygrywają `DESIGN.md` i `EXPERIENCE.md`.
 | Marka | strona publiczna Fundacji, odczyt 2026-12-13. Biblioteka komponentów nadal nie wybrana |
 | Konto | e-mail i hasło; profil firmy osobno; administrator dodawany ręcznie |
 | Dostępność | cel WCAG 2.2 AA; podłoga PRD to klawiatura (NFR-05) |
-| Poza szkicem | stos, baza, hosting, stawka (OQ-8), osadzenie panelu, mechanizm konta administratora, czas życia linku hasła |
+| Poza szkicem | stos, baza, hosting, stawka (OQ-8), mechanizm konta administratora |
 
 Nie ma tu funkcji spoza PRD. Epiki E01–E06 i inwarianty INV-1–INV-11 zostają bez zmian.
 
@@ -84,7 +84,7 @@ Podróże mają bohatera, kroki, punkt kulminacyjny i porażkę: [Key flows](EXP
 
 | Podróż | Ekrany | Epiki |
 | --- | --- | --- |
-| UJ-1 Konto gotowe do pracy | SCR-02, „Sprawdź skrzynkę”, SCR-01, SCR-04, SCR-03 | E01 |
+| UJ-1 Konto gotowe do pracy | SCR-02, „Sprawdź skrzynkę”, link otwiera sesję i SCR-04, potem SCR-03 | E01 |
 | UJ-2 Miesiąc z warsztatami | SCR-05, SCR-06, SCR-07 | E02, E03, E04 |
 | UJ-3 Miesiąc bez warsztatów | SCR-07 | E03, E04 |
 | UJ-4 Miesiące 2026 przed rejestracją | SCR-03, SCR-07 | E03, E04 |
@@ -290,7 +290,7 @@ None. The file format and the admin command menu were decided on 2026-12-13.
 
 Założenia, które nie są decyzją z 2026-12-13.
 
-- A6. NIP w tym szkicu to 10 cyfr, bez wymogu sumy kontrolnej.
+- A6. NIP to 10 cyfr po usunięciu spacji i myślników, bez sumy kontrolnej i bez unikalności. Puste pole jest dozwolone. Błąd brzmi „NIP ma 10 cyfr.”
 - A7. Kod pocztowy ma format NN-NNN.
 - A8. Liczba godzin i liczba dzieci to liczby całkowite od 1.
 - A9. Adres firmy to jedno pole, nie schemat placówki.
@@ -308,3 +308,7 @@ Założenia, które nie są decyzją z 2026-12-13.
 ## Changelog
 
 2026-12-14, owner. D1 wins. UJ-1 now includes „Sprawdź skrzynkę” and the email link before the company profile. The 2026-12-13 command-menu delta is unchanged.
+
+2026-12-14, owner. S1 and W2: UJ-1 always ends registration on „Sprawdź skrzynkę”, and the confirmation link starts the session and opens the company profile. S2: new passwords are at least 8 characters. A6 now allows an empty NIP and strips spaces and dashes. Detail is in the E01 ux-epic.
+
+2026-12-14, owner. Confirmation and recovery links both last 1 hour. A spent or expired confirmation link is the login screen plus „Wyślij nowy link”.
