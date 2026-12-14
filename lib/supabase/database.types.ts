@@ -397,7 +397,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "in_submit_ctx":
+            "fold_decimal_digits_to_ascii":
+{ Args: { p_text: string }; Returns: string
+                           },
+"in_submit_ctx":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_admin":

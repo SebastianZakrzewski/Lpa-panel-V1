@@ -122,7 +122,7 @@ export const TurnstileField = forwardRef<TurnstileFieldHandle, TurnstileFieldPro
           widgetIdRef.current = null;
         }
       };
-    }, [scriptReady, mountWidget, onToken]);
+    }, [errorHandlers, scriptReady, mountWidget, onToken]);
 
     return (
       <div data-testid="turnstile-field">
