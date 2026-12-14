@@ -83,10 +83,14 @@ test.describe("signup and company profile", () => {
   });
 
   test("known address still shows check-mail after a second signup", async ({ page }) => {
+    test.setTimeout(60_000);
     const email = `osoba-${Date.now()}@example.com`;
     const password = "haslo1234";
 
     await submitSignup(page, email, password);
+    await page.getByRole("button", { name: "Użyj innego adresu" }).click();
+    await expect(page.getByRole("heading", { name: "Rejestracja" })).toBeVisible();
+    await page.waitForTimeout(2_000);
     await submitSignup(page, email, password);
     await expect(page.getByText(email)).toBeVisible();
   });

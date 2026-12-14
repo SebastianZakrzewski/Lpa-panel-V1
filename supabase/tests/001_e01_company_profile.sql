@@ -98,13 +98,13 @@ SELECT throws_ok(
   'non-admin cannot change billing (E01-REQ-47)'
 );
 
-SELECT throws_ok(
+SELECT throws_ilike(
   $nip$
     UPDATE lpa.trainers
     SET company_tax_id = '123456789'
     WHERE id = (SELECT trainer_id FROM e01_signup_probe);
   $nip$,
-  'trainers_company_tax_id_ten_digits',
+  '%trainers_company_tax_id_ten_digits%',
   'company_tax_id must be 10 digits when set'
 );
 
