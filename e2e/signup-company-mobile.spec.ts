@@ -263,6 +263,7 @@ test.describe("signup and company profile", () => {
     await expect(page.getByText("NIP ma 10 cyfr.")).toBeVisible();
     const digitBody = [`${"4405140135"}`, `${"9"}`].join("");
     await page.locator('input[name="companyName"]').fill(digitBody);
+    await expect(page.locator('input[name="companyName"]')).toHaveValue(digitBody);
     await page.getByRole("button", { name: "Zapisz" }).click();
     await expect(page.getByText("To pole nie przyjmuje tego ciągu cyfr.")).toBeVisible({
       timeout: 15_000,

@@ -58,16 +58,19 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [isDirty]);
 
-  async function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
     setSuccess(null);
 
-    const clientValidated = validateCompanyProfileInput({
-      companyName,
-      companyTaxId,
-      companyAddress,
-    });
+    const formData = new FormData(event.currentTarget);
+    const submitInput = {
+      companyName: String(formData.get("companyName") ?? ""),
+      companyTaxId: String(formData.get("companyTaxId") ?? ""),
+      companyAddress: String(formData.get("companyAddress") ?? ""),
+    };
+
+    const clientValidated = validateCompanyProfileInput(submitInput);
     if (!clientValidated.ok) {
       setFieldErrors(clientValidated.fieldErrors);
       return;
@@ -77,11 +80,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
     setFieldErrors({});
 
     try {
-      const result = await saveCompanyProfileAction({
-        companyName,
-        companyTaxId,
-        companyAddress,
-      });
+      const result = await saveCompanyProfileAction(submitInput);
 
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
