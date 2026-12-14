@@ -88,7 +88,7 @@ No `contract.yaml`. Later epics consume the confirmed trainer row and the sessio
 | `signUp` | Signup action | Always the check-mail screen. Auth data includes `signup_source = 'lpa_panel'` and the Turnstile token |
 | Resend confirmation | Check-mail screen and the expired-link screen | Same check-mail screen. No account-existence error |
 | Confirm callback | Email link | Valid code: session, then redirect to `/company`. See the link states below |
-| `signIn` | Login action | Trainer or dual-role: `/months`. Admin-only: `/admin` |
+| `signIn` | Login action | Trainer or dual-role: `/months`. Admin-only: `/admin`. E05 AD-72: a same-origin relative return path from a mail URL replaces that home. A SCR-01 login keeps W2 |
 | Profile save | Company form | Update of the caller row. Partial fields allowed |
 | Recovery request | Forgot-password action | One sentence whether or not the account exists (UJ-7) |
 | Recovery update | New-password action | Matching passwords of at least 8 characters, then `/months` |

@@ -50,7 +50,11 @@ title = "Powiadomienia"
 description = "Trener dostaje przypomnienie o obowiązku i sygnał spóźnienia."
 covers = ["CAP-6", "E05"]
 okrs = ["OKR-1"]
-after = [{ epic = 4, needs = "month class: ordinary, late, or 2026 backlog" }]
+after = [
+  { epic = 1, needs = "a confirmed trainer email and the login return path" },
+  { epic = 3, needs = "the month route and the workshop file bucket" },
+  { epic = 4, needs = "month class: ordinary, late, or 2026 backlog" },
+]
 
 [[epic]]
 id = 6
