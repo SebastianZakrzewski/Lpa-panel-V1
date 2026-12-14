@@ -10,7 +10,7 @@ You need the story leaf path, the plan path beside it, the pull request number, 
 
 - Skill: `bmad-code-review`, review `thorough`. The team override locks `thorough` and adds the `lpa-leak-and-invariants` lens (emails outside `example.com`, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the `INV-*` ids the story names).
 - Model: `grok-4.7` with model_params `{"fast": "false", "reasoning_effort": "medium"}` (string values; reasoning medium, not high). Never fast. When the host cannot apply those model_params, stop and tell the owner. Do not substitute.
-- Prompt: include verbatim in the review session prompt: "Do NOT spawn subagents or parallel tasks of any kind. Run every lens/step yourself, sequentially, in this session." Subagents spawned inside a cloud agent use the host default and ignore launch `model_params`.
+- Prompt: include verbatim in the review session prompt: "Subagents only on grok-4.7 medium fast off; if the model can't be set, run lenses sequentially yourself." The `bmad-code-review` team override in `_bmad/custom/bmad-code-review.toml` states the full LPA model rule for the skill and its lens subagents.
 - Context: the reviewer section of `references/context-pack.md`.
 - The session may apply an ordinary patch finding on the story branch. It does not merge and does not push to `main` or to `integration/panel-v1`. A security, database, or production finding is reported, not fixed in that session. Delivery then follows `references/escalate.md` with no automatic fix attempt.
 
