@@ -20,6 +20,10 @@ type CompanyLeaveContextValue = {
   clearPendingLeave: () => void;
   /** Drops the synthetic guard history entry without leaving the page (e.g. before save redirect). */
   releaseBackGuard: () => void;
+  /** Ignore dirty signals until route changes (save redirect or confirmed shell leave). */
+  beginConfirmedNavigation: () => void;
+  /** Re-enable dirty tracking when the company form mounts again. */
+  resetLeaveSuppress: () => void;
 };
 
 const CompanyLeaveContext = createContext<CompanyLeaveContextValue | null>(null);
@@ -32,12 +36,16 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const [skipBackGuard, setSkipBackGuard] = useState(false);
   const guardHistoryPushedRef = useRef(false);
   const skipBackGuardRef = useRef(skipBackGuard);
+  const suppressDirtyRef = useRef(false);
 
   useEffect(() => {
     skipBackGuardRef.current = skipBackGuard;
   }, [skipBackGuard]);
 
   const setLeaveDirty = useCallback((dirty: boolean) => {
+    if (suppressDirtyRef.current && dirty) {
+      return;
+    }
     setIsDirty(dirty);
     if (!dirty) {
       setSkipBackGuard(false);
@@ -54,6 +62,14 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
       guardHistoryPushedRef.current = false;
       history.back();
     }
+  }, []);
+
+  const beginConfirmedNavigation = useCallback(() => {
+    suppressDirtyRef.current = true;
+  }, []);
+
+  const resetLeaveSuppress = useCallback(() => {
+    suppressDirtyRef.current = false;
   }, []);
 
   const attemptNavigate = useCallback(
@@ -81,12 +97,14 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     window.addEventListener("popstate", onPopState);
     return () => {
       window.removeEventListener("popstate", onPopState);
-      if (guardHistoryPushedRef.current && !skipBackGuardRef.current) {
-        guardHistoryPushedRef.current = false;
-        history.back();
-      }
     };
   }, [isDirty, skipBackGuard]);
+
+  useEffect(() => {
+    if (!isDirty) {
+      releaseBackGuard();
+    }
+  }, [isDirty, releaseBackGuard]);
 
   const leaveOpen = Boolean(pendingHref || pendingBack);
 
@@ -102,11 +120,13 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     }
     const href = pendingHref;
     setPendingHref(null);
-    setIsDirty(false);
+    releaseBackGuard();
+    beginConfirmedNavigation();
+    setLeaveDirty(false);
     if (href) {
       router.push(href);
     }
-  }, [pendingBack, pendingHref, router]);
+  }, [pendingBack, pendingHref, beginConfirmedNavigation, releaseBackGuard, router, setLeaveDirty]);
 
   const value = useMemo(
     () => ({
@@ -114,8 +134,17 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
       attemptNavigate,
       clearPendingLeave,
       releaseBackGuard,
+      beginConfirmedNavigation,
+      resetLeaveSuppress,
     }),
-    [setLeaveDirty, attemptNavigate, clearPendingLeave, releaseBackGuard],
+    [
+      setLeaveDirty,
+      attemptNavigate,
+      clearPendingLeave,
+      releaseBackGuard,
+      beginConfirmedNavigation,
+      resetLeaveSuppress,
+    ],
   );
 
   return (

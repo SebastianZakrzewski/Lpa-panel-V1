@@ -15,7 +15,13 @@ type CompanyProfileFormProps = {
 
 export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const router = useRouter();
-  const { setLeaveDirty, clearPendingLeave, releaseBackGuard } = useCompanyLeave();
+  const {
+    setLeaveDirty,
+    clearPendingLeave,
+    releaseBackGuard,
+    beginConfirmedNavigation,
+    resetLeaveSuppress,
+  } = useCompanyLeave();
   const [saved, setSaved] = useState(initial);
   const [companyName, setCompanyName] = useState(initial.companyName ?? "");
   const [companyTaxId, setCompanyTaxId] = useState(initial.companyTaxId ?? "");
@@ -31,9 +37,16 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
     companyAddress !== (saved.companyAddress ?? "");
 
   useEffect(() => {
+    resetLeaveSuppress();
+  }, [resetLeaveSuppress]);
+
+  useEffect(() => {
     setLeaveDirty(isDirty);
-    return () => setLeaveDirty(false);
   }, [isDirty, setLeaveDirty]);
+
+  useEffect(() => {
+    return () => setLeaveDirty(false);
+  }, [setLeaveDirty]);
 
   useEffect(() => {
     function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -72,6 +85,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
         companyAddress: companyAddress || null,
       });
       releaseBackGuard();
+      beginConfirmedNavigation();
       setLeaveDirty(false);
       clearPendingLeave();
       router.push(result.redirectTo);

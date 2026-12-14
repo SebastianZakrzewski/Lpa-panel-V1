@@ -179,6 +179,7 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
+    await page.waitForFunction(() => window.history.state?.companyLeaveGuard === true);
     await page.goBack();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Wyjdź" }).click();
@@ -217,6 +218,7 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
+    await page.waitForFunction(() => window.history.state?.companyLeaveGuard === true);
     await page.goBack();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByText("Masz niezapisane zmiany.")).toBeVisible();
@@ -266,12 +268,7 @@ test.describe("signup and company profile", () => {
     await expect(page.getByText("NIP ma 10 cyfr.")).toBeVisible();
     const digitBody = [`${"4405140135"}`, `${"9"}`].join("");
     await page.locator('input[name="companyName"]').fill(digitBody);
-    const savePeselLike = page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" && response.url().includes("/company"),
-    );
     await page.getByRole("button", { name: "Zapisz" }).click();
-    await savePeselLike;
     await expect(page.locator('input[name="companyName"]')).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText("To pole nie przyjmuje tego ciągu cyfr.")).toBeVisible();
   });
