@@ -12,11 +12,14 @@ const url = resolveSupabaseUrl();
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anon = resolveSupabaseAnonKey();
 
-const describeIfLocal =
-  url?.includes("127.0.0.1") && serviceKey && anon ? describe : describe.skip;
+const hasLocalSupabase = Boolean(
+  url?.includes("127.0.0.1") && serviceKey && anon,
+);
 
-describeIfLocal("integration / company profile under user JWT", () => {
-  it("stores a partial profile and rejects a 9-digit NIP in domain validation", async () => {
+describe("integration / company profile under user JWT", () => {
+  it.skipIf(!hasLocalSupabase)(
+    "stores a partial profile and rejects a 9-digit NIP in domain validation",
+    async () => {
     const email = `osoba-${crypto.randomUUID()}@example.com`;
     const password = "haslo1234";
 
@@ -69,5 +72,6 @@ describeIfLocal("integration / company profile under user JWT", () => {
 
     expect(row?.company_name).toBe("Example sp. z o.o.");
     expect(row?.company_tax_id).toBeNull();
-  });
+    },
+  );
 });
