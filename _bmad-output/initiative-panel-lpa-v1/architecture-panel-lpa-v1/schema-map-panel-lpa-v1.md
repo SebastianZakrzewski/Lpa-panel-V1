@@ -4,7 +4,7 @@ template: arch-spine
 status: draft
 created: 2026-12-13
 updated: 2026-12-14
-review_status: "Interactive re-review in progress since 2026-12-14. Step 02 context accepted. Steps 03-07 pending."
+review_status: "Interactive re-review in progress since 2026-12-14. Step 02 accepted. Step 03 accepted. Step 04 Authentication and Security accepted. Remaining step 04 categories (data, API, frontend, infrastructure) and steps 05-08 pending."
 sources:
   - architecture-panel-lpa-v1.md
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
@@ -24,7 +24,7 @@ v1 writes a subset of the tables. v1 does not drop or rewrite any table. The add
 | Table | v1 use |
 | --- | --- |
 | `lpa.trainers` | Account profile and obligation window |
-| `lpa.user_roles` | `trainer` or `admin` |
+| `lpa.user_roles` | `trainer` or `admin`. One user may hold both (D4) |
 | `lpa.facilities` | Trainer places |
 | `lpa.app_config` | Deadline day and the January 2026 floor |
 | `lpa.workshops` | Report lines |
@@ -41,8 +41,8 @@ Enums already match the role model: `app_role` is `trainer` or `admin`, so FR-55
 
 | ID | Record | v1 rule |
 | --- | --- | --- |
-| FR-01 | `trainers.activation_status`, `user_roles.role` | Signup ends at `active` and `trainer`. See the trigger gap |
-| FR-02 | Supabase Auth session, `user_roles` | Login opens that user's role home |
+| FR-01 | `trainers.activation_status`, `user_roles.role` | Signup ends at `active` and `trainer`. Auth "Confirm email" blocks the first login (D1). The existing 18 trainers are already confirmed. See the trigger gap |
+| FR-02 | Supabase Auth session, `user_roles` | One role opens that home. Both roles use the switcher „Mój raport” / „Administracja” (D4) |
 | FR-03 | Proposed `trainers.company_name`, `company_tax_id`, `company_address` | The only profile fields. NIP is 10 digits, no checksum. Address is one line |
 | FR-04 | No PESEL column | The profile form has no sensitive field. v1 does not collect `first_name`, `last_name`, or `phone` |
 | FR-05 | `facilities` plus proposed `postal_code` | Name, kind, city, postal code, street, contact, phone, email, notes |
@@ -158,7 +158,7 @@ UX A10: an empty `company_name` displays „Profil bez nazwy firmy” in lists a
 
 ### `lpa.user_roles`
 
-`user_id` and `role` are the primary key, so one user can hold both roles. Policies: a user selects the own row; an admin selects, inserts, and deletes. Public signup cannot insert a role through the client. The trigger must insert `trainer`. The owner inserts the first `admin` as the database owner. A read-only count on 2026-12-14 found 18 trainer rows, each with role `trainer`, and one of those accounts also holding `admin`. Which home that user sees is an open question for step 04. The spine records the count. This file does not name the account.
+`user_id` and `role` are the primary key, so one user can hold both roles. Policies: a user selects the own row; an admin selects, inserts, and deletes. Public signup cannot insert a role through the client. The trigger must insert `trainer`. The owner inserts the first `admin` as the database owner. A read-only count on 2026-12-14 found 18 trainer rows, each with role `trainer`, and one of those accounts also holding `admin`. D4 (accepted 2026-12-14) gives that person a switcher. The earlier "which home" question is superseded 2026-12-14 (step 04). RLS calls a helper that reads this table on every query. The role is not stored in a JWT custom claim. The spine records the count. This file does not name the account.
 
 ### `lpa.facilities`
 
@@ -186,6 +186,7 @@ Boolean primary key, so one row. `reporting_deadline_day` holds 5. `reporting_st
 | `organizer` | `foundation` or `own` |
 | `own_pricing` | Proposed `text`, null or `unpaid` or `paid`. Null on KF. Required before submit on own delivery |
 | `children` | Integer. Minimum 1 when the model requires it |
+| Frozen amount and rate-row reference | Requirement feature D5, not a numbered gap. Null while the report is a draft (the amount is computed live). Set at submit to the integer amount and to the `agreement_rates` row that applied. Rate rows are dated with `valid_from`. If the pull has no `valid_from`, adding it is part of this feature. The columns do not store a rate for display, and this file stores no rate value |
 | `teaching_periods` | Lesson count for KF. Null on own delivery |
 | `version` | The client sends the loaded version. `workshops_guard_version` decides the next value |
 | `state` | The app uses the values `workshops_guard_state` allows. Those values come from the pull |
@@ -228,24 +229,26 @@ Approved in principle on 2026-12-14. Each item is a new object or a new policy. 
 
 | Gap | Approved change | Why |
 | --- | --- | --- |
-| G1 | Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select policies | Launch-blocking (C2). Automated RLS tests must pass before production. A policy replace uses `DROP POLICY` and `CREATE POLICY`. It does not drop the table |
-| G2 | Remove `workshops_update_admin` and `facilities_update_admin` | Launch-blocking (C2). Automated RLS tests must pass before production. UX A12 and FR-45 |
+| G1 | Replace `monthly_reports_all_admin` and `report_revisions_all_admin` with select policies | Launch-blocking (C2). Phase 2 only, after the old app is off (D7). Automated RLS tests must pass before production. A policy replace uses `DROP POLICY` and `CREATE POLICY`. It does not drop the table. Superseded 2026-12-14 (step 04): applying this while the old app is still live |
+| G2 | Remove `workshops_update_admin` and `facilities_update_admin` | Launch-blocking (C2). Phase 2 only, after the old app is off (D7). Automated RLS tests must pass before production. UX A12 and FR-45. Superseded 2026-12-14 (step 04): applying this in the same migration as phase 1 |
 | G3 | Admin `SELECT` on `workshops` and `workshop_documents` only when a submitted report exists for that trainer and `report_month` | Launch-blocking (C3). Automated RLS tests must pass before production. INV-7 |
 | G4 | `REVOKE` trainer select on `agreement_rates` and `agreements`, or replace `agreement_rates_select_authenticated` so only the definer reads rates | The rate must not reach the browser. C1 |
 | G5 | `facilities.postal_code text` null | FR-68. Existing rows stay valid. Null is incomplete |
-| G6 | Unique `(trainer_id, month)` on `monthly_reports` if the pull has none | INV-10 |
-| G7 | Unique `(workshop_id)` on `workshop_documents` if the pull has none | D-UX-4 |
+| G6 | Unique `(trainer_id, month)` on `monthly_reports` if the pull has none | INV-10. Phase 1 only after a count shows no existing row violates the key (D7) |
+| G7 | Unique `(workshop_id)` on `workshop_documents` if the pull has none | D-UX-4. Phase 1 only after a count shows no existing row violates the key (D7) |
 | G8 | `workshops.own_pricing text` null, check `unpaid` or `paid` | Three models. `own_compensation` stays unused |
 | G9 | `trainers.company_name`, `company_tax_id`, `company_address` as nullable `text`, plus the profile-guard allow-list update | FR-03 |
 | G10 | `lpa.notification_sends (id uuid, trainer_id uuid, kind text, period_month date, sent_at timestamptz)` unique on `(trainer_id, kind, period_month)` | MSG-01 and MSG-02 idempotency. RLS enabled with no `authenticated` policy. The cron uses the service role |
-| G11 | Private bucket `lpa-workshop-files`, 10 MB cap, mime allow-list PDF, JPEG, PNG. Storage policies: the trainer reads and writes the own prefix; the admin reads an object only when G3 would allow the document row | D-UX-4. Bucket SQL is a Storage migration, separate from the `lpa` pull |
-| G12 | Security-definer `lpa.licence_amount(child_count integer, month date)` returns an integer count of grosz or null. The function is not exposed to the browser. Server code calls it with the child count stored on the workshop, after the user check. The function reads `agreement_rates` and does not return `rate_grosz` | FR-28 and AD-12. Null means „Kwota niedostępna”. Dividing the amount by the child count reveals the rate to the trainer and in the export (C1). Who may call this with the service role is an open question for step 04, together with who maintains the rate, a mid-year change, and reproducing a streamed export of a past month |
+| G11 | Private bucket `lpa-workshop-files`, 10 MB cap, mime allow-list PDF, JPEG, PNG. Storage policies: the trainer reads and writes the own prefix; the admin reads an object only when G3 would allow the document row. An object never attached to a workshop is deleted after 24 hours (D6) | D-UX-4. Bucket SQL is a Storage migration, separate from the `lpa` pull |
+| G12 | Security-definer `lpa.licence_amount` is callable by `authenticated`. It checks that the workshop belongs to the caller or that the caller is admin. It returns an integer amount or null. It reads `agreement_rates` and does not return `rate_grosz`. The browser cannot call it with a chosen count | D3 and D5, accepted 2026-12-14. Null means „Kwota niedostępna”. A draft uses the current dated row. Submit freezes the amount (requirement feature, not this gap). Superseded 2026-12-14 (step 04): `EXECUTE` limited to the service role |
 
 `kind` on `notification_sends` is `month_reminder` or `late_notice`.
 
 Check constraints on `monthly_reports.status` and `workshops.state` wait until the pull shows the live domain. Adding a check that rejects existing rows is out of scope.
 
-G12 is approved in principle. The screen shows the definer result or „Kwota niedostępna”. Submit does not require a non-null amount (UX A11). The client does not select `agreement_rates`. Whether the service role is the caller is open for step 04. The owner applies the migration. An agent does not apply it to the live database.
+G12 is approved in principle, as amended by D3. The screen shows the definer result or „Kwota niedostępna”. Submit does not require a non-null amount (UX A11). The client does not select `agreement_rates`. The service role is not the caller. That earlier limit is superseded 2026-12-14 (step 04). The owner applies the migration. An agent does not apply it to the live database.
+
+Phase 1 of D7 may add G5 through G12 and the D5 columns, because they are new objects or nullable columns. G1 and G2 wait for phase 2. G4 removes a select the old app might still use, so it also waits until the owner confirms the old app does not read `agreement_rates`. If it does, G4 is phase 2.
 
 ## Objects outside v1
 
@@ -271,7 +274,7 @@ Before E02 codes facility save, read `facilities_guard_owner`.
 
 Before E03 codes workshops and submit, read `workshops_guard_state`, `workshops_guard_confirmation_status`, `workshops_guard_trainer_and_facility`, `workshops_guard_version`, `workshops_apply_historical`, `workshop_documents_set_trainer`, `sync_workshop_confirmation_on_documents`, `monthly_reports_guard_trainer`, `report_revisions_guard_trainer`, and `in_submit_ctx`.
 
-`is_admin` must match `user_roles`. The app routing check and the policies call the same fact.
+`is_admin` must match `user_roles`. The app routing check and the policies call the same fact, by reading the table on each query (D4). Do not copy the role into a JWT custom claim. A user who holds both roles is an admin for `is_admin` and a trainer for their own rows. Admin policies still must not grant an update or an accept.
 
 v1 code does not call `corrections_guard_admin`, `corrections_guard_trainer`, `export_batches_set_created_by`, `export_tables_block_mutation`, `item_reviews_set_actor`, `settlement_item_versions_set_delta`, `settlement_item_versions_validate`, `settlement_items_guard_admin`, `settlement_items_guard_trainer`, or `settlement_items_sync_workshop_on_return`.
 
@@ -285,7 +288,7 @@ The owner runs this on a machine that already has database access. This reposito
 4. Record whether the unique keys in G6 and G7 already exist.
 5. Record whether `billing` is empty of company fields, without copying values into git.
 6. Record whether any `final_reporting_month` is non-null. Counts only, no personal data.
-7. Confirm `lpa` is in the project's exposed API schemas, and `core` and `speakers` are not exposed to the panel's anon and authenticated roles.
+7. Confirm the pull matches AD-19: `lpa` is exposed to the panel keys, and `core` and `speakers` are not. That exposure was accepted on 2026-12-14 (step 04).
 8. Leave Storage for the separate G11 migration.
 
 After that pull, epic designs may quote the function bodies. They still do not drop tables.
