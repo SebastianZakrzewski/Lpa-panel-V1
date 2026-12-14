@@ -1,5 +1,5 @@
 ---
 title: "Administrator czyta miesiąc"
 ticket: 1
-status: draft
+status: ready-for-dev
 ---

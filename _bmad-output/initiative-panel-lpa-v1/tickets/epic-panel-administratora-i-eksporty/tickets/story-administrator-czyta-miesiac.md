@@ -14,7 +14,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/macierz-administratora.html
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
 after: ['4.1', '3.1', '2.2', '1.2']
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---
@@ -138,6 +138,7 @@ Verify: On a desktop viewport an administrator opens a submitted report from the
 ## Notes
 
 - Decision: 2026-12-14 05:52 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on E04 story 1, E03 story 1, E02 story 2, and E01 story 2.
+- Decision: 2026-12-14 06:01 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on E04 story 1, E03 story 1, E02 story 2, and E01 story 2.
 - Assumption: The matrix mock's extra locked sentence and its 800 px breakpoint are dropped. The joint note wins.
 - Open question: The null `first_reporting_month` count stays on E04. This story shows no month cells for that row.
 - Risk: medium. A draft query that selects workshops would show a body the administrator must not see.

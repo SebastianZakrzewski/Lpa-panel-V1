@@ -19,7 +19,7 @@ after:
   - epic-placowki-trenera
   - epic-raport-miesiaca-i-warsztaty
   - epic-terminy-i-statusy
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -27,7 +27,7 @@ risk: medium
 
 ## Description
 
-CAP-7. An administrator sees the trainer-by-month matrix, reads a report only after submit, and downloads two whole-month `.xlsx` files in one click each. The command menu stays here. The facility list is read-only; FR-70 stays on E02. This epic is the OKR-1 instrument and is not an OKR-1 owner. Two story drafts exist. This epic stays unrefined until the owner approves them.
+CAP-7. An administrator sees the trainer-by-month matrix, reads a report only after submit, and downloads two whole-month `.xlsx` files in one click each. The command menu stays here. The facility list is read-only; FR-70 stays on E02. This epic is the OKR-1 instrument and is not an OKR-1 owner. Both stories are approved. This epic is refined.
 
 ## Outcome
 
@@ -37,8 +37,8 @@ Administrator widzi macierz, czyta treść dopiero po przesłaniu i pobiera dwa 
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca. | story 1, draft |
-| OKR-3 | Czy zestawienie do rozliczeń powstaje jednym kliknięciem | Ręczna praca | Brak progu w źródle | Tak (KS-3) | Jak Good | Eksport miesiąca w E06. | story 2, draft |
+| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca. | story 1, approved 2026-12-14 06:01 Europe/Warsaw |
+| OKR-3 | Czy zestawienie do rozliczeń powstaje jednym kliknięciem | Ręczna praca | Brak progu w źródle | Tak (KS-3) | Jak Good | Eksport miesiąca w E06. | story 2, approved 2026-12-14 06:01 Europe/Warsaw |
 
 ## Invariants
 
@@ -106,6 +106,7 @@ Parent PRD clauses this epic owns. Story files hold the journey detail. OKR-2 an
 - Decision: 2026-12-14 05:52 Europe/Warsaw — Owner accepted the E06 pack and chose one short joint note plus an INV-7 / NFR-06 check, instead of separate full architecture and UX reviews. Local decisions are AD-80 through AD-87, including AD-87. AD-88 through AD-93 stay reserved. The spine file is not edited.
 - Decision: 2026-12-14 05:52 Europe/Warsaw — G11's phase-2 line means no blanket admin read. AD-87 adds a phase-1 Storage SELECT for files of submitted reports only. A 60-second signed URL uses the admin JWT. FR-44 works before cutover.
 - Decision: 2026-12-14 05:52 Europe/Warsaw — Two story drafts. Story 1 depends on E04 story 1, E03 story 1, E02 story 2, and E01 story 2. Story 2 depends on story 1 and on E03 story 1. Plans stay `draft`. This epic stays `refined: false` until the owner approves both stories.
+- Decision: 2026-12-14 06:01 Europe/Warsaw — Owner approved both story drafts. Both stories are `refined: true`. This epic is `refined: true`. Plans are `ready-for-dev`. Work has not started.
 - Source conflict: The spine says admin tables paginate, sort, and filter in the URL. AD-82 keeps SCR-08 on `page` and `month` only. SCR-15 keeps month and status. This pass does not edit the spine.
 - Source conflict: The matrix mock adds a locked sentence and breaks at 800 px. The joint note drops both. The system breakpoint stays 1024 px.
 - Waits on epic-konto-i-profil-trenera because: a dual-role account uses the E01 switcher before it opens Administracja.

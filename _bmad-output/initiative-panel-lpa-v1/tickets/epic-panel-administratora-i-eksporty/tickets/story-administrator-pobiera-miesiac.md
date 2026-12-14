@@ -14,7 +14,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/admin-przeglad.html
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
 after: [1, '3.1']
-refined: false
+refined: true
 hitl: false
 risk: high
 ---
@@ -112,6 +112,7 @@ Verify: One click downloads the whole selected month, including a zero row and a
 ## Notes
 
 - Decision: 2026-12-14 05:52 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on story 1 and on E03 story 1.
+- Decision: 2026-12-14 06:01 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1 and on E03 story 1.
 - Assumption: A few lines may reject a second overlapping export for the same admin (AD-86). That guard is not a new limiter.
 - Open question: Which AD-81 indexes are missing waits on the baseline pull. This story does not name the migration files.
 - Risk: high. A draft row in the workbook, or a rate column, leaves the system with the administrator.
