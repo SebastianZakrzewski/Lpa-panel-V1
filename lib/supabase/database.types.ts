@@ -402,6 +402,9 @@ isOneToOne: false
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"profile_text_rejects_pesel":
+{ Args: { value: string }; Returns: boolean
                            }
           }
           Enums: {

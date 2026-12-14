@@ -46,10 +46,9 @@ SELECT lives_ok($$
     now(),
     now()
   );
-  UPDATE lpa.trainers
-  SET activation_status = 'pending',
-      first_reporting_month = NULL
-  WHERE id = uid;
+  DELETE FROM lpa.trainers WHERE id = uid;
+  INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, first_reporting_month)
+    VALUES (uid, 'A', 'B', 'pending', NULL);
   PERFORM 1 FROM lpa.trainers t
     WHERE t.id = uid
       AND t.activation_status = 'active'
