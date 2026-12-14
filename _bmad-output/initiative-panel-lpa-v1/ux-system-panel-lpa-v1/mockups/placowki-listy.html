@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listy placówek — makieta</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF;
+      --ink: #081A33; --muted: #666666; --primary: #FFD803; --primary-fg: #081A33;
+      --border: #E6E7EB; --border-strong: #848C99; --link: #32758F;
+      --late: #6B3A12; --late-bg: #FFF4D0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    a:focus, button:focus { outline: 2px solid #081A33; outline-offset: 2px; }
+    .board { padding: 32px 16px 48px; display: grid; gap: 40px; }
+    h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+    h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+    .note { color: var(--muted); margin: 0 0 12px; }
+    .frame { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    .chip { display: inline-block; border-radius: 9999px; padding: 2px 8px; font-size: 12px; font-weight: 500; color: var(--late); background: var(--late-bg); }
+    .muted { color: var(--muted); font-size: 14px; }
+    .row { display: block; color: inherit; text-decoration: none; padding: 8px 0; border-bottom: 1px solid var(--border); min-height: 40px; }
+    .name { font-weight: 600; }
+    .primary { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: var(--primary); color: var(--primary-fg); border: 0; border-radius: 9999px; padding: 12px 16px; min-height: 44px; }
+    .ghost { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 9999px; padding: 8px 12px; min-height: 40px; }
+    .ghost:disabled { color: var(--muted); }
+
+    .phone { width: 390px; max-width: 100%; background: var(--canvas); }
+    .phone header, .admin-top { background: var(--shell); border-bottom: 1px solid var(--border); padding: 12px 16px; font-weight: 700; }
+    .phone main { padding: 24px 16px 32px; }
+    .dock { display: flex; background: var(--shell); border-top: 1px solid var(--border); }
+    .dock a { flex: 1; text-align: center; padding: 12px 8px; color: var(--ink); text-decoration: none; min-height: 44px; }
+    .dock a[aria-current="page"] { font-weight: 700; box-shadow: inset 0 -2px 0 #FFD803; }
+
+    .desk { width: 1280px; max-width: 100%; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 640px; }
+    nav.side { background: var(--shell); border-right: 1px solid var(--border); padding: 16px 12px; }
+    nav.side p { margin: 0 0 16px; font-weight: 700; }
+    nav.side a, nav.side span { display: block; color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 8px; margin-bottom: 4px; }
+    nav.side a[aria-current="page"], nav.side span[aria-current="page"] { background: var(--subtle); font-weight: 600; box-shadow: inset 2px 0 0 #FFD803; }
+    .work { display: grid; grid-template-columns: 1fr 360px; min-width: 0; }
+    .work main { padding: 24px; min-width: 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); height: 40px; vertical-align: middle; }
+    th { font-size: 12px; font-weight: 500; color: var(--muted); }
+    td a { color: var(--ink); text-decoration: none; font-weight: 600; }
+    .pager { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+    aside { border-left: 1px solid var(--border); background: var(--surface); padding: 16px; }
+    aside dl { margin: 0; display: grid; gap: 8px; }
+    aside dt { font-size: 12px; font-weight: 600; color: var(--muted); }
+    aside dd { margin: 0; }
+
+    .narrow { width: 800px; max-width: 100%; position: relative; min-height: 560px; background: var(--canvas); }
+    .narrow main { padding: 16px; }
+    .card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; color: inherit; text-decoration: none; }
+    .overlay { position: absolute; inset: 0; background: rgba(8, 26, 51, 0.45); display: flex; }
+    .sheet { background: var(--surface); width: 100%; margin-top: 48px; padding: 16px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header>
+      <h1>Listy placówek</h1>
+      <p class="note">Makieta statyczna SCR-05 i SCR-10. Nazwy są przykładowe. Brak imion, skrzynek i kwot. Spines wygrywają z tym plikiem.</p>
+    </header>
+
+    <section>
+      <h2>Trener, poniżej 640 px</h2>
+      <p class="note">Dolna belka. Bez paginacji i bez menu wiersza. Druga linia: ulica albo „Bez ulicy”.</p>
+      <div class="frame phone">
+        <header>Panel LPA</header>
+        <main>
+          <h1>Placówki</h1>
+          <p><button class="primary" type="button">Dodaj placówkę</button></p>
+          <a class="row" href="#trener">
+            <div class="name">Placówka przykładowa A <span class="chip">Niekompletna</span></div>
+            <div>Miasto przykładowe</div>
+            <div class="muted">Bez ulicy</div>
+          </a>
+          <a class="row" href="#trener">
+            <div class="name">Placówka przykładowa B</div>
+            <div>Miasto przykładowe</div>
+            <div class="muted">Ulica przykładowa 1</div>
+          </a>
+        </main>
+        <nav class="dock" aria-label="Trener, telefon">
+          <a href="miesiace-trenera.html">Miesiące</a>
+          <a href="placowki-listy.html" aria-current="page">Placówki</a>
+          <a href="placowka.html">Profil firmy</a>
+        </nav>
+      </div>
+    </section>
+
+    <section>
+      <h2>Administrator, od 1024 px</h2>
+      <p class="note">Szyna z „Placówki” jako bieżący cel. Brak ikon sortowania i brak filtra. Podgląd 360 px, tylko odczyt.</p>
+      <div class="frame desk">
+        <div class="app">
+          <nav class="side" aria-label="Administrator">
+            <p>Panel LPA</p>
+            <a href="admin-przeglad.html">Przegląd</a>
+            <a href="macierz-administratora.html">Macierz</a>
+            <a href="admin-trenerzy.html">Trenerzy</a>
+            <span aria-current="page">Placówki</span>
+          </nav>
+          <div class="work">
+            <main>
+              <h1>Placówki</h1>
+              <table>
+                <thead>
+                  <tr><th>Nazwa</th><th>Miejscowość</th><th>Firma</th><th>Komplet</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a href="#podglad">Placówka przykładowa A</a><div class="muted">Bez ulicy</div></td>
+                    <td>Miasto przykładowe</td>
+                    <td>Firma przykładowa A</td>
+                    <td><span class="chip">Niekompletna</span></td>
+                  </tr>
+                  <tr>
+                    <td><a href="#podglad">Placówka przykładowa B</a><div class="muted">Ulica przykładowa 1</div></td>
+                    <td>Miasto przykładowe</td>
+                    <td>Profil bez nazwy firmy</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="pager">
+                <button class="ghost" type="button" disabled>Poprzednia</button>
+                <span>Strona 1 z 2</span>
+                <button class="ghost" type="button">Następna</button>
+              </div>
+            </main>
+            <aside id="podglad" aria-label="Podgląd placówki">
+              <h2>Placówka przykładowa A</h2>
+              <p><span class="chip">Niekompletna</span></p>
+              <p>Firma przykładowa A</p>
+              <dl>
+                <dt>Nazwa</dt><dd>Placówka przykładowa A</dd>
+                <dt>Rodzaj</dt><dd></dd>
+                <dt>Miejscowość</dt><dd>Miasto przykładowe</dd>
+                <dt>Kod pocztowy</dt><dd></dd>
+                <dt>Ulica i numer</dt><dd>Bez ulicy</dd>
+                <dt>Osoba kontaktu</dt><dd></dd>
+                <dt>Telefon</dt><dd></dd>
+                <dt>E-mail</dt><dd></dd>
+                <dt>Notatka</dt><dd></dd>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Administrator, poniżej 1024 px</h2>
+      <p class="note">Karty. Ten sam SCR-10 jako nakładka na pełną szerokość. Esc zamyka i wraca fokus na kartę.</p>
+      <div class="frame narrow">
+        <header class="admin-top">Panel LPA</header>
+        <main>
+          <h1>Placówki</h1>
+          <a class="card" href="#nakladka">
+            <div class="name">Placówka przykładowa A <span class="chip">Niekompletna</span></div>
+            <div>Miasto przykładowe</div>
+            <div class="muted">Bez ulicy</div>
+            <div>Firma przykładowa A</div>
+          </a>
+          <a class="card" href="#nakladka">
+            <div class="name">Placówka przykładowa B</div>
+            <div>Miasto przykładowe</div>
+            <div class="muted">Ulica przykładowa 1</div>
+            <div>Profil bez nazwy firmy</div>
+          </a>
+        </main>
+        <div class="overlay" id="nakladka" role="dialog" aria-modal="true" aria-label="Podgląd placówki">
+          <div class="sheet">
+            <h2>Placówka przykładowa A</h2>
+            <p><span class="chip">Niekompletna</span></p>
+            <p>Firma przykładowa A</p>
+            <dl>
+              <dt>Nazwa</dt><dd>Placówka przykładowa A</dd>
+              <dt>Rodzaj</dt><dd></dd>
+              <dt>Miejscowość</dt><dd>Miasto przykładowe</dd>
+              <dt>Kod pocztowy</dt><dd></dd>
+              <dt>Ulica i numer</dt><dd>Bez ulicy</dd>
+              <dt>Osoba kontaktu</dt><dd></dd>
+              <dt>Telefon</dt><dd></dd>
+              <dt>E-mail</dt><dd></dd>
+              <dt>Notatka</dt><dd></dd>
+            </dl>
+            <p class="note">Esc zamyka. Fokus wraca na kartę.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

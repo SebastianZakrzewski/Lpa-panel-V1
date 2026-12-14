@@ -1,11 +1,12 @@
 ---
 name: Panel LPA v1
 description: Jeden system tokenów w strukturze Untitled UI. Marka Fundacji siedzi na skalach brand i neutral. Linear, Attio i Stripe nie mają własnych tokenów.
-status: draft
+status: accepted
+accepted: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../../../docs/engineering/integrations/ux-design-policy.md
-updated: 2026-12-13
+updated: 2026-12-14
 colors:
   brand-50: '#FFFDF2'
   brand-100: '#FFF8D6'

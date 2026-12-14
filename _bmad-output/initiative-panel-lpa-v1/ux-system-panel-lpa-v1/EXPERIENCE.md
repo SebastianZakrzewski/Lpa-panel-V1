@@ -1,11 +1,12 @@
 ---
 name: Panel LPA v1
-status: draft
+status: accepted
+accepted: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../../brief-panel-lpa/brief-panel-lpa.md
   - ../../discovery/discovery-sesja-01.md
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Doświadczenie — Panel LPA v1
@@ -22,7 +23,7 @@ Decyzja właściciela z 2026-12-13: panel trenera jest mobile-first. Trener skł
 
 Decyzja właściciela z 2026-12-13: konto to e-mail i hasło. Nazwa firmy, NIP i adres są w osobnym profilu. Publiczna rejestracja tworzy tylko trenera. Konto administratora dodaje się ręcznie. Mechanizm tego dodania jest wejściem dla architektury, nie ekranem v1.
 
-Konto trenera jest aktywne od razu po rejestracji (FR-01). Rejestracja nie pyta o certyfikat (FR-58). Profil przyjmuje tylko nazwę firmy, NIP i adres (FR-03). Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
+Konto trenera otwiera się linkiem z e-maila (FR-01). Rejestracja zawsze kończy się na „Sprawdź skrzynkę”, także gdy adres już istnieje. Ekran pokazuje wpisany adres i da się wysłać link ponownie. Link w ciągu 1 godziny otwiera sesję i profil firmy. Link odzyskania hasła też działa 1 godzinę. Kolejne logowanie prowadzi do domu roli. Rejestracja nie pyta o certyfikat (FR-58). Profil przyjmuje tylko nazwę firmy, NIP i adres (FR-03). Pusty profil nie blokuje raportu. Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
 
 Na logowaniu jest „Nie pamiętam hasła”. To decyzja właściciela z 2026-12-13. Przepływ jest w UJ-7.
 
@@ -41,10 +42,10 @@ Poniżej 640 px trener nie widzi szyny. Te same cele są w dolnej belce: Miesią
 | Powierzchnia | Kto | Cel | Epik |
 | --- | --- | --- | --- |
 | Logowanie | trener, administrator | Wejście do własnej roli. Link „Nie pamiętam hasła” | E01, E06 |
-| Rejestracja | osoba bez konta | Konto trenera, aktywne od razu. Tylko e-mail i hasło | E01 |
+| Rejestracja | osoba bez konta | E-mail i hasło (co najmniej 8 znaków, bez klasy znaku), potem zawsze „Sprawdź skrzynkę” | E01 |
 | Nowe hasło | trener | Żądanie linku, ustawienie hasła, link wygasły | E01 |
 
-Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto administratora dodaje się ręcznie. Ta sama brama logowania prowadzi trenera na miesiące, a administratora na macierz. Ekranu „dodaj administratora” w v1 nie ma.
+Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto administratora dodaje się ręcznie. Ta sama brama prowadzi trenera oraz konto z dwiema rolami na miesiące. Sam administrator wchodzi na przegląd. Ekranu „dodaj administratora” w v1 nie ma.
 
 ### Trener
 
@@ -100,7 +101,9 @@ flowchart TD
   allv[Placówki administratora]
   login --> months
   login --> matrix
-  reg --> months
+  reg --> check[Sprawdź skrzynkę]
+  check -->|ważny link| profile
+  check --> login
   months --> report
   months --> venues
   months --> profile
@@ -305,14 +308,15 @@ Panel shall umożliwić klawiaturą rejestrację, złożenie raportu i odczyt ma
 
 Bohater: trener bez konta. Epik: E01. Wymagania: FR-01, FR-02, FR-03, FR-04, FR-58, NFR-02, NFR-05, NFR-07.
 
-1. Trener otwiera rejestrację i podaje e-mail oraz hasło. Certyfikatu nie ma na formularzu. Decyzja właściciela z 2026-12-13: to są jedyne pola konta.
-2. Panel aktywuje konto i otwiera Profil firmy. Dane firmy nie są na rejestracji.
-3. Trener wpisuje nazwę firmy, NIP i adres. Formularz nie ma pola PESEL ani innej danej wrażliwej.
-4. Trener zapisuje profil i ląduje na Miesiącach.
+1. Trener otwiera rejestrację i podaje e-mail oraz hasło. Hasło ma co najmniej 8 znaków. Etykieta mówi o tym przed wpisem. Certyfikatu nie ma. Decyzja właściciela z 2026-12-13: e-mail i hasło są jedynymi polami konta.
+2. Panel zawsze pokazuje „Sprawdź skrzynkę”, także gdy adres już istnieje. Ekran pokazuje wpisany adres, wysłanie linku ponownie i „Użyj innego adresu”. Profil firmy jest jeszcze zamknięty.
+3. Trener otwiera link w ciągu 1 godziny. Panel wymienia kod, otwiera sesję i przechodzi na profil firmy. To jest pierwsze logowanie. Zużyty albo wygasły link otwiera logowanie z „Wyślij nowy link”.
+4. Trener może zostawić profil pusty. Zapis częściowy jest dozwolony. Pusty profil nie blokuje raportu.
+5. Trener zapisuje profil albo przechodzi do miesięcy.
 
-Punkt kulminacyjny: konto jest aktywne, a profil ma tylko dane firmy.
+Punkt kulminacyjny: link otwiera sesję i profil firmy, a profil ma tylko dane firmy.
 
-Porażka: e-mail jest już zajęty albo pole jest puste. Panel zostawia wpis i pokazuje błąd przy polu. Konto nie powstaje w połowie.
+Porażka: pole jest puste, hasło ma mniej niż 8 znaków albo link nie działa. Panel nie mówi, że e-mail jest zajęty. Logowanie przed potwierdzeniem pokazuje ten sam komunikat co zła para. Profil nie otwiera się przed linkiem.
 
 ### UJ-2 — Miesiąc z warsztatami
 
@@ -409,18 +413,18 @@ Przykład zaległości: trener zarejestrowany w kwietniu 2026 nie dostaje 1 kwie
 
 ### UJ-7 — Nie pamiętam hasła
 
-Bohater: trener, który nie wchodzi na konto. Epik: E01. Decyzja właściciela z 2026-12-13. Poza FR rejestracji. Czas życia linku jest parametrem dla architektury. UX wymaga czterech stanów.
+Bohater: trener, który nie wchodzi na konto. Epik: E01. Decyzja właściciela z 2026-12-13. Poza FR rejestracji. Link odzyskania działa 1 godzinę. Nowe hasło ma co najmniej 8 znaków, bez klasy znaku. Etykieta mówi o tym przed wpisem. UX wymaga czterech stanów.
 
 1. Na logowaniu trener klika „Nie pamiętam hasła”.
 2. Podaje e-mail i wysyła żądanie.
 3. Panel pokazuje: „Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.” To samo zdanie, gdy konta nie ma.
 4. Wiadomość MSG-03 ma jednorazowy link do ekranu nowego hasła.
-5. Trener wpisuje nowe hasło i powtórzenie. Panel wpuszcza go na miesiące.
+5. Trener wpisuje nowe hasło i powtórzenie. Panel otwiera dom roli: miesiące dla trenera i dla dwóch ról, przegląd dla samego administratora.
 6. Gdy link jest wygasły albo błędny, panel pokazuje ten stan i drogę do nowego żądania.
 
-Punkt kulminacyjny: trener ma nowe hasło i widzi swoje miesiące.
+Punkt kulminacyjny: trener ma nowe hasło i widzi dom swojej roli.
 
-Porażka: hasła się różnią albo link wygasł. Stare hasło zostaje, dopóki nowe nie zostanie zapisane.
+Porażka: hasła się różnią, hasło ma mniej niż 8 znaków albo link wygasł. Stare hasło zostaje, dopóki nowe nie zostanie zapisane.
 
 ## Screen inventory
 
@@ -428,13 +432,13 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 
 | ID | Ekran | Rola | Epik | FR / NFR | Pusty | Ładowanie | Błąd | Walidacja | Szkic | Złożony | Uprawnienia |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCR-01 | Logowanie | obie | E01, E06 | FR-02, NFR-07 | — | szkielet bramy | baner zapisu | pola puste lub zła para | — | — | rola wybiera cel; link do SCR-11 |
-| SCR-02 | Rejestracja | trener | E01 | FR-01, FR-58, NFR-05 | — | — | e-mail zajęty | puste pola | — | — | tylko trener; e-mail i hasło |
+| SCR-01 | Logowanie | obie | E01, E06 | FR-02, NFR-07 | — | szkielet bramy | baner zapisu | pola puste lub zła para; to samo zdanie przed potwierdzeniem | — | — | jedna rola: jej dom; dwie role: miesiące; link do SCR-11 |
+| SCR-02 | Rejestracja | trener | E01 | FR-01, FR-58, NFR-05 | — | — | wysyłka linku nie doszła | puste pola; hasło krótsze niż 8 znaków | — | — | tylko trener; e-mail i hasło; zawsze „Sprawdź skrzynkę”; brak „e-mail zajęty” |
 | SCR-11 | Żądanie linku | trener | E01 | decyzja 2026-12-13 | pole e-mail | — | baner wysyłki | pusty e-mail | — | — | ten sam komunikat, gdy konta nie ma |
-| SCR-12 | Nowe hasło | trener | E01 | decyzja 2026-12-13 | dwa pola hasła | — | link zły: SCR-13 | hasła różne | — | — | po zapisie: miesiące |
+| SCR-12 | Nowe hasło | trener | E01 | decyzja 2026-12-13 | dwa pola hasła; etykieta „co najmniej 8 znaków” przed wpisem | — | link zły: SCR-13 | hasła różne albo krótsze niż 8 znaków | — | — | po zapisie: dom roli |
 | SCR-13 | Link wygasły | trener | E01 | decyzja 2026-12-13 | zdanie i droga do SCR-11 | — | — | — | — | — | nie ujawnia, czy konto jest |
 | SCR-03 | Miesiące | trener | E03, E04 | FR-33–FR-38, FR-59 | „Brak miesięcy obowiązku.” | szkielet wierszy | baner odczytu | — | wiersz Szkic | wiersz Złożony, podgląd | tylko własne |
-| SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, NFR-02 | puste pola, jedna akcja Zapisz | szkielet pól | baner zapisu | NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne |
+| SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, NFR-02 | puste pola, jedna akcja Zapisz; pusty zapis jest dozwolony | szkielet pól | baner zapisu | niepuste NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne |
 | SCR-05 | Lista placówek | trener | E02 | FR-10, FR-08 | „Nie masz placówek.” i „Dodaj placówkę” | szkielet wierszy | baner odczytu | — | chip Niekompletna | — | tylko własne |
 | SCR-06 | Placówka | trener | E02 | FR-05–FR-08, FR-57, FR-68, FR-72, NFR-03 | pusta, akcja Zapisz | szkielet pól | baner zapisu | brak kompletu oznacza, nie kasuje zapisu | chip po zapisie braków | — | cudza: Nie znaleziono |
 | SCR-07 | Raport miesiąca | trener | E03, E04 | FR-11, FR-14–FR-32, FR-56, FR-60–FR-63, NFR-01, NFR-05 | „Dodaj warsztat” i akcja zerowa | szkielet sekcji | baner zapisu | lista braków, złóż wyłączone | edycja | tylko odczyt | tylko własny |
@@ -473,3 +477,11 @@ The trainer never sees this menu. NFR-05 still covers forms and buttons without 
 WHEN jest 1. dzień miesiąca, panel shall przypomnieć o raporcie miesiąca poprzedniego. (FR-64, decyzja 2026-12-13)
 
 Wiadomość nie zawiera stawki, PESEL, danych dzieci ani raportu innego trenera.
+
+## Changelog
+
+2026-12-14, owner. D1 wins. UJ-1 is now: register, „Sprawdź skrzynkę” with a resend, the email link, first login, then the company profile. The account is not usable before that link.
+
+2026-12-14, owner. S1: SCR-02 drops „e-mail zajęty”. Signup always ends on „Sprawdź skrzynkę”, including a registered address. Login before confirmation uses the same sentence as a wrong password. S2: a new password is at least 8 characters, with no character class, and the label says so before typing. W2: the confirmation link starts the session and opens the company profile. Later logins, including after password reset, open the role home. A blank profile stays allowed.
+
+2026-12-14, owner. Supersedes the 24-hour confirmation lifetime. The confirmation link and the recovery link each last 1 hour. A spent or expired confirmation link opens login with „Wyślij nowy link”.

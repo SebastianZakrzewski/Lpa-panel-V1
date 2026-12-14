@@ -1,0 +1,35 @@
+# E06 stories. Owner accepted the split on 2026-12-14 05:52 Europe/Warsaw.
+# Owner approved both story files on 2026-12-14 06:01 Europe/Warsaw. Plans are ready-for-dev. Work has not started.
+# Table order is build order. One kind only: [[entry]].
+
+[[entry]]
+id = 1
+type = "story"
+title = "Administrator czyta miesiąc"
+description = "An administrator reads the month matrix, opens a submitted report, and does not see a draft body. The command menu navigates. The facility list stays on E02."
+verify = "On a desktop viewport an administrator opens a submitted report from the matrix, and a draft cell shows no workshop body."
+covers = ["FR-41", "FR-42", "FR-43", "FR-44", "FR-45", "FR-53", "FR-54", "FR-55", "FR-69", "NFR-01", "NFR-05", "NFR-07"]
+okrs = ["OKR-2"]
+invariants = ["INV-6", "INV-7", "INV-9"]
+context = ["_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/joint-e06.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/macierz-administratora.html", "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md"]
+after = ["4.1", "3.1", "2.2", "1.2"]
+hitl = false
+risk = "medium"
+references = ["design — _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/EXPERIENCE.md#key-flows", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/joint-e06.md#ad-80--matrix-page", "architecture — _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#testing-standard"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Administrator pobiera miesiąc"
+description = "An administrator downloads two whole-month .xlsx files, one click each. A draft workshop does not enter either file. The command menu starts the same two downloads."
+verify = "One click downloads the whole selected month, including a zero row and a missing row, and the screen filter does not narrow the file."
+covers = ["FR-46", "FR-47", "FR-48", "FR-49", "FR-50", "FR-51", "FR-52", "FR-67", "NFR-01", "NFR-06", "NFR-07"]
+okrs = ["OKR-3"]
+invariants = ["INV-7"]
+context = ["_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/joint-e06.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/admin-przeglad.html", "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md"]
+after = [1, "3.1"]
+hitl = false
+risk = "high"
+references = ["design — _bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/EXPERIENCE.md#key-flows", "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-administratora-i-eksporty/joint-e06.md#ad-86--stream-cap-and-log", "architecture — _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md#testing-standard"]
+refine = true

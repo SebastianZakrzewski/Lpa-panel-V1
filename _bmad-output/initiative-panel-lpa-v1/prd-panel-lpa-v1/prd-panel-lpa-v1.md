@@ -3,7 +3,7 @@ title: "PRD — Panel LPA v1"
 template: prd
 status: accepted
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-14
 accepted: 2026-12-13
 sources:
   - ../../brief-panel-lpa/brief-panel-lpa.md
@@ -52,8 +52,8 @@ Brief podaje trzy kryteria sukcesu i zdanie „bez dodatkowych progów” [F]. W
 
 | ID | Miara | Dziś | Passable | Good | Excellent | Jak mierzyć | Kiedy | Epiki |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista | Po miesiącu, gdy lista jest | E01, E03, E04, E06 |
-| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak [F] | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca | Po wdrożeniu v1 | E03, E06 |
+| OKR-1 | Udział trenerów z listy Fundacji, którzy złożyli raport miesiąca (zerowy albo z warsztatami) | Raporty poza panelem | Brak progu w źródle | Wszyscy z listy (KS-1) | Źródło nie daje progu ponad Good | Macierz administratora kontra lista | Po miesiącu, gdy lista jest | E01, E02, E03, E04, E05; E06 jest przyrządem (macierz) |
+| OKR-2 | Czy administrator zbiera raporty miesięczne mailem | Tak [F] | Brak progu w źródle | Nie zbiera (KS-2) | Jak Good | Brak maila jako kanału raportu miesiąca | Po wdrożeniu v1 | E03, E04, E06 |
 | OKR-3 | Czy zestawienie do rozliczeń powstaje jednym kliknięciem | Ręczna praca [F] | Brak progu w źródle | Tak (KS-3) | Jak Good | Eksport miesiąca w E06 | Po wdrożeniu v1 | E03, E06 |
 
 Kontrmiary, żeby wynik nie był pusty:
@@ -70,7 +70,7 @@ Kontrmiary, żeby wynik nie był pusty:
 
 | Temat | Co weszłoby | ID |
 | --- | --- | --- |
-| Aktywacja konta przez administratora | Osobna decyzja; dziś konto jest aktywne od razu | BR-OD01 |
+| Aktywacja konta przez administratora | Osobna decyzja; v1 nie czeka na administratora. Pierwsze logowanie czeka na link z e-maila (2026-12-14) | BR-OD01 |
 | Blokada konta | Osobna decyzja; w v1 jej nie ma | BR-OD02 |
 | Konfiguracja stawki w panelu | Osobna decyzja; wartość stawki i tak zostaje poza repo | BR-OD03 |
 | Rola księgowości | Osobna decyzja o dostępie | BR-OD04 |
@@ -106,7 +106,7 @@ Rzeczowniki, których dotyka więcej niż jeden epik. Rekordem v1 jest panel. Sy
 
 | Rzeczownik | Co to jest | Stany istotne dla wielu epików | Kto trzyma rekord w v1 |
 | --- | --- | --- | --- |
-| Konto trenera | Wejście po rejestracji, aktywne od razu [F] | aktywne; brak blokady w v1 [OD] | Panel |
+| Konto trenera | Wejście po potwierdzeniu linku z e-maila; status konta bez decyzji administratora [F] | aktywne po linku; brak blokady administratora w v1 [OD] | Panel |
 | Profil firmy | Nazwa, NIP, adres [F] | uzupełniony / nie | Panel |
 | Placówka | Miejsce warsztatu trenera [F]; ma kod pocztowy [F] (BR-Z10, 2026-12-13) | kompletna / oznaczona brakami; bez konta [F] (BR-Z03) | Panel |
 | Raport miesięczny | Jeden na trenera na miesiąc [F] (BR-Z04); zerowy albo z warsztatami [F] | brak / roboczy / przesłany; rodzaj i termin obok etapu [F] | Panel |
@@ -165,7 +165,7 @@ Kroki są zdolnościami, nie ekranami. Epik przy kroku.
 
 ### UJ-1 — Konto gotowe do pracy
 
-Trener bez konta kończy z aktywnym kontem i profilem firmy. Rejestracja aktywuje konto (E01). Profil przyjmuje tylko dane firmy (E01).
+Trener bez konta kończy profilem firmy dopiero po pierwszym logowaniu. Rejestracja pokazuje „Sprawdź skrzynkę” i link da się wysłać ponownie (E01). Link z e-maila jest pierwszym logowaniem i otwiera profil firmy (E01). Profil przyjmuje tylko dane firmy (E01).
 
 ### UJ-2 — Miesiąc z warsztatami
 
@@ -192,7 +192,7 @@ Trener zarejestrowany w 2026 uzupełnia każdy wcześniejszy miesiąc 2026 rapor
 
 ### UJ-5 — Miesiąc po stronie Fundacji
 
-Administrator otwiera tabelę trenerzy × miesiące, widzi datę rejestracji i placówki wszystkich trenerów (E06, E02). W wersji roboczej widzi status, nie treść. Po przesłaniu czyta treść i nie edytuje jej. Jednym kliknięciem bierze dwa pliki .xlsx: listę warsztatów i zestawienie per trener, w tym zerowe i brak (E06, E03).
+Administrator otwiera tabelę trenerzy × miesiące i widzi datę rejestracji (E06). Placówki wszystkich trenerów widzi tylko do odczytu; wymaganie FR-70 zostaje przy E02. W wersji roboczej widzi status, nie treść. Po przesłaniu czyta treść i nie edytuje jej. Jednym kliknięciem bierze dwa pliki .xlsx: listę warsztatów i zestawienie per trener, w tym zerowe i brak (E06, E03).
 
 ### UJ-6 — Przypomnienie i spóźnienie
 
@@ -218,9 +218,9 @@ Właściciel 2026-12-13 przyjął epiki E01–E06 i start od **E01**. Każdy epi
 
 ### E01: Konto i profil trenera
 
-CAP-1. Trener zakłada konto aktywne od razu i uzupełnia profil firmy. Sprawdzenie: po rejestracji konto działa, a profil nie przyjmuje PESEL. Rusza OKR-1. Nie potrzebuje innego epiku.
+CAP-1. Trener potwierdza e-mail, loguje się po raz pierwszy i uzupełnia profil firmy. Sprawdzenie: przed linkiem nie ma wejścia do profilu, a profil nie przyjmuje PESEL. Rusza OKR-1. Nie potrzebuje innego epiku.
 
-Saved for this epic: rejestracja otwarta i konto aktywne automatycznie; profil to nazwa firmy, NIP i adres; bez PESEL i innych danych wrażliwych; rejestracja nie sprawdza certyfikatu. Wiersze FR-01–FR-04 i FR-58.
+Saved for this epic: rejestracja otwarta; pierwsze logowanie czeka na link z e-maila; status konta nie czeka na administratora; profil to nazwa firmy, NIP i adres; bez PESEL i innych danych wrażliwych; rejestracja nie sprawdza certyfikatu. Wiersze FR-01–FR-04 i FR-58.
 
 ### E02: Placówki trenera
 
@@ -248,9 +248,9 @@ Saved for this epic: przypomnienie e-mailem 1. dnia miesiąca i powiadomienie o 
 
 ### E06: Panel administratora i eksporty
 
-CAP-7. Administrator widzi macierz, czyta treść dopiero po przesłaniu i pobiera dwa zestawienia. Sprawdzenie: wersja robocza nie oddaje treści; zestawienie ma wiersz zerowy i wiersz braku. Rusza OKR-2 i OKR-3. Potrzebuje E03 i E04.
+CAP-7. Administrator widzi macierz, czyta treść dopiero po przesłaniu i pobiera dwa zestawienia. Sprawdzenie: wersja robocza nie oddaje treści; zestawienie ma wiersz zerowy i wiersz braku. Rusza OKR-2 i OKR-3. Potrzebuje E02 (lista placówek tylko do odczytu), E03 i E04.
 
-Saved for this epic: tabela trenerzy × miesiące; data rejestracji; brak akceptacji i brak edycji; lista warsztatów; zestawienie per trener; oba pliki .xlsx; bez blokady konta i bez konfiguracji stawki. Wiersze FR-41–FR-55, FR-67, FR-69.
+Saved for this epic: tabela trenerzy × miesiące; data rejestracji; brak akceptacji i brak edycji; lista warsztatów; zestawienie per trener; oba pliki .xlsx; bez blokady konta i bez konfiguracji stawki. Placówki wszystkich trenerów są tu tylko do odczytu; właścicielem FR-70 zostaje E02. Wiersze FR-41–FR-55, FR-67, FR-69.
 
 ## Functional requirements
 
@@ -258,7 +258,7 @@ Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji. Jedno `shall
 
 | ID | Wymaganie | Źródło | Epik |
 | --- | --- | --- | --- |
-| FR-01 | WHEN trener kończy rejestrację, panel shall aktywować konto. | BR-003, BR-006 | E01 |
+| FR-01 | WHEN trener otworzy link z e-maila, panel shall wykonać pierwsze logowanie na profil firmy. | BR-003, BR-006 | E01 |
 | FR-02 | WHEN trener się loguje, panel shall otworzyć konto tego trenera. | BR-003 | E01 |
 | FR-03 | Panel shall ograniczyć profil do nazwy firmy, NIP i adresu. | BR-004 | E01 |
 | FR-04 | Panel shall odrzucić w profilu PESEL i inne dane wrażliwe trenera. | BR-005 | E01 |
@@ -327,7 +327,7 @@ Każde zdanie w kolumnie „Wymaganie” jest kryterium akceptacji. Jedno `shall
 | FR-67 | Panel shall zapisać oba eksporty miesiąca jako plik .xlsx. | BR-Z09 | E06 |
 | FR-68 | Panel shall zapisać kod pocztowy placówki. | BR-Z10 | E02 |
 | FR-69 | Panel shall pokazać administratorowi datę rejestracji trenera. | BR-Z01 | E06 |
-| FR-70 | Panel shall pokazać administratorowi placówki wszystkich trenerów. | BR-Z02 | E02, E06 |
+| FR-70 | Panel shall pokazać administratorowi placówki wszystkich trenerów. | BR-Z02 | E02 |
 | FR-71 | Panel shall nie dawać placówce konta użytkownika. | BR-Z03 | E02 |
 | FR-72 | Panel shall dać placówce jedno pole e-mail. | BR-Z10 | E02 |
 
@@ -402,7 +402,7 @@ ID zostają. Marker [F] = potwierdzone przez właściciela 2026-12-13, albo decy
 | BR | FR / NFR | Epik | Linear |
 | --- | --- | --- | --- |
 | BR-Z01 | FR-69; [F] data rejestracji widoczna | E06 | [SEL-188](https://linear.app/sellgenius-dev/issue/SEL-188) |
-| BR-Z02 | FR-70; [F] wszystkie placówki | E02, E06 | [SEL-189](https://linear.app/sellgenius-dev/issue/SEL-189) |
+| BR-Z02 | FR-70; [F] wszystkie placówki; odczyt w E06, właściciel E02 (2026-12-14) | E02 | [SEL-189](https://linear.app/sellgenius-dev/issue/SEL-189) |
 | BR-Z03 | FR-71; [F] placówka bez konta | E02 | tylko repo |
 | BR-Z04 | FR-59, FR-60, INV-10; [F] jeden raport na miesiąc | E03 | [SEL-190](https://linear.app/sellgenius-dev/issue/SEL-190) |
 | BR-Z05 | FR-61, INV-11; [F] bez przenosin warsztatu | E03 | tylko repo |
@@ -434,9 +434,9 @@ Poza zakresem v1. Nie są wymaganiem produktowym.
 
 | ID | FR / NFR | Epik | Linear |
 | --- | --- | --- | --- |
-| KS-1 | OKR-1 | E01, E03, E04, E06 | tylko repo |
-| KS-2 | OKR-2 | E03, E06 | tylko repo |
-| KS-3 | OKR-3, NFR-06 | E06 | tylko repo |
+| KS-1 | OKR-1 | E01, E02, E03, E04, E05; E06 przyrząd | tylko repo |
+| KS-2 | OKR-2 | E03, E04, E06 | tylko repo |
+| KS-3 | OKR-3, NFR-06 | E03, E06 | tylko repo |
 
 ## Deferred decisions and risks
 
@@ -487,3 +487,9 @@ Zostają ustalenia spoza briefu, które nie blokują przeglądu:
 - Brak progu czasu przy NFR-06; podłogą jest jedno kliknięcie z KS-3.
 - Prefiksy FR i NFR w dokumencie szablonu `prd`, wbrew `forbid_id_prefixes` tego szablonu, bo tak każe śledzalność do Linear.
 - OQ-8: miejsce stawki poza repo i poza ekranem administratora. Mechanizmu ten PRD nie wybiera.
+
+## Changelog
+
+2026-12-14, owner. D1 wins: the account is usable only after the trainer confirms the email link. FR-01, UJ-1, the account noun, BR-OD01, and the E01 outcome no longer say the account is usable immediately. `activation_status` still does not wait for an administrator. The OKR Epiki column now matches the Epic Map and the Capabilities Matrix: OKR-1 is E01–E05, and E06 is the matrix instrument; OKR-2 is E03, E04, E06; OKR-3 is E03, E06. The KS rows follow that column. FR-70 stays owned by E02. E06 shows every facility read-only.
+
+2026-12-14, owner. W2: the email link is the first login and opens the company profile. FR-01 and the UJ-1 sentence now say that. A later login is unchanged in FR-02. E06 now depends on E02 for the read-only facility list. FR-70 stays owned by E02.
