@@ -1,4 +1,5 @@
 -- Minimal Supabase-compatible stubs for prepush pgTAP on a throwaway stock Postgres container (default major 17).
+-- Stubs must never be more permissive than real Supabase.
 -- Mirrors the roles and auth/storage surfaces Supabase applies before LPA migrations (see pre-push vs CI table in
 -- docs/engineering/process/implementation-workflow.md). CI uses full `scripts/ci-supabase-start.sh` instead.
 
@@ -88,7 +89,5 @@ AS $$
 $$;
 
 GRANT ALL ON auth.users TO postgres, service_role;
-GRANT SELECT ON auth.users TO authenticated;
 GRANT ALL ON storage.buckets TO postgres, service_role;
 GRANT ALL ON storage.objects TO postgres, service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
