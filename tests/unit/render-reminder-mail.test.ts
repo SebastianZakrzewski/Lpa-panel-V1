@@ -4,6 +4,7 @@ import {
   monthReportPath,
   reminderBodySentence,
   reminderSubject,
+  EMAIL_FROM_PATTERN,
   renderReminderHtml,
 } from "@/lib/mail/render-reminder-mail";
 
@@ -31,7 +32,7 @@ describe("render-reminder-mail (E05-REQ-31..42, AD-74)", () => {
     expect(html).toContain("Otwórz raport");
     expect(html).toContain("Ta wiadomość dotyczy obowiązku raportu.");
     expect(html).not.toMatch(/<img\b/i);
-    expect(text).toContain("panel@updates.example.com");
+    expect(text).toContain(EMAIL_FROM_PATTERN);
     expect(html + text).not.toMatch(/PESEL|pesel|stawka|grosz/i);
   });
 });

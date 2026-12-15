@@ -223,6 +223,13 @@ isOneToOne: false
       foreignKeyName: "notification_sends_trainer_id_fkey"
       columns: ["trainer_id"]
 isOneToOne: false
+      referencedRelation: "missing_reports"
+      referencedColumns: ["trainer_id"]
+    },
+    {
+      foreignKeyName: "notification_sends_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
       referencedRelation: "trainers"
       referencedColumns: ["id"]
     }

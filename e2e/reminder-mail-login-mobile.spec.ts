@@ -8,7 +8,7 @@ import {
 
 test.describe("E05 mail login return path", () => {
   test.beforeEach(({}, testInfo) => {
-    test.skip(testInfo.project.name !== "trainer-mobile", "E05: mobile mail login journey");
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-208: mobile mail login journey");
   });
 
   test("mail month link returns after login (E05-REQ-43, E05-REQ-44)", async ({ page }) => {

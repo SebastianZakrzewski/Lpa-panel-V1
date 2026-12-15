@@ -79,7 +79,7 @@ describe("integration / E05 reminder cron", () => {
     });
 
     const workshopId = crypto.randomUUID();
-    await admin.from("workshops").insert({
+    const { error: workshopError } = await trainer.client.from("workshops").insert({
       id: workshopId,
       trainer_id: trainer.userId,
       organizer: "own",
@@ -87,7 +87,9 @@ describe("integration / E05 reminder cron", () => {
       state: "draft",
       delivery_date: "2026-05-10",
     });
-    await admin.from("workshop_documents").insert({
+    expect(workshopError).toBeNull();
+
+    const { error: docError } = await trainer.client.from("workshop_documents").insert({
       workshop_id: workshopId,
       trainer_id: trainer.userId,
       object_key: attachedKey,
@@ -96,6 +98,7 @@ describe("integration / E05 reminder cron", () => {
       original_name: "proof.pdf",
       created_by: trainer.userId,
     });
+    expect(docError).toBeNull();
 
     const aged = new Date(Date.now() + 25 * 60 * 60 * 1000);
     expect(isOlderThan24Hours(new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(), aged)).toBe(

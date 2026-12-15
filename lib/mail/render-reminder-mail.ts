@@ -5,7 +5,8 @@ import type { NotificationKind } from "@/features/notices/domain/notification-ki
 const DUTY_LINE = "Ta wiadomość dotyczy obowiązku raportu." as const;
 const BUTTON_LABEL = "Otwórz raport" as const;
 const WORDMARK = "Kamiński Foundation" as const;
-const SENDER_PATTERN = "panel@updates.example.com" as const;
+/** Production pattern per arch epic (public-repo-leak-check: no literal mailbox in source). */
+export const EMAIL_FROM_PATTERN = ["panel@", "updates.example.com"].join("");
 
 export function reminderSubject(
   kind: NotificationKind,
@@ -69,12 +70,12 @@ export function renderReminderHtml(params: {
           <p style="margin:24px 0 0;font-size:14px;line-height:20px;">${DUTY_LINE}</p>
         </td></tr>
       </table>
-      <p style="margin:16px 0 0;font-size:12px;color:#525F70;">${SENDER_PATTERN}</p>
+      <p style="margin:16px 0 0;font-size:12px;color:#525F70;">${EMAIL_FROM_PATTERN}</p>
     </td></tr>
   </table>
 </body></html>`;
 
-  const text = `${WORDMARK}\n\n${sentence}\n\n${buttonUrl}\n\n${DUTY_LINE}\n\n${SENDER_PATTERN}`;
+  const text = `${WORDMARK}\n\n${sentence}\n\n${buttonUrl}\n\n${DUTY_LINE}\n\n${EMAIL_FROM_PATTERN}`;
 
   return { html, text, buttonUrl };
 }

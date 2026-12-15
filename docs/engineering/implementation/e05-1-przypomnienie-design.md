@@ -47,6 +47,7 @@ Production hourly cron at `app/api/cron/notices/` runs a bounded orphan storage 
 - `UNIQUE (trainer_id, kind, period_month)`.
 - `ENABLE ROW LEVEL SECURITY` with **no** authenticated policy.
 - `REVOKE ALL ON lpa.notification_sends FROM PUBLIC, anon, authenticated`.
+- `GRANT` to `service_role` only: full claim path on `notification_sends`; `SELECT` on `workshop_documents`, `monthly_reports`, and `app_config` for orphan sweep and AD-69 reads (trainers / `user_roles` already granted in baseline).
 
 Rollback: `DROP TABLE IF EXISTS lpa.notification_sends;`
 
