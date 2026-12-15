@@ -44,12 +44,21 @@ async function latestRecoveryLink(email: string): Promise<string> {
   throw new Error("Mailpit recovery mail not received");
 }
 
-async function createConfirmedTrainer(email: string, password: string) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+function resolveLocalSupabaseAdmin() {
+  const url =
+    process.env.NEXT_PUBLIC_SUPABASE_URL ??
+    process.env.API_URL ??
+    process.env.SUPABASE_URL;
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY;
   if (!url?.includes("127.0.0.1") || !serviceKey) {
     throw new Error("Local Supabase required for login e2e fixtures");
   }
+  return { url, serviceKey };
+}
+
+async function createConfirmedTrainer(email: string, password: string) {
+  const { url, serviceKey } = resolveLocalSupabaseAdmin();
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const { data, error } = await admin.auth.admin.createUser({
     email,
@@ -63,8 +72,7 @@ async function createConfirmedTrainer(email: string, password: string) {
 
 async function createDualRoleUser(email: string, password: string) {
   const userId = await createConfirmedTrainer(email, password);
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  const { url, serviceKey } = resolveLocalSupabaseAdmin();
   const admin = createClient(url, serviceKey);
   const { error } = await admin.schema("lpa").from("user_roles").insert({
     user_id: userId,
@@ -91,8 +99,7 @@ test.describe("login, recovery, and role switcher", () => {
     await expect(page.getByRole("alert")).toHaveText("E-mail lub hasło jest niepoprawne.");
 
     const unconfirmed = `niepotw-${Date.now()}@example.com`;
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+    const { url, serviceKey } = resolveLocalSupabaseAdmin();
     const admin = createClient(url, serviceKey);
     await admin.auth.admin.createUser({
       email: unconfirmed,
@@ -185,8 +192,8 @@ test.describe("login, recovery, and role switcher", () => {
   test("expired recovery opens dead-link screen", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile recovery specs");
     await page.goto("/reset-password?reason=otp_expired");
-    await expect(page.getByRole("alert")).toContainText("Ten link nie działa");
-    await page.getByRole("button", { name: "Wyślij nowy link" }).click();
+    await expect(page.getByRole("alert").first()).toContainText("Ten link nie działa");
+    await page.getByRole("link", { name: "Wyślij nowy link" }).click();
     await expect(page).toHaveURL(/\/forgot-password/);
   });
 

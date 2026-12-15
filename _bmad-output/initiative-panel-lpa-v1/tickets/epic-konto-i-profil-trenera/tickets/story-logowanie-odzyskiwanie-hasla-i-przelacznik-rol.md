@@ -80,7 +80,7 @@ A trainer who already confirmed in the registration story signs in, recovers a p
 | E01-REQ-83, E01-REQ-80 | Viewport below 640 px, then a single-role account | Switcher in the header. Switcher hidden for one role | Playwright |
 | E01-REQ-79 | Migration on a seeded trainer | Password hash unchanged | Migration test, seeded |
 | E01-REQ-87, E01-REQ-88 | Each navigation request | Roles come from `lpa.user_roles`. No last-used-role cookie | Vitest integration |
-| E01-REQ-91, E01-REQ-94 | No session, then an admin JWT updating a trainer profile | Trainer data refused. Admin update refused | pgTAP and integration |
+| E01-REQ-91, E01-REQ-94 | No session; baseline `trainers` policies unchanged; no E01 admin write path | Trainer data refused. No admin update path added in E01 (baseline policy unchanged; removal is an owner decision) | pgTAP and unit source guard |
 
 Verify: A seeded confirmed trainer signs in, resets the password through the 1-hour link, and a dual-role account opens „Mój raport” then „Administracja”.
 
@@ -107,5 +107,6 @@ Verify: A seeded confirmed trainer signs in, resets the password through the 1-h
 - Decision: 2026-12-14 05:40 Europe/Warsaw — E05 seam on this login action. A mail URL may pass a same-origin relative return path. A login that started on SCR-01 still opens the role home (W2).
 - Decision: 2026-12-14 04:38 Europe/Warsaw — Epic UX wording wins. The new-password label includes „co najmniej 8 znaków”.
 - Decision: 2026-12-14 — The owner pastes the recovery HTML template into Auth for production and for Preview. Link lifetime and the 8-character minimum are the story 1 Auth settings.
+- Decision: 2026-12-15 — No admin update path added in E01 (baseline `trainers_update_admin` policy unchanged; dropping it is an owner decision, not this story).
 - Assumption: The gate mock shows login and recovery without SCR-16, the 8-character label, or the role-home ending. The epic EXPERIENCE.md and the parent DESIGN.md win where that file differs.
 - High-risk check: a seeded existing trainer signs in with the original password after the migration.

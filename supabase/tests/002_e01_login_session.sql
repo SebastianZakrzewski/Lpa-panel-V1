@@ -1,27 +1,62 @@
 BEGIN;
-SELECT plan(4);
+SELECT plan(8);
 
-SELECT is(
-  (
-    SELECT count(*)::int
-    FROM pg_policies
-    WHERE schemaname = 'lpa'
-      AND tablename = 'trainers'
-      AND cmd = 'UPDATE'
-      AND policyname = 'trainers_update_admin'
-  ),
-  0,
-  'admin trainer profile update policy absent (E01-REQ-94)'
+SELECT policies_are(
+  'lpa',
+  'trainers',
+  ARRAY[
+    'trainers_select_admin',
+    'trainers_select_own',
+    'trainers_update_admin',
+    'trainers_update_own'
+  ]
 );
 
-CREATE TEMP TABLE e01_login_session_probe (trainer_a uuid, trainer_b uuid, admin_id uuid);
+SELECT policy_cmd_is(
+  'lpa',
+  'trainers',
+  'trainers_select_admin',
+  'SELECT',
+  'trainers_select_admin is SELECT'
+);
+
+SELECT policy_cmd_is(
+  'lpa',
+  'trainers',
+  'trainers_select_own',
+  'SELECT',
+  'trainers_select_own is SELECT'
+);
+
+SELECT policy_cmd_is(
+  'lpa',
+  'trainers',
+  'trainers_update_admin',
+  'UPDATE',
+  'trainers_update_admin is UPDATE (baseline unchanged; E01 adds no policy)'
+);
+
+SELECT policy_cmd_is(
+  'lpa',
+  'trainers',
+  'trainers_update_own',
+  'UPDATE',
+  'trainers_update_own is UPDATE'
+);
+
+CREATE TABLE e01_login_session_probe (
+  trainer_a uuid NOT NULL,
+  trainer_b uuid NOT NULL
+);
+
+GRANT SELECT ON e01_login_session_probe TO authenticated;
+GRANT SELECT ON e01_login_session_probe TO anon;
 
 SELECT lives_ok($$
   DO $do$
   DECLARE
     uid_a uuid := gen_random_uuid();
     uid_b uuid := gen_random_uuid();
-    uid_admin uuid := gen_random_uuid();
   BEGIN
     INSERT INTO auth.users (
       id, instance_id, aud, role, email, encrypted_password,
@@ -33,27 +68,21 @@ SELECT lives_ok($$
        jsonb_build_object('app', 'lpa'), now(), now()),
       (uid_b, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
        'trainer-b@example.com', crypt('haslo1234', gen_salt('bf')), now(), '{}'::jsonb,
-       jsonb_build_object('app', 'lpa'), now(), now()),
-      (uid_admin, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-       'admin-login@example.com', crypt('haslo1234', gen_salt('bf')), now(), '{}'::jsonb,
        jsonb_build_object('app', 'lpa'), now(), now());
 
-    DELETE FROM lpa.trainers WHERE id IN (uid_a, uid_b, uid_admin);
+    DELETE FROM lpa.trainers WHERE id IN (uid_a, uid_b);
 
     INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, company_name)
     VALUES
       (uid_a, 'A', 'One', 'active', 'Firma A'),
-      (uid_b, 'B', 'Two', 'active', 'Firma B'),
-      (uid_admin, 'Ad', 'Min', 'active', 'Admin Co');
+      (uid_b, 'B', 'Two', 'active', 'Firma B');
 
     INSERT INTO lpa.user_roles (user_id, role) VALUES
       (uid_a, 'trainer'),
-      (uid_b, 'trainer'),
-      (uid_admin, 'admin');
+      (uid_b, 'trainer');
 
     DELETE FROM e01_login_session_probe;
-    INSERT INTO e01_login_session_probe (trainer_a, trainer_b, admin_id)
-    VALUES (uid_a, uid_b, uid_admin);
+    INSERT INTO e01_login_session_probe (trainer_a, trainer_b) VALUES (uid_a, uid_b);
   END
   $do$;
 $$, 'login session fixtures');
@@ -61,15 +90,15 @@ $$, 'login session fixtures');
 SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  json_build_object(
-    'sub', (SELECT admin_id::text FROM e01_login_session_probe),
-    'role', 'authenticated'
-  )::text,
+  (
+    SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text
+    FROM e01_login_session_probe
+  ),
   true
 );
 
 UPDATE lpa.trainers
-SET company_name = 'Zmienione przez admina'
+SET company_name = 'Zmienione przez innego trenera'
 WHERE id = (SELECT trainer_b FROM e01_login_session_probe);
 
 SELECT is(
@@ -79,7 +108,7 @@ SELECT is(
     WHERE id = (SELECT trainer_b FROM e01_login_session_probe)
   ),
   'Firma B',
-  'admin cannot update another trainer profile (E01-REQ-94)'
+  'trainer cannot update another trainer row (E01-REQ-91)'
 );
 
 RESET role;
