@@ -23,7 +23,10 @@ const ADMIN_MONTH = "2026-03";
 type ScreenCapture = {
   slug: string;
   mockup: string;
-  render: (page: Page, context: { draftMonth: string; submittedMonth: string }) => Promise<void>;
+  render: (
+    page: Page,
+    context: { draftMonth: string; submittedMonth: string; facilityId: string },
+  ) => Promise<void>;
   assert: (page: Page) => Promise<void>;
 };
 
@@ -42,8 +45,7 @@ const SCREENS: ScreenCapture[] = [
     slug: "miesiace-trenera",
     mockup: "miesiace-trenera.html",
     render: async (page) => {
-      await loginWithPassword(page, e07ScreenshotTargets.seededTrainerEmail);
-      await page.waitForURL(/\/(months|company)/, { timeout: 60_000 });
+      await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
       await page.goto("/months");
       await page.waitForURL(/\/months/, { timeout: 30_000 });
     },
@@ -56,7 +58,6 @@ const SCREENS: ScreenCapture[] = [
     mockup: "raport-szkic.html",
     render: async (page, { draftMonth }) => {
       await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
-      await page.waitForURL(/\/months/, { timeout: 30_000 });
       await page.goto(`/months?month=${draftMonth}`);
       await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     },
@@ -69,7 +70,6 @@ const SCREENS: ScreenCapture[] = [
     mockup: "raport-szkic-mobile.html",
     render: async (page, { draftMonth }) => {
       await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
-      await page.waitForURL(/\/months/, { timeout: 30_000 });
       await page.goto(`/months?month=${draftMonth}`);
       await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     },
@@ -82,7 +82,6 @@ const SCREENS: ScreenCapture[] = [
     mockup: "raport-odczyt.html",
     render: async (page, { submittedMonth }) => {
       await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
-      await page.waitForURL(/\/months/, { timeout: 30_000 });
       await page.goto(`/months?month=${submittedMonth}`);
     },
     assert: async (page) => {
@@ -94,10 +93,9 @@ const SCREENS: ScreenCapture[] = [
   {
     slug: "placowka",
     mockup: "placowka.html",
-    render: async (page) => {
-      await loginWithPassword(page, e07ScreenshotTargets.seededTrainerEmail);
-      await page.waitForURL(/\/(months|company)/, { timeout: 60_000 });
-      await page.goto(`/facilities/${e07ScreenshotTargets.seededFacilityId}`);
+    render: async (page, { facilityId }) => {
+      await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
+      await page.goto(`/facilities/${facilityId}`);
     },
     assert: async (page) => {
       await expect(page.getByLabel("Nazwa")).toBeVisible();
@@ -107,8 +105,7 @@ const SCREENS: ScreenCapture[] = [
     slug: "placowki-listy",
     mockup: "placowki-listy.html",
     render: async (page) => {
-      await loginWithPassword(page, e07ScreenshotTargets.seededTrainerEmail);
-      await page.waitForURL(/\/months/, { timeout: 30_000 });
+      await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
       await page.goto("/facilities");
     },
     assert: async (page) => {
@@ -120,7 +117,6 @@ const SCREENS: ScreenCapture[] = [
     mockup: "admin-przeglad.html",
     render: async (page) => {
       await loginWithPassword(page, e07ScreenshotTargets.adminEmail);
-      await page.waitForURL(/\/admin/, { timeout: 30_000 });
       await page.goto(`/admin?month=${ADMIN_MONTH}`);
     },
     assert: async (page) => {
@@ -132,7 +128,6 @@ const SCREENS: ScreenCapture[] = [
     mockup: "admin-trenerzy.html",
     render: async (page) => {
       await loginWithPassword(page, e07ScreenshotTargets.adminEmail);
-      await page.waitForURL(/\/admin/, { timeout: 30_000 });
       await page.goto(`/admin/trainers?month=${ADMIN_MONTH}`);
     },
     assert: async (page) => {
@@ -144,7 +139,6 @@ const SCREENS: ScreenCapture[] = [
     mockup: "macierz-administratora.html",
     render: async (page) => {
       await loginWithPassword(page, e07ScreenshotTargets.adminEmail);
-      await page.waitForURL(/\/admin/, { timeout: 30_000 });
       await page.goto(`/admin/matrix?month=${ADMIN_MONTH}`);
     },
     assert: async (page) => {
@@ -154,7 +148,11 @@ const SCREENS: ScreenCapture[] = [
   },
 ];
 
-let reportMonths: { draftMonth: string; submittedMonth: string };
+let screenshotContext: {
+  draftMonth: string;
+  submittedMonth: string;
+  facilityId: string;
+};
 
 test.describe("E07 screenshot pairs", () => {
   test.describe.configure({ mode: "serial" });
@@ -163,7 +161,7 @@ test.describe("E07 screenshot pairs", () => {
   test.beforeAll(async () => {
     test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E07-REQ-05: requires service role for local Supabase");
     await ensureScreenshotAdmin();
-    reportMonths = await ensureScreenshotTrainerWithReports();
+    screenshotContext = await ensureScreenshotTrainerWithReports();
   });
 
   for (const screen of SCREENS) {
@@ -179,7 +177,7 @@ test.describe("E07 screenshot pairs", () => {
         });
         const page = await context.newPage();
         try {
-          await screen.render(page, reportMonths!);
+          await screen.render(page, screenshotContext!);
           await screen.assert(page);
           await page.screenshot({
             path: path.join(outDir, "app.png"),

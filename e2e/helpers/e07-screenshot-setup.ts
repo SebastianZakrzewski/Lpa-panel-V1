@@ -21,9 +21,6 @@ import {
 export const E07_SCREENSHOT_ADMIN_EMAIL = "e07-screenshots-admin@example.com";
 export const E07_SCREENSHOT_TRAINER_EMAIL = "e07-screenshots-trainer@example.com";
 
-const SEEDED_TRAINER_EMAIL = "trener-a@example.com";
-const SEEDED_FACILITY_ID = "f0000001-0001-4001-8001-000000000001";
-
 async function waitForTrainerRow(admin: ReturnType<typeof createServiceRoleAdmin>, userId: string) {
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
@@ -106,30 +103,25 @@ function signInTrainerClient(email: string): TrainerFixture {
 
 async function ensureScreenshotTrainerFixture(): Promise<TrainerFixture> {
   const admin = createServiceRoleAdmin();
+  let userId: string;
   const prior = await findAuthUserByEmail(E07_SCREENSHOT_TRAINER_EMAIL);
   if (prior) {
-    const shell = signInTrainerClient(E07_SCREENSHOT_TRAINER_EMAIL);
-    const { error: signInError } = await shell.client.auth.signInWithPassword({
+    userId = prior.id;
+  } else {
+    const { data: created, error } = await admin.auth.admin.createUser({
       email: E07_SCREENSHOT_TRAINER_EMAIL,
       password: TRAINER_PASSWORD,
+      email_confirm: true,
+      user_metadata: { app: "lpa", signup_source: "lpa_panel" },
     });
-    if (signInError) {
-      throw new Error(signInError.message);
+    if (error || !created.user) {
+      userId = await resolveAuthUserIdByEmail(E07_SCREENSHOT_TRAINER_EMAIL, TRAINER_PASSWORD);
+    } else {
+      userId = created.user.id;
     }
-    return { ...shell, userId: prior.id };
+    await waitForTrainerRow(admin, userId);
+    setTrainerFirstReportingMonth(userId, E2E_FIRST_REPORTING_MONTH);
   }
-
-  const { data: created, error } = await admin.auth.admin.createUser({
-    email: E07_SCREENSHOT_TRAINER_EMAIL,
-    password: TRAINER_PASSWORD,
-    email_confirm: true,
-    user_metadata: { app: "lpa", signup_source: "lpa_panel" },
-  });
-  if (error || !created.user) {
-    throw new Error(`Failed to create screenshot trainer: ${error?.message ?? "no user"}`);
-  }
-  await waitForTrainerRow(admin, created.user.id);
-  setTrainerFirstReportingMonth(created.user.id, E2E_FIRST_REPORTING_MONTH);
 
   const shell = signInTrainerClient(E07_SCREENSHOT_TRAINER_EMAIL);
   const { error: signInError } = await shell.client.auth.signInWithPassword({
@@ -139,23 +131,25 @@ async function ensureScreenshotTrainerFixture(): Promise<TrainerFixture> {
   if (signInError) {
     throw new Error(signInError.message);
   }
-  return { ...shell, userId: created.user.id };
+  return { ...shell, userId };
 }
 
 export async function ensureScreenshotTrainerWithReports(): Promise<{
   draftMonth: string;
   submittedMonth: string;
+  facilityId: string;
 }> {
   const draftMonth = "2026-07";
   const submittedMonth = "2026-08";
   const trainer = await ensureScreenshotTrainerFixture();
 
-  const { count } = await trainer.client
+  const { data: existingFacilities } = await trainer.client
     .from("facilities")
-    .select("id", { count: "exact", head: true })
+    .select("id")
     .eq("owner_trainer_id", trainer.userId);
-  if (!count) {
-    await createFacilityFixture(trainer, { name: "Placówka przykładowa E07" });
+  let facilityId = existingFacilities?.[0]?.id;
+  if (!facilityId) {
+    facilityId = await createFacilityFixture(trainer, { name: "Placówka przykładowa E07" });
   }
 
   const draftIso = `${draftMonth}-01`;
@@ -200,8 +194,10 @@ export async function ensureScreenshotTrainerWithReports(): Promise<{
     }
   }
 
-  return { draftMonth, submittedMonth };
+  return { draftMonth, submittedMonth, facilityId };
 }
+
+const POST_LOGIN_URL = /\/(months|company|admin)/;
 
 export async function loginWithPassword(
   page: Page,
@@ -211,12 +207,13 @@ export async function loginWithPassword(
   await page.goto("/login");
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
-  await page.getByRole("button", { name: "Zaloguj" }).click();
+  await Promise.all([
+    page.waitForURL(POST_LOGIN_URL, { timeout: 60_000 }),
+    page.getByRole("button", { name: "Zaloguj" }).click(),
+  ]);
 }
 
 export const e07ScreenshotTargets = {
-  seededTrainerEmail: SEEDED_TRAINER_EMAIL,
-  seededFacilityId: SEEDED_FACILITY_ID,
   adminEmail: E07_SCREENSHOT_ADMIN_EMAIL,
   trainerEmail: E07_SCREENSHOT_TRAINER_EMAIL,
 };
