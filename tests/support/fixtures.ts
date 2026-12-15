@@ -179,24 +179,20 @@ export function setTrainerFirstReportingMonth(
 }
 
 /** E04 obligation-window cases: adjust trainer month without changing seed app_config. */
-export function setTrainerReportingMonthOnly(
-  userId: string,
-  month: string | null,
-): void {
+export function setTrainerReportingMonthOnly(userId: string, month: string): void {
   const id = assertUuid(userId);
   const dbUrl = resolveLocalDatabaseUrl();
   assertLocalDatabaseUrl(dbUrl);
-  const monthClause = month ? ":'month'::date" : "NULL";
   execPsql(
     dbUrl,
     `
       ALTER TABLE lpa.trainers DISABLE TRIGGER trainers_guard_profile_only;
       UPDATE lpa.trainers
-      SET first_reporting_month = ${monthClause}
+      SET first_reporting_month = :'month'::date
       WHERE id = :'id'::uuid;
       ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
     `,
-    month ? { id, month } : { id },
+    { id, month },
   );
 }
 

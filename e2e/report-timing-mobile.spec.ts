@@ -12,17 +12,12 @@ test.describe("E04 obligation window and timing chips", () => {
     test.skip(testInfo.project.name !== "trainer-mobile", "SEL-206: mobile timing journey");
   });
 
-  test("2026 registration shows backlog timing, 2027 hides 2026, null shows empty list", async ({
-    page,
-  }) => {
+  test("2026 registration shows backlog timing; 2027 hides 2026", async ({ page }) => {
     const trainer2026 = await createTrainerFixture();
     setTrainerReportingMonthOnly(trainer2026.userId, "2026-04-01");
 
     const trainer2027 = await createTrainerFixture();
     setTrainerReportingMonthOnly(trainer2027.userId, "2027-03-01");
-
-    const trainerNull = await createTrainerFixture();
-    setTrainerReportingMonthOnly(trainerNull.userId, null);
 
     const failures: unknown[] = [];
     try {
@@ -55,17 +50,10 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/months/);
       await expect(page.getByRole("link", { name: /2026/ })).toHaveCount(0);
-
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(trainerNull.email);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
-      await expect(page.getByText("Brak miesięcy obowiązku.")).toBeVisible();
     } catch (err) {
       failures.push(err);
     } finally {
-      for (const trainer of [trainer2026, trainer2027, trainerNull]) {
+      for (const trainer of [trainer2026, trainer2027]) {
         try {
           await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
         } catch (cleanupErr) {

@@ -2,16 +2,13 @@ import {
   classifyMonths,
   type ClassifiedMonth,
 } from "@/features/report/domain/classify-months";
+import { fetchTrainerReportingWindow } from "@/features/report/repositories/monthly-reports-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function classifyTrainerMonths(trainerId: string): Promise<ClassifiedMonth[]> {
   const supabase = await createServerSupabaseClient();
   const [{ data: trainer }, { data: config }, { data: reports }] = await Promise.all([
-    supabase
-      .from("trainers")
-      .select("first_reporting_month, final_reporting_month")
-      .eq("id", trainerId)
-      .maybeSingle(),
+    fetchTrainerReportingWindow(supabase, trainerId),
     supabase
       .from("app_config")
       .select("reporting_deadline_day, reporting_start_month")
