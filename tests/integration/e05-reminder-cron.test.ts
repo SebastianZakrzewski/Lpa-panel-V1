@@ -140,8 +140,8 @@ describe("integration / E05 reminder cron", () => {
         technicalEmails: new Set(),
       });
 
-      expect(summary.mailAttempted).toBeGreaterThanOrEqual(1);
       expect(summary.mailAccepted).toBe(0);
+      expect(summary.mailAttempted).toBe(1);
 
       const { data: row, error } = await admin
         .from("notification_sends")
@@ -152,7 +152,9 @@ describe("integration / E05 reminder cron", () => {
         .maybeSingle();
       expect(error).toBeNull();
       expect(row).not.toBeNull();
-      expect(row?.sent_at).toBeNull();
+      expect(row!.sent_at).toBeNull();
+      expect(row!.id).toBeTruthy();
+      expect(row!.trainer_id).toBe(trainer.userId);
 
       await admin
         .from("notification_sends")

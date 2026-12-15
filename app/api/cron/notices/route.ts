@@ -49,6 +49,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, reason: "missing site url" }, { status: 500 });
   }
 
+  if (process.env.VERCEL_ENV === "production" && !process.env.RESEND_API_KEY) {
+    return NextResponse.json({ ok: false, reason: "missing resend api key" }, { status: 500 });
+  }
+
   const client = createServiceSupabaseClient();
   const summary = await runReminderPass(client, {
     now: new Date(),

@@ -15,7 +15,7 @@ describe("parseTechnicalEmails / isTechnicalEmail (E05-REQ-29, E05-REQ-30)", () 
 
   it("matches technical inbox with trimmed mixed-case address", () => {
     const technical = parseTechnicalEmails("backup@example.com");
-    expect(isTechnicalEmail(" Backup@Example.com ", technical)).toBe(true);
+    expect(isTechnicalEmail(" BACKUP@example.com ", technical)).toBe(true);
     expect(isTechnicalEmail("trainer@example.com", technical)).toBe(false);
   });
 });

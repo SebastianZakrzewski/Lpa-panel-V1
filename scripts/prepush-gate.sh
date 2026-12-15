@@ -230,6 +230,9 @@ main() {
   log "lint"
   npm run lint
 
+  log "secret-scan"
+  npm run secret-scan
+
   log "unit"
   npm run test:unit
 

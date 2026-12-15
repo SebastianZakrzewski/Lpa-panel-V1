@@ -131,7 +131,7 @@ describe("runReminderPass recipient gating (E05-REQ-27..30)", () => {
     const getUserById = vi.fn(async () => ({
       data: {
         user: {
-          email: " Backup@Example.com ",
+          email: " BACKUP@example.com ",
           email_confirmed_at: "2026-01-01T00:00:00Z",
         },
       },
@@ -192,5 +192,103 @@ describe("runReminderPass recipient gating (E05-REQ-27..30)", () => {
     expect(send.mock.calls).toHaveLength(1);
     const mail = send.mock.calls[0]![0]!;
     expect(mail.idempotencyKey).toBe(EXPECTED_IDEMPOTENCY_KEY);
+  });
+});
+
+describe("runReminderPass failure containment (E05-REQ-06, E05-REQ-23)", () => {
+  const now = warsawInstant(2026, 3, 1, 8, 0);
+  const watcher = { ping: vi.fn(async () => undefined) };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    listPendingSendKeys.mockResolvedValue(new Set());
+    readAppConfig.mockResolvedValue({
+      reportingDeadlineDay: 5,
+      reportingStartMonth: "2026-01-01",
+    });
+    listMonthlyReportsForTrainer.mockResolvedValue([]);
+    markNotificationSent.mockResolvedValue(undefined);
+    readTrainerReportingWindow.mockImplementation(async (_client: unknown, trainerId: string) => ({
+      trainerId,
+      firstReportingMonth: "2026-01-01",
+      finalReportingMonth: null,
+    }));
+  });
+
+  it("continues reminders when orphan storage sweep fails (E05-REQ-06)", async () => {
+    sweepOrphanWorkshopFiles.mockRejectedValue(new Error("storage unavailable"));
+    listTrainerRoleUserIds.mockResolvedValue([TRAINER_SENDS]);
+    const send = vi.fn<MailSender["send"]>(async () => ({ ok: true as const }));
+    claimNotificationSend.mockResolvedValue({
+      id: "send-row-1",
+      trainerId: TRAINER_SENDS,
+      kind: "month_reminder",
+      periodMonth: PERIOD_MONTH,
+      sentAt: null,
+    });
+    const getUserById = vi.fn(async () => ({
+      data: {
+        user: {
+          email: "trainer@example.com",
+          email_confirmed_at: "2026-01-01T00:00:00Z",
+        },
+      },
+      error: null,
+    }));
+
+    const summary = await runReminderPass(createAuthClient(getUserById), {
+      now,
+      mailSender: { send },
+      watcher,
+      siteUrl: "https://panel.example.com",
+      technicalEmails: new Set(),
+    });
+
+    expect(summary.orphanDeleted).toBe(0);
+    expect(summary.orphanScanned).toBe(0);
+    expect(summary.mailAccepted).toBe(1);
+    expect(watcher.ping).toHaveBeenCalledTimes(1);
+  });
+
+  it("isolates mail send throws so other recipients still send (E05-REQ-23)", async () => {
+    const TRAINER_OTHER = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    sweepOrphanWorkshopFiles.mockResolvedValue({ deleted: 0, scanned: 0 });
+    listTrainerRoleUserIds.mockResolvedValue([TRAINER_SENDS, TRAINER_OTHER]);
+    const send = vi.fn<MailSender["send"]>(async () => {
+      if (send.mock.calls.length === 1) {
+        throw new Error("provider timeout");
+      }
+      return { ok: true as const };
+    });
+    claimNotificationSend.mockImplementation(
+      async (_client: unknown, trainerId: string) => ({
+        id: `send-row-${trainerId}`,
+        trainerId,
+        kind: "month_reminder" as const,
+        periodMonth: PERIOD_MONTH,
+        sentAt: null,
+      }),
+    );
+    const getUserById = vi.fn(async (id: string) => ({
+      data: {
+        user: {
+          email: `${id}@example.com`,
+          email_confirmed_at: "2026-01-01T00:00:00Z",
+        },
+      },
+      error: null,
+    }));
+
+    const summary = await runReminderPass(createAuthClient(getUserById), {
+      now,
+      mailSender: { send },
+      watcher,
+      siteUrl: "https://panel.example.com",
+      technicalEmails: new Set(),
+    });
+
+    expect(summary.mailAttempted).toBe(2);
+    expect(summary.mailAccepted).toBe(1);
+    expect(markNotificationSent).toHaveBeenCalledTimes(1);
   });
 });

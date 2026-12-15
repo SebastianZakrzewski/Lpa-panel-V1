@@ -63,7 +63,16 @@ export async function runReminderPass(
   deps: ReminderPassDeps,
 ): Promise<ReminderPassSummary> {
   const month = previousObligationMonthStart(deps.now);
-  const sweep = await sweepOrphanWorkshopFiles(client, deps.now);
+  let orphanDeleted = 0;
+  let orphanScanned = 0;
+  try {
+    const sweep = await sweepOrphanWorkshopFiles(client, deps.now);
+    orphanDeleted = sweep.deleted;
+    orphanScanned = sweep.scanned;
+  } catch (error) {
+    const kind = error instanceof Error ? error.name : "Error";
+    console.log(JSON.stringify({ job: REMINDER_CRON_JOB_NAME, orphanSweepFailed: kind }));
+  }
 
   let mailAttempted = 0;
   let mailAccepted = 0;
@@ -130,20 +139,25 @@ export async function runReminderPass(
           currentMonthIso,
           config.reportingDeadlineDay,
         );
-        const result = await deps.mailSender.send({
-          to: email,
-          subject,
-          html,
-          text,
-          idempotencyKey: resendIdempotencyKey(
-            target.trainerId,
-            target.kind,
-            target.periodMonth,
-          ),
-        });
-        if (result.ok) {
-          await markNotificationSent(client, row.id);
-          mailAccepted += 1;
+        try {
+          const result = await deps.mailSender.send({
+            to: email,
+            subject,
+            html,
+            text,
+            idempotencyKey: resendIdempotencyKey(
+              target.trainerId,
+              target.kind,
+              target.periodMonth,
+            ),
+          });
+          if (result.ok) {
+            await markNotificationSent(client, row.id);
+            mailAccepted += 1;
+          }
+        } catch (error) {
+          const kind = error instanceof Error ? error.name : "Error";
+          console.log(JSON.stringify({ job: REMINDER_CRON_JOB_NAME, mailSendFailed: kind }));
         }
       }
     }
@@ -151,8 +165,8 @@ export async function runReminderPass(
 
   const summary: ReminderPassSummary = {
     month,
-    orphanDeleted: sweep.deleted,
-    orphanScanned: sweep.scanned,
+    orphanDeleted,
+    orphanScanned,
     mailAttempted,
     mailAccepted,
   };
