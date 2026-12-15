@@ -127,12 +127,12 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
               <TableCard.Root className="ring-1 ring-secondary">
                 <Table aria-label="Lista trenerów" size="sm" className="text-sm">
                   <Table.Header>
-                    <Table.Head>Firma</Table.Head>
-                    <Table.Head>Rejestracja</Table.Head>
-                    <Table.Head>Etap</Table.Head>
-                    <Table.Head>Termin</Table.Head>
-                    <Table.Head>Licencja</Table.Head>
-                    <Table.Head>Akcje</Table.Head>
+                    <Table.Head id="company" label="Firma" isRowHeader />
+                    <Table.Head id="registered" label="Rejestracja" />
+                    <Table.Head id="stage" label="Etap" />
+                    <Table.Head id="timing" label="Termin" />
+                    <Table.Head id="licence" label="Licencja" />
+                    <Table.Head id="actions" label="Akcje" />
                   </Table.Header>
                   <Table.Body>
                     {filtered.map((row) => {

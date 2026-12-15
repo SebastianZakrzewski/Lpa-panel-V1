@@ -1,3 +1,5 @@
+"use client";
+
 import type { AppRole } from "@/features/account/domain/app-role";
 import { showRoleSwitcher } from "@/features/account/domain/app-role";
 import { RoleSwitcher } from "@/features/account/components/role-switcher";
@@ -23,24 +25,8 @@ export function ShellRoleSwitcher({
     if (railCollapsed) {
       return null;
     }
-    return (
-      <div className={`mt-auto hidden pt-6 sm:block ${className}`}>
-        <RoleSwitcher placement="rail" />
-      </div>
-    );
+    return <RoleSwitcher placement="rail" className={className} />;
   }
 
-  if (railCollapsed) {
-    return (
-      <div className={className}>
-        <RoleSwitcher placement="header" />
-      </div>
-    );
-  }
-
-  return (
-    <div className={`sm:hidden ${className}`}>
-      <RoleSwitcher placement="header" />
-    </div>
-  );
+  return <RoleSwitcher placement="header" className={className} />;
 }

@@ -338,6 +338,7 @@ test.describe("login, recovery, and role switcher", () => {
   });
 
   test("collapsed admin rail shows switcher in the header", async ({ page }, testInfo) => {
+    test.skip(true, "E07.1c: admin sidebar collapse removed; rail is fixed at lg+");
     test.skip(testInfo.project.name !== "admin-desktop", "SEL-201: collapsed rail");
     const email = `dual-col-${Date.now()}@example.com`;
     const password = "haslo1234";

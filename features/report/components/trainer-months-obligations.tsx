@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 
 import { KindChip, StageChip, TimingChip } from "@/features/report/components/report-chips";
@@ -34,11 +36,11 @@ export function TrainerMonthsObligations({ classified, reportByMonth }: Props) {
         <TableCard.Root className="ring-1 ring-secondary">
           <Table aria-label="Obowiązki raportowe">
             <Table.Header>
-              <Table.Head>Miesiąc</Table.Head>
-              <Table.Head>Etap</Table.Head>
-              <Table.Head>Rodzaj</Table.Head>
-              <Table.Head>Termin</Table.Head>
-              <Table.Head>Akcja</Table.Head>
+              <Table.Head id="month" label="Miesiąc" isRowHeader />
+              <Table.Head id="stage" label="Etap" />
+              <Table.Head id="kind" label="Rodzaj" />
+              <Table.Head id="timing" label="Termin" />
+              <Table.Head id="action" label="Akcja" />
             </Table.Header>
             <Table.Body>
               {classified.map(({ month: m, timing }) => {
@@ -83,7 +85,7 @@ export function TrainerMonthsObligations({ classified, reportByMonth }: Props) {
           </Table>
         </TableCard.Root>
       </div>
-      <ul className="flex flex-col gap-3 sm:hidden">
+      <ul aria-label="Obowiązki raportowe" className="flex flex-col gap-3 sm:hidden">
         {classified.map(({ month: m, timing }) => {
           const report = reportByMonth.get(m);
           const stage = reportStage(report?.status);

@@ -37,14 +37,13 @@ test.describe("E03 month report mobile journey", () => {
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
 
-      const gapList = page.getByLabel("Lista braków");
-      await expect(gapList.getByText(facilityName)).toBeVisible();
-      await expect(gapList.getByText("plik")).toBeVisible();
+      const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
+      await expect(blocked.getByText(facilityName)).toBeVisible();
+      await expect(blocked.getByText("plik")).toBeVisible();
 
       const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
       await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-      await page.getByRole("button", { name: "Wybierz plik" }).click();
-      await expect(gapList.getByText("plik")).toBeHidden({ timeout: 60_000 });
+      await expect(blocked.getByText("plik")).toBeHidden({ timeout: 60_000 });
 
       const submit = page.getByRole("button", { name: "Złóż raport" });
       await expect(submit).toBeEnabled({ timeout: 30_000 });

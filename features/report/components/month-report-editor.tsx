@@ -105,15 +105,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
     const fileLabel = primaryWorkshop?.documentName ?? "Brak pliku";
 
     return (
-      <div className="space-y-4" aria-live="polite">
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2" aria-live="polite">
           <StageChip status="submitted" />
           {data.reportKind && <KindChip kind={data.reportKind} />}
           <span aria-label="Miejsce na chip terminu">
             <TimingChip timing={data.monthTiming} />
           </span>
+          <p className="w-full">{SUBMITTED_SUCCESS_MESSAGE}</p>
         </div>
-        <p>{SUBMITTED_SUCCESS_MESSAGE}</p>
         <section
           className="rounded-xl border border-secondary bg-primary p-4"
           aria-label="Podsumowanie raportu"
