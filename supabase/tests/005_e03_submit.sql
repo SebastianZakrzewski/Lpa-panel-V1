@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(39);
+SELECT plan(40);
 
 SELECT ok(
   EXISTS (
@@ -361,6 +361,19 @@ SELECT ok(
     )
     AND has_function_privilege('authenticated', 'lpa.submit_monthly_report(uuid, integer)', 'EXECUTE'),
   'INV-6 panel submit RPCs are EXECUTE-granted to authenticated'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    INNER JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'lpa'
+      AND p.prokind = 'f'
+      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      AND p.proname ~ '(^accept_|^return_|unsubmit|reopen)'
+  ),
+  'INV-6 no accept/return/unsubmit/reopen RPC EXECUTE for authenticated'
 );
 
 SELECT ok(

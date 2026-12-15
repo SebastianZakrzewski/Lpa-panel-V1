@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(18);
+SELECT plan(23);
 
 CREATE TEMP TABLE e03_zero_ctx (
   trainer uuid NOT NULL,
@@ -106,7 +106,77 @@ SELECT lives_ok(
   'self-set GUC allows harmless kind-only change on open report'
 );
 
+SELECT lives_ok(
+  $$
+    SELECT lpa.switch_monthly_report_to_workshops((SELECT report_id FROM e03_zero_ctx));
+  $$,
+  'switch_monthly_report_to_workshops on open zero report'
+);
+
+SELECT is(
+  (SELECT kind FROM lpa.monthly_reports WHERE id = (SELECT report_id FROM e03_zero_ctx)),
+  'workshops',
+  'switch sets kind to workshops on open report'
+);
+
+SELECT lives_ok(
+  $$
+    SELECT lpa.choose_zero_monthly_report((SELECT month FROM e03_zero_ctx));
+  $$,
+  'choose_zero restores open zero after switch'
+);
+
+SELECT is(
+  (SELECT kind FROM lpa.monthly_reports WHERE id = (SELECT report_id FROM e03_zero_ctx)),
+  'zero',
+  'choose_zero sets kind back to zero'
+);
+
 RESET role;
+
+SELECT lives_ok($$
+  DO $do$
+  DECLARE
+    fac uuid := gen_random_uuid();
+    ws uuid := gen_random_uuid();
+    m date := (SELECT month FROM e03_zero_ctx);
+    uid uuid := (SELECT trainer FROM e03_zero_ctx);
+  BEGIN
+    INSERT INTO lpa.facilities (
+      id, owner_trainer_id, kind, name, city, postal_code, phone
+    )
+    VALUES (fac, uid, 'school', 'Zero draft fac', 'Miasto', '00-000', '123456789');
+
+    ALTER TABLE lpa.workshops DISABLE TRIGGER workshops_guard_state;
+
+    INSERT INTO lpa.workshops (
+      id, trainer_id, facility_id, delivery_date, delivery_end_date, state, organizer, children
+    )
+    VALUES (ws, uid, fac, m + 5, m + 5, 'draft', 'own', 1);
+
+    ALTER TABLE lpa.workshops ENABLE TRIGGER workshops_guard_state;
+
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', uid::text, 'role', 'authenticated')::text,
+      true
+    );
+
+    BEGIN
+      PERFORM lpa.choose_zero_monthly_report(m);
+      RAISE EXCEPTION 'choose_zero should fail with draft workshop present';
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF SQLERRM <> 'not_found' THEN
+          RAISE;
+        END IF;
+    END;
+
+    DELETE FROM lpa.workshops WHERE id = ws;
+    DELETE FROM lpa.facilities WHERE id = fac;
+  END
+  $do$;
+$$, 'choose_zero rejected when draft workshop exists in month');
 
 SELECT lives_ok($$
   DO $do$

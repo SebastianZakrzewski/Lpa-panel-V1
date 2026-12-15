@@ -326,6 +326,16 @@ export async function cleanupTrainerAndFacilities(input: {
 
       RESET ROLE;
 
+      -- Ephemeral cleanup admin (inserted above): remove before COMMIT.
+      DELETE FROM lpa.user_roles ur
+      WHERE ur.user_id = :'admin_id'::uuid;
+
+      DELETE FROM lpa.trainers t
+      WHERE t.id = :'admin_id'::uuid;
+
+      DELETE FROM auth.users u
+      WHERE u.id = :'admin_id'::uuid;
+
       DELETE FROM lpa.monthly_reports mr
       WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
         AND mr.trainer_id = ANY(
@@ -341,15 +351,6 @@ export async function cleanupTrainerAndFacilities(input: {
           current_setting('lpa.cleanup.trainer_ids', true) <> ''
           AND f.owner_trainer_id = ANY(string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[])
         );
-
-      DELETE FROM lpa.user_roles ur
-      WHERE ur.user_id = :'admin_id'::uuid;
-
-      DELETE FROM lpa.trainers t
-      WHERE t.id = :'admin_id'::uuid;
-
-      DELETE FROM auth.users u
-      WHERE u.id = :'admin_id'::uuid;
 
       COMMIT;
     `;

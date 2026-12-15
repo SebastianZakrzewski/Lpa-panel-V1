@@ -36,6 +36,21 @@ test.describe("E03 zero month report mobile journey", () => {
       ).toBeVisible();
       await page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }).click();
       await expect(page.getByText("Zerowy")).toBeVisible();
+      const timingChipSlot = page.getByLabel("Miejsce na chip terminu");
+      await expect(timingChipSlot).not.toContainText(
+        /late|ordinary|backlog|zwykły|spóźnion|zaległ/i,
+      );
+      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await expect(page.getByRole("button", { name: "Zapisz szkic" })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
+      ).toBeHidden();
+      await page.getByRole("button", { name: "Usuń warsztat" }).click();
+      await expect(
+        page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }).click();
+      await expect(page.getByText("Zerowy")).toBeVisible();
       await expect(page.getByRole("button", { name: "Zapisz szkic" })).toHaveCount(0);
 
       const submit = page.getByRole("button", { name: "Złóż raport" });

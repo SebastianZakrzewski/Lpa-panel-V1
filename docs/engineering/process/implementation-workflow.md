@@ -23,6 +23,8 @@ Integration tests run only when loopback Supabase env vars are already set (full
 
 Full local `supabase start` is **not** part of this gate (Realtime migrate failures on CLI 3.6.0). Push only when the gate exits 0. Paste a short summary of gate output into the pull request body.
 
+The pre-approved **single** automatic fix after review (§2, §6) never covers security findings, grants/RLS semantic changes, `AD-*` / `INV-*`, or migration-semantics changes — those escalate to the architect before merge.
+
 All prepush `psql` calls use [`scripts/local-db-guard.mjs`](../../../scripts/local-db-guard.mjs) rules through `prepush-exec-psql.mjs`: loopback URL, sanitized `PG*` env, `psql -X -q -A -t -v ON_ERROR_STOP=1 -f -` with SQL on stdin. See [`db-and-test-pitfalls.md`](db-and-test-pitfalls.md).
 
 ## 2. Tiered review
