@@ -33,7 +33,12 @@ test.describe("E02 trainer facilities @mobile", () => {
       user_metadata: { app: "lpa" },
     });
     const userId = created.user!.id;
-    await admin.schema("lpa").from("user_roles").insert({ user_id: userId, role: "admin" });
+    await admin.schema("lpa").from("user_roles").delete().eq("user_id", userId);
+    const { error: roleError } = await admin
+      .schema("lpa")
+      .from("user_roles")
+      .insert({ user_id: userId, role: "admin" });
+    expect(roleError).toBeNull();
 
     await page.goto("/login");
     await page.locator('input[name="email"]').fill(email);
@@ -53,7 +58,7 @@ test.describe("E02 trainer facilities @mobile", () => {
     await submitSignup(page, email, password);
     const confirmHref = await latestConfirmationLink(email);
     await page.goto(confirmHref);
-    await page.waitForURL(/\/months/, { timeout: 60_000 });
+    await page.waitForURL(/\/company/, { timeout: 60_000 });
 
     await page.goto("/facilities");
     await expect(page.getByText("Nie masz placówek.")).toBeVisible();
@@ -68,7 +73,7 @@ test.describe("E02 trainer facilities @mobile", () => {
     await submitSignup(page, email, password);
     const confirmHref = await latestConfirmationLink(email);
     await page.goto(confirmHref);
-    await page.waitForURL(/\/months/, { timeout: 60_000 });
+    await page.waitForURL(/\/company/, { timeout: 60_000 });
 
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka przykładowa A");

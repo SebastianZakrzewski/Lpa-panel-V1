@@ -46,8 +46,7 @@ SELECT set_eq(
     'facilities_select_owner',
     'facilities_update_admin',
     'facilities_update_owner'
-  ]::text[],
-  'lpa.facilities policy names match baseline (architect decision 6)'
+  ]::text[]
 );
 
 SELECT is(
