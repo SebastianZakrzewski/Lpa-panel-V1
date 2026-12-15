@@ -44,13 +44,10 @@ SELECT policy_cmd_is(
   'trainers_update_own is UPDATE'
 );
 
-CREATE TABLE e01_login_session_probe (
+CREATE TEMP TABLE e01_login_session_probe (
   trainer_a uuid NOT NULL,
   trainer_b uuid NOT NULL
 );
-
-GRANT SELECT ON e01_login_session_probe TO authenticated;
-GRANT SELECT ON e01_login_session_probe TO anon;
 
 SELECT lives_ok($$
   DO $do$
@@ -64,10 +61,12 @@ SELECT lives_ok($$
     )
     VALUES
       (uid_a, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-       'trainer-a@example.com', crypt('haslo1234', gen_salt('bf')), now(), '{}'::jsonb,
+       'trainer-a-' || replace(uid_a::text, '-', '') || '@example.com',
+       crypt('haslo1234', gen_salt('bf')), now(), '{}'::jsonb,
        jsonb_build_object('app', 'lpa'), now(), now()),
       (uid_b, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-       'trainer-b@example.com', crypt('haslo1234', gen_salt('bf')), now(), '{}'::jsonb,
+       'trainer-b-' || replace(uid_b::text, '-', '') || '@example.com',
+       crypt('haslo1234', gen_salt('bf')), now(), '{}'::jsonb,
        jsonb_build_object('app', 'lpa'), now(), now());
 
     DELETE FROM lpa.trainers WHERE id IN (uid_a, uid_b);
@@ -130,14 +129,10 @@ SELECT is(
   'trainer cannot update another trainer row (E01-REQ-91)'
 );
 
-RESET role;
-
 SET LOCAL role anon;
 SELECT throws_ilike(
   $anon_trainers$
-    SELECT count(*)::int
-    FROM lpa.trainers
-    WHERE id = (SELECT trainer_a FROM e01_login_session_probe)
+    SELECT count(*)::int FROM lpa.trainers
   $anon_trainers$,
   '%permission denied%',
   'anonymous cannot read trainer rows (E01-REQ-91)'

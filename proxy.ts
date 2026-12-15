@@ -37,13 +37,12 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isAuthRoute =
+  const isSignedInAuthBounceRoute =
     path.startsWith("/signup") ||
     path.startsWith("/login") ||
-    path.startsWith("/forgot-password") ||
-    path.startsWith("/reset-password");
+    path.startsWith("/forgot-password");
 
-  if (user && isAuthRoute && !path.startsWith("/reset-password")) {
+  if (user && isSignedInAuthBounceRoute) {
     const home = await resolveAuthenticatedHome(supabase, user.id);
     if (home) {
       return redirectWithSession(request, response, home);

@@ -106,4 +106,20 @@ describe("GET /auth/confirm", () => {
     expect(new URL(location!).origin).toBe(PANEL_SITE_URL);
     expect(exchangeCodeForSession).toHaveBeenCalledWith("bad-code");
   });
+
+  it("redirects failed recovery code exchange to reset-password dead link", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    exchangeCodeForSession.mockResolvedValue({
+      error: { message: "invalid_grant" },
+    });
+    const { GET } = await import("@/app/auth/confirm/route");
+    const response = await GET(
+      new Request(
+        `${FOREIGN_REQUEST_ORIGIN}/auth/confirm?code=bad-code&flow=recovery`,
+      ),
+    );
+    expect(response.headers.get("location")).toBe(
+      `${PANEL_SITE_URL}/reset-password?reason=otp_expired`,
+    );
+  });
 });

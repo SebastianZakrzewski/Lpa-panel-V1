@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 function resolveMailpitUrl(): string {
   const fallback = "http://127.0.0.1:54324";
@@ -92,6 +92,17 @@ async function createDualRoleUser(email: string, password: string) {
   return userId;
 }
 
+function lastUsedRoleCookieNames(cookies: { name: string }[]): string[] {
+  return cookies
+    .map((cookie) => cookie.name)
+    .filter((name) => /last.?used.?role|role.?preference|lpa[-_]?role/i.test(name));
+}
+
+async function expectNoLastUsedRoleCookie(page: Page) {
+  const cookies = await page.context().cookies();
+  expect(lastUsedRoleCookieNames(cookies)).toEqual([]);
+}
+
 test.describe("login, recovery, and role switcher", () => {
   test("mobile login shows the same credentials error for wrong password and unconfirmed email", async ({
     page,
@@ -161,10 +172,10 @@ test.describe("login, recovery, and role switcher", () => {
     await page.goto(recoveryUrl);
     await expect(page).toHaveURL(/\/reset-password$/);
 
-    await page.locator('input[name="password"]').fill("krtkie");
-    await page.locator('input[name="passwordConfirm"]').fill("krtkie");
+    await page.locator('input[name="password"]').fill("haslo12");
+    await page.locator('input[name="passwordConfirm"]').fill("haslo12");
     await page.getByRole("button", { name: "Zapisz hasło" }).click();
-    await expect(page.getByText("co najmniej 8", { exact: false })).toBeVisible();
+    await expect(page.getByText("Hasło musi mieć co najmniej 8 znaków.")).toBeVisible();
 
     await page.locator('input[name="password"]').fill(newPassword);
     await page.locator('input[name="passwordConfirm"]').fill("rozne9999");
@@ -197,6 +208,31 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="password"]').fill(newPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
     await expect(page).toHaveURL(/\/months/);
+    await expectNoLastUsedRoleCookie(page);
+  });
+
+  test("signed-in trainer can open reset-password without role-home bounce", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: recovery bounce");
+    const email = `bounce-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createConfirmedTrainer(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page).toHaveURL(/\/months/);
+
+    await page.goto("/reset-password");
+    await expect(page).toHaveURL(/\/reset-password$/);
+    await expect(page.getByRole("button", { name: "Zapisz hasło" })).toBeVisible();
+  });
+
+  test("signed-out visit to /admin redirects to login", async ({ page }) => {
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/login/);
   });
 
   test("expired recovery opens dead-link screen", async ({ page }, testInfo) => {
@@ -230,6 +266,58 @@ test.describe("login, recovery, and role switcher", () => {
       "aria-current",
       "page",
     );
+    await expectNoLastUsedRoleCookie(page);
+
+    const railNav = page.locator("aside").getByRole("navigation", { name: "Przełącznik ról" });
+    await expect(railNav).toBeVisible();
+
+    await page.getByRole("link", { name: "Mój raport" }).click();
+    await expect(page).toHaveURL(/\/months/);
+    await expect(page.getByRole("link", { name: "Mój raport" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expectNoLastUsedRoleCookie(page);
+  });
+
+  test("dual-role switcher in header below 640px", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile switcher specs");
+    const email = `dual-m-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createDualRoleUser(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page).toHaveURL(/\/months/);
+
+    await expect(
+      page.locator("header").getByRole("navigation", { name: "Przełącznik ról" }),
+    ).toBeVisible();
+    await expect(
+      page.locator("aside").getByRole("navigation", { name: "Przełącznik ról" }),
+    ).toHaveCount(0);
+    await expectNoLastUsedRoleCookie(page);
+  });
+
+  test("collapsed admin rail shows switcher in the header", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "admin-desktop", "SEL-201: collapsed rail");
+    const email = `dual-col-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createDualRoleUser(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await page.getByRole("link", { name: "Administracja" }).click();
+    await expect(page).toHaveURL(/\/admin/);
+
+    await page.getByRole("button", { name: "Zwiń panel boczny" }).click();
+    await expect(
+      page.locator("header").getByRole("navigation", { name: "Przełącznik ról" }),
+    ).toBeVisible();
   });
 
   test("single-role trainer hides switcher below 640px", async ({ page }, testInfo) => {
@@ -244,5 +332,6 @@ test.describe("login, recovery, and role switcher", () => {
     await page.getByRole("button", { name: "Zaloguj" }).click();
     await expect(page).toHaveURL(/\/months/);
     await expect(page.getByRole("navigation", { name: "Przełącznik ról" })).toHaveCount(0);
+    await expectNoLastUsedRoleCookie(page);
   });
 });

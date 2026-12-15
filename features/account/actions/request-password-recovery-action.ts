@@ -38,7 +38,6 @@ export async function requestPasswordRecoveryAction(
     captureExceptionNoop({
       area: "password-recovery-request",
       code: error.code ?? "unknown",
-      message: error.message,
     });
   }
 
