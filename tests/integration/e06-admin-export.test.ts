@@ -176,7 +176,11 @@ describe("integration / E06 admin export", () => {
       );
       expect(submittedRow?.[6]).toBe("Złożony");
       expect(draftRow?.[6]).toBe("Szkic");
-      expect(draftRow?.[2]).toBe("");
+      // Blank summary cells are omitted in the xlsx stream (undefined when read back).
+      expect(draftRow?.[2] ?? "").toBe("");
+      expect(draftRow?.[3] ?? "").toBe("");
+      expect(draftRow?.[4] ?? "").toBe("");
+      expect(draftRow?.[5] ?? "").toBe("");
     },
   );
 
