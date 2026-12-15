@@ -61,22 +61,17 @@ describe("integration / E05 reminder cron", () => {
     const admin = createLpaServiceClient();
     const bucket = admin.storage.from("lpa-workshop-files");
 
-    const freshKey = `${trainer.userId}/orphan-fresh/${crypto.randomUUID()}`;
     const staleKey = `${trainer.userId}/orphan-stale/${crypto.randomUUID()}`;
     const attachedKey = `${trainer.userId}/orphan-attached/${crypto.randomUUID()}`;
+    const freshKey = `${trainer.userId}/orphan-fresh/${crypto.randomUUID()}`;
 
-    await bucket.upload(freshKey, new Uint8Array([0x25, 0x50, 0x44, 0x46]), {
-      contentType: "application/pdf",
-      upsert: true,
-    });
-    await bucket.upload(staleKey, new Uint8Array([0x25, 0x50, 0x44, 0x46]), {
-      contentType: "application/pdf",
-      upsert: true,
-    });
-    await bucket.upload(attachedKey, new Uint8Array([0x25, 0x50, 0x44, 0x46]), {
-      contentType: "application/pdf",
-      upsert: true,
-    });
+    const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46]);
+    const uploadOpts = { contentType: "application/pdf", upsert: true } as const;
+
+    const staleUpload = await bucket.upload(staleKey, pdf, uploadOpts);
+    expect(staleUpload.error).toBeNull();
+    const attachedUpload = await bucket.upload(attachedKey, pdf, uploadOpts);
+    expect(attachedUpload.error).toBeNull();
 
     const workshopId = crypto.randomUUID();
     const { error: workshopError } = await trainer.client.from("workshops").insert({
@@ -94,24 +89,33 @@ describe("integration / E05 reminder cron", () => {
       trainer_id: trainer.userId,
       object_key: attachedKey,
       mime_type: "application/pdf",
-      size_bytes: 4,
+      size_bytes: pdf.length,
       original_name: "proof.pdf",
       created_by: trainer.userId,
     });
     expect(docError).toBeNull();
 
-    const aged = new Date(Date.now() + 25 * 60 * 60 * 1000);
-    expect(isOlderThan24Hours(new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(), aged)).toBe(
+    const sweepNow = new Date(Date.now() + 25 * 60 * 60 * 1000);
+    expect(isOlderThan24Hours(new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(), sweepNow)).toBe(
       true,
     );
 
-    const sweep = await sweepOrphanWorkshopFiles(admin, aged);
-    expect(sweep.deleted).toBeGreaterThanOrEqual(1);
+    const firstSweep = await sweepOrphanWorkshopFiles(admin, sweepNow);
+    expect(firstSweep.deleted).toBeGreaterThanOrEqual(1);
 
-    const { data: freshList } = await bucket.list(`${trainer.userId}/orphan-fresh`);
-    expect((freshList ?? []).length).toBeGreaterThan(0);
+    const { data: staleList } = await bucket.list(`${trainer.userId}/orphan-stale`);
+    expect((staleList ?? []).length).toBe(0);
 
     const { data: attachedList } = await bucket.list(`${trainer.userId}/orphan-attached`);
     expect((attachedList ?? []).length).toBeGreaterThan(0);
+
+    const freshUpload = await bucket.upload(freshKey, pdf, uploadOpts);
+    expect(freshUpload.error).toBeNull();
+
+    const secondSweep = await sweepOrphanWorkshopFiles(admin, new Date());
+    expect(secondSweep.deleted).toBe(0);
+
+    const { data: freshList } = await bucket.list(`${trainer.userId}/orphan-fresh`);
+    expect((freshList ?? []).length).toBeGreaterThan(0);
   });
 });
