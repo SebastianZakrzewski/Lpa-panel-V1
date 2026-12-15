@@ -98,10 +98,6 @@ SELECT lives_ok($$
         'Firma B'
       );
 
-    INSERT INTO lpa.user_roles (user_id, role) VALUES
-      (uid_a, 'trainer'),
-      (uid_b, 'trainer');
-
     DELETE FROM e01_login_session_probe;
     INSERT INTO e01_login_session_probe (trainer_a, trainer_b) VALUES (uid_a, uid_b);
   END
@@ -121,6 +117,8 @@ SELECT set_config(
 UPDATE lpa.trainers
 SET company_name = 'Zmienione przez innego trenera'
 WHERE id = (SELECT trainer_b FROM e01_login_session_probe);
+
+RESET role;
 
 SELECT is(
   (

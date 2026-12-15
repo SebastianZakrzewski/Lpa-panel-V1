@@ -121,6 +121,15 @@ describe("integration / E01 account requirements", () => {
       .eq("id", userId);
     expect(month.error?.message).toContain("reporting months");
 
+    const admin = createClient(url!, serviceKey!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await admin
+      .schema("lpa")
+      .from("trainers")
+      .update({ certification_verified: false })
+      .eq("id", userId);
+
     const cert = await userClient
       .from("trainers")
       .update({ certification_verified: true })

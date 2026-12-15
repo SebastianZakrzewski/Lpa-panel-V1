@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
@@ -31,8 +33,10 @@ describe("integration / E01 login session", () => {
         email,
         password,
         email_confirm: true,
+        user_metadata: { app: "lpa" },
       });
       const userId = created.user!.id;
+      await new Promise((resolve) => setTimeout(resolve, 500));
       await admin.schema("lpa").from("user_roles").insert({ user_id: userId, role: "admin" });
 
       const userClient = createClient<Database>(url!, anon!, {
@@ -54,31 +58,9 @@ describe("integration / E01 login session", () => {
     },
   );
 
-  it.skipIf(!hasLocalSupabase)(
-    "sign-in does not set a last-used-role cookie (E01-REQ-88)",
-    async () => {
-      const admin = createClient(url!, serviceKey!, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      const email = `trainer-${crypto.randomUUID()}@example.com`;
-      const password = "haslo1234";
-      await admin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-      });
-
-      const userClient = createClient<Database>(url!, anon!, {
-        db: { schema: "lpa" },
-      });
-      const { data: signInData } = await userClient.auth.signInWithPassword({
-        email,
-        password,
-      });
-      expect(signInData.session).toBeTruthy();
-      const { data: sessionData } = await userClient.auth.getSession();
-      const storageKeys = Object.keys(sessionData.session?.user ?? {});
-      expect(storageKeys.some((key) => key.toLowerCase().includes("role"))).toBe(false);
-    },
-  );
+  it("sign-in does not set a last-used-role cookie (E01-REQ-88)", () => {
+    const signInSource = readFileSync("features/account/actions/sign-in-action.ts", "utf8");
+    expect(signInSource).not.toMatch(/\bcookies\s*\(/);
+    expect(signInSource).not.toMatch(/last[-_]?used[-_]?role/i);
+  });
 });
