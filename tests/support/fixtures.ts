@@ -28,18 +28,8 @@ export const CLEANUP_ADMIN_USER_ID = "c0000001-0001-4001-8001-000000000099";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 
-/** Matches e2e month query params (2026-07 / 2026-08) when CI runs in late 2026. */
+/** Default first_reporting_month for ephemeral trainers (no E04 backlog in lateness specs). */
 export const E2E_FIRST_REPORTING_MONTH = "2026-01-01";
-
-/**
- * Fixed classifier instant for e2e timing months (not live Warsaw).
- * Same injected clock as tests/unit/classify-months.test.ts (warsawInstant 2026-06-15).
- */
-export const E2E_CLASSIFIER_FROZEN_NOW_LABEL = "2026-06-15 (warsawInstant)";
-/** Late under {@link E2E_CLASSIFIER_FROZEN_NOW_LABEL} (February before June deadline). */
-export const E2E_LATE_REPORT_MONTH_QUERY = "2026-02";
-/** On-time under {@link E2E_CLASSIFIER_FROZEN_NOW_LABEL}. */
-export const E2E_ON_TIME_REPORT_MONTH_QUERY = "2026-06";
 
 function isLoopbackUrl(url: string): boolean {
   try {
@@ -298,14 +288,15 @@ export async function cleanupTrainerAndFacilities(input: {
       SELECT set_config('lpa.cleanup.trainer_ids', :'trainer_ids', true);
       SELECT set_config('lpa.cleanup.facility_ids', :'facility_ids', true);
 
-      -- report_revisions / monthly_reports: no DELETE grant for authenticated (RLS alone is not enough).
       DELETE FROM lpa.report_revisions rev
-      USING lpa.monthly_reports mr
-      WHERE rev.report_id = mr.id
-        AND current_setting('lpa.cleanup.trainer_ids', true) <> ''
-        AND mr.trainer_id = ANY(
-          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
-        );
+      WHERE rev.report_id IN (
+        SELECT mr.id
+        FROM lpa.monthly_reports mr
+        WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
+          AND mr.trainer_id = ANY(
+            string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+          )
+      );
 
       SELECT set_config(
         'request.jwt.claims',
@@ -358,16 +349,6 @@ export async function cleanupTrainerAndFacilities(input: {
 
       DELETE FROM auth.users u
       WHERE u.id = :'admin_id'::uuid;
-
-      DELETE FROM lpa.report_revisions rev
-      WHERE rev.report_id IN (
-        SELECT mr.id
-        FROM lpa.monthly_reports mr
-        WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
-          AND mr.trainer_id = ANY(
-            string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
-          )
-      );
 
       DELETE FROM lpa.monthly_reports mr
       WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''

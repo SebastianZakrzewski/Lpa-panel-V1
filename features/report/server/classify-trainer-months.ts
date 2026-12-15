@@ -2,7 +2,6 @@ import {
   classifyMonths,
   type ClassifiedMonth,
 } from "@/features/report/domain/classify-months";
-import { classifierNow } from "@/features/report/server/classifier-now";
 import { fetchTrainerReportingWindow } from "@/features/report/repositories/monthly-reports-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -26,7 +25,7 @@ export async function classifyTrainerMonths(trainerId: string): Promise<Classifi
     finalReportingMonth: trainer?.final_reporting_month ?? null,
     reportingStartMonth,
     deadlineDay,
-    now: classifierNow(),
+    now: new Date(),
     reports: (reports ?? []).map((row) => ({
       month: row.month,
       submittedAt: row.submitted_at ? new Date(row.submitted_at) : null,
