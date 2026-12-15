@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 
 import { ShellRoleSwitcher } from "@/features/account/components/shell-role-switcher";
 import { CompanyLeaveProvider } from "@/features/account/components/company-leave-context";
-import { TrainerShellNav } from "@/features/account/components/trainer-shell-nav";
+import { TrainerPanelBottomTabs } from "@/features/account/components/trainer-panel-bottom-tabs";
+import { TrainerPanelSidebar } from "@/features/account/components/trainer-panel-sidebar";
 import {
   adminShellAllowed,
   requireSessionUser,
@@ -36,18 +37,20 @@ export default async function TrainerLayout({
   return (
     <CompanyLeaveProvider>
       <div className="flex min-h-screen bg-secondary">
-        <aside className="hidden w-[var(--width-sidebar)] flex-col border-r border-secondary bg-primary p-4 sm:flex">
-          <TrainerShellNav />
-          <ShellRoleSwitcher roles={auth.session.roles} placement="rail" />
+        <aside className="hidden w-[var(--width-sidebar)] shrink-0 flex-col border-r border-secondary bg-secondary p-3 lg:flex">
+          <TrainerPanelSidebar />
+          <div className="mt-auto pt-4">
+            <ShellRoleSwitcher roles={auth.session.roles} placement="rail" />
+          </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-secondary bg-primary px-4 py-3">
-            <div className="sm:hidden">
-              <TrainerShellNav />
-            </div>
+          <header className="flex items-center justify-end gap-4 border-b border-secondary bg-primary px-4 py-3 lg:hidden">
             <ShellRoleSwitcher roles={auth.session.roles} placement="header" />
           </header>
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
+          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 pb-24 sm:pb-8 lg:pb-8">
+            {children}
+          </main>
+          <TrainerPanelBottomTabs />
         </div>
       </div>
     </CompanyLeaveProvider>

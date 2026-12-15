@@ -7,11 +7,14 @@ import type { AdminSubmittedReportView } from "@/features/admin/server/load-admi
 import {
   CHILDREN_LABEL,
   HOURS_LABEL,
+  LICENCE_UNAVAILABLE_MESSAGE,
   ZERO_REPORT_CHIP,
   WORKSHOPS_REPORT_CHIP,
 } from "@/features/report/domain/report-messages";
+import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
 import { KindChip } from "@/features/report/components/report-chips";
 import { Button } from "@/components/base/buttons/button";
+import { formatPolishMonthGenitiveYear } from "@/lib/mail/polish-month-copy";
 
 type ReadyView = Extract<AdminSubmittedReportView, { ok: true }>;
 
@@ -72,6 +75,13 @@ export function AdminSubmittedReportPreview({ view, onClose, trapFocus = false }
     return () => root.removeEventListener("keydown", onKeyDown);
   }, [trapFocus]);
 
+  const primaryWorkshop = view.workshops[0];
+  const rodzajLabel = view.reportKind === "zero" ? ZERO_REPORT_CHIP : WORKSHOPS_REPORT_CHIP;
+  const warsztatyLabel = view.reportKind === "zero" ? "Brak warsztatów" : String(view.workshops.length);
+  const licenceLabel = primaryWorkshop?.feeLine?.trim() || LICENCE_UNAVAILABLE_MESSAGE;
+  const fileLabel = primaryWorkshop?.documentName ?? "Brak pliku";
+  const monthTitle = formatPolishMonthGenitiveYear(view.month);
+
   return (
     <div
       ref={rootRef}
@@ -80,18 +90,46 @@ export function AdminSubmittedReportPreview({ view, onClose, trapFocus = false }
       aria-label="Odczyt raportu"
       {...(trapFocus ? { tabIndex: -1 } : {})}
     >
+      <PanelBreadcrumb
+        items={[
+          { label: "Trenerzy", href: "/admin/trainers" },
+          { label: `Raport — ${monthTitle}` },
+        ]}
+      />
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-md font-semibold text-primary" tabIndex={trapFocus ? -1 : undefined}>
-          Odczyt raportu
+          Raport — {monthTitle}
         </h2>
         <Button type="button" onClick={onClose}>
           Zamknij
         </Button>
       </div>
       <p className="text-sm text-secondary">
-        {view.companyName?.trim() || "Profil bez nazwy firmy"} —{" "}
-        {view.month.slice(0, 7)}
+        {view.companyName?.trim() || "Profil bez nazwy firmy"}
       </p>
+      <section
+        className="rounded-xl border border-secondary bg-primary p-4"
+        aria-label="Podsumowanie raportu"
+      >
+        <dl className="grid gap-3 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-secondary">Rodzaj</dt>
+            <dd className="font-medium text-primary">{rodzajLabel}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-secondary">Warsztaty</dt>
+            <dd className="font-medium text-primary">{warsztatyLabel}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-secondary">Licencja</dt>
+            <dd className="font-medium text-primary">{licenceLabel}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-secondary">Plik</dt>
+            <dd className="font-medium text-primary">{fileLabel}</dd>
+          </div>
+        </dl>
+      </section>
       <div>
         <KindChip kind={view.reportKind === "zero" ? "zero" : "workshops"} />
       </div>

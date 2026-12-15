@@ -1,12 +1,13 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { KindChip, StageChip, TimingChip } from "@/features/report/components/report-chips";
+import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
 import { MonthReportEditor } from "@/features/report/components/month-report-editor";
+import { TrainerMonthsObligations } from "@/features/report/components/trainer-months-obligations";
 import { EMPTY_OBLIGATION_MONTHS } from "@/features/report/domain/report-messages";
 import { loadMonthReportPage } from "@/features/report/server/load-month-report-page";
 import { classifyTrainerMonths } from "@/features/report/server/classify-trainer-months";
 import { guardTrainerMonthsPage } from "@/features/report/server/require-trainer-report-access";
+import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function parseMonthParam(raw: string | undefined): string | null {
@@ -14,11 +15,6 @@ function parseMonthParam(raw: string | undefined): string | null {
     return null;
   }
   return `${raw}-01`;
-}
-
-function monthLabel(iso: string): string {
-  const [y, m] = iso.split("-");
-  return `${m}.${y}`;
 }
 
 function reportStage(
@@ -55,37 +51,33 @@ export default async function MonthsPage({
       (reports ?? []).map((r) => [r.month, r] as const),
     );
 
+    const backlogBanner = classified.find((entry) => {
+      if (entry.timing !== "backlog") {
+        return false;
+      }
+      const report = reportByMonth.get(entry.month);
+      return reportStage(report?.status) !== "submitted";
+    });
+
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         <h1 className="text-display-xs font-semibold text-primary">Miesiące</h1>
+        {backlogBanner && (
+          <p
+            className="rounded-full bg-warning-50 px-4 py-4 text-sm text-warning-700"
+            role="status"
+          >
+            {formatPolishMonthTitle(backlogBanner.month)} jest zaległy. Złóż raport zerowy albo
+            raport z warsztatami.
+          </p>
+        )}
         {classified.length === 0 ? (
           <p>{EMPTY_OBLIGATION_MONTHS}</p>
         ) : (
-          <ul className="divide-y divide-secondary rounded-lg border border-secondary">
-            {classified.map(({ month: m, timing }) => {
-              const report = reportByMonth.get(m);
-              const stage = reportStage(report?.status);
-              return (
-                <li key={m} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <Link href={`/months?month=${m.slice(0, 7)}`} className="underline">
-                    {monthLabel(m)}
-                  </Link>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StageChip status={stage} />
-                    {stage !== "missing" && report?.kind === "zero" && (
-                      <KindChip kind="zero" />
-                    )}
-                    {stage !== "missing" && report?.kind === "workshops" && (
-                      <KindChip kind="workshops" />
-                    )}
-                    <span aria-label="Miejsce na chip terminu">
-                      <TimingChip timing={timing} />
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <TrainerMonthsObligations
+            classified={classified}
+            reportByMonth={reportByMonth}
+          />
         )}
       </div>
     );
@@ -107,11 +99,14 @@ export default async function MonthsPage({
 
   return (
     <div className="space-y-4">
-      <Link href="/months" className="text-sm underline">
-        Wróć do listy miesięcy
-      </Link>
+      <PanelBreadcrumb
+        items={[
+          { label: "Miesiące", href: "/months" },
+          { label: formatPolishMonthTitle(month) },
+        ]}
+      />
       <h1 className="text-display-xs font-semibold text-primary">
-        Raport — {monthLabel(month)}
+        {data.submittedMessage ? "Raport" : formatPolishMonthTitle(month)}
       </h1>
       <MonthReportEditor
         data={data}

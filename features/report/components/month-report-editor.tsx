@@ -27,9 +27,15 @@ import {
 import { trainerTimingMessage } from "@/features/report/domain/month-timing-messages";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
+import { WorkshopFileUploadField } from "@/features/report/components/workshop-file-upload-field";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
+import {
+  LICENCE_UNAVAILABLE_MESSAGE,
+  ZERO_REPORT_CHIP,
+  WORKSHOPS_REPORT_CHIP,
+} from "@/features/report/domain/report-messages";
 
 type Props = {
   data: MonthReportPageData;
@@ -88,6 +94,16 @@ export function MonthReportEditor({ data, facilities }: Props) {
       : "missing";
 
   if (data.submittedMessage) {
+    const primaryWorkshop = data.workshops[0];
+    const rodzajLabel =
+      data.reportKind === "zero" ? ZERO_REPORT_CHIP : WORKSHOPS_REPORT_CHIP;
+    const warsztatyLabel = data.submittedIsZero
+      ? "Brak warsztatów"
+      : String(data.workshops.length);
+    const licenceLabel =
+      primaryWorkshop?.licenceLine ?? LICENCE_UNAVAILABLE_MESSAGE;
+    const fileLabel = primaryWorkshop?.documentName ?? "Brak pliku";
+
     return (
       <div className="space-y-4" aria-live="polite">
         <div className="flex flex-wrap gap-2">
@@ -98,6 +114,29 @@ export function MonthReportEditor({ data, facilities }: Props) {
           </span>
         </div>
         <p>{SUBMITTED_SUCCESS_MESSAGE}</p>
+        <section
+          className="rounded-xl border border-secondary bg-primary p-4"
+          aria-label="Podsumowanie raportu"
+        >
+          <dl className="grid gap-3 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-secondary">Rodzaj</dt>
+              <dd className="font-medium text-primary">{rodzajLabel}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-secondary">Warsztaty</dt>
+              <dd className="font-medium text-primary">{warsztatyLabel}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-secondary">Licencja</dt>
+              <dd className="font-medium text-primary">{licenceLabel}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-secondary">Plik</dt>
+              <dd className="font-medium text-primary">{fileLabel}</dd>
+            </div>
+          </dl>
+        </section>
         {!data.submittedIsZero && (
           <ul className="space-y-6">
             {data.workshops.map((w) => (
@@ -160,8 +199,8 @@ export function MonthReportEditor({ data, facilities }: Props) {
     router.refresh();
   }
 
-  async function handleFileUpload() {
-    if (!draft.file) {
+  async function handleFileUpload(uploadFile = draft.file) {
+    if (!uploadFile) {
       return;
     }
     setUploading(true);
@@ -199,8 +238,8 @@ export function MonthReportEditor({ data, facilities }: Props) {
 
     const uploadRes = await fetch(signed.signedUrl, {
       method: "PUT",
-      headers: { "Content-Type": draft.file.type },
-      body: draft.file,
+      headers: { "Content-Type": uploadFile.type },
+      body: uploadFile,
     });
     if (!uploadRes.ok) {
       setUploading(false);
@@ -211,9 +250,9 @@ export function MonthReportEditor({ data, facilities }: Props) {
     const attach = await attachWorkshopDocumentAction({
       workshopId: saveFirst.workshopId,
       objectKey: signed.path,
-      originalName: draft.file.name,
-      mimeType: draft.file.type,
-      sizeBytes: draft.file.size,
+      originalName: uploadFile.name,
+      mimeType: uploadFile.type,
+      sizeBytes: uploadFile.size,
       replaceExisting: Boolean(data.workshops.find((w) => w.id === saveFirst.workshopId)?.documentName),
     });
     setUploading(false);
@@ -294,9 +333,12 @@ export function MonthReportEditor({ data, facilities }: Props) {
 
   const showFile = draft.model === "own_unpaid" || draft.model === "own_paid";
   const timingMessage = trainerTimingMessage(data.monthTiming);
+  const activeWorkshop = data.workshops.find((w) => w.id === workshopId) ?? data.workshops[0];
+  const attachedDocument = activeWorkshop?.documentName ?? null;
+  const fileTypeError = formError === FILE_TYPE_MESSAGE;
 
   return (
-    <div className="space-y-6 pb-28">
+    <div className="space-y-6 pb-32">
       {data.companyReminder && (
         <p className="text-sm text-secondary">{COMPANY_REMINDER_MESSAGE}</p>
       )}
@@ -312,7 +354,11 @@ export function MonthReportEditor({ data, facilities }: Props) {
       </div>
 
       {timingMessage && (
-        <p className="text-sm text-secondary" data-testid="trainer-timing-message">
+        <p
+          className="rounded-full bg-warning-50 px-4 py-3 text-sm text-warning-700"
+          role="status"
+          data-testid="trainer-timing-message"
+        >
           {timingMessage}
         </p>
       )}
@@ -355,9 +401,13 @@ export function MonthReportEditor({ data, facilities }: Props) {
       )}
 
       {data.gaps.length > 0 && (
-        <div aria-label="Lista braków">
-          <p className="font-medium">Do złożenia brakuje:</p>
-          <ul className="list-disc pl-5 text-sm">{gapList}</ul>
+        <div
+          className="rounded-xl bg-error-50 px-4 py-3 text-sm text-error-primary"
+          role="alert"
+          aria-label="Złożenie jest zablokowane"
+        >
+          <p className="font-semibold">Złożenie jest zablokowane.</p>
+          <ul className="mt-2 list-disc pl-5">{gapList}</ul>
         </div>
       )}
 
@@ -415,27 +465,18 @@ export function MonthReportEditor({ data, facilities }: Props) {
         {showFile && (
           <div className="space-y-2">
             <p className="text-sm text-secondary">{UPLOAD_HINT}</p>
-            <input
-              type="file"
-              accept="application/pdf,image/jpeg,image/png"
-              disabled={uploading || pending}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, file: e.target.files?.[0] ?? null }))
-              }
+            <WorkshopFileUploadField
+              uploading={uploading}
+              disabled={pending}
+              attachedName={draft.file?.name ?? attachedDocument}
+              typeError={fileTypeError}
+              onPick={(file) => {
+                setDraft((d) => ({ ...d, file }));
+                void handleFileUpload(file);
+              }}
             />
-            <Button
-              type="button"
-              isDisabled={!draft.file || uploading || pending}
-              onClick={() => void handleFileUpload()}
-            >
-              Wybierz plik
-            </Button>
           </div>
         )}
-
-        <Button type="button" isDisabled={pending || uploading} onClick={() => void handleSaveDraft()}>
-          Zapisz szkic
-        </Button>
       </section>
       )}
 
@@ -458,15 +499,28 @@ export function MonthReportEditor({ data, facilities }: Props) {
         ))}
       </ul>
 
-      <div className="fixed bottom-0 left-0 right-0 border-t border-secondary bg-primary p-4">
-        <Button
-          type="button"
-          className="w-full"
-          isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
-          onClick={() => void handleSubmit()}
-        >
-          Złóż raport
-        </Button>
+      <div className="sticky bottom-0 z-10 -mx-4 border-t border-secondary bg-primary px-4 py-4 lg:-mx-0">
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+          {showWorkshopComposer && !isZeroDraft && (
+            <Button
+              type="button"
+              color="secondary"
+              className="sm:min-w-[10rem]"
+              isDisabled={pending || uploading}
+              onClick={() => void handleSaveDraft()}
+            >
+              Zapisz szkic
+            </Button>
+          )}
+          <Button
+            type="button"
+            className="sm:min-w-[10rem]"
+            isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
+            onClick={() => void handleSubmit()}
+          >
+            Złóż raport
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -15,7 +15,8 @@ import {
 } from "@/features/admin/domain/admin-messages";
 import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import type { MatrixTrainerRowView } from "@/features/admin/server/build-trainer-matrix-row";
-import { StageChip } from "@/features/report/components/report-chips";
+import { StageChip, TimingChip } from "@/features/report/components/report-chips";
+import { Table, TableCard } from "@/components/application/table/table";
 
 type Props = {
   selectedMonth: string;
@@ -25,6 +26,10 @@ type Props = {
 type StatusFilter = "all" | "missing" | "open" | "submitted";
 
 const DESKTOP_MIN = 1024;
+
+function formatRegistrationDate(iso: string): string {
+  return new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium" }).format(new Date(iso));
+}
 
 export function AdminTrainersList({ selectedMonth, rows }: Props) {
   const search = useSearchParams();
@@ -117,50 +122,118 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
             {ADMIN_FILTER_MISS}
           </p>
         ) : (
-          <ul className="mt-6 flex flex-col gap-2">
-            {filtered.map((row) => {
-              const cell = row.monthCells?.find((c) => c.month === selectedMonth);
-              const company = row.companyName?.trim() || ADMIN_BLANK_COMPANY;
-              return (
-                <li
-                  key={row.trainerId}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-secondary px-3 py-2"
-                >
-                  <div>
-                    <p className="font-medium text-primary">{company}</p>
-                    {cell && (
-                      <StageChip
-                        status={
-                          cell.stage === "submitted"
-                            ? "submitted"
-                            : cell.stage === "open"
-                              ? "open"
-                              : "missing"
-                        }
-                      />
+          <>
+            <div className="mt-6 hidden sm:block">
+              <TableCard.Root className="ring-1 ring-secondary">
+                <Table aria-label="Lista trenerów" size="sm" className="text-sm">
+                  <Table.Header>
+                    <Table.Head>Firma</Table.Head>
+                    <Table.Head>Rejestracja</Table.Head>
+                    <Table.Head>Etap</Table.Head>
+                    <Table.Head>Termin</Table.Head>
+                    <Table.Head>Licencja</Table.Head>
+                    <Table.Head>Akcje</Table.Head>
+                  </Table.Header>
+                  <Table.Body>
+                    {filtered.map((row) => {
+                      const cell = row.monthCells?.find((c) => c.month === selectedMonth);
+                      const company = row.companyName?.trim() || ADMIN_BLANK_COMPANY;
+                      return (
+                        <Table.Row key={row.trainerId}>
+                          <Table.Cell className="font-medium text-primary">{company}</Table.Cell>
+                          <Table.Cell>{formatRegistrationDate(row.createdAt)}</Table.Cell>
+                          <Table.Cell>
+                            {cell ? (
+                              <StageChip
+                                status={
+                                  cell.stage === "submitted"
+                                    ? "submitted"
+                                    : cell.stage === "open"
+                                      ? "open"
+                                      : "missing"
+                                }
+                              />
+                            ) : (
+                              "—"
+                            )}
+                          </Table.Cell>
+                          <Table.Cell>
+                            {cell?.timing ? <TimingChip timing={cell.timing} /> : "—"}
+                          </Table.Cell>
+                          <Table.Cell>—</Table.Cell>
+                          <Table.Cell>
+                            {cell?.stage === "submitted" && cell.reportId ? (
+                              <Button
+                                type="button"
+                                color="link-color"
+                                size="sm"
+                                onClick={async () => {
+                                  const result = await loadAdminReportPreviewAction({
+                                    reportId: cell.reportId!,
+                                  });
+                                  if (result.ok) {
+                                    setPreview({ status: "ready", view: result.view });
+                                  }
+                                }}
+                              >
+                                {ADMIN_OPEN_REPORT_LABEL}
+                              </Button>
+                            ) : (
+                              "—"
+                            )}
+                          </Table.Cell>
+                        </Table.Row>
+                      );
+                    })}
+                  </Table.Body>
+                </Table>
+              </TableCard.Root>
+            </div>
+            <ul className="mt-6 flex flex-col gap-2 sm:hidden">
+              {filtered.map((row) => {
+                const cell = row.monthCells?.find((c) => c.month === selectedMonth);
+                const company = row.companyName?.trim() || ADMIN_BLANK_COMPANY;
+                return (
+                  <li
+                    key={row.trainerId}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-secondary px-3 py-2"
+                  >
+                    <div>
+                      <p className="font-medium text-primary">{company}</p>
+                      {cell && (
+                        <StageChip
+                          status={
+                            cell.stage === "submitted"
+                              ? "submitted"
+                              : cell.stage === "open"
+                                ? "open"
+                                : "missing"
+                          }
+                        />
+                      )}
+                    </div>
+                    {cell?.stage === "submitted" && cell.reportId && (
+                      <Button
+                        type="button"
+                        color="link-color"
+                        size="sm"
+                        onClick={async () => {
+                          const result = await loadAdminReportPreviewAction({
+                            reportId: cell.reportId!,
+                          });
+                          if (result.ok) {
+                            setPreview({ status: "ready", view: result.view });
+                          }
+                        }}
+                      >
+                        {ADMIN_OPEN_REPORT_LABEL}
+                      </Button>
                     )}
-                  </div>
-                  {cell?.stage === "submitted" && cell.reportId && (
-                    <Button
-                      type="button"
-                      color="link-color"
-                      size="sm"
-                      onClick={async () => {
-                        const result = await loadAdminReportPreviewAction({
-                          reportId: cell.reportId!,
-                        });
-                        if (result.ok) {
-                          setPreview({ status: "ready", view: result.view });
-                        }
-                      }}
-                    >
-                      {ADMIN_OPEN_REPORT_LABEL}
-                    </Button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </div>
       {preview.status === "ready" && (

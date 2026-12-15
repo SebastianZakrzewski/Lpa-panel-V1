@@ -28,7 +28,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" suppressHydrationWarning>
+        <html lang="pl" suppressHydrationWarning>
             <body className={cx(poppins.variable, "bg-primary font-body antialiased")}>
                 <RouteProvider>
                     <Theme>{children}</Theme>

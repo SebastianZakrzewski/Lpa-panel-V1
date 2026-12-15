@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
+
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
   EMPTY_FACILITY_LIST_MESSAGE,
@@ -37,6 +39,7 @@ export function FacilityList({ rows }: FacilityListProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      <PanelBreadcrumb items={[{ label: "Placówki" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
         <Link
