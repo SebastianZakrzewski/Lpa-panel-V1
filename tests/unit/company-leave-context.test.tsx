@@ -168,6 +168,47 @@ describe("CompanyLeaveProvider releaseBackGuard", () => {
     expect(replaceStateSpy).not.toHaveBeenCalled();
   });
 
+  it("popstate re-pushes guard payload merged with current history.state", () => {
+    vi.spyOn(window.history, "state", "get").mockReturnValue({
+      __NA: true,
+      idx: 1,
+    });
+    renderProvider();
+    act(() => {
+      api!.setLeaveDirty(true);
+    });
+    pushStateSpy.mockClear();
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(pushStateSpy).toHaveBeenCalledWith(
+      { __NA: true, idx: 1, companyLeaveGuard: true },
+      "",
+      window.location.href,
+    );
+  });
+
+  it("after Wyjdź from back guard, releaseBackGuard restore is a no-op", async () => {
+    const user = userEvent.setup();
+    renderProvider();
+    act(() => {
+      api!.setLeaveDirty(true);
+    });
+    await waitFor(() => expect(pushStateSpy).toHaveBeenCalled());
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await screen.findByRole("dialog");
+    backSpy.mockClear();
+    replaceStateSpy.mockClear();
+    await user.click(screen.getByRole("button", { name: "Wyjdź" }));
+    act(() => {
+      api!.releaseBackGuard("restore");
+    });
+    expect(backSpy).not.toHaveBeenCalled();
+    expect(replaceStateSpy).not.toHaveBeenCalled();
+  });
+
   it("popstate during release is ignored", () => {
     renderProvider();
     act(() => {

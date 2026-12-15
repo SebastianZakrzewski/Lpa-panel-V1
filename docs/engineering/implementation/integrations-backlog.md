@@ -16,6 +16,8 @@ Each story that introduces an external seam appends one row before its pull requ
 
 | Password recovery email HTML (MSG-03) | `docs/engineering/email/auth-recovery-template.html` | Owner pastes into Supabase Auth recovery template; local uses Mailpit | Auth template editor (production + Preview) | SEL-201 |
 | Supabase Auth recovery redirect | `lib/site-url.ts` `buildAuthRecoveryRedirectUrl()`, `app/auth/confirm/route.ts` | Local `additional_redirect_urls` includes recovery confirm URL | Auth redirect allow list (production + Preview) | SEL-201 |
+| Supabase Auth redirect (production + Preview) | `supabase/config.toml` (local/CI) | Local recovery confirm URL already allowed in `additional_redirect_urls` | Add `https://panel.<foundation-domain>/auth/confirm?flow=recovery` to Supabase Auth redirect URLs in production and Preview (placeholder hostname only in docs) | SEL-202 |
+| Facilities digit-sequence CHECK on legacy rows | `features/facilities/domain/` (action rejects); no migration CHECK yet | Action rejects PESEL-shaped runs in notes, contact person, and phone | Owner runs violating-row count on prod (count only). If zero, follow-up migration adds the CHECK | SEL-202 |
 
 No other seams in this story.
 
@@ -28,3 +30,4 @@ Local stand-ins the adapters use until that wiring: email to a console or local 
 | Item | Owner | Notes |
 | --- | --- | --- |
 | cloud-agent local Supabase start fails at Realtime migrate (CLI 3.6.0); local e2e unavailable for coders | engineering | CI remains the e2e gate; cloud agents run typecheck, lint, and unit only |
+| After saving a new facility, Back from `/facilities/<id>` returns to `/facilities/new`; consider the new-facility page replacing its own history entry. Not a REQ; architect decision 2026-12-15. | product / UX | Low priority; does not block E02.1 merge |

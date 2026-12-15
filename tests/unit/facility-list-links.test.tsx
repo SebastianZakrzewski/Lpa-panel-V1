@@ -1,0 +1,56 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { FacilityList } from "@/features/facilities/components/facility-list";
+import type { FacilityRow } from "@/features/facilities/repositories/facilities-repository";
+
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    className,
+  }: {
+    href: string;
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ),
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("unit / FacilityList links", () => {
+  it("links each row to /facilities/[id] (E02-REQ-04)", () => {
+    const row: FacilityRow = {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      name: "Placówka przykładowa",
+      kind: "school",
+      city: "Miasto",
+      postal_code: "00-000",
+      address: null,
+      contact_person: null,
+      phone: "123",
+      email: null,
+      notes: null,
+      owner_trainer_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      archived_at: null,
+      created_at: "2026-01-01T00:00:00.000Z",
+      updated_at: "2026-01-01T00:00:00.000Z",
+    };
+
+    render(<FacilityList rows={[row]} />);
+
+    const link = screen.getByRole("link", { name: /Placówka przykładowa/i });
+    expect(link.getAttribute("href")).toBe(
+      "/facilities/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    );
+  });
+});

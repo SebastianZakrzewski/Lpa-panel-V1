@@ -1,0 +1,11 @@
+export const NAME_REQUIRED_MESSAGE = "Podaj nazwę." as const;
+export const POSTAL_CODE_MESSAGE = "Kod pocztowy ma postać 00-000." as const;
+export const EMAIL_SHAPE_MESSAGE = "Podaj poprawny e-mail." as const;
+export const FACILITY_SAVE_FAILED = "Nie udało się zapisać." as const;
+export const FACILITY_READ_FAILED = "Nie udało się wczytać danych." as const;
+export const FACILITY_OFFLINE_MESSAGE = "Brak połączenia. Zapis nie doszedł." as const;
+export const FACILITY_SAVED_MESSAGE = "Placówka zapisana." as const;
+export const NOT_FOUND_MESSAGE = "Nie znaleziono." as const;
+export const EMPTY_FACILITY_LIST_MESSAGE = "Nie masz placówek." as const;
+export const STREET_FALLBACK = "Bez ulicy" as const;
+export const INCOMPLETE_CHIP_LABEL = "Niekompletna" as const;

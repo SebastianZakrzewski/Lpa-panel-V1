@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useCompanyLeave } from "@/features/account/components/company-leave-context";
@@ -23,6 +24,16 @@ export function TrainerShellNav() {
       >
         Miesiące
       </a>
+      <Link
+        href="/facilities"
+        className={linkClass("/facilities")}
+        onClick={(event) => {
+          event.preventDefault();
+          attemptNavigate("/facilities");
+        }}
+      >
+        Placówki
+      </Link>
       <a
         href="/company"
         className={linkClass("/company")}

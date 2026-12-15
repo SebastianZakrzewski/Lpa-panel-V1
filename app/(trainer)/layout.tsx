@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { ShellRoleSwitcher } from "@/features/account/components/shell-role-switcher";
@@ -19,8 +20,14 @@ export default async function TrainerLayout({
     redirect("/login");
   }
 
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const isFacilitiesRoute = pathname.startsWith("/facilities");
+
   if (!trainerShellAllowed(auth.session.roles)) {
     if (adminShellAllowed(auth.session.roles)) {
+      if (isFacilitiesRoute) {
+        return <>{children}</>;
+      }
       redirect("/admin");
     }
     redirect("/login");
