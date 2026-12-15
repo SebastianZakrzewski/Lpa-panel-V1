@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(34);
+SELECT plan(37);
 
 SELECT ok(
   EXISTS (
@@ -112,6 +112,10 @@ SELECT lives_ok($$
 
     INSERT INTO lpa.user_roles (user_id, role) VALUES (uid_admin, 'admin');
 
+    INSERT INTO lpa.app_config (id, launch_at, reporting_deadline_day, reporting_start_month)
+    VALUES (true, m, 15, m)
+    ON CONFLICT (id) DO NOTHING;
+
     INSERT INTO lpa.facilities (
       id, owner_trainer_id, kind, name, city, postal_code, phone, email
     )
@@ -119,6 +123,12 @@ SELECT lives_ok($$
       (fac_ok, uid_a, 'school', 'Placówka kompletna', 'Miasto', '00-000', '123456789', 'a@example.com'),
       (fac_bad, uid_a, 'organization', 'Placówka niekompletna', 'Miasto', NULL, NULL, NULL),
       (fac_b, uid_b, 'school', 'Placówka B', 'Miasto', '00-000', '987654321', 'b@example.com');
+
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', uid_a::text, 'role', 'authenticated')::text,
+      true
+    );
 
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid_a, m, 'workshops', 'open', 1);
@@ -185,6 +195,16 @@ SELECT throws_ok(
   'trainer cannot move workshop across months (INV-11)'
 );
 
+SELECT throws_ok(
+  $$
+    UPDATE lpa.workshops
+    SET delivery_end_date = delivery_end_date + interval '32 days'
+    WHERE id = (SELECT workshop_id FROM e03_ctx);
+  $$,
+  'workshops: report month cannot change',
+  'trainer cannot move only delivery_end_date across months (INV-11)'
+);
+
 SELECT lives_ok($$
   DO $do$
   DECLARE
@@ -214,7 +234,6 @@ SELECT lives_ok($$
     ) THEN
       RAISE EXCEPTION 'replace left old key';
     END IF;
-    UPDATE e03_ctx SET object_key = new_key;
   END
   $do$;
 $$, 'replace_workshop_document swaps atomically on open workshop');
@@ -266,6 +285,68 @@ SELECT set_config(
   true
 );
 
+SELECT throws_ok(
+  $$
+    UPDATE lpa.workshops
+    SET frozen_amount_grosz = 1
+    WHERE id = (SELECT workshop_id FROM e03_ctx);
+  $$,
+  'workshops: frozen columns are submit-only',
+  'S1 trainer cannot update frozen_amount_grosz on draft row'
+);
+
+RESET role;
+
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', admin_user::text, 'role', 'authenticated')::text FROM e03_ctx),
+  true
+);
+
+SELECT throws_ok(
+  $$
+    UPDATE lpa.workshops
+    SET agreement_rate_id = gen_random_uuid()
+    WHERE id = (SELECT workshop_id FROM e03_ctx)
+  $$,
+  'workshops: frozen columns are submit-only',
+  'S1 admin JWT still blocked without submit_ctx on draft row'
+);
+
+RESET role;
+
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
+  true
+);
+
+SELECT ok(
+  has_function_privilege('authenticated', 'lpa.licence_amount(uuid)', 'EXECUTE')
+    AND has_function_privilege(
+      'authenticated',
+      'lpa.replace_workshop_document(uuid, text, text, bigint, text)',
+      'EXECUTE'
+    )
+    AND has_function_privilege('authenticated', 'lpa.submit_monthly_report(uuid, integer)', 'EXECUTE'),
+  'INV-6 panel submit RPCs are EXECUTE-granted to authenticated'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    INNER JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'lpa'
+      AND p.prokind = 'f'
+      AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      AND p.proname ~ '(^accept_|^return_|unsubmit|reopen)'
+  ),
+  'INV-6 no accept/return/unsubmit RPC EXECUTE for authenticated'
+);
+
 SELECT lives_ok(
   $$
     SELECT lpa.submit_monthly_report(
@@ -294,7 +375,7 @@ SELECT is(
 
 SELECT is(
   (
-    SELECT lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 1).version
+    SELECT (lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 1)).version
   ),
   (
     SELECT version FROM lpa.monthly_reports WHERE id = (SELECT report_id FROM e03_ctx)
@@ -314,7 +395,7 @@ SELECT is(
 
 SELECT is(
   (
-    SELECT lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 999).status
+    SELECT (lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 999)).status
   ),
   'submitted',
   'stale report version on submitted row succeeds without write (S2 / AD-50)'
@@ -347,6 +428,11 @@ SELECT lives_ok($$
       uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
       'e03-open-stale@example.com', 'unused', now(), '{}'::jsonb,
       jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
+    );
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', uid::text, 'role', 'authenticated')::text,
+      true
     );
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'workshops', 'open', 3);
@@ -408,44 +494,6 @@ SELECT ok(
   'licence_amount returns integer only (never rate)'
 );
 
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
-  true
-);
-
-SELECT throws_ok(
-  $$
-    UPDATE lpa.workshops
-    SET frozen_amount_grosz = 1
-    WHERE id = (SELECT workshop_id FROM e03_ctx)
-  $$,
-  'workshops: frozen columns are submit-only',
-  'S1 trainer cannot update frozen_amount_grosz directly'
-);
-
-RESET role;
-
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', admin_user::text, 'role', 'authenticated')::text FROM e03_ctx),
-  true
-);
-
-SELECT throws_ok(
-  $$
-    UPDATE lpa.workshops
-    SET agreement_rate_id = gen_random_uuid()
-    WHERE id = (SELECT workshop_id FROM e03_ctx)
-  $$,
-  'workshops: frozen columns are submit-only',
-  'S1 admin JWT still blocked without submit_ctx'
-);
-
-RESET role;
-
 SELECT lives_ok($$
   DO $do$
   DECLARE
@@ -469,6 +517,11 @@ SELECT lives_ok($$
       id, owner_trainer_id, kind, name, city, postal_code, phone
     )
     VALUES (fac, uid, 'school', 'Kompletna', 'Miasto', '00-000', '123');
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', uid::text, 'role', 'authenticated')::text,
+      true
+    );
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'workshops', 'open', 1);
     INSERT INTO lpa.workshops (
@@ -494,7 +547,7 @@ SELECT set_config(
 SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
-      (SELECT id FROM lpa.monthly_reports mr
+      (SELECT mr.id FROM lpa.monthly_reports mr
        INNER JOIN auth.users u ON u.id = mr.trainer_id
        WHERE u.email = 'e03-missing-doc@example.com'
        LIMIT 1),
@@ -530,6 +583,11 @@ SELECT lives_ok($$
       id, owner_trainer_id, kind, name, city
     )
     VALUES (fac_bad, uid, 'organization', 'Niekompletna', 'Miasto');
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', uid::text, 'role', 'authenticated')::text,
+      true
+    );
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'workshops', 'open', 1);
     INSERT INTO lpa.workshops (
@@ -590,6 +648,11 @@ SELECT lives_ok($$
       id, owner_trainer_id, kind, name, city, postal_code, phone
     )
     VALUES (fac, uid, 'school', 'Zero fac', 'Miasto', '00-000', '123');
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', uid::text, 'role', 'authenticated')::text,
+      true
+    );
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'zero', 'open', 1);
     INSERT INTO lpa.workshops (

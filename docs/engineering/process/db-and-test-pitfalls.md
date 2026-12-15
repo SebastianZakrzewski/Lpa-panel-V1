@@ -27,4 +27,4 @@ Checklist distilled from defects found during E01–E02. Pair with [`quality-gat
 
 ## Pre-push database gate
 
-The throwaway `postgres:16` flow is documented in [`implementation-workflow.md`](implementation-workflow.md). It applies [`scripts/prepush-postgres-stubs.sql`](../../../scripts/prepush-postgres-stubs.sql) before LPA migrations; it is not a substitute for CI `migrations` or `types-drift` jobs that need full `supabase start`.
+The throwaway `postgres:17` flow is documented in [`implementation-workflow.md`](implementation-workflow.md). It applies [`scripts/prepush-postgres-stubs.sql`](../../../scripts/prepush-postgres-stubs.sql) before LPA migrations; it is not a substitute for CI `migrations` or `types-drift` jobs that need full `supabase start`.

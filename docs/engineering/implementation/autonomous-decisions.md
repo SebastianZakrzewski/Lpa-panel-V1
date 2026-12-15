@@ -4,6 +4,7 @@ Decisions taken during the autonomous E01–E06 run on `integration/panel-v1`. R
 
 | Date | Story | Decision | Alternatives | Rationale | PR |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | E03.1 | Second targeted fix (option A) instead of REPLAN, as a logged deviation; INV-6 scoped to the panel with the admin DB path as a known gap | REPLAN into 3.1a/b/c; add an admin DB guard | Blockers were test-only, product defect fixed, root cause was push without local DB gate; admin guard could break legacy app (AD-53) | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |
 | 2026-12-15 | E03.1 | PR #25 auto-fix: `workshops_guard_report_month` compares `date_trunc` of delivery dates; in-place edit of `20251215120000` | Forward migration with `CREATE OR REPLACE` | No DB outside CI/local; single canonical migration file | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |
 | 2026-12-15 | E03.1 | R1: baseline `open`/`submitted` status vocabulary; panel maps draft to `open` | Introduce new status enum in migration | Matches committed baseline and sign-off | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |
 | 2026-12-15 | E03.1 | R2: keep baseline workshop `state` check; no new constraint | Add panel-only state guard | Sign-off | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |

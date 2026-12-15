@@ -63,6 +63,9 @@ CREATE TABLE IF NOT EXISTS storage.buckets (
   public boolean DEFAULT false NOT NULL
 );
 
+ALTER TABLE storage.buckets ADD COLUMN IF NOT EXISTS file_size_limit bigint;
+ALTER TABLE storage.buckets ADD COLUMN IF NOT EXISTS allowed_mime_types text[];
+
 CREATE TABLE IF NOT EXISTS storage.objects (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   bucket_id text REFERENCES storage.buckets (id),

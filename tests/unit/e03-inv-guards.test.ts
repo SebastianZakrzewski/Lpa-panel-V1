@@ -3,17 +3,28 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 function listReportSources(): string[] {
-  const raw = execSync(
-    `git grep -l '.' -- features/report 'app/(trainer)/months' -- '*.tsx' '*.ts' || true`,
-    { encoding: "utf8" },
-  ).trim();
-  if (!raw) {
-    return [];
+  try {
+    const raw = execSync(
+      `git grep -l '.' -- features/report 'app/(trainer)/months' -- '*.tsx' '*.ts'`,
+      { encoding: "utf8" },
+    ).trim();
+    if (!raw) {
+      return [];
+    }
+    return raw
+      .split("\n")
+      .filter(Boolean)
+      .filter((file) => !file.startsWith("tests/"));
+  } catch (err) {
+    const status =
+      err && typeof err === "object" && "status" in err
+        ? (err as { status?: number }).status
+        : undefined;
+    if (status === 1) {
+      return [];
+    }
+    throw err;
   }
-  return raw
-    .split("\n")
-    .filter(Boolean)
-    .filter((file) => !file.startsWith("tests/"));
 }
 
 describe("E03 invariant guards", () => {

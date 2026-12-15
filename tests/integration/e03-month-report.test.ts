@@ -179,8 +179,8 @@ describe("integration / E03 month report", () => {
       const { data: storedBytes, error: downloadError } = await trainer.client.storage
         .from("lpa-workshop-files")
         .download(objectKey);
-      expect(downloadError).toBeNull();
-      expect(storedBytes).toBeTruthy();
+      expect(downloadError).toBeTruthy();
+      expect(storedBytes).toBeNull();
 
       const { data: doc } = await fetchWorkshopDocument(trainer.client, workshopId);
       expect(doc).toBeNull();

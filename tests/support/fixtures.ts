@@ -204,6 +204,11 @@ export async function cleanupTrainerAndFacilities(input: {
     const trainerIdsParam = userIds.length > 0 ? userIds.join(",") : "";
     const facilityIdsParam = facilityIds.length > 0 ? facilityIds.join(",") : "";
     const sql = `
+      DELETE FROM lpa.report_revisions rev
+      USING lpa.monthly_reports mr
+      WHERE rev.report_id = mr.id
+        AND :'trainer_ids' <> ''
+        AND mr.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]);
       DELETE FROM lpa.workshop_documents d
       USING lpa.workshops w
       WHERE d.workshop_id = w.id

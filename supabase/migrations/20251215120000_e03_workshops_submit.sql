@@ -313,8 +313,7 @@ DECLARE
 BEGIN
   SELECT * INTO old_row
   FROM lpa.workshop_documents
-  WHERE workshop_id = p_workshop_id
-  FOR UPDATE;
+  WHERE workshop_id = p_workshop_id;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'workshop_documents: no row to replace';
@@ -432,8 +431,6 @@ BEGIN
     WHERE ws.id = ws_row.id;
   END LOOP;
 
-  PERFORM set_config('lpa.submit_ctx', '', true);
-
   SELECT coalesce(max(revision), 0) + 1 INTO rev
   FROM lpa.report_revisions
   WHERE report_id = mr.id;
@@ -479,6 +476,8 @@ BEGIN
     submitted_at = coalesce(mr.submitted_at, now())
   WHERE mr2.id = mr.id
   RETURNING * INTO mr;
+
+  PERFORM set_config('lpa.submit_ctx', '', true);
 
   RETURN mr;
 END;
