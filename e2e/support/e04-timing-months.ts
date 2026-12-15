@@ -50,10 +50,3 @@ export function classifyMonthTimingForE2e(monthQuery: string): MonthTiming {
   }
   return entry.timing;
 }
-
-export function assertE2eMonthTiming(monthQuery: string, expected: MonthTiming): void {
-  const actual = classifyMonthTimingForE2e(monthQuery);
-  if (actual !== expected) {
-    throw new Error(`expected timing "${expected}" for month ${monthQuery}, got "${actual}"`);
-  }
-}

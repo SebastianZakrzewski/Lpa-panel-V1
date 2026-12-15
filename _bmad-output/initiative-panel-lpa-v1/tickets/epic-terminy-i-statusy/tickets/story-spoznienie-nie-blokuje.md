@@ -58,7 +58,8 @@ A trainer files a late month and a 2026 backlog month. Lateness does not block s
 | E04-REQ-38, E04-REQ-39 | A late month and a backlog month | Both calls use classifyMonths. No second function | Vitest unit, review of the diff |
 | E04-REQ-40, E04-REQ-41, E04-REQ-42, E04-REQ-43 | An on_time month, a late month, and a backlog month on SCR-07 | The matching chip. The late sentence or the backlog sentence. Neither sentence on an on_time month | Playwright, mobile |
 | E04-REQ-44, E04-REQ-45, E04-REQ-46 | The class result for a late month and a backlog month | The chip word is Spóźniony or Zaległy. The result has no imperative sentence | Vitest unit |
-| E04-REQ-47, E04-REQ-48, E04-REQ-49, E04-REQ-50, E04-REQ-51, E04-REQ-52, E04-REQ-57 | A mobile late month with no E03 gap, then with a missing file | Submit stays enabled and succeeds for lateness alone. The file gap still disables it. After success the three chips show and the screen is read-only | Playwright, mobile |
+| E04-REQ-47, E04-REQ-48, E04-REQ-50, E04-REQ-51, E04-REQ-52, E04-REQ-57 | A mobile late month with no E03 gap, then with a missing file | Submit stays enabled and succeeds for lateness alone. The file gap still disables it. After success the three chips show and the screen is read-only | Playwright, mobile |
+| E04-REQ-49 | An open report with an incomplete facility | „Złóż raport” stays disabled | Vitest unit (`tests/unit/month-timing-messages.test.ts`) |
 | E04-REQ-53, E04-REQ-54, E04-REQ-55, E04-REQ-56 | A backlog month after Warsaw day 5, zero submit, then a skipped month | Zero submit and workshop submit both succeed. The chip stays Zaległy. The skipped month stays Brak and other months stay open | Playwright, mobile |
 | E04-REQ-58, E04-REQ-59, E04-REQ-60 | The story diff | No mail send, no admin table, no new route | Review of the diff |
 
