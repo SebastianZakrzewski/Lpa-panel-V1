@@ -135,7 +135,7 @@ SET search_path = lpa, public
 AS $function$
 DECLARE
   w lpa.workshops%ROWTYPE;
-  internals record;
+  amount integer;
 BEGIN
   SELECT * INTO STRICT w FROM lpa.workshops WHERE id = p_workshop_id;
 
@@ -143,8 +143,11 @@ BEGIN
     RAISE EXCEPTION 'not_found';
   END IF;
 
-  internals := lpa.licence_amount_internals(p_workshop_id);
-  RETURN (internals).amount_grosz;
+  SELECT li.amount_grosz
+  INTO amount
+  FROM lpa.licence_amount_internals(p_workshop_id) AS li(amount_grosz integer, rate_id uuid);
+
+  RETURN amount;
 END;
 $function$;
 
@@ -323,7 +326,8 @@ AS $function$
 DECLARE
   mr lpa.monthly_reports%ROWTYPE;
   ws_row lpa.workshops%ROWTYPE;
-  internals record;
+  freeze_amount integer;
+  freeze_rate_id uuid;
   snap jsonb;
   ws_count int;
   rev int;
@@ -395,12 +399,14 @@ BEGIN
       AND report_month = mr.month
       AND state IN ('draft', 'returned')
   LOOP
-    internals := lpa.licence_amount_internals(ws_row.id);
+    SELECT li.amount_grosz, li.rate_id
+    INTO freeze_amount, freeze_rate_id
+    FROM lpa.licence_amount_internals(ws_row.id) AS li(amount_grosz integer, rate_id uuid);
 
     UPDATE lpa.workshops ws
     SET
-      frozen_amount_grosz = (internals).amount_grosz,
-      agreement_rate_id = (internals).rate_id,
+      frozen_amount_grosz = freeze_amount,
+      agreement_rate_id = freeze_rate_id,
       state = 'submitted',
       version = ws.version + 1
     WHERE ws.id = ws_row.id;

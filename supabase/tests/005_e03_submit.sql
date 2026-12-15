@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(18);
+SELECT plan(9);
 
 SELECT ok(
   EXISTS (
@@ -58,12 +58,15 @@ SELECT
   1
 FROM e03_probe;
 
-SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_probe),
+  json_build_object(
+    'sub', 'a0000001-0001-4001-8001-000000000001',
+    'role', 'authenticated'
+  )::text,
   true
 );
+SET LOCAL role authenticated;
 
 SELECT throws_ok(
   $$
@@ -78,15 +81,18 @@ SELECT throws_ok(
 RESET role;
 
 INSERT INTO lpa.user_roles (user_id, role)
-SELECT trainer_a, 'admin'::lpa.app_role FROM e03_probe
+VALUES ('a0000001-0001-4001-8001-000000000001'::uuid, 'admin'::lpa.app_role)
 ON CONFLICT DO NOTHING;
 
-SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_probe),
+  json_build_object(
+    'sub', 'a0000001-0001-4001-8001-000000000001',
+    'role', 'authenticated'
+  )::text,
   true
 );
+SET LOCAL role authenticated;
 
 SELECT throws_ok(
   $$
