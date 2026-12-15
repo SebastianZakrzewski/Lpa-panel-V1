@@ -1,7 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { warsawInstant } from "./lib/dates/warsaw";
+
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
+/** Matches tests/unit/classify-months.test.ts and tests/support/fixtures.ts E2E month constants. */
+const classifierNowIso = warsawInstant(2026, 6, 15, 12, 0, 0).toISOString();
 
 export default defineConfig({
   testDir: "e2e",
@@ -33,5 +37,9 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      ...process.env,
+      LPA_CLASSIFIER_NOW_ISO: process.env.LPA_CLASSIFIER_NOW_ISO ?? classifierNowIso,
+    },
   },
 });

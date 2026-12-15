@@ -124,8 +124,9 @@ test.describe("E04.2 lateness and backlog submit", () => {
       await page.goto(`/months?month=${E2E_LATE_REPORT_MONTH_QUERY}`);
       await page.waitForURL(/\/months\?month=/);
       await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await page.getByLabel("Placówka").selectOption({ label: facilityName });
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
-      await expect(page.getByLabel("Lista braków").getByText("uzupełnij placówkę")).toBeVisible();
+      await expect(page.getByLabel("Lista braków").getByText(/uzupełnij placówkę/)).toBeVisible();
       await expect(page.getByRole("button", { name: "Złóż raport" })).toBeDisabled();
     } catch (err) {
       failure = err;

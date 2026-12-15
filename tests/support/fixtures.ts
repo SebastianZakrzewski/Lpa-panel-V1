@@ -359,6 +359,16 @@ export async function cleanupTrainerAndFacilities(input: {
       DELETE FROM auth.users u
       WHERE u.id = :'admin_id'::uuid;
 
+      DELETE FROM lpa.report_revisions rev
+      WHERE rev.report_id IN (
+        SELECT mr.id
+        FROM lpa.monthly_reports mr
+        WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
+          AND mr.trainer_id = ANY(
+            string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+          )
+      );
+
       DELETE FROM lpa.monthly_reports mr
       WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
         AND mr.trainer_id = ANY(
