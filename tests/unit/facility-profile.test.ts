@@ -37,14 +37,22 @@ describe("unit / facility profile assessment", () => {
   );
 
   it("empty phone passes digit check (E02-REQ-56)", () => {
-    const result = assessFacility({ phone: "" });
+    const result = assessFacility({
+      name: "Placówka",
+      kind: "school",
+      phone: "",
+    });
     expect(result.ok).toBe(true);
   });
 
   it("rejects an 11-digit PESEL-shaped phone run (E02-REQ-54)", () => {
     const body = "4405140135";
     const last = String(peselCheckDigit(body));
-    const result = assessFacility({ phone: body + last });
+    const result = assessFacility({
+      name: "Placówka",
+      kind: "school",
+      phone: body + last,
+    });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.fieldErrors.phone).toBe(DIGIT_SEQUENCE_FIELD_MESSAGE);
@@ -79,13 +87,21 @@ describe("unit / facility profile assessment", () => {
   });
 
   it("maps shape messages (E02-REQ-17, E02-REQ-19)", () => {
-    const postal = assessFacility({ postalCode: "00 000" });
+    const postal = assessFacility({
+      name: "Placówka",
+      kind: "school",
+      postalCode: "00 000",
+    });
     expect(postal.ok).toBe(false);
     if (!postal.ok) {
       expect(postal.fieldErrors.postalCode).toBe(POSTAL_CODE_MESSAGE);
     }
 
-    const email = assessFacility({ email: "a @b" });
+    const email = assessFacility({
+      name: "Placówka",
+      kind: "school",
+      email: "a @b",
+    });
     expect(email.ok).toBe(false);
     if (!email.ok) {
       expect(email.fieldErrors.email).toBe(EMAIL_SHAPE_MESSAGE);

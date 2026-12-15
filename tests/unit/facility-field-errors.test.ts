@@ -28,7 +28,7 @@ describe("unit / facility field errors UI helpers", () => {
   it("aria-invalid is shape-only for postal and email (E02-REQ-34)", () => {
     expect(facilityShapeAriaInvalid("postalCode")).toBe(true);
     expect(facilityShapeAriaInvalid("email")).toBe(true);
-    expect(facilityShapeAriaInvalid("name")).toBe(false);
+    expect(facilityShapeAriaInvalid("name")).toBe(true);
     expect(facilityShapeAriaInvalid("contactPerson")).toBe(false);
     expect(facilityShapeAriaInvalid("phone")).toBe(false);
     expect(facilityShapeAriaInvalid("note")).toBe(false);

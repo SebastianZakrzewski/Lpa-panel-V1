@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
+import { NAME_REQUIRED_MESSAGE } from "@/features/facilities/domain/facility-messages";
 import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
 import type { Database } from "@/lib/supabase/database.types";
 import {
@@ -206,6 +207,43 @@ describe("integration / E02 facilities under user JWT", () => {
         .is("archived_at", null);
       expect(listError).toBeNull();
       expect(listed?.some((r) => r.id === row!.id)).toBe(false);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "empty name writes nothing (E02-REQ-29 name exception)",
+    async () => {
+      const { userClient, userId } = await createActiveTrainerClient();
+      const { count: before } = await userClient
+        .from("facilities")
+        .select("*", { count: "exact", head: true });
+
+      vi.resetModules();
+      vi.doMock("@/lib/supabase/server", () => ({
+        createServerSupabaseClient: vi.fn(async () => userClient),
+      }));
+
+      const { saveFacilityAction } = await import(
+        "@/features/facilities/actions/save-facility-action"
+      );
+      const result = await saveFacilityAction({
+        name: "   ",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123",
+      });
+
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.fieldErrors?.name).toBe(NAME_REQUIRED_MESSAGE);
+      }
+
+      const { count: after } = await userClient
+        .from("facilities")
+        .select("*", { count: "exact", head: true });
+      expect(after).toBe(before);
+
     },
   );
 

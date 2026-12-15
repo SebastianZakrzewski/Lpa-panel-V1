@@ -23,5 +23,5 @@ export function firstFacilityFieldErrorMessage(
 }
 
 export function facilityShapeAriaInvalid(field: string): boolean {
-  return field === "postalCode" || field === "email";
+  return field === "postalCode" || field === "email" || field === "name";
 }

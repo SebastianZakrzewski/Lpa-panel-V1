@@ -5,6 +5,7 @@ import { hasTrainerAccess } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import {
   assertKindPresentForInsert,
+  assertNamePresentForSave,
   assessFacility,
   type FacilityGapLabel,
 } from "@/features/facilities/domain/facility-profile";
@@ -16,6 +17,7 @@ import {
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { saveFacilitySchema } from "./facility-schema";
+import { stripUntrustedFacilitySaveKeys } from "./strip-facility-save-input";
 
 export type SaveFacilitySuccess = {
   facilityId: string;
@@ -39,7 +41,7 @@ export async function saveFacilityAction(
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 
-  const parsed = saveFacilitySchema.safeParse(raw);
+  const parsed = saveFacilitySchema.safeParse(stripUntrustedFacilitySaveKeys(raw));
   if (!parsed.success) {
     return { ok: false, formError: FACILITY_SAVE_FAILED };
   }
@@ -47,6 +49,11 @@ export async function saveFacilityAction(
   const assessment = assessFacility(parsed.data);
   if (!assessment.ok) {
     return { ok: false, fieldErrors: assessment.fieldErrors };
+  }
+
+  const nameCheck = assertNamePresentForSave(assessment.fields.name);
+  if (!nameCheck.ok) {
+    return { ok: false, fieldErrors: nameCheck.fieldErrors };
   }
 
   const isInsert = !parsed.data.id;

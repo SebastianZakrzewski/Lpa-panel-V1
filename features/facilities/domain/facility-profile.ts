@@ -5,7 +5,11 @@ import {
 
 import type { FacilityKind } from "./facility-kind";
 import { KIND_REQUIRED_MESSAGE } from "./facility-kind";
-import { EMAIL_SHAPE_MESSAGE, POSTAL_CODE_MESSAGE } from "./facility-messages";
+import {
+  EMAIL_SHAPE_MESSAGE,
+  NAME_REQUIRED_MESSAGE,
+  POSTAL_CODE_MESSAGE,
+} from "./facility-messages";
 
 export type FacilityProfileInput = {
   name?: string;
@@ -153,6 +157,9 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
   const fieldErrors: Record<string, string> = {};
 
   const name = normalizeOptionalText(input.name);
+  if (name === null) {
+    fieldErrors.name = NAME_REQUIRED_MESSAGE;
+  }
   const city = normalizeOptionalText(input.city);
   const street = normalizeOptionalText(input.street);
   const contactPerson = normalizeOptionalText(input.contactPerson);
@@ -232,6 +239,15 @@ export function assertKindPresentForInsert(
 ): { ok: true } | { ok: false; fieldErrors: Record<string, string> } {
   if (kind === null) {
     return { ok: false, fieldErrors: { kind: KIND_REQUIRED_MESSAGE } };
+  }
+  return { ok: true };
+}
+
+export function assertNamePresentForSave(
+  name: string | null,
+): { ok: true } | { ok: false; fieldErrors: Record<string, string> } {
+  if (name === null) {
+    return { ok: false, fieldErrors: { name: NAME_REQUIRED_MESSAGE } };
   }
   return { ok: true };
 }

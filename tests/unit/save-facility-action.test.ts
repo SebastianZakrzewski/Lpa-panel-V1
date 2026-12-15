@@ -58,17 +58,26 @@ describe("saveFacilityAction", () => {
     );
   });
 
-  it("rejects payloads with owner_trainer_id before insert (E02-REQ-45)", async () => {
+  it("strips forged owner_trainer_id and inserts with session user (E02-REQ-44)", async () => {
     const { saveFacilityAction } = await import(
       "@/features/facilities/actions/save-facility-action"
     );
     const result = await saveFacilityAction({
       name: "Placówka",
       kind: "school",
+      city: "Miasto",
+      postalCode: "00-000",
+      phone: "123",
       owner_trainer_id: "00000000-0000-4000-8000-000000000099",
+      archived_at: "2026-01-01T00:00:00.000Z",
+      created_at: "2026-01-01T00:00:00.000Z",
     });
 
-    expect(result.ok).toBe(false);
-    expect(insertFacilityForOwner).not.toHaveBeenCalled();
+    expect(result.ok).toBe(true);
+    expect(insertFacilityForOwner).toHaveBeenCalledWith(
+      expect.anything(),
+      "trainer-session",
+      expect.anything(),
+    );
   });
 });

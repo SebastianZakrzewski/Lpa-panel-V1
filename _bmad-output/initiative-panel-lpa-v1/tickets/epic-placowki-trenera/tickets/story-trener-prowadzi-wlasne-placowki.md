@@ -55,7 +55,7 @@ A confirmed trainer lists, creates, and updates only their own facilities, inclu
 - **E02-REQ-26 — Required core:** The completeness check shall require a name, a v1 kind, a city, and a canonical postal code.
 - **E02-REQ-27 — Required contact:** The completeness check shall require a counted phone or a valid email.
 - **E02-REQ-28 — Optional fields:** The save action shall accept an empty street, contact person, second contact, and note.
-- **E02-REQ-29 — Incomplete save:** IF a required field is missing and the shapes pass, THEN the save action shall return success.
+- **E02-REQ-29 — Incomplete save:** IF a required field is missing and the shapes pass, THEN the save action shall return success. **Exception (owner 2026-12-15):** an empty or whitespace-only name is not an incomplete save; it is rejected like a missing kind (REQ-65/66) because the baseline `name` column is `NOT NULL` with a non-empty check.
 - **E02-REQ-30 — Chip on read:** The panel shall compute the incomplete chip on read.
 - **E02-REQ-31 — Chip not stored:** The panel shall not store the incomplete chip.
 - **E02-REQ-32 — Gap list:** WHEN the saved facility is incomplete, the panel shall list each missing required item.
@@ -167,5 +167,6 @@ Verify: On a mobile viewport a confirmed trainer with no facilities saves an inc
 - Decision: 2026-12-15 — settled from the committed baseline, structure only: `street` maps to `address`; nullable `postal_code` only new column (REQ-58/59/60).
 - Decision: 2026-12-15 — settled from the committed baseline, structure only: partial list indexes live in a separate migration from `postal_code` (REQ-59 rollback).
 - Decision: 2026-12-15 — REQ-70 rescope: baseline has no admin `DELETE` policy on `lpa.facilities` and no `DELETE` grant for `authenticated`. Phase-1 pgTAP asserts `facilities_update_admin` exists and the policy set matches baseline (no `DELETE` policy, no `DELETE` grant).
+- Decision: 2026-12-15 owner — name required at save because baseline name is NOT NULL with a non-empty check; mirrors REQ-65/66.
 - Assumption: A 9-digit phone does not match the E01 digit check. The screen sentence does not contain PESEL.
 - High-risk check: trainer A cannot read or update trainer B, and a checksum-shaped 11-digit run is not stored.

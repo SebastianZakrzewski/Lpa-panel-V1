@@ -9,7 +9,6 @@ import {
   STREET_FALLBACK,
 } from "@/features/facilities/domain/facility-messages";
 import {
-  FACILITY_EMPTY_NAME_DB_SENTINEL,
   mapFacilityRowToFormState,
   type FacilityRow,
 } from "@/features/facilities/repositories/facilities-repository";
@@ -17,10 +16,6 @@ import {
 type FacilityListProps = {
   rows: FacilityRow[];
 };
-
-function displayListName(name: string): string {
-  return name === FACILITY_EMPTY_NAME_DB_SENTINEL ? "" : name;
-}
 
 export function FacilityList({ rows }: FacilityListProps) {
   if (rows.length === 0) {
@@ -57,8 +52,6 @@ export function FacilityList({ rows }: FacilityListProps) {
           const assessed = assessFacility(form);
           const incomplete = assessed.ok && !assessed.isComplete;
           const streetLine = form.street.trim() ? form.street : STREET_FALLBACK;
-          const listName = displayListName(row.name);
-
           return (
             <li key={row.id}>
               <Link
@@ -66,7 +59,7 @@ export function FacilityList({ rows }: FacilityListProps) {
                 className="block py-3 text-primary no-underline hover:underline"
               >
                 <div className="font-semibold">
-                  {listName || "—"}{" "}
+                  {row.name}{" "}
                   {incomplete && (
                     <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
                       {INCOMPLETE_CHIP_LABEL}

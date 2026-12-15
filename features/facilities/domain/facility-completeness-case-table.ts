@@ -12,17 +12,29 @@ export type FacilityCaseRow = {
     email?: string;
   };
   expectAssessOk: boolean;
-  expectShapeField?: "postalCode" | "email";
+  expectShapeField?: "postalCode" | "email" | "name";
   expectComplete?: boolean;
   expectStoredPostal?: string | null;
 };
 
 export const FACILITY_COMPLETENESS_CASE_TABLE: FacilityCaseRow[] = [
   {
+    id: "empty-name",
+    input: {
+      name: "",
+      kind: "school",
+      city: "Miasto",
+      postalCode: "00-000",
+      phone: "123",
+    },
+    expectAssessOk: false,
+    expectShapeField: "name",
+  },
+  {
     id: "missing-name",
     input: { kind: "school", city: "Miasto", postalCode: "00-000", phone: "123" },
-    expectAssessOk: true,
-    expectComplete: false,
+    expectAssessOk: false,
+    expectShapeField: "name",
   },
   {
     id: "missing-kind",
@@ -94,8 +106,8 @@ export const FACILITY_COMPLETENESS_CASE_TABLE: FacilityCaseRow[] = [
       postalCode: "00-000",
       phone: "1",
     },
-    expectAssessOk: true,
-    expectComplete: false,
+    expectAssessOk: false,
+    expectShapeField: "name",
   },
   {
     id: "invalid-email-with-phone",

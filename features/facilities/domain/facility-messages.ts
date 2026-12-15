@@ -1,3 +1,4 @@
+export const NAME_REQUIRED_MESSAGE = "Podaj nazwę." as const;
 export const POSTAL_CODE_MESSAGE = "Kod pocztowy ma postać 00-000." as const;
 export const EMAIL_SHAPE_MESSAGE = "Podaj poprawny e-mail." as const;
 export const FACILITY_SAVE_FAILED = "Nie udało się zapisać." as const;

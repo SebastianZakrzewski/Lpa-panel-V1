@@ -7,16 +7,9 @@ export type FacilityRow = Database["lpa"]["Tables"]["facilities"]["Row"];
 
 type FacilityClient = SupabaseClient<Database, "lpa">;
 
-/** DB requires a non-whitespace name; UI treats this as empty (FR-08 incomplete save). */
-export const FACILITY_EMPTY_NAME_DB_SENTINEL = "\u2060";
-
-function displayNameFromDb(name: string): string {
-  return name === FACILITY_EMPTY_NAME_DB_SENTINEL ? "" : name;
-}
-
 function toRowPatch(fields: NormalizedFacilityFields) {
   return {
-    name: fields.name ?? FACILITY_EMPTY_NAME_DB_SENTINEL,
+    name: fields.name!,
     kind: fields.kind!,
     city: fields.city,
     postal_code: fields.postalCode,
@@ -99,7 +92,7 @@ export async function updateOwnFacility(
 export function mapFacilityRowToFormState(row: FacilityRow) {
   return {
     id: row.id,
-    name: displayNameFromDb(row.name),
+    name: row.name,
     kind: row.kind as "school" | "organization",
     city: row.city ?? "",
     postalCode: row.postal_code ?? "",
