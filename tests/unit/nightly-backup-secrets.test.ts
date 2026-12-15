@@ -28,16 +28,17 @@ describe("nightly backup secret handling (E05-REQ-82, 68)", () => {
     const secrets = {
       BACKUP_DRY_RUN: "1",
       NIGHTLY_BACKUP_PUBKEY_PATH: pubkey,
-      BACKUP_DATABASE_URL: "postgresql://lpa_backup_dump:ultra_secret_pw@db.example.com:5432/postgres",
+      BACKUP_DATABASE_URL: "postgresql://lpa_backup_dump@127.0.0.1:5432/postgres",
+      BACKUP_DATABASE_PASSWORD: "dry-run-db-password-placeholder",
       BACKUP_SUPABASE_URL: "https://placeholder.supabase.co",
-      BACKUP_SUPABASE_ANON_KEY: "anon_ultra_secret_key_value",
+      BACKUP_SUPABASE_ANON_KEY: "dry-run-anon-key-placeholder",
       BACKUP_AUTH_EMAIL: "backup@example.com",
-      BACKUP_AUTH_PASSWORD: "backup_ultra_secret_password",
-      N8N_WATCHER_WEBHOOK_URL: "https://n8n.example.com/webhook/ultra_secret_token",
-      R2_ENDPOINT: "https://r2.example.com",
+      BACKUP_AUTH_PASSWORD: "dry-run-auth-password-placeholder",
+      N8N_WATCHER_WEBHOOK_URL: "https://placeholder.invalid/webhook/dry-run-token",
+      R2_ENDPOINT: "https://r2.example.invalid",
       R2_BUCKET_NAME: "placeholder-bucket",
-      R2_ACCESS_KEY_ID: "r2_access_ultra_secret",
-      R2_SECRET_ACCESS_KEY: "r2_secret_ultra_secret_value",
+      R2_ACCESS_KEY_ID: "dry-run-r2-access-placeholder",
+      R2_SECRET_ACCESS_KEY: "dry-run-r2-secret-placeholder",
     };
 
     const output = execSync("bash scripts/nightly-backup/run-backup.sh", {
@@ -47,15 +48,16 @@ describe("nightly backup secret handling (E05-REQ-82, 68)", () => {
     });
 
     const needles = [
-      "ultra_secret_pw",
-      "anon_ultra_secret_key_value",
-      "backup_ultra_secret_password",
-      "ultra_secret_token",
-      "r2_access_ultra_secret",
-      "r2_secret_ultra_secret_value",
+      "dry-run-db-password-placeholder",
+      "dry-run-anon-key-placeholder",
+      "dry-run-auth-password-placeholder",
+      "dry-run-token",
+      "dry-run-r2-access-placeholder",
+      "dry-run-r2-secret-placeholder",
     ];
     for (const needle of needles) {
       expect(output.includes(needle)).toBe(false);
     }
+    expect(secrets.BACKUP_DATABASE_URL).not.toMatch(/:[^@/]+@/);
   });
 });

@@ -31,7 +31,7 @@ Each story that introduces an external seam appends one row before its pull requ
 | Cloudflare R2 EU backup archive | `scripts/nightly-backup/run-backup.sh` | Dry-run skips upload | `R2_*` secrets, EU bucket + 30-day lifecycle in dashboard | SEL-209 |
 | age backup recipient (public) | `ops/backup/backup-recipient.pub` | Missing pubkey refuses encrypt in CI/unit tests | Owner commits pubkey; private key offline only | SEL-209 |
 | Backup Auth user Storage claim | `supabase/migrations/20251215140200_e05_backup_dump_role.sql` | Policy uses `app_metadata.lpa_backup` | Owner sets `app_metadata.lpa_backup=true` on backup user; `BACKUP_AUTH_*` + anon key in GHA env | SEL-209 |
-| `lpa_backup_dump` Postgres role | same migration | Local/CI via migrations + pgTAP | Owner sets role password; `BACKUP_DATABASE_URL` direct session host (not pooler) | SEL-209 |
+| `lpa_backup_dump` Postgres role | same migration | Local/CI via migrations + pgTAP | Owner sets role password → `BACKUP_DATABASE_PASSWORD`; `BACKUP_DATABASE_URL` direct session host without URL password (not pooler) | SEL-209 |
 | Vercel Cron schedule | `vercel.json` → `/api/cron/notices` hourly (`0 * * * *`) | Disabled outside `VERCEL_ENV=production` in route code | Enable Cron on Production project; `CRON_SECRET` in Production env | SEL-208 |
 | Technical mail exclusion | `features/notices/domain/technical-emails.ts` | `LPA_TECHNICAL_EMAILS` comma list (tests: `backup@example.com`) | Owner confirms production technical inboxes | SEL-208 |
 

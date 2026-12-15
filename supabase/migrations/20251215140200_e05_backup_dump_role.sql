@@ -41,7 +41,3 @@ CREATE POLICY lpa_workshop_files_select_backup ON storage.objects
     bucket_id = 'lpa-workshop-files'
     AND (auth.jwt() -> 'app_metadata' ->> 'lpa_backup') = 'true'
   );
-
--- Supabase Storage grants (required for RLS policies on storage.objects; mirrors hosted defaults).
-GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
-GRANT SELECT ON storage.buckets TO authenticated;

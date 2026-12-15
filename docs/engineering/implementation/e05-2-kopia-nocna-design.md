@@ -46,13 +46,13 @@ GitHub Actions (`nightly-backup.yml`) runs nightly in environment `panel-product
 **Migration:** `supabase/migrations/20251215140200_e05_backup_dump_role.sql`
 
 - Role `lpa_backup_dump` with **BYPASSRLS** (dump reads all `lpa` rows without widening panel RLS).
-- **No password** in migration — owner sets password and builds `BACKUP_DATABASE_URL` on the **direct** Postgres connection string.
+- **No password** in migration — owner sets role password in Postgres; GitHub env stores it as **`BACKUP_DATABASE_PASSWORD`** (passed to `pg_dump` **only** via `PGPASSWORD`). **`BACKUP_DATABASE_URL`** is the **direct/session** connection string **without** userinfo password (e.g. `postgresql://lpa_backup_dump@host:5432/postgres`, not pooler).
 
 ## 3. Storage backup user (REQ-62..65)
 
 - Owner creates Auth user (e.g. `backup@example.com`) with `app_metadata: { "lpa_backup": true }` — **owner item**.
 - Policy `lpa_workshop_files_select_backup`: `bucket_id = 'lpa-workshop-files' AND (auth.jwt() -> 'app_metadata' ->> 'lpa_backup') = 'true'`.
-- Migration also grants `authenticated` the Storage table privileges required for existing E03 RLS policies to enforce (hosted Supabase default; explicit in repo for pgTAP).
+- Hosted Supabase already grants `authenticated` the Storage table privileges needed for RLS; prepush stubs mirror that for local pgTAP (not duplicated in this migration).
 - pgTAP `009_e05_backup_role_and_storage.sql`: one SELECT policy, trainer isolation, backup read, no INSERT.
 - Integration: user with claim only and no `lpa.user_roles` → `resolveRoleHomePath` is null.
 
@@ -71,7 +71,7 @@ Secrets: `R2_ENDPOINT`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_
 
 ## 7. Secrets (environment)
 
-`BACKUP_DATABASE_URL`, `BACKUP_SUPABASE_URL`, `BACKUP_SUPABASE_ANON_KEY`, `BACKUP_AUTH_EMAIL`, `BACKUP_AUTH_PASSWORD`, `N8N_WATCHER_WEBHOOK_URL`, R2 quartet.
+`BACKUP_DATABASE_URL` (no embedded password), `BACKUP_DATABASE_PASSWORD` (owner-only; workflow masks; scripts set `PGPASSWORD` for `pg_dump` only), `BACKUP_SUPABASE_URL`, `BACKUP_SUPABASE_ANON_KEY`, `BACKUP_AUTH_EMAIL`, `BACKUP_AUTH_PASSWORD`, `N8N_WATCHER_WEBHOOK_URL`, R2 quartet.
 
 ## 8. Restore drill
 
@@ -120,7 +120,7 @@ Secrets: `R2_ENDPOINT`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_
 
 - GitHub environment `panel-production-backup` with secrets (§7) and **deployment branch rule: `main` only**.
 - Set `app_metadata.lpa_backup = true` on the backup Auth user (not an email-based policy).
-- Set `lpa_backup_dump` password; `BACKUP_DATABASE_URL` on **direct** Postgres endpoint (not transaction pooler).
+- Set `lpa_backup_dump` password as GitHub secret **`BACKUP_DATABASE_PASSWORD`**; set **`BACKUP_DATABASE_URL`** to the **direct** Postgres endpoint (not transaction pooler) **without** userinfo password.
 - R2 EU bucket + 30-day lifecycle.
 - Add `ops/backup/backup-recipient.pub` when ready.
 - Import n8n workflow; configure alert email and webhook.

@@ -28,6 +28,7 @@ jobs:
         run: |
           set +x
           echo "::add-mask::${{ secrets.BACKUP_DATABASE_URL }}"
+          echo "::add-mask::${{ secrets.BACKUP_DATABASE_PASSWORD }}"
           echo "::add-mask::${{ secrets.BACKUP_SUPABASE_URL }}"
           echo "::add-mask::${{ secrets.BACKUP_SUPABASE_ANON_KEY }}"
           echo "::add-mask::${{ secrets.BACKUP_AUTH_EMAIL }}"
@@ -71,6 +72,7 @@ jobs:
       - name: Run nightly backup
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_DATABASE_PASSWORD: ${{ secrets.BACKUP_DATABASE_PASSWORD }}
           BACKUP_SUPABASE_URL: ${{ secrets.BACKUP_SUPABASE_URL }}
           BACKUP_SUPABASE_ANON_KEY: ${{ secrets.BACKUP_SUPABASE_ANON_KEY }}
           BACKUP_AUTH_EMAIL: ${{ secrets.BACKUP_AUTH_EMAIL }}
