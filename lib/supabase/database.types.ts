@@ -403,13 +403,19 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "facility_is_complete":
+            "choose_zero_monthly_report":
+{ Args: { p_month: string }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*"; to: "monthly_reports"; isOneToOne: true; isSetofReturn: false }
+                           },
+"facility_is_complete":
 { Args: { p_facility_id: string }; Returns: boolean
                            },
 "fold_decimal_digits_to_ascii":
 { Args: { p_text: string }; Returns: string
                            },
 "in_submit_ctx":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"in_zero_choice_ctx":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_admin":
@@ -429,6 +435,9 @@ isOneToOne: false
                            },
 "submit_monthly_report":
 { Args: { p_report_id: string,p_version: number }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*"; to: "monthly_reports"; isOneToOne: true; isSetofReturn: false }
+                           },
+"switch_monthly_report_to_workshops":
+{ Args: { p_report_id: string }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*"; to: "monthly_reports"; isOneToOne: true; isSetofReturn: false }
                            }
           }
           Enums: {

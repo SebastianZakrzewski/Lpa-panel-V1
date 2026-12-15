@@ -33,12 +33,14 @@ export type MonthReportPageData = {
   month: string;
   reportId: string | null;
   reportVersion: number | null;
+  reportKind: "workshops" | "zero" | null;
   status: "missing" | "open" | "submitted";
   companyReminder: boolean;
   workshops: WorkshopViewModel[];
   gaps: ReturnType<typeof buildSubmitGaps>;
   submitEnabled: boolean;
   submittedMessage: boolean;
+  submittedIsZero: boolean;
 };
 
 function mapOrganizerToModel(
@@ -73,6 +75,9 @@ export async function loadMonthReportPage(
   }
 
   const status = report?.status === "submitted" ? "submitted" : report ? "open" : "missing";
+  const reportKind =
+    report?.kind === "zero" || report?.kind === "workshops" ? report.kind : null;
+  const hasZeroChoice = reportKind === "zero";
 
   const workshopRows = workshops ?? [];
 
@@ -143,7 +148,7 @@ export async function loadMonthReportPage(
 
   const gaps = buildSubmitGaps({
     workshops: gapInputs,
-    hasZeroChoice: false,
+    hasZeroChoice,
     hasAnyWorkshop: workshopRows.length > 0,
   });
 
@@ -151,11 +156,13 @@ export async function loadMonthReportPage(
     month,
     reportId: report?.id ?? null,
     reportVersion: report?.version ?? null,
+    reportKind,
     status,
     companyReminder,
     workshops: workshopModels,
     gaps,
     submitEnabled: status === "open" && canSubmitReport(gaps),
     submittedMessage: status === "submitted",
+    submittedIsZero: status === "submitted" && reportKind === "zero",
   };
 }

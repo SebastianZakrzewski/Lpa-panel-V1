@@ -15,6 +15,7 @@ import {
   STALE_VERSION_MESSAGE,
 } from "@/features/report/domain/report-messages";
 import {
+  callSwitchMonthlyReportToWorkshops,
   fetchMonthlyReportForTrainerMonth,
   insertOpenWorkshopsReport,
 } from "@/features/report/repositories/monthly-reports-repository";
@@ -90,6 +91,22 @@ export async function saveWorkshopDraftAction(
 
   let reportId = input.reportId ?? monthReport?.id;
   let reportVersion = monthReport?.version ?? input.reportVersion;
+
+  if (monthReport?.kind === "zero" && monthReport.status === "open") {
+    const { data: reopened, error: reopenError } = await callSwitchMonthlyReportToWorkshops(
+      supabase,
+      monthReport.id,
+    );
+    if (reopenError || !reopened) {
+      return { ok: false, formError: REPORT_SAVE_FAILED };
+    }
+    const row = Array.isArray(reopened) ? reopened[0] : reopened;
+    if (!row || row.kind !== "workshops") {
+      return { ok: false, formError: REPORT_SAVE_FAILED };
+    }
+    reportId = row.id;
+    reportVersion = row.version;
+  }
 
   let kfFileRemovedMessage: string | undefined;
 

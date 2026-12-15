@@ -34,7 +34,9 @@ Leave Linear unread. One story, one branch `cursor/<story-slug>`, one pull reque
 
 ## Reviewer
 
-Model: `grok-4.7` with model_params `{"fast": "false", "reasoning_effort": "medium"}` (string values; reasoning medium, not high). If the host cannot select that model or apply those model_params, stop and tell Delivery. Do not substitute. Never fast mode, high reasoning, or Composer.
+Model: `composer-2.5` with model_params `{"fast": "false"}`. If the host cannot select that model or apply those model_params, stop and tell Delivery. Do not substitute.
+
+Independent review applies only when story `risk` is `high` (see [`implementation-workflow.md`](../process/implementation-workflow.md)). `medium` / `low` merge on green pre-push gate and CI 11/11 without a mandatory review pass. At most **one** review round on `high`; then the architect decides.
 
 This session has not seen the coder's chat. Load:
 
@@ -44,10 +46,10 @@ This session has not seen the coder's chat. Load:
 - The shared facts above and [`implementation-workflow.md`](../process/implementation-workflow.md) tiered review.
 - Each `INV-*` id the story names, from the architecture spine's invariants section, and no other decision unless the diff cites it.
 
-| `risk` | Diff scope | `bmad-code-review` |
-| --- | --- | --- |
-| `high` | Full pull request diff (round 1) | `thorough` |
-| `medium` / `low` | Diff only; round 1 = full PR diff, follow-ups = since previous reviewed head | Diff-only brief; CI must be 11/11 on the head under review |
+| `risk` | Review |
+| --- | --- |
+| `high` | Full `bmad-code-review` on the PR diff |
+| `medium` / `low` | No independent review required; CI **11/11** on head |
 
 The LPA lens checks non-`example.com` emails, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the named invariants. Do not merge. Do not push to `main` or to `integration/panel-v1`.
 

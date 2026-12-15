@@ -28,6 +28,9 @@ export const CLEANUP_ADMIN_USER_ID = "c0000001-0001-4001-8001-000000000099";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 
+/** Matches e2e month query params (2026-07 / 2026-08) when CI runs in late 2026. */
+export const E2E_FIRST_REPORTING_MONTH = "2026-01-01";
+
 function isLoopbackUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
@@ -115,6 +118,7 @@ export async function createTrainerFixture(): Promise<TrainerFixture> {
   const userId = created.user.id;
 
   await waitForTrainerRow(admin, userId);
+  setTrainerFirstReportingMonth(userId, E2E_FIRST_REPORTING_MONTH);
 
   const client = createClient<Database>(url, anon, {
     db: { schema: "lpa" },
@@ -154,6 +158,29 @@ export async function createFacilityFixture(
     throw new Error(`createFacilityFixture: ${error.message}`);
   }
   return data.id;
+}
+
+export function setTrainerFirstReportingMonth(
+  userId: string,
+  month: string = E2E_FIRST_REPORTING_MONTH,
+): void {
+  const id = assertUuid(userId);
+  const dbUrl = resolveLocalDatabaseUrl();
+  assertLocalDatabaseUrl(dbUrl);
+  execPsql(
+    dbUrl,
+    `
+      ALTER TABLE lpa.trainers DISABLE TRIGGER trainers_guard_profile_only;
+      UPDATE lpa.trainers
+      SET first_reporting_month = :'month'::date
+      WHERE id = :'id'::uuid;
+      ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
+      UPDATE lpa.app_config
+      SET reporting_start_month = :'month'::date
+      WHERE id = true;
+    `,
+    { id, month },
+  );
 }
 
 export function resolveLocalDatabaseUrl(): string {
@@ -298,6 +325,16 @@ export async function cleanupTrainerAndFacilities(input: {
         );
 
       RESET ROLE;
+
+      -- Ephemeral cleanup admin (inserted above): remove before COMMIT.
+      DELETE FROM lpa.user_roles ur
+      WHERE ur.user_id = :'admin_id'::uuid;
+
+      DELETE FROM lpa.trainers t
+      WHERE t.id = :'admin_id'::uuid;
+
+      DELETE FROM auth.users u
+      WHERE u.id = :'admin_id'::uuid;
 
       DELETE FROM lpa.monthly_reports mr
       WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
