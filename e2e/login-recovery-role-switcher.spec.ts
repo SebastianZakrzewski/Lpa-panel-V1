@@ -44,14 +44,24 @@ async function latestRecoveryLink(email: string): Promise<string> {
   throw new Error("Mailpit recovery mail not received");
 }
 
+function stripQuotedEnv(value: string | undefined): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.replace(/^["']|["']$/g, "") || undefined;
+}
+
 function resolveLocalSupabaseAdmin() {
-  const url =
+  const url = stripQuotedEnv(
     process.env.NEXT_PUBLIC_SUPABASE_URL ??
-    process.env.API_URL ??
-    process.env.SUPABASE_URL;
-  const serviceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY;
-  if (!url?.includes("127.0.0.1") || !serviceKey) {
+      process.env.API_URL ??
+      process.env.SUPABASE_URL,
+  );
+  const serviceKey = stripQuotedEnv(
+    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY,
+  );
+  if (!url?.includes("127.0.0.1") || !serviceKey?.startsWith("eyJ")) {
     throw new Error("Local Supabase required for login e2e fixtures");
   }
   return { url, serviceKey };

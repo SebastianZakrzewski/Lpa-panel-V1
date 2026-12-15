@@ -72,10 +72,31 @@ SELECT lives_ok($$
 
     DELETE FROM lpa.trainers WHERE id IN (uid_a, uid_b);
 
-    INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, company_name)
+    INSERT INTO lpa.trainers (
+      id,
+      first_name,
+      last_name,
+      activation_status,
+      first_reporting_month,
+      company_name
+    )
     VALUES
-      (uid_a, 'A', 'One', 'active', 'Firma A'),
-      (uid_b, 'B', 'Two', 'active', 'Firma B');
+      (
+        uid_a,
+        'A',
+        'One',
+        'active',
+        date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date,
+        'Firma A'
+      ),
+      (
+        uid_b,
+        'B',
+        'Two',
+        'active',
+        date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date,
+        'Firma B'
+      );
 
     INSERT INTO lpa.user_roles (user_id, role) VALUES
       (uid_a, 'trainer'),
@@ -114,13 +135,13 @@ SELECT is(
 RESET role;
 
 SET LOCAL role anon;
-SELECT is(
-  (
+SELECT throws_ilike(
+  $anon_trainers$
     SELECT count(*)::int
     FROM lpa.trainers
     WHERE id = (SELECT trainer_a FROM e01_login_session_probe)
-  ),
-  0,
+  $anon_trainers$,
+  '%permission denied%',
   'anonymous cannot read trainer rows (E01-REQ-91)'
 );
 RESET role;
