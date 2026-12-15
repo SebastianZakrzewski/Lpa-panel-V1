@@ -56,6 +56,7 @@ Verify: Unit tests cover the guard matrix; integration proves fixtures and `crea
 
 ## Notes
 
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: push #5, fixed execPsql argv -X -q -A -t (no \pset in templates) — \pset status output broke the function-body hash; last push on #24.
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: option (a) final targeted push (execPsql via stdin -f - with ON_ERROR_STOP, real-psql local proof) — psql -c does not interpolate variables; one guarded path kept.
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: option (a) one final targeted push (quoted DB_URL, multi-@ rejection, -X argv test) — root cause is CI env quoting; guard core already verified.
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: new test-infrastructure story E02.T (AD-44) merged before PR #23 resumes — e2e fixtures silently failed and the loopback guard was bypassable via libpq query params/env; fixing it once in shared helpers beats per-story copies.

@@ -19,12 +19,7 @@ const dbUrl =
 const sql =
   "SELECT prosrc FROM pg_proc p JOIN pg_namespace n ON p.pronamespace = n.oid WHERE n.nspname = 'lpa' AND p.proname = 'handle_new_lpa_user';";
 
-const actualProsrc = execPsql(
-  dbUrl,
-  `\\pset tuples_only on
-\\pset format unaligned
-${sql}`,
-).trim();
+const actualProsrc = execPsql(dbUrl, sql).trim();
 
 const actualHash = createHash("sha256").update(actualProsrc).digest("hex");
 

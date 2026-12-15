@@ -14,10 +14,7 @@ function readMinSeedFacilityCreatedAt(): string {
   const dbUrl = resolveLocalDatabaseUrl();
   const out = execPsql(
     dbUrl,
-    `\\pset tuples_only on
-\\pset format unaligned
-SELECT min(created_at)::text FROM lpa.facilities;
-`,
+    "SELECT min(created_at)::text FROM lpa.facilities;",
   );
   const value = out.trim();
   if (!value || value === "NULL") {

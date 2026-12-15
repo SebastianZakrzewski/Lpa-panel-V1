@@ -228,6 +228,17 @@ export function execPsql(dbUrl, sql, vars = {}, options = {}) {
   }
   const env = buildSanitizedPgEnv(options.env ?? process.env);
   const encoding = options.encoding ?? "utf8";
-  const argv = ["-X", "-v", "ON_ERROR_STOP=1", ...varArgv, "-f", "-", dbUrl];
+  const argv = [
+    "-X",
+    "-q",
+    "-A",
+    "-t",
+    "-v",
+    "ON_ERROR_STOP=1",
+    ...varArgv,
+    "-f",
+    "-",
+    dbUrl,
+  ];
   return execFileSync("psql", argv, { encoding, env, input: sql });
 }
