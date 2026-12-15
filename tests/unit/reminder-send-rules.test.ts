@@ -33,10 +33,19 @@ describe("buildTrainerSendPlan (E05-REQ-11..18)", () => {
     reports: [] as const,
   };
 
-  it("sends MSG-01 on day 1 for an obligation month, skips backlog", () => {
+  it("sends MSG-01 on day 1 for an on-time obligation month (E05-REQ-11)", () => {
     const now = warsawInstant(2026, 3, 1, 8, 0);
     expect(previousObligationMonthStart(now)).toBe("2026-02-01");
-    const plan = buildTrainerSendPlan(TRAINER, { ...baseInput, now, reports: [] }, new Set());
+    const plan = buildTrainerSendPlan(
+      TRAINER,
+      {
+        ...baseInput,
+        firstReportingMonth: "2026-02-01",
+        now,
+        reports: [],
+      },
+      new Set(),
+    );
     expect(plan).toEqual([
       {
         trainerId: TRAINER,
@@ -44,6 +53,38 @@ describe("buildTrainerSendPlan (E05-REQ-11..18)", () => {
         periodMonth: "2026-02-01",
       },
     ]);
+  });
+
+  it("does not send when timing is backlog (E05-REQ-13, E05-REQ-16)", () => {
+    const now = warsawInstant(2026, 3, 1, 8, 0);
+    expect(previousObligationMonthStart(now)).toBe("2026-02-01");
+    const plan = buildTrainerSendPlan(
+      TRAINER,
+      {
+        ...baseInput,
+        firstReportingMonth: "2026-04-01",
+        now,
+        reports: [],
+      },
+      new Set(),
+    );
+    expect(plan).toEqual([]);
+  });
+
+  it("does not send when there is no obligation month (E05-REQ-12)", () => {
+    const now = warsawInstant(2027, 3, 1, 8, 0);
+    expect(previousObligationMonthStart(now)).toBe("2027-02-01");
+    const plan = buildTrainerSendPlan(
+      TRAINER,
+      {
+        ...baseInput,
+        firstReportingMonth: "2027-06-01",
+        now,
+        reports: [],
+      },
+      new Set(),
+    );
+    expect(plan).toEqual([]);
   });
 
   it("still plans MSG-01 when the previous month is submitted", () => {

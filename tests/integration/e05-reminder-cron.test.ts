@@ -2,6 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import { isOlderThan24Hours, sweepOrphanWorkshopFiles } from "@/app/api/cron/notices/orphan-storage-sweep";
+import { runReminderPass } from "@/app/api/cron/notices/run-reminder-pass";
+import { warsawInstant } from "@/lib/dates/warsaw";
+import { createFakeWatcherPing } from "@/lib/n8n/fake-watcher-ping";
 import type { Database } from "@/lib/supabase/database.types";
 import {
   claimNotificationSend,
@@ -118,4 +121,45 @@ describe("integration / E05 reminder cron", () => {
     const { data: freshList } = await bucket.list(`${trainer.userId}/orphan-fresh`);
     expect((freshList ?? []).length).toBeGreaterThan(0);
   });
+
+  it.skipIf(!hasLocalSupabase)(
+    "failed mail leaves claim row with sent_at null for retry (E05-REQ-23, E05-REQ-24)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const admin = createLpaServiceClient();
+      const periodMonth = "2026-02-01";
+      const now = warsawInstant(2026, 3, 1, 8, 0);
+
+      const summary = await runReminderPass(admin, {
+        now,
+        mailSender: {
+          send: async () => ({ ok: false, retryable: true }),
+        },
+        watcher: createFakeWatcherPing(),
+        siteUrl: "http://127.0.0.1:3000",
+        technicalEmails: new Set(),
+      });
+
+      expect(summary.mailAttempted).toBeGreaterThanOrEqual(1);
+      expect(summary.mailAccepted).toBe(0);
+
+      const { data: row, error } = await admin
+        .from("notification_sends")
+        .select("id, sent_at, kind, period_month, trainer_id")
+        .eq("trainer_id", trainer.userId)
+        .eq("kind", "month_reminder")
+        .eq("period_month", periodMonth)
+        .maybeSingle();
+      expect(error).toBeNull();
+      expect(row).not.toBeNull();
+      expect(row?.sent_at).toBeNull();
+
+      await admin
+        .from("notification_sends")
+        .delete()
+        .eq("trainer_id", trainer.userId)
+        .eq("kind", "month_reminder")
+        .eq("period_month", periodMonth);
+    },
+  );
 });

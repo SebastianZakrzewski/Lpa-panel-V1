@@ -23,6 +23,25 @@ describe("isSafeRelativeReturnPath", () => {
     expect(isSafeRelativeReturnPath("/foo//bar")).toBe(false);
     expect(isSafeRelativeReturnPath("/%2f%2fevil.example.com")).toBe(false);
   });
+
+  it("rejects raw control characters U+0000–U+001F and U+007F (E05-REQ-45)", () => {
+    expect(isSafeRelativeReturnPath("/months\u0000")).toBe(false);
+    expect(isSafeRelativeReturnPath("/months\u001f")).toBe(false);
+    expect(isSafeRelativeReturnPath("/months\u007f")).toBe(false);
+  });
+
+  it("rejects percent-encoded control bytes %00–%1F and %7F (E05-REQ-45)", () => {
+    expect(isSafeRelativeReturnPath("/months%00")).toBe(false);
+    expect(isSafeRelativeReturnPath("/months%1F")).toBe(false);
+    expect(isSafeRelativeReturnPath("/months%7f")).toBe(false);
+    expect(isSafeRelativeReturnPath("/months%7F")).toBe(false);
+  });
+
+  it("rejects backslash raw and percent-encoded %5C (E05-REQ-45)", () => {
+    expect(isSafeRelativeReturnPath("/months\\admin")).toBe(false);
+    expect(isSafeRelativeReturnPath("/months%5cadmin")).toBe(false);
+    expect(isSafeRelativeReturnPath("/months%5Cadmin")).toBe(false);
+  });
 });
 
 describe("resolveSafeReturnPath", () => {
