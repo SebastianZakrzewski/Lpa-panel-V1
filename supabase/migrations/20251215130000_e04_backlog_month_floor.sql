@@ -1,6 +1,7 @@
 -- E04.2: Fix E03 obligation month floor so 2026 backlog months before first_reporting_month
--- are allowed. Lower bound matches features/report/domain/classify-months.ts
--- (backlogMonths / ordinaryWindowStart for year 2026 vs later registration).
+-- are allowed. 2026 registrants: GREATEST(config_start, 2026-01-01). Later registration:
+-- GREATEST(first_month, COALESCE(config_start, first_month)) — see ordinaryWindowStart in
+-- features/report/domain/classify-months.ts.
 -- Rollback: re-apply choose_zero_monthly_report from 20251215120200_e03_zero_choice.sql.
 
 CREATE OR REPLACE FUNCTION lpa.choose_zero_monthly_report(p_month date)
@@ -40,7 +41,7 @@ BEGIN
   IF EXTRACT(YEAR FROM first_month)::int = 2026 THEN
     obligation_floor := GREATEST(COALESCE(config_start, first_month), DATE '2026-01-01');
   ELSE
-    obligation_floor := first_month;
+    obligation_floor := GREATEST(first_month, COALESCE(config_start, first_month));
   END IF;
 
   IF p_month < obligation_floor

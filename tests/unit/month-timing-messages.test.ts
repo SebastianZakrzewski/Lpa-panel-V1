@@ -104,3 +104,11 @@ describe("single classifier seam (E04-REQ-38–39)", () => {
     expect(classifiers).toEqual(["classifyMonths"]);
   });
 });
+
+describe("E04.2 scope boundaries (E04-REQ-58–60)", () => {
+  it("does not wire E05 mail tokens or admin matrix chrome in report UI", () => {
+    const editor = readFileSync("features/report/components/month-report-editor.tsx", "utf8");
+    expect(editor).not.toMatch(/MSG-01|MSG-02/);
+    expect(editor).not.toMatch(/admin.*matrix/i);
+  });
+});

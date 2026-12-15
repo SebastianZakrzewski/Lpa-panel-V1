@@ -31,6 +31,16 @@ const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 /** Matches e2e month query params (2026-07 / 2026-08) when CI runs in late 2026. */
 export const E2E_FIRST_REPORTING_MONTH = "2026-01-01";
 
+/**
+ * Fixed classifier instant for e2e timing months (not live Warsaw).
+ * Same injected clock as tests/unit/classify-months.test.ts (warsawInstant 2026-06-15).
+ */
+export const E2E_CLASSIFIER_FROZEN_NOW_LABEL = "2026-06-15 (warsawInstant)";
+/** Late under {@link E2E_CLASSIFIER_FROZEN_NOW_LABEL} (February before June deadline). */
+export const E2E_LATE_REPORT_MONTH_QUERY = "2026-02";
+/** On-time under {@link E2E_CLASSIFIER_FROZEN_NOW_LABEL}. */
+export const E2E_ON_TIME_REPORT_MONTH_QUERY = "2026-06";
+
 function isLoopbackUrl(url: string): boolean {
   try {
     const parsed = new URL(url);

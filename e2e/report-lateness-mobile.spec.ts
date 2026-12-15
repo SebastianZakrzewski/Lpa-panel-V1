@@ -5,66 +5,35 @@ import {
   cleanupTrainerAndFacilities,
   createFacilityFixture,
   createTrainerFixture,
+  E2E_LATE_REPORT_MONTH_QUERY,
+  E2E_ON_TIME_REPORT_MONTH_QUERY,
   setTrainerReportingMonthOnly,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
-
-function warsawYmd(): { year: number; month: number; day: number } {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "Europe/Warsaw",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-    })
-      .formatToParts(new Date())
-      .map((part) => [part.type, part.value]),
-  );
-  return {
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-  };
-}
-
-function monthQuery(year: number, month: number): string {
-  return `${year}-${String(month).padStart(2, "0")}`;
-}
-
-/** Ordinary month that is late under real Warsaw clock (day 6+ of the following month). */
-function pickLateOrdinaryMonth(): string {
-  const { year, month } = warsawYmd();
-  if (month === 1) {
-    return monthQuery(year - 1, 12);
-  }
-  return monthQuery(year, month - 1);
-}
-
-function pickCurrentOrdinaryMonth(): string {
-  const { year, month } = warsawYmd();
-  return monthQuery(year, month);
-}
 
 test.describe("E04.2 lateness and backlog submit", () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(testInfo.project.name !== "trainer-mobile", "SEL-207: mobile lateness journey");
   });
 
+  async function loginTrainer(page: import("@playwright/test").Page, email: string) {
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await page.waitForURL(/\/months/);
+  }
+
   test("late chip, sentence, zero submit, three chips, read-only (E04-REQ-40–41, 47, 50–52, 57)", async ({
     page,
   }) => {
     const trainer = await createTrainerFixture();
-    const lateMonth = pickLateOrdinaryMonth();
 
     let failure: unknown;
     try {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(trainer.email);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await loginTrainer(page, trainer.email);
 
-      await page.goto(`/months?month=${lateMonth}`);
+      await page.goto(`/months?month=${E2E_LATE_REPORT_MONTH_QUERY}`);
       await page.waitForURL(/\/months\?month=/);
 
       const timingSlot = page.getByLabel("Miejsce na chip terminu");
@@ -74,7 +43,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
       ).toBeVisible();
 
       await page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }).click();
-      await expect(page.getByText("Zerowy")).toBeVisible();
+      await expect(page.getByText("Zerowy", { exact: true })).toBeVisible();
       const submit = page.getByRole("button", { name: "Złóż raport" });
       await expect(submit).toBeEnabled();
       await submit.click();
@@ -82,9 +51,10 @@ test.describe("E04.2 lateness and backlog submit", () => {
       await expect(
         page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
       ).toBeVisible();
-      await expect(page.getByText("Złożony")).toBeVisible();
-      await expect(page.getByText("Zerowy")).toBeVisible();
-      await expect(timingSlot.getByText("Spóźniony")).toHaveCount(1);
+      const live = page.locator('[aria-live="polite"]');
+      await expect(live.getByText("Złożony", { exact: true })).toBeVisible();
+      await expect(live.getByText("Zerowy", { exact: true })).toBeVisible();
+      await expect(live.getByLabel("Miejsce na chip terminu").getByText("Spóźniony")).toHaveCount(1);
       await expect(page.getByRole("button", { name: "Złóż raport" })).toHaveCount(0);
     } catch (err) {
       failure = err;
@@ -107,17 +77,13 @@ test.describe("E04.2 lateness and backlog submit", () => {
     const trainer = await createTrainerFixture();
     const facilityName = `Placówka E042 ${crypto.randomUUID().slice(0, 8)}`;
     const facilityId = await createFacilityFixture(trainer, { name: facilityName });
-    const lateMonth = pickLateOrdinaryMonth();
 
     let failure: unknown;
     try {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(trainer.email);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await loginTrainer(page, trainer.email);
 
-      await page.goto(`/months?month=${lateMonth}`);
+      await page.goto(`/months?month=${E2E_LATE_REPORT_MONTH_QUERY}`);
+      await page.waitForURL(/\/months\?month=/);
       await page.getByRole("button", { name: "Dodaj warsztat" }).click();
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
       await expect(page.getByLabel("Lista braków").getByText("plik")).toBeVisible();
@@ -142,19 +108,54 @@ test.describe("E04.2 lateness and backlog submit", () => {
     }
   });
 
-  test("on_time month hides timing sentences (E04-REQ-43)", async ({ page }) => {
+  test("incomplete facility still blocks late submit (E04-REQ-49)", async ({ page }) => {
     const trainer = await createTrainerFixture();
-    const onTimeMonth = pickCurrentOrdinaryMonth();
+    const facilityName = `Placówka E042F ${crypto.randomUUID().slice(0, 8)}`;
+    const facilityId = await createFacilityFixture(trainer, {
+      name: facilityName,
+      postalCode: null,
+      phone: null,
+    });
 
     let failure: unknown;
     try {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(trainer.email);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await loginTrainer(page, trainer.email);
 
-      await page.goto(`/months?month=${onTimeMonth}`);
+      await page.goto(`/months?month=${E2E_LATE_REPORT_MONTH_QUERY}`);
+      await page.waitForURL(/\/months\?month=/);
+      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await page.getByRole("button", { name: "Zapisz szkic" }).click();
+      await expect(page.getByLabel("Lista braków").getByText("uzupełnij placówkę")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Złóż raport" })).toBeDisabled();
+    } catch (err) {
+      failure = err;
+    } finally {
+      try {
+        await cleanupTrainerAndFacilities({
+          userIds: [trainer.userId],
+          facilityIds: [facilityId],
+        });
+      } catch (cleanupErr) {
+        console.error("E04.2 facility gap cleanup failed:", cleanupErr);
+        if (!failure) {
+          throw cleanupErr;
+        }
+      }
+    }
+    if (failure) {
+      throw failure;
+    }
+  });
+
+  test("on_time month hides timing sentences (E04-REQ-43)", async ({ page }) => {
+    const trainer = await createTrainerFixture();
+
+    let failure: unknown;
+    try {
+      await loginTrainer(page, trainer.email);
+
+      await page.goto(`/months?month=${E2E_ON_TIME_REPORT_MONTH_QUERY}`);
+      await page.waitForURL(/\/months\?month=/);
       await expect(
         page.getByText("Raport jest spóźniony. Złożenie jest nadal możliwe."),
       ).toHaveCount(0);
@@ -188,11 +189,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
 
     let failure: unknown;
     try {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(trainer.email);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await loginTrainer(page, trainer.email);
 
       const list = page.getByRole("list");
       const janRow = list.getByRole("listitem").filter({ hasText: "01.2026" });
@@ -209,6 +206,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
       await expect(page.getByLabel("Miejsce na chip terminu").getByText("Zaległy")).toHaveCount(1);
 
       await page.goto("/months");
+      await page.waitForURL(/\/months$/);
       const marRow = list.getByRole("listitem").filter({ hasText: "03.2026" });
       await expect(marRow.getByText("Brak")).toBeVisible();
       await expect(marRow.getByText("Zaległy")).toBeVisible();
