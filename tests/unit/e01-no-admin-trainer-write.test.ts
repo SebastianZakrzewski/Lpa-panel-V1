@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 const ALLOWED_TRAINER_TABLE_TOUCHES = new Set([
   "features/account/repositories/trainer-profile-repository.ts",
   "features/report/repositories/monthly-reports-repository.ts",
+  "app/api/cron/notices/repositories/cron-trainer-reporting-repository.ts",
 ]);
 
 function listTrainerTouches(): string[] {

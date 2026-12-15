@@ -15,6 +15,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const deadLink = searchParams.get("reason") === "otp_expired";
+  const returnPath = searchParams.get("returnPath") ?? undefined;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +42,7 @@ export function LoginForm() {
     setFieldErrors({});
     setFormError(null);
     try {
-      const result = await signInAction({ email, password });
+      const result = await signInAction({ email, password, returnPath });
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
         setFormError(result.formError ?? null);

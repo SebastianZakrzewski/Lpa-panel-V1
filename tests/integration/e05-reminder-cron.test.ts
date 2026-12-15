@@ -1,0 +1,114 @@
+import { createClient } from "@supabase/supabase-js";
+import { describe, expect, it } from "vitest";
+
+import { isOlderThan24Hours, sweepOrphanWorkshopFiles } from "@/app/api/cron/notices/orphan-storage-sweep";
+import type { Database } from "@/lib/supabase/database.types";
+import {
+  claimNotificationSend,
+  markNotificationSent,
+} from "@/app/api/cron/notices/repositories/notification-sends-repository";
+
+import {
+  createTrainerFixture,
+  hasLocalSupabaseForFixtures,
+} from "../support/fixtures";
+
+const hasLocalSupabase = hasLocalSupabaseForFixtures();
+
+function createLpaServiceClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  return createClient<Database>(url, serviceKey, {
+    db: { schema: "lpa" },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+describe("integration / E05 reminder cron", () => {
+  it.skipIf(!hasLocalSupabase)("claim and mark sent (E05-REQ-20..25)", async () => {
+    const trainer = await createTrainerFixture();
+    const admin = createLpaServiceClient();
+
+    const row = await claimNotificationSend(
+      admin,
+      trainer.userId,
+      "month_reminder",
+      "2026-02-01",
+    );
+    expect(row.sentAt).toBeNull();
+
+    const dup = await claimNotificationSend(
+      admin,
+      trainer.userId,
+      "month_reminder",
+      "2026-02-01",
+    );
+    expect(dup.id).toBe(row.id);
+
+    await markNotificationSent(admin, row.id);
+    const { data } = await admin
+      .from("notification_sends")
+      .select("sent_at")
+      .eq("id", row.id)
+      .single();
+    expect(data?.sent_at).not.toBeNull();
+
+    await admin.from("notification_sends").delete().eq("id", row.id);
+  });
+
+  it.skipIf(!hasLocalSupabase)("orphan sweep keeps referenced and fresh objects (E05-REQ-07, E05-REQ-08)", async () => {
+    const trainer = await createTrainerFixture();
+    const admin = createLpaServiceClient();
+    const bucket = admin.storage.from("lpa-workshop-files");
+
+    const freshKey = `${trainer.userId}/orphan-fresh/${crypto.randomUUID()}`;
+    const staleKey = `${trainer.userId}/orphan-stale/${crypto.randomUUID()}`;
+    const attachedKey = `${trainer.userId}/orphan-attached/${crypto.randomUUID()}`;
+
+    await bucket.upload(freshKey, new Uint8Array([0x25, 0x50, 0x44, 0x46]), {
+      contentType: "application/pdf",
+      upsert: true,
+    });
+    await bucket.upload(staleKey, new Uint8Array([0x25, 0x50, 0x44, 0x46]), {
+      contentType: "application/pdf",
+      upsert: true,
+    });
+    await bucket.upload(attachedKey, new Uint8Array([0x25, 0x50, 0x44, 0x46]), {
+      contentType: "application/pdf",
+      upsert: true,
+    });
+
+    const workshopId = crypto.randomUUID();
+    await admin.from("workshops").insert({
+      id: workshopId,
+      trainer_id: trainer.userId,
+      organizer: "own",
+      own_pricing: "unpaid",
+      state: "draft",
+      delivery_date: "2026-05-10",
+    });
+    await admin.from("workshop_documents").insert({
+      workshop_id: workshopId,
+      trainer_id: trainer.userId,
+      object_key: attachedKey,
+      mime_type: "application/pdf",
+      size_bytes: 4,
+      original_name: "proof.pdf",
+      created_by: trainer.userId,
+    });
+
+    const aged = new Date(Date.now() + 25 * 60 * 60 * 1000);
+    expect(isOlderThan24Hours(new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(), aged)).toBe(
+      true,
+    );
+
+    const sweep = await sweepOrphanWorkshopFiles(admin, aged);
+    expect(sweep.deleted).toBeGreaterThanOrEqual(1);
+
+    const { data: freshList } = await bucket.list(`${trainer.userId}/orphan-fresh`);
+    expect((freshList ?? []).length).toBeGreaterThan(0);
+
+    const { data: attachedList } = await bucket.list(`${trainer.userId}/orphan-attached`);
+    expect((attachedList ?? []).length).toBeGreaterThan(0);
+  });
+});

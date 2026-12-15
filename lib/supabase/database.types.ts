@@ -207,6 +207,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notification_sends": {
+                  Row: {
+                    "id": string,"kind": string,"period_month": string,"sent_at": string | null,"trainer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"kind": string,"period_month": string,"sent_at"?: string | null,"trainer_id": string
+                  }
+                  Update: {
+                    "id"?: string,"kind"?: string,"period_month"?: string,"sent_at"?: string | null,"trainer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_sends_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "trainers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"report_revisions": {
                   Row: {
                     "kind": string,"report_id": string,"revision": number,"snapshot": NonNullable<Json>,"submitted_at": string,"submitted_by": string

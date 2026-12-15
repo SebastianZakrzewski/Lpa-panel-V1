@@ -1,5 +1,5 @@
 ---
 title: "Spóźnienie nie blokuje"
 ticket: 2
-status: done
+status: in-progress
 ---

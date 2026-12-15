@@ -11,11 +11,13 @@ import { z } from "zod";
 
 const credentialError = "E-mail lub hasło jest niepoprawne." as const;
 
-const signInSchema = z.object({
-  email: z.string().trim().min(1, "Uzupełnij e-mail."),
-  password: z.string().min(1, "Uzupełnij hasło."),
-  returnPath: z.string().optional(),
-});
+const signInSchema = z
+  .object({
+    email: z.string().trim().min(1, "Uzupełnij e-mail."),
+    password: z.string().min(1, "Uzupełnij hasło."),
+    returnPath: z.string().optional(),
+  })
+  .strict();
 
 export async function signInAction(
   raw: unknown,
