@@ -10,6 +10,8 @@ The testing standard that defines each level is the section above that list:
 
 This file does not copy those gates. If the spine and a workflow disagree, the spine wins until the owner changes it.
 
+Direct DB connections from tests/scripts are loopback-only (127.0.0.1/localhost/::1), fail closed, argv/parameterised only — E02 learning, PR #23.
+
 ## How a required CI check maps
 
 Check names are the `name:` of each job in [`.github/workflows/quality-gates.yml`](../../../.github/workflows/quality-gates.yml). Read that file when you bind a check. Do not keep a second copy of the job list here.

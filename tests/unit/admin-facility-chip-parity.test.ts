@@ -48,27 +48,89 @@ function asFacilityRow(overrides: Partial<FacilityRow> = {}): FacilityRow {
   };
 }
 
+function listRowFromFacility(row: FacilityRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    city: row.city,
+    address: row.address,
+    kind: row.kind,
+    postal_code: row.postal_code,
+    phone: row.phone,
+    email: row.email,
+    contact_person: row.contact_person,
+    notes: row.notes,
+    created_at: row.created_at,
+    trainers: baseRaw.trainers,
+  };
+}
+
 describe("unit / admin and trainer completeness chip parity (AD-39, AD-41)", () => {
   it("matches trainer list verdict for complete and incomplete rows", () => {
     const complete = asFacilityRow({});
     const incomplete = asFacilityRow({ postal_code: null, phone: null, email: null });
 
     for (const row of [complete, incomplete]) {
-      const raw = { ...baseRaw, ...row, trainers: baseRaw.trainers };
+      const raw = listRowFromFacility(row);
       expect(computeAdminFacilityIsIncomplete(raw)).toBe(trainerListIncomplete(row));
     }
   });
 
-  it("matches when contact_person fails the digit-sequence rule", () => {
+  it("matches incomplete rows with and without digit sequences in contact_person and notes", () => {
     const peselBody = "4405140135";
     const pesel = `${peselBody}${peselCheckDigit(peselBody)}`;
-    const row = asFacilityRow({ contact_person: `Jan ${pesel} Kowalski` });
-    const raw = {
-      ...baseRaw,
-      contact_person: row.contact_person,
-      notes: row.notes,
-    };
+    const incompleteBase = asFacilityRow({ postal_code: null, phone: null, email: null });
+
+    const plain = listRowFromFacility(incompleteBase);
+    expect(computeAdminFacilityIsIncomplete(plain)).toBe(true);
+    expect(trainerListIncomplete(incompleteBase)).toBe(true);
+
+    const withContactDigits = listRowFromFacility({
+      ...incompleteBase,
+      contact_person: `Kontakt testowy ${pesel}`,
+    });
+    expect(computeAdminFacilityIsIncomplete(withContactDigits)).toBe(false);
+    expect(trainerListIncomplete({ ...incompleteBase, contact_person: `Kontakt testowy ${pesel}` })).toBe(
+      false,
+    );
+
+    const withNotesDigits = listRowFromFacility({
+      ...incompleteBase,
+      notes: `Uwaga ${pesel}`,
+    });
+    expect(computeAdminFacilityIsIncomplete(withNotesDigits)).toBe(false);
+    expect(trainerListIncomplete({ ...incompleteBase, notes: `Uwaga ${pesel}` })).toBe(false);
+  });
+
+  it("fails parity when contact_person or notes are dropped from admin assess inputs", () => {
+    const peselBody = "4405140135";
+    const pesel = `${peselBody}${peselCheckDigit(peselBody)}`;
+    const row = asFacilityRow({
+      postal_code: null,
+      phone: null,
+      email: null,
+      contact_person: `Kontakt testowy ${pesel}`,
+    });
+    const raw = listRowFromFacility(row);
     expect(computeAdminFacilityIsIncomplete(raw)).toBe(trainerListIncomplete(row));
-    expect(trainerListIncomplete(row)).toBe(false);
+
+    const rawNoContact = { ...raw, contact_person: null };
+    expect(computeAdminFacilityIsIncomplete(rawNoContact)).not.toBe(
+      trainerListIncomplete(row),
+    );
+
+    const notesRow = asFacilityRow({
+      postal_code: null,
+      phone: null,
+      email: null,
+      notes: `Uwaga ${pesel}`,
+    });
+    const notesRaw = listRowFromFacility(notesRow);
+    expect(computeAdminFacilityIsIncomplete(notesRaw)).toBe(trainerListIncomplete(notesRow));
+
+    const rawNoNotes = { ...notesRaw, notes: null };
+    expect(computeAdminFacilityIsIncomplete(rawNoNotes)).not.toBe(
+      trainerListIncomplete(notesRow),
+    );
   });
 });

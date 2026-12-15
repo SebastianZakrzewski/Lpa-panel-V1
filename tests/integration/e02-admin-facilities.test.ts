@@ -1,5 +1,3 @@
-import { execSync } from "node:child_process";
-
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
@@ -14,6 +12,8 @@ import {
   resolveSupabaseUrl,
 } from "@/lib/guard/resolve-supabase-url";
 
+import { execPsqlSql } from "../../scripts/loopback-database-url.mjs";
+
 const url = resolveSupabaseUrl();
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anon = resolveSupabaseAnonKey();
@@ -27,9 +27,9 @@ const localPostgresUrl =
 
 function setFacilityCreatedAt(ids: string[], createdAt: string) {
   const idList = ids.map((id) => `'${id}'`).join(", ");
-  execSync(
-    `psql "${localPostgresUrl}" -v ON_ERROR_STOP=1 -c "UPDATE lpa.facilities SET created_at = '${createdAt}'::timestamptz WHERE id IN (${idList});"`,
-    { stdio: "pipe" },
+  execPsqlSql(
+    localPostgresUrl,
+    `UPDATE lpa.facilities SET created_at = '${createdAt}'::timestamptz WHERE id IN (${idList});`,
   );
 }
 
@@ -200,13 +200,14 @@ describe("integration / E02 admin facilities under user JWT", () => {
       setFacilityCreatedAt([idA, idB], tieTs);
 
       const { rows } = await listAdminActiveFacilitiesPage(adminClient, 0, 100);
-      const tied = rows.filter((row) => row.facility.created_at === tieTs);
-      const names = tied.map((row) => row.facility.name);
-      const bIndex = names.indexOf("Tiebreak B");
-      const aIndex = names.indexOf("Tiebreak A");
-      expect(bIndex).toBeGreaterThanOrEqual(0);
-      expect(aIndex).toBeGreaterThanOrEqual(0);
-      expect(bIndex).toBeLessThan(aIndex);
+      const idxA = rows.findIndex((row) => row.facility.id === idA);
+      const idxB = rows.findIndex((row) => row.facility.id === idB);
+      expect(idxA).toBeGreaterThanOrEqual(0);
+      expect(idxB).toBeGreaterThanOrEqual(0);
+      expect(Date.parse(rows[idxA]!.facility.created_at)).toBe(
+        Date.parse(rows[idxB]!.facility.created_at),
+      );
+      expect(idxB).toBeLessThan(idxA);
     },
   );
 

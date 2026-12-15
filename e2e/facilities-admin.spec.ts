@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 import { latestConfirmationLink, submitSignup } from "./helpers/auth-signup";
+import {
+  insertNewestAdminFacility,
+  insertNewestFacilityNoCompany,
+  insertOldestAdminFacility,
+} from "./helpers/admin-facilities-data";
 
 const DESKTOP = { width: 1280, height: 800 };
 const NARROW = { width: 800, height: 800 };
@@ -34,12 +39,17 @@ async function createAdminSession(page: import("@playwright/test").Page) {
   await page.waitForURL(/\/admin/, { timeout: 30_000 });
 }
 
+function skipUnlessAdminDesktop(testInfo: import("@playwright/test").TestInfo) {
+  test.skip(testInfo.project.name !== "admin-desktop", "SEL-203: admin facilities admin-desktop only");
+}
+
 test.describe("E02 admin facilities @desktop", () => {
   test.use({ viewport: DESKTOP });
 
   test("trainer session sees Nie znaleziono on /admin/facilities (E02-REQ-93, 94)", async ({
     page,
-  }) => {
+  }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
     const email = `trainer-admin-deny-${crypto.randomUUID()}@example.com`;
     const password = "haslo1234";
     await submitSignup(page, email, password);
@@ -60,42 +70,84 @@ test.describe("E02 admin facilities @desktop", () => {
 
   test("admin sees company fallback, preview without save control (E02-REQ-91, 104, 109)", async ({
     page,
-  }) => {
-    await createAdminSession(page);
-    await page.goto("/admin/facilities");
-    await expect(page.getByRole("heading", { name: "Placówki" })).toBeVisible({
-      timeout: 30_000,
-    });
-    const sampleARow = page.getByRole("button", { name: /Placówka przykładowa A/ });
-    await page.goto("/admin/facilities?page=2");
-    await expect(page.getByText("Strona 2 z")).toBeVisible();
-    await expect(sampleARow).toBeVisible();
-    const seedThreeRow = page.getByRole("button", { name: /Placówka seed 3/ });
-    await expect(
-      seedThreeRow.getByText("Profil bez nazwy firmy", { exact: true }),
-    ).toBeVisible();
-    await sampleARow.click();
-    await expect(page.getByLabel("Podgląd placówki")).toBeVisible();
-    await expect(page.getByText("Firma przykładowa A")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Zapisz placówkę" })).not.toBeVisible();
-    await expect(page.getByText("Raport")).not.toBeVisible();
+  }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-203: requires service role for fixtures");
+
+    const fixture = await insertNewestFacilityNoCompany("E2E admin fallback");
+    try {
+      await createAdminSession(page);
+      await page.goto("/admin/facilities");
+      await expect(page.getByRole("heading", { name: "Placówki" })).toBeVisible({
+        timeout: 30_000,
+      });
+      const row = page.getByRole("button", { name: new RegExp(fixture.name) });
+      await expect(row).toBeVisible();
+      await expect(row.getByText("Profil bez nazwy firmy", { exact: true })).toBeVisible();
+      await row.click();
+      await expect(page.getByLabel("Podgląd placówki")).toBeVisible();
+      await expect(page.getByText("Profil bez nazwy firmy")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Zapisz placówkę" })).not.toBeVisible();
+      await expect(page.getByText("Raport")).not.toBeVisible();
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  test("admin list pagination shows inserted oldest row on last page (E02-REQ-96, 101, 119)", async ({
+    page,
+  }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-203: requires service role for fixtures");
+
+    const fixture = await insertOldestAdminFacility("E2E admin oldest");
+    try {
+      await createAdminSession(page);
+      await page.goto("/admin/facilities");
+      await expect(page.getByRole("heading", { name: "Placówki" })).toBeVisible({
+        timeout: 30_000,
+      });
+      const pager = page.getByText(/Strona \d+ z \d+/);
+      await expect(pager).toBeVisible();
+      const label = (await pager.textContent()) ?? "";
+      const match = label.match(/Strona (\d+) z (\d+)/);
+      expect(match).toBeTruthy();
+      const lastPage = Number(match![2]);
+      expect(lastPage).toBeGreaterThanOrEqual(1);
+      await page.goto(`/admin/facilities?page=${lastPage}`);
+      await expect(page.getByText(`Strona ${lastPage} z ${lastPage}`)).toBeVisible();
+      await expect(page.getByRole("button", { name: new RegExp(fixture.name) })).toBeVisible();
+    } finally {
+      fixture.cleanup();
+    }
   });
 
   test("desktop preview column closes on Esc and returns focus (E02-REQ-113, 114, 115)", async ({
     page,
-  }) => {
-    await createAdminSession(page);
-    await page.goto("/admin/facilities?page=2");
-    await expect(page.getByText("Strona 2 z")).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 120));
-    const scrollY = await page.evaluate(() => window.scrollY);
-    const row = page.getByRole("button", { name: /Placówka przykładowa A/ });
-    await row.click();
-    await expect(page.getByLabel("Podgląd placówki")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByLabel("Podgląd placówki")).not.toBeVisible();
-    await expect(row).toBeFocused();
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-203: requires service role for fixtures");
+
+    const fixture = await insertNewestAdminFacility("E2E admin preview");
+    try {
+      await createAdminSession(page);
+      await page.goto("/admin/facilities");
+      await expect(page.getByRole("heading", { name: "Placówki" })).toBeVisible({
+        timeout: 30_000,
+      });
+      await page.evaluate(() => window.scrollTo(0, 120));
+      const scrollY = await page.evaluate(() => window.scrollY);
+      const row = page.getByRole("button", { name: new RegExp(fixture.name) });
+      await expect(row).toBeVisible();
+      await row.click();
+      await expect(page.getByLabel("Podgląd placówki")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByLabel("Podgląd placówki")).not.toBeVisible();
+      await expect(row).toBeFocused();
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+    } finally {
+      fixture.cleanup();
+    }
   });
 });
 
@@ -104,16 +156,27 @@ test.describe("E02 admin facilities @narrow", () => {
 
   test("narrow viewport opens full-width overlay (E02-REQ-116, 117, 118)", async ({
     page,
-  }) => {
-    await createAdminSession(page);
-    await page.goto("/admin/facilities?page=2");
-    await expect(page.getByText("Strona 2 z")).toBeVisible();
-    const card = page.getByRole("button", { name: /Placówka przykładowa A/ });
-    await card.click();
-    const dialog = page.getByRole("dialog", { name: "Podgląd placówki" });
-    await expect(dialog).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(dialog).not.toBeVisible();
-    await expect(card).toBeFocused();
+  }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-203: requires service role for fixtures");
+
+    const fixture = await insertNewestAdminFacility("E2E admin overlay");
+    try {
+      await createAdminSession(page);
+      await page.goto("/admin/facilities");
+      await expect(page.getByRole("heading", { name: "Placówki" })).toBeVisible({
+        timeout: 30_000,
+      });
+      const card = page.getByRole("button", { name: new RegExp(fixture.name) });
+      await expect(card).toBeVisible();
+      await card.click();
+      const dialog = page.getByRole("dialog", { name: "Podgląd placówki" });
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).not.toBeVisible();
+      await expect(card).toBeFocused();
+    } finally {
+      fixture.cleanup();
+    }
   });
 });
