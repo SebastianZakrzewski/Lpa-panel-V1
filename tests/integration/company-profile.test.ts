@@ -1,4 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import { validateCompanyProfileInput } from "@/features/account/domain/company-profile";
@@ -7,49 +6,21 @@ import {
   readOwnTrainerCompany,
   writeOwnTrainerCompany,
 } from "@/features/account/repositories/trainer-profile-repository";
-import type { Database } from "@/lib/supabase/database.types";
+
 import {
-  resolveSupabaseAnonKey,
-  resolveSupabaseUrl,
-} from "@/lib/guard/resolve-supabase-url";
+  createTrainerFixture,
+  hasLocalSupabaseForFixtures,
+} from "../support/fixtures";
 
-const url = resolveSupabaseUrl();
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const anon = resolveSupabaseAnonKey();
-
-const hasLocalSupabase = Boolean(
-  url?.includes("127.0.0.1") && serviceKey && anon,
-);
+const hasLocalSupabase = hasLocalSupabaseForFixtures();
 
 async function createTrainerClient() {
-  const email = `osoba-${crypto.randomUUID()}@example.com`;
-  const password = "haslo1234";
-
-  const admin = createClient(url!, serviceKey!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: created, error: createError } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { app: "lpa", signup_source: "lpa_panel" },
-  });
-  expect(createError).toBeNull();
-  const userId = created.user!.id;
-
-  await new Promise((r) => setTimeout(r, 500));
-
-  const userClient = createClient<Database>(url!, anon!, {
-    db: { schema: "lpa" },
-  });
-  const { error: signInError } = await userClient.auth.signInWithPassword({
-    email,
-    password,
-  });
-  expect(signInError).toBeNull();
-
-  return { userClient, userId, email };
+  const fixture = await createTrainerFixture();
+  return {
+    userClient: fixture.client,
+    userId: fixture.userId,
+    email: fixture.email,
+  };
 }
 
 describe("integration / company profile under user JWT", () => {

@@ -1,50 +1,26 @@
-import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import { NAME_REQUIRED_MESSAGE } from "@/features/facilities/domain/facility-messages";
 import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
-import type { Database } from "@/lib/supabase/database.types";
+
 import {
-  resolveSupabaseAnonKey,
-  resolveSupabaseUrl,
-} from "@/lib/guard/resolve-supabase-url";
+  createServiceRoleAdmin,
+  createTrainerFixture,
+  hasLocalSupabaseForFixtures,
+} from "../support/fixtures";
 
-const url = resolveSupabaseUrl();
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const anon = resolveSupabaseAnonKey();
-
-const hasLocalSupabase = Boolean(
-  url?.includes("127.0.0.1") && serviceKey && anon,
-);
+const hasLocalSupabase = hasLocalSupabaseForFixtures();
 
 async function createActiveTrainerClient() {
-  const email = `trener-${crypto.randomUUID()}@example.com`;
-  const password = "haslo1234";
-  const admin = createClient(url!, serviceKey!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: created, error: createError } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { app: "lpa", signup_source: "lpa_panel" },
-  });
-  expect(createError).toBeNull();
-  const userId = created.user!.id;
-  await new Promise((r) => setTimeout(r, 500));
-
-  const userClient = createClient<Database>(url!, anon!, {
-    db: { schema: "lpa" },
-  });
-  const { error: signInError } = await userClient.auth.signInWithPassword({
-    email,
-    password,
-  });
-  expect(signInError).toBeNull();
-
-  return { userClient, userId, email, admin };
+  const fixture = await createTrainerFixture();
+  const admin = createServiceRoleAdmin();
+  return {
+    userClient: fixture.client,
+    userId: fixture.userId,
+    email: fixture.email,
+    admin,
+  };
 }
 
 describe("integration / E02 facilities under user JWT", () => {

@@ -18,7 +18,7 @@ companions: []
 
 # E02 trainer facilities
 
-Epic technical design for [Placówki trenera](../epic-placowki-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions are AD-38 through AD-43. AD-1 through AD-37 stay where they are. AD-44 through AD-49 stay reserved. E03 starts at AD-50.
+Epic technical design for [Placówki trenera](../epic-placowki-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions are AD-38 through AD-44. AD-1 through AD-37 stay where they are. AD-45 through AD-49 stay reserved. E03 starts at AD-50.
 
 The owner accepted this pack on 2026-12-14 04:48 Europe/Warsaw. This file stays draft until the owner commits the `lpa` baseline pull. Kind codes, `kind` nullability, the body of `facilities_guard_owner`, and the violating-row count come from that pull. This file does not guess them.
 
@@ -255,6 +255,14 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Prevents:** `history.back()` racing `router.replace` in Next.js 16.5.1 (discarding pending navigation), and a duplicate same-URL history entry that breaks the E01 „restoring a dirty company name” Back test
 - **Rule:** `releaseBackGuard(mode)` requires `restore` or `beforeReplace`. `restore` is the E01 clean-after-dirty path: pop the synthetic entry with `history.back()` when armed. `beforeReplace` runs only immediately before `router.replace`: synchronous `history.replaceState` that strips `companyLeaveGuard` without traversal. Arming and re-push merge a plain-object `history.state` (not null, not array, not primitive) with `companyLeaveGuard: true`. `setLeaveDirty(false)` uses `restore`.
 - **Why:** Async `history.back()` triggers ACTION_RESTORE against pending App Router navigation. ReplaceState-only release on restore left two `/company` entries so the first Back never left the page and `confirmLeave`'s `history.go(-2)` sizing broke.
+
+### AD-44 — Test data isolation and local-DB guard
+
+- **Status:** Accepted by the owner 2026-12-15 under autonomous mode (Winston, architect)
+- **Binds:** E02.T, all integration and Playwright specs that create trainers or touch Postgres directly
+- **Prevents:** silent test failure when `handle_new_lpa_user` skips non-LPA metadata; list assertions that collide with deterministic seed text; and remote database access when a script checks only `URL.hostname` while libpq honours `?host=` / `?hostaddr=` and `PG*` environment overrides
+- **Rule:** (1) Shared fixtures create confirmed users with `user_metadata.app = "lpa"` and `signup_source = "lpa_panel"`, assert `lpa.trainers`, insert isolated facilities via the user JWT, and offer cleanup. (2) Direct `psql` or pg connections from tests and scripts use one fail-closed guard: loopback host allowlist (`127.0.0.1`, `localhost`, `::1`), query keys limited to `sslmode`, sanitized `PG*` env (drop `PGHOST`, `PGHOSTADDR`, `PGSERVICE`, `PGSERVICEFILE`, `PGPASSFILE`, `PGOPTIONS`), argv-only `psql` with UUID-gated `-v` variables. (3) Test URLs avoid credential patterns that trip the public-repo leak checker. (4) Facility list ordering tests set `created_at` through the guard; page text that seed can repeat is scoped to labelled regions or row locators, never page-global.
+- **Why:** PR #23 exposed missing trainer rows, ambiguous locators, and a bypassable loopback check; fixing shared infrastructure once is safer than per-story copies.
 
 Digit-sequence rule, bound by AD-29 and accepted with this pack: notes, contact person, and phone reuse the E01 check. The screen uses the ux-epic sentence. A normal 9-digit phone does not match. The `CHECK` waits for a violating-row count of zero.
 
