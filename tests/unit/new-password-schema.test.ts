@@ -10,4 +10,12 @@ describe("newPasswordSchema (E01-REQ-72)", () => {
     });
     expect(result.success).toBe(true);
   });
+
+  it("accepts an 8-character digits-only password without a character-class rule", () => {
+    const result = newPasswordSchema.safeParse({
+      password: "12345678",
+      passwordConfirm: "12345678",
+    });
+    expect(result.success).toBe(true);
+  });
 });
