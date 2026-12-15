@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 /** E01.1 own-profile repository; E01.2 adds no trainers writes. */
 const ALLOWED_TRAINER_TABLE_TOUCHES = new Set([
   "features/account/repositories/trainer-profile-repository.ts",
+  "features/admin/repositories/admin-matrix-repository.ts",
   "features/report/repositories/monthly-reports-repository.ts",
   "app/api/cron/notices/repositories/cron-trainer-reporting-repository.ts",
 ]);

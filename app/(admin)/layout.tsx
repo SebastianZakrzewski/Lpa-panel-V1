@@ -15,10 +15,10 @@ export default async function AdminLayout({
   }
 
   const pathname = (await headers()).get("x-pathname") ?? "";
-  const isAdminFacilitiesRoute = pathname.startsWith("/admin/facilities");
+  const isAdminSurface = pathname.startsWith("/admin");
 
   if (!adminShellAllowed(auth.session.roles)) {
-    if (isAdminFacilitiesRoute) {
+    if (isAdminSurface) {
       return <>{children}</>;
     }
     redirect("/months");

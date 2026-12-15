@@ -1,0 +1,21 @@
+export const ADMIN_READ_FAILED = "Nie udało się wczytać danych.";
+export const ADMIN_RETRY_LABEL = "Spróbuj ponownie";
+export const ADMIN_EMPTY_TRAINERS = "Brak trenerów.";
+export const ADMIN_EMPTY_MONTH_DATA = "Brak danych tego miesiąca.";
+export const ADMIN_FILTER_MISS = "Nic nie pasuje.";
+export const ADMIN_CLEAR_FILTER = "Wyczyść filtr";
+export const ADMIN_DRAFT_CELL_SENTENCE = "Szkic. Treść jest niewidoczna.";
+export const ADMIN_OPEN_REPORT_LABEL = "Otwórz";
+export const ADMIN_BLANK_COMPANY = "Profil bez nazwy firmy";
+export const ADMIN_MATRIX_CAPTION =
+  "Macierz miesięcy — trenerzy w wierszach, miesiące w kolumnach.";
+export const ADMIN_PREV_PAGE = "Poprzednia";
+export const ADMIN_NEXT_PAGE = "Następna";
+export const ADMIN_COMMAND_MENU_TITLE = "Menu poleceń";
+export const ADMIN_COMMAND_MENU_BUTTON = "Menu poleceń";
+export const ADMIN_NAV_OVERVIEW = "Przegląd";
+export const ADMIN_NAV_MATRIX = "Macierz";
+export const ADMIN_NAV_TRAINERS = "Trenerzy";
+export const ADMIN_NAV_FACILITIES = "Placówki";
+export const ADMIN_EXPORT_WORKSHOPS = "Eksport warsztatów";
+export const ADMIN_EXPORT_SUMMARY = "Eksport podsumowania";
