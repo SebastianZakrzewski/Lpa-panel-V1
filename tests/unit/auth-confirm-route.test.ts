@@ -68,6 +68,30 @@ describe("GET /auth/confirm", () => {
     expect(exchangeCodeForSession).not.toHaveBeenCalled();
   });
 
+  it("redirects recovery otp_expired to reset-password dead link", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    const { GET } = await import("@/app/auth/confirm/route");
+    const response = await GET(
+      new Request(
+        `${FOREIGN_REQUEST_ORIGIN}/auth/confirm?error_code=otp_expired&flow=recovery`,
+      ),
+    );
+    expect(response.headers.get("location")).toBe(
+      `${PANEL_SITE_URL}/reset-password?reason=otp_expired`,
+    );
+  });
+
+  it("redirects successful recovery exchange to reset-password", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    const { GET } = await import("@/app/auth/confirm/route");
+    const response = await GET(
+      new Request(
+        `${FOREIGN_REQUEST_ORIGIN}/auth/confirm?code=recovery-code&flow=recovery`,
+      ),
+    );
+    expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/reset-password`);
+  });
+
   it("redirects failed code exchange to login on the panel origin (E01-REQ-51)", async () => {
     process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
     exchangeCodeForSession.mockResolvedValue({

@@ -68,6 +68,24 @@ describe("signInAction", () => {
     expect(result).toEqual({ ok: true, redirectTo: "/admin" });
   });
 
+  it("redirects dual-role accounts to /months", async () => {
+    signInWithPassword.mockResolvedValue({ error: null });
+    getUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
+    roleQuery.eq.mockResolvedValue({
+      data: [{ role: "trainer" }, { role: "admin" }],
+      error: null,
+    });
+
+    vi.resetModules();
+    const { signInAction } = await import("@/features/account/actions/sign-in-action");
+    const result = await signInAction({
+      email: "dual@example.com",
+      password: "haslo1234",
+    });
+
+    expect(result).toEqual({ ok: true, redirectTo: "/months" });
+  });
+
   it("returns credential error without signing out when password grant fails", async () => {
     signInWithPassword.mockResolvedValue({ error: { message: "Invalid login credentials" } });
 

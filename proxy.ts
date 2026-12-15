@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { resolveRoleHomePath } from "@/features/account/domain/role-home";
 import { copyResponseCookies } from "@/lib/supabase/copy-response-cookies";
 import { createMiddlewareSupabaseClient } from "@/lib/supabase/middleware-client";
 
@@ -15,17 +16,7 @@ async function resolveAuthenticatedHome(
   if (error) {
     return null;
   }
-  const roleSet = new Set(roles?.map((row) => row.role) ?? []);
-  if (roleSet.has("trainer")) {
-    return "/months";
-  }
-  if (roleSet.has("admin")) {
-    return "/admin";
-  }
-  if (roleSet.size === 0) {
-    return null;
-  }
-  return null;
+  return resolveRoleHomePath(roles ?? []);
 }
 
 function redirectWithSession(
@@ -59,7 +50,10 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (!user && (path.startsWith("/company") || path.startsWith("/months"))) {
+  if (
+    !user &&
+    (path.startsWith("/company") || path.startsWith("/months") || path.startsWith("/admin"))
+  ) {
     return redirectWithSession(request, response, "/login");
   }
 

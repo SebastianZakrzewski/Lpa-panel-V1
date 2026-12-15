@@ -77,7 +77,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-md flex-col gap-4">
+    <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-md flex-col gap-4">
       <h1 className="text-display-xs font-semibold text-primary">Logowanie</h1>
       {deadLink && (
         <p role="status">

@@ -15,3 +15,8 @@ export function resolveSiteUrl(): string {
 export function buildAuthConfirmRedirectUrl(): string {
   return `${resolveSiteUrl()}/auth/confirm`;
 }
+
+export function buildAuthRecoveryRedirectUrl(): string {
+  const base = buildAuthConfirmRedirectUrl();
+  return `${base}?flow=recovery`;
+}

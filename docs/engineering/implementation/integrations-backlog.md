@@ -14,6 +14,9 @@ Each story that introduces an external seam appends one row before its pull requ
 | Panel root `lang` attribute | `app/layout.tsx` | Pre-existing `lang="en"`; owner sets `lang="pl"` when panel language is taken as a whole (outside SEL-200) | n/a | Follow-up |
 | Auth confirmation mail content (E01-REQ-55..57) | `docs/engineering/email/auth-confirmation-template.html` | Local/CI Auth does not send the pasted HTML file; owner pastes template in dashboard. Automated content tests deferred to integrations or manual verify. | Auth template editor | SEL-200 |
 
+| Password recovery email HTML (MSG-03) | `docs/engineering/email/auth-recovery-template.html` | Owner pastes into Supabase Auth recovery template; local uses Mailpit | Auth template editor (production + Preview) | SEL-201 |
+| Supabase Auth recovery redirect | `lib/site-url.ts` `buildAuthRecoveryRedirectUrl()`, `app/auth/confirm/route.ts` | Local `additional_redirect_urls` includes recovery confirm URL | Auth redirect allow list (production + Preview) | SEL-201 |
+
 No other seams in this story.
 
 Services the owner still wires at the end, once a story has added the adapter: Resend (email DNS), Cloudflare Turnstile, Sentry EU, n8n, Cloudflare R2 and the age backup key, GitHub environment secrets, and the live Supabase Auth settings. A service with no adapter in the tree has no row.

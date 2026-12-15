@@ -1,0 +1,231 @@
+import { createClient } from "@supabase/supabase-js";
+import { expect, test } from "@playwright/test";
+
+function resolveMailpitUrl(): string {
+  const fallback = "http://127.0.0.1:54324";
+  const raw = process.env.MAILPIT_URL ?? process.env.INBUCKET_URL ?? fallback;
+  return raw.trim().replace(/^["']|["']$/g, "") || fallback;
+}
+
+const MAILPIT_URL = resolveMailpitUrl();
+
+type MailpitSearchResponse = {
+  messages_count: number;
+  messages: Array<{ ID: string }>;
+};
+
+type MailpitMessage = {
+  HTML?: string;
+  Text?: string;
+};
+
+function extractRecoveryHref(html: string): string {
+  const match = html.match(/href="([^"]*auth\/confirm[^"]*flow=recovery[^"]*)"/i)
+    ?? html.match(/href="([^"]*auth%2Fconfirm[^"]*flow%3Drecovery[^"]*)"/i);
+  expect(match).toBeTruthy();
+  return match![1]!.replace(/&amp;/g, "&");
+}
+
+async function latestRecoveryLink(email: string): Promise<string> {
+  const query = encodeURIComponent(`to:${email}`);
+  for (let i = 0; i < 40; i += 1) {
+    const searchRes = await fetch(`${MAILPIT_URL}/api/v1/search?query=${query}`);
+    if (searchRes.ok) {
+      const search = (await searchRes.json()) as MailpitSearchResponse;
+      if (search.messages_count > 0 && search.messages[0]?.ID) {
+        const msgRes = await fetch(`${MAILPIT_URL}/api/v1/message/${search.messages[0].ID}`);
+        expect(msgRes.ok).toBeTruthy();
+        const msg = (await msgRes.json()) as MailpitMessage;
+        return extractRecoveryHref(msg.HTML ?? msg.Text ?? "");
+      }
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("Mailpit recovery mail not received");
+}
+
+async function createConfirmedTrainer(email: string, password: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url?.includes("127.0.0.1") || !serviceKey) {
+    throw new Error("Local Supabase required for login e2e fixtures");
+  }
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { app: "lpa", signup_source: "lpa_panel" },
+  });
+  expect(error).toBeNull();
+  return data.user!.id;
+}
+
+async function createDualRoleUser(email: string, password: string) {
+  const userId = await createConfirmedTrainer(email, password);
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  const admin = createClient(url, serviceKey);
+  const { error } = await admin.schema("lpa").from("user_roles").insert({
+    user_id: userId,
+    role: "admin",
+  });
+  expect(error).toBeNull();
+  return userId;
+}
+
+test.describe("login, recovery, and role switcher", () => {
+  test("mobile login shows the same credentials error for wrong password and unconfirmed email", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "mobile login specs");
+
+    const email = `trener-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createConfirmedTrainer(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill("zle-haslo1");
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page.getByRole("alert")).toHaveText("E-mail lub hasło jest niepoprawne.");
+
+    const unconfirmed = `niepotw-${Date.now()}@example.com`;
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+    const admin = createClient(url, serviceKey);
+    await admin.auth.admin.createUser({
+      email: unconfirmed,
+      password,
+      email_confirm: false,
+    });
+
+    await page.locator('input[name="email"]').fill(unconfirmed);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page.getByRole("alert")).toHaveText("E-mail lub hasło jest niepoprawne.");
+    await expect(page.getByText("niepotwierdzon", { exact: false })).toHaveCount(0);
+  });
+
+  test("mobile login opens /months for a confirmed trainer", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "mobile login specs");
+    const email = `ok-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createConfirmedTrainer(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page).toHaveURL(/\/months/);
+  });
+
+  test("recovery request and reset password flow", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "mobile recovery specs");
+    const email = `recover-${Date.now()}@example.com`;
+    const oldPassword = "haslo1234";
+    const newPassword = "nowehaslo9";
+    await createConfirmedTrainer(email, oldPassword);
+
+    await page.goto("/forgot-password");
+    await page.locator('input[name="email"]').fill("brak@example.com");
+    await page.getByRole("button", { name: "Wyślij link" }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.",
+    );
+
+    await page.locator('input[name="email"]').fill(email);
+    await page.getByRole("button", { name: "Wyślij link" }).click();
+    await expect(page.getByRole("status")).toHaveText(
+      "Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.",
+    );
+
+    const recoveryUrl = await latestRecoveryLink(email);
+    await page.goto(recoveryUrl);
+    await expect(page).toHaveURL(/\/reset-password$/);
+
+    await page.locator('input[name="password"]').fill("krtkie");
+    await page.locator('input[name="passwordConfirm"]').fill("krtkie");
+    await page.getByRole("button", { name: "Zapisz hasło" }).click();
+    await expect(page.getByText("co najmniej 8", { exact: false })).toBeVisible();
+
+    await page.locator('input[name="password"]').fill(newPassword);
+    await page.locator('input[name="passwordConfirm"]').fill("rozne9999");
+    await page.getByRole("button", { name: "Zapisz hasło" }).click();
+    await expect(page.getByText("Hasła są różne.")).toBeVisible();
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(oldPassword);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page).toHaveURL(/\/months/);
+
+    await page.goto("/forgot-password");
+    await page.locator('input[name="email"]').fill(email);
+    await page.getByRole("button", { name: "Wyślij link" }).click();
+    const secondRecoveryUrl = await latestRecoveryLink(email);
+    await page.goto(secondRecoveryUrl);
+    await expect(page).toHaveURL(/\/reset-password/);
+    await page.locator('input[name="password"]').fill(newPassword);
+    await page.locator('input[name="passwordConfirm"]').fill(newPassword);
+    await page.getByRole("button", { name: "Zapisz hasło" }).click();
+    await expect(page).toHaveURL(/\/months/);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(oldPassword);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page.getByRole("alert")).toHaveText("E-mail lub hasło jest niepoprawne.");
+
+    await page.locator('input[name="password"]').fill(newPassword);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page).toHaveURL(/\/months/);
+  });
+
+  test("expired recovery opens dead-link screen", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "mobile recovery specs");
+    await page.goto("/reset-password?reason=otp_expired");
+    await expect(page.getByRole("alert")).toContainText("Ten link nie działa");
+    await page.getByRole("button", { name: "Wyślij nowy link" }).click();
+    await expect(page).toHaveURL(/\/forgot-password/);
+  });
+
+  test("dual-role switcher on desktop", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "admin-desktop", "desktop switcher specs");
+    const email = `dual-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createDualRoleUser(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page).toHaveURL(/\/months/);
+    await expect(page.getByRole("navigation", { name: "Przełącznik ról" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Mój raport" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await page.getByRole("link", { name: "Administracja" }).click();
+    await expect(page).toHaveURL(/\/admin/);
+    await expect(page.getByRole("link", { name: "Administracja" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  test("single-role trainer hides switcher below 640px", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "mobile switcher specs");
+    const email = `single-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createConfirmedTrainer(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await expect(page).toHaveURL(/\/months/);
+    await expect(page.getByRole("navigation", { name: "Przełącznik ról" })).toHaveCount(0);
+  });
+});

@@ -1,13 +1,20 @@
 "use server";
 
 import type { ActionResult } from "@/features/account/domain/action-result";
+import { resolveRoleHomePath } from "@/features/account/domain/role-home";
+import { resolveSafeReturnPath } from "@/features/account/domain/safe-return-path";
+import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { resolveSiteUrl } from "@/lib/site-url";
 
 import { z } from "zod";
+
+const credentialError = "E-mail lub hasło jest niepoprawne." as const;
 
 const signInSchema = z.object({
   email: z.string().trim().min(1, "Uzupełnij e-mail."),
   password: z.string().min(1, "Uzupełnij hasło."),
+  returnPath: z.string().optional(),
 });
 
 export async function signInAction(
@@ -26,9 +33,11 @@ export async function signInAction(
   }
 
   const supabase = await createServerSupabaseClient();
-  const credentialError = "E-mail lub hasło jest niepoprawne." as const;
 
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
   if (error) {
     return {
       ok: false,
@@ -48,21 +57,22 @@ export async function signInAction(
     return failAfterGrant();
   }
 
-  const { data: roles, error: rolesError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id);
+  const { roles, error: rolesError } = await fetchUserRoles(supabase, user.id);
 
   if (rolesError) {
     return failAfterGrant();
   }
 
-  const roleSet = new Set(roles?.map((r) => r.role) ?? []);
-  if (roleSet.has("trainer")) {
-    return { ok: true, redirectTo: "/months" };
+  const home = resolveRoleHomePath(roles);
+  if (!home) {
+    return failAfterGrant();
   }
-  if (roleSet.has("admin")) {
-    return { ok: true, redirectTo: "/admin" };
-  }
-  return failAfterGrant();
+
+  const redirectTo = resolveSafeReturnPath(
+    parsed.data.returnPath,
+    resolveSiteUrl(),
+    roles,
+  );
+
+  return { ok: true, redirectTo };
 }
