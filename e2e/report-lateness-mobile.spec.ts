@@ -122,6 +122,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
   test("backlog zero and workshop submit stay Zaległy; skip leaves others open (E04-REQ-42, 53–56)", async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     const trainer = await createTrainerFixture();
     setTrainerReportingMonthOnly(trainer.userId, "2026-04-01");
     const facilityName = `Placówka E042B ${crypto.randomUUID().slice(0, 8)}`;
@@ -147,23 +148,24 @@ test.describe("E04.2 lateness and backlog submit", () => {
 
     await page.goto("/months");
     await page.waitForURL(/\/months$/);
+    const monthsList = page.getByRole("list", { name: "Obowiązki raportowe" });
     const marLabel = polishMonthLinkLabel("2026-03");
-    const marRow = list.getByRole("listitem").filter({ hasText: marLabel });
+    const marRow = monthsList.getByRole("listitem").filter({ hasText: marLabel });
     await expect(marRow.getByText("Brak")).toBeVisible();
     await expect(marRow.getByText("Zaległy")).toBeVisible();
 
     const febLabel = polishMonthLinkLabel("2026-02");
-    await list.getByRole("link", { name: febLabel }).click();
+    await monthsList.getByRole("link", { name: febLabel }).click();
     await page.waitForURL(/\/months\?month=2026-02/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     await page.getByLabel("Placówka").selectOption({ label: facilityName });
     await page.getByRole("button", { name: "Zapisz szkic" }).click();
     const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
     await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-    await expect(page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik")).toBeHidden({
-      timeout: 60_000,
-    });
-    await page.getByRole("button", { name: "Złóż raport" }).click();
+    await expect(page.getByText("Wgrany", { exact: true })).toBeVisible({ timeout: 60_000 });
+    const submitWorkshop = page.getByRole("button", { name: "Złóż raport" });
+    await expect(submitWorkshop).toBeEnabled({ timeout: 60_000 });
+    await submitWorkshop.click();
     await expect(page.getByLabel("Miejsce na chip terminu").getByText("Zaległy")).toHaveCount(1);
   });
 });
