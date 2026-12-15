@@ -24,39 +24,15 @@ import {
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
+import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
 import { TextArea } from "@/components/base/textarea/textarea";
 
-export type FacilityFormState = {
-  id?: string;
-  name: string;
-  kind: string;
-  city: string;
-  postalCode: string;
-  street: string;
-  contactPerson: string;
-  phone: string;
-  email: string;
-  note: string;
-};
+export type { FacilityFormState };
 
 type FacilityFormProps = {
   initial: FacilityFormState;
   title?: string;
 };
-
-function emptyFacilityForm(): FacilityFormState {
-  return {
-    name: "",
-    kind: "",
-    city: "",
-    postalCode: "",
-    street: "",
-    contactPerson: "",
-    phone: "",
-    email: "",
-    note: "",
-  };
-}
 
 export function FacilityForm({ initial, title }: FacilityFormProps) {
   const router = useRouter();
@@ -339,8 +315,4 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
       </Button>
     </form>
   );
-}
-
-export function newFacilityFormState(): FacilityFormState {
-  return emptyFacilityForm();
 }

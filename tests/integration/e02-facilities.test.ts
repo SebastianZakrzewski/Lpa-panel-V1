@@ -90,8 +90,7 @@ describe("integration / E02 facilities under user JWT", () => {
       expect(updateError).toBeNull();
       expect(updateRows ?? []).toHaveLength(0);
 
-      const { data: afterRow, error: afterError } = await a.admin
-        .schema("lpa")
+      const { data: afterRow, error: afterError } = await a.userClient
         .from("facilities")
         .select("city")
         .eq("id", facilityId)
@@ -174,7 +173,7 @@ describe("integration / E02 facilities under user JWT", () => {
   it.skipIf(!hasLocalSupabase)(
     "does not list archived facilities for the owner (E02-REQ-48)",
     async () => {
-      const { userClient, userId, admin } = await createActiveTrainerClient();
+      const { userClient, userId } = await createActiveTrainerClient();
       const assessed = assessFacility({
         name: "Placówka archiwum",
         kind: "school",
@@ -194,8 +193,7 @@ describe("integration / E02 facilities under user JWT", () => {
       );
       expect(row?.id).toBeTruthy();
 
-      const archiveRes = await admin
-        .schema("lpa")
+      const archiveRes = await userClient
         .from("facilities")
         .update({ archived_at: new Date().toISOString() })
         .eq("id", row!.id);

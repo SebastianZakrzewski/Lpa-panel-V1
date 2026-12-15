@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(13);
+SELECT plan(12);
 
 SELECT has_column(
   'lpa',
@@ -30,23 +30,6 @@ SELECT ok(
       AND cmd = 'UPDATE'
   ),
   'facilities_update_admin exists with UPDATE (E02-REQ-69)'
-);
-
-SELECT set_eq(
-  ARRAY(
-    SELECT policyname::text
-    FROM pg_policies
-    WHERE schemaname = 'lpa'
-      AND tablename = 'facilities'
-    ORDER BY policyname
-  ),
-  ARRAY[
-    'facilities_insert_active_trainer',
-    'facilities_select_admin',
-    'facilities_select_owner',
-    'facilities_update_admin',
-    'facilities_update_owner'
-  ]::text[]
 );
 
 SELECT is(

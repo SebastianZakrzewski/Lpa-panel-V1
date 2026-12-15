@@ -1,7 +1,5 @@
-import {
-  FacilityForm,
-  newFacilityFormState,
-} from "@/features/facilities/components/facility-form";
+import { FacilityForm } from "@/features/facilities/components/facility-form";
+import { newFacilityFormState } from "@/features/facilities/domain/facility-form-state";
 import { guardTrainerFacilitiesPage } from "@/features/facilities/server/require-trainer-facilities-access";
 
 export default async function NewFacilityPage() {
