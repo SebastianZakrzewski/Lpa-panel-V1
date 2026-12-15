@@ -1,0 +1,226 @@
+/**
+ * Shared trainer/facility fixtures for integration and Playwright specs.
+ *
+ * List/page isolation (AD-44): assertions on text that deterministic seed can
+ * repeat must scope to a labelled region (e.g. getByLabel) or a row locator —
+ * never page-global getByText. Use setFacilityCreatedAt to control sort order
+ * (newest vs oldest older than seed rows).
+ */
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database } from "@/lib/supabase/database.types";
+import {
+  resolveSupabaseAnonKey,
+  resolveSupabaseUrl,
+  stripEnvQuotes,
+} from "@/lib/guard/resolve-supabase-url";
+import {
+  assertIso8601Timestamp,
+  assertLocalDatabaseUrl,
+  assertUuid,
+  execPsql,
+} from "../../scripts/local-db-guard.mjs";
+
+const TRAINER_PASSWORD = "haslo1234";
+
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
+
+function isLoopbackUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    let hostname = parsed.hostname;
+    if (hostname.startsWith("[") && hostname.endsWith("]")) {
+      hostname = hostname.slice(1, -1);
+    }
+    return LOOPBACK_HOSTS.has(hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+export type TrainerFixture = {
+  userId: string;
+  email: string;
+  client: SupabaseClient<Database, "lpa">;
+};
+
+export type FacilityFixtureOverrides = {
+  name?: string;
+  kind?: "school" | "organization";
+  city?: string | null;
+  postalCode?: string | null;
+  phone?: string | null;
+};
+
+function requireLocalSupabaseConfig() {
+  const url = resolveSupabaseUrl();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anon = resolveSupabaseAnonKey();
+  if (!url || !isLoopbackUrl(url) || !serviceKey || !anon) {
+    throw new Error("Local Supabase URL, service role, and anon key are required");
+  }
+  return { url, serviceKey, anon };
+}
+
+export function createServiceRoleAdmin() {
+  const { url, serviceKey } = requireLocalSupabaseConfig();
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+async function waitForTrainerRow(admin: SupabaseClient, userId: string) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const { data, error } = await admin
+      .schema("lpa")
+      .from("trainers")
+      .select("id")
+      .eq("id", userId)
+      .maybeSingle();
+    if (error) {
+      throw new Error(`Failed to read lpa.trainers: ${error.message}`);
+    }
+    if (data) {
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(
+    `lpa.trainers row missing for user ${userId}. Create auth users with user_metadata.app = "lpa" and signup_source = "lpa_panel".`,
+  );
+}
+
+export async function createTrainerFixture(): Promise<TrainerFixture> {
+  const { url, serviceKey, anon } = requireLocalSupabaseConfig();
+  const email = `trener-${crypto.randomUUID()}@example.com`;
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data: created, error: createError } = await admin.auth.admin.createUser({
+    email,
+    password: TRAINER_PASSWORD,
+    email_confirm: true,
+    user_metadata: { app: "lpa", signup_source: "lpa_panel" },
+  });
+  if (createError || !created.user) {
+    throw new Error(
+      `createTrainerFixture: auth.admin.createUser failed: ${createError?.message ?? "no user"}`,
+    );
+  }
+  const userId = created.user.id;
+
+  await waitForTrainerRow(admin, userId);
+
+  const client = createClient<Database>(url, anon, {
+    db: { schema: "lpa" },
+  });
+  const { error: signInError } = await client.auth.signInWithPassword({
+    email,
+    password: TRAINER_PASSWORD,
+  });
+  if (signInError) {
+    throw new Error(`createTrainerFixture: sign-in failed: ${signInError.message}`);
+  }
+
+  return { userId, email, client };
+}
+
+export async function createFacilityFixture(
+  trainer: TrainerFixture,
+  overrides: FacilityFixtureOverrides = {},
+): Promise<string> {
+  const token = crypto.randomUUID().slice(0, 8);
+  const name = overrides.name ?? `Placówka test ${token}`;
+  const kind = overrides.kind ?? "school";
+  const { data, error } = await trainer.client
+    .from("facilities")
+    .insert({
+      name,
+      kind,
+      owner_trainer_id: trainer.userId,
+      city: overrides.city ?? "Miasto testowe",
+      postal_code: overrides.postalCode ?? "00-000",
+      phone: overrides.phone ?? "123456789",
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    throw new Error(`createFacilityFixture: ${error.message}`);
+  }
+  return data.id;
+}
+
+export function resolveLocalDatabaseUrl(): string {
+  const raw =
+    process.env.DB_URL ??
+    process.env.DATABASE_URL ??
+    "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+  return stripEnvQuotes(raw);
+}
+
+/** Oldest isolation uses now() minus four days; assumes a fresh `supabase start` as in CI (seed rows use default now() at seed time). */
+const OLDEST_CREATED_AT_INTERVAL_DAYS = 4;
+
+export function setFacilityCreatedAt(
+  facilityId: string,
+  mode: "newest" | "oldest" | Date,
+): void {
+  const id = assertUuid(facilityId);
+  const dbUrl = resolveLocalDatabaseUrl();
+  assertLocalDatabaseUrl(dbUrl);
+
+  let timestamp: Date;
+  if (mode === "newest") {
+    timestamp = new Date(Date.now() + 60_000);
+  } else if (mode === "oldest") {
+    timestamp = new Date(
+      Date.now() - OLDEST_CREATED_AT_INTERVAL_DAYS * 24 * 60 * 60 * 1000,
+    );
+  } else {
+    timestamp = mode;
+  }
+
+  const ts = assertIso8601Timestamp(timestamp.toISOString());
+  const sql =
+    "UPDATE lpa.facilities SET created_at = :'ts'::timestamptz WHERE id = :'id'::uuid;";
+  execPsql(dbUrl, sql, { id, ts });
+}
+
+export async function cleanupTrainerAndFacilities(input: {
+  admin?: SupabaseClient;
+  userIds?: string[];
+  facilityIds?: string[];
+}): Promise<void> {
+  const admin = input.admin ?? createServiceRoleAdmin();
+  if (input.facilityIds?.length) {
+    const ids = input.facilityIds.map((facilityId) => assertUuid(facilityId));
+    const dbUrl = resolveLocalDatabaseUrl();
+    assertLocalDatabaseUrl(dbUrl);
+    const sql =
+      "DELETE FROM lpa.facilities WHERE id = ANY(string_to_array(:'ids', ',')::uuid[]);";
+    try {
+      execPsql(dbUrl, sql, { ids: ids.join(",") });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`cleanup facilities: ${message}`);
+    }
+  }
+  for (const userId of input.userIds ?? []) {
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    if (error) {
+      throw new Error(`cleanup user ${userId}: ${error.message}`);
+    }
+  }
+}
+
+export const hasLocalSupabaseForFixtures = (): boolean => {
+  try {
+    requireLocalSupabaseConfig();
+    return true;
+  } catch {
+    return false;
+  }
+};

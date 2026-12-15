@@ -59,6 +59,27 @@ risk = "high"
 refine = true
 
 [[entry]]
+id = 4
+type = "story"
+title = "Test data isolation and local-DB guard"
+description = "Shared trainer and facility fixtures with lpa.trainers assertion, fail-closed local-DB guard for psql, created_at isolation helpers, and scoped list assertions."
+verify = "Unit tests cover guard refusal vectors; integration proves fixtures and newest created_at read-back; secret-scan green; verify-handle-new-lpa-user uses the guard."
+covers = []
+okrs = []
+invariants = []
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+references = [
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-44--test-data-isolation-and-local-db-guard",
+]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
 id = 2
 type = "story"
 title = "Administrator czyta wszystkie placówki"
@@ -86,7 +107,7 @@ references = [
   "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-38--routes-and-the-admin-page",
   "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-41--admin-list-query",
 ]
-after = [1]
+after = [1, 4]
 hitl = false
 risk = "medium"
 refine = true

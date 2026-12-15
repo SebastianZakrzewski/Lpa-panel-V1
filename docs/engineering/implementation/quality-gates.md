@@ -30,3 +30,8 @@ The workflow triggers on pull requests to `main` and to `integration/panel-v1`. 
 - **A flaky test.** The spine's rule holds: fix it, or quarantine it with an issue. Do not skip it in silence, and do not count a skipped required check as green.
 
 Coding and review sessions load this file so they halt on a failed required gate instead of merging past it. They do not restate the gate list in the pull request.
+
+## Learnings (engineering standards)
+
+- Direct DB connections from tests/scripts go only through the local-DB guard: loopback host allowlist, no query params except `sslmode`, sanitized PG\* env, argv/psql-variables only — E02.T / AD-44.
+- Facility list and page tests scope assertions on text the deterministic seed can repeat to a labelled region or row locator; control sort order with `setFacilityCreatedAt` from `tests/support/fixtures.ts` — E02.T / AD-44.

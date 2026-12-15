@@ -31,3 +31,7 @@ Local stand-ins the adapters use until that wiring: email to a console or local 
 | --- | --- | --- |
 | cloud-agent local Supabase start fails at Realtime migrate (CLI 3.6.0); local e2e unavailable for coders | engineering | CI remains the e2e gate; cloud agents run typecheck, lint, and unit only |
 | After saving a new facility, Back from `/facilities/<id>` returns to `/facilities/new`; consider the new-facility page replacing its own history entry. Not a REQ; architect decision 2026-12-15. | product / UX | Low priority; does not block E02.1 merge |
+| `tests/integration/e01-login-session.test.ts` still mints users inline | engineering | Tests dual-role admin metadata without the shared fixture wrapper; behaviour unchanged in E02.T |
+| `e2e/facilities-trainer-mobile.spec.ts` and `e2e/login-recovery-role-switcher.spec.ts` use UI signup or bespoke admin-only users | engineering | E2E flows must exercise real signup/login paths; not replaced by service-role fixtures in E02.T |
+| `tests/integration/e02-facilities.test.ts` missing guarded facility cleanup for rows created in tests | engineering | Adopt `tests/support/fixtures.ts` cleanup; PR #23 may adopt |
+| `e2e/facilities-trainer-mobile.spec.ts` missing guarded facility cleanup for fixture-created rows | engineering | Adopt `tests/support/fixtures.ts` cleanup; PR #23 may adopt |
