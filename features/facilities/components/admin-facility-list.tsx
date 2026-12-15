@@ -272,21 +272,23 @@ function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
   return (
     <tr className={`border-b border-secondary ${isSelected ? "bg-secondary" : ""}`}>
       <td className="px-3 py-2 align-middle">
-        <button
+        <Button
           type="button"
+          color="tertiary"
+          size="sm"
           ref={setRef}
-          className="block w-full text-left font-semibold text-primary"
+          className="h-auto w-full justify-start rounded-none px-0 py-0 font-semibold text-primary hover:bg-transparent"
           onClick={onOpen}
         >
           {facility.name}
           <div className="text-sm font-normal text-tertiary">{streetLine}</div>
-        </button>
+        </Button>
       </td>
       <td className="px-3 py-2 align-middle">{facility.city ?? ""}</td>
       <td className="px-3 py-2 align-middle">{companyLine}</td>
       <td className="px-3 py-2 align-middle">
         {facility.isIncomplete && (
-          <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+          <span className="inline-block rounded-full bg-warning-primary px-2 py-0.5 text-xs font-medium text-warning-primary">
             {INCOMPLETE_CHIP_LABEL}
           </span>
         )}
@@ -302,16 +304,18 @@ function AdminCardRow({ row, onOpen, setRef }: RowProps) {
 
   return (
     <li>
-      <button
+      <Button
         type="button"
+        color="tertiary"
+        size="md"
         ref={setRef}
-        className="block w-full rounded-lg border border-secondary bg-primary p-4 text-left text-primary"
+        className="h-auto w-full justify-start rounded-lg border border-secondary bg-primary p-4 text-left text-primary"
         onClick={onOpen}
       >
         <div className="font-semibold">
           {facility.name}{" "}
           {facility.isIncomplete && (
-            <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+            <span className="inline-block rounded-full bg-warning-primary px-2 py-0.5 text-xs font-medium text-warning-primary">
               {INCOMPLETE_CHIP_LABEL}
             </span>
           )}
@@ -319,7 +323,7 @@ function AdminCardRow({ row, onOpen, setRef }: RowProps) {
         <div>{facility.city ?? ""}</div>
         <div className="text-sm text-tertiary">{streetLine}</div>
         <div className="text-sm">{companyLine}</div>
-      </button>
+      </Button>
     </li>
   );
 }

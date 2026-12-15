@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import { Button } from "@/components/base/buttons/button";
 import { loadAdminReportPreviewAction } from "@/features/admin/actions/load-admin-report-preview-action";
 import { AdminSubmittedReportPreview } from "@/features/admin/components/admin-submitted-report-preview";
 import {
@@ -15,7 +16,6 @@ import {
 import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import type { MatrixTrainerRowView } from "@/features/admin/server/build-trainer-matrix-row";
 import { StageChip } from "@/features/report/components/report-chips";
-import { Button } from "@/components/base/buttons/button";
 
 type Props = {
   selectedMonth: string;
@@ -107,9 +107,9 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
             </select>
           </label>
           {filter !== "all" && (
-            <button type="button" className="text-sm underline" onClick={clearFilter}>
+            <Button type="button" color="link-gray" size="sm" onClick={clearFilter}>
               {ADMIN_CLEAR_FILTER}
-            </button>
+            </Button>
           )}
         </div>
         {filtered.length === 0 ? (
@@ -141,9 +141,10 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                     )}
                   </div>
                   {cell?.stage === "submitted" && cell.reportId && (
-                    <button
+                    <Button
                       type="button"
-                      className="text-sm underline"
+                      color="link-color"
+                      size="sm"
                       onClick={async () => {
                         const result = await loadAdminReportPreviewAction({
                           reportId: cell.reportId!,
@@ -154,7 +155,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                       }}
                     >
                       {ADMIN_OPEN_REPORT_LABEL}
-                    </button>
+                    </Button>
                   )}
                 </li>
               );

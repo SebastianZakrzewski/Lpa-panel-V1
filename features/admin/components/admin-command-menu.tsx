@@ -16,6 +16,7 @@ import {
   ADMIN_NAV_OVERVIEW,
   ADMIN_NAV_TRAINERS,
 } from "@/features/admin/domain/admin-messages";
+import { Button } from "@/components/base/buttons/button";
 import { downloadAdminExport } from "@/features/admin/components/admin-export-buttons";
 import { parseAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import { Input } from "@/components/base/input/input";
@@ -149,14 +150,9 @@ export function AdminCommandMenu() {
 
   return (
   <>
-      <button
-        ref={openerRef}
-        type="button"
-        className="rounded-lg border border-secondary px-3 py-1.5 text-sm"
-        onClick={() => setOpen(true)}
-      >
+      <Button type="button" color="secondary" size="sm" onClick={() => setOpen(true)} ref={openerRef}>
         {ADMIN_COMMAND_MENU_BUTTON}
-      </button>
+      </Button>
       {open && (
         <div
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-8"

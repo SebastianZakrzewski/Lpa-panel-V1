@@ -21,9 +21,9 @@ import {
 import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import { buildCellAccessibleName } from "@/features/admin/domain/matrix-month-cell";
 import type { MatrixTrainerRowView } from "@/features/admin/server/build-trainer-matrix-row";
+import { Button } from "@/components/base/buttons/button";
 import { KindChip, StageChip, TimingChip, timingLabel } from "@/features/report/components/report-chips";
 import { STAGE_MISSING_CHIP, STAGE_OPEN_CHIP, STAGE_SUBMITTED_CHIP } from "@/features/report/domain/report-messages";
-import { Button } from "@/components/base/buttons/button";
 
 type Props = {
   selectedMonth: string;
@@ -179,9 +179,11 @@ export function AdminMatrixList({
                         <p className="text-sm">{ADMIN_DRAFT_CELL_SENTENCE}</p>
                       )}
                       {cell.stage === "submitted" && cell.reportId && (
-                        <button
+                        <Button
                           type="button"
-                          className="text-left text-sm underline"
+                          color="link-color"
+                          size="sm"
+                          className="text-left"
                           ref={(node) => {
                             if (node) {
                               triggerRefs.current.set(focusKey, node);
@@ -190,7 +192,7 @@ export function AdminMatrixList({
                           onClick={() => openReport(cell.reportId!, focusKey)}
                         >
                           {ADMIN_OPEN_REPORT_LABEL}
-                        </button>
+                        </Button>
                       )}
                     </div>
                   )}
@@ -267,9 +269,11 @@ export function AdminMatrixList({
                                     <span className="text-xs">{ADMIN_DRAFT_CELL_SENTENCE}</span>
                                   )}
                                   {cell.stage === "submitted" && cell.reportId && (
-                                    <button
+                                    <Button
                                       type="button"
-                                      className="text-left text-xs underline"
+                                      color="link-color"
+                                      size="sm"
+                                      className="text-left text-xs"
                                       ref={(node) => {
                                         if (node) {
                                           triggerRefs.current.set(focusKey, node);
@@ -278,7 +282,7 @@ export function AdminMatrixList({
                                       onClick={() => openReport(cell.reportId!, focusKey)}
                                     >
                                       {ADMIN_OPEN_REPORT_LABEL}
-                                    </button>
+                                    </Button>
                                   )}
                                 </div>
                               </td>

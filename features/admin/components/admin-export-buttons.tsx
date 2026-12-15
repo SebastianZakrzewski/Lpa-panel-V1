@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from "react";
 
+import { Button } from "@/components/base/buttons/button";
+
 import {
   ADMIN_EXPORT_FAILED,
   ADMIN_EXPORT_SUMMARY,
@@ -49,30 +51,29 @@ export function AdminExportButtons({ selectedMonth, layout = "toolbar" }: Props)
     [selectedMonth],
   );
 
-  const buttonClass =
-    layout === "overview"
-      ? "rounded-lg border border-secondary px-3 py-2 text-sm"
-      : "rounded-lg border border-secondary px-3 py-1.5 text-sm";
+  const size = layout === "overview" ? "md" : "sm";
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        <button
+        <Button
           type="button"
-          className={buttonClass}
-          disabled={disabled}
+          color="secondary"
+          size={size}
+          isDisabled={disabled}
           onClick={() => download("workshops")}
         >
           {ADMIN_EXPORT_WORKSHOPS}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className={buttonClass}
-          disabled={disabled}
+          color="secondary"
+          size={size}
+          isDisabled={disabled}
           onClick={() => download("summary")}
         >
           {ADMIN_EXPORT_SUMMARY}
-        </button>
+        </Button>
       </div>
       {error && (
         <p role="alert" className="text-sm text-error-primary">

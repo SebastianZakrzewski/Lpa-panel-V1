@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { Button } from "@/components/base/buttons/button";
 import type { AppRole } from "@/features/account/domain/app-role";
 import { AdminCommandMenu } from "@/features/admin/components/admin-command-menu";
 import { ShellRoleSwitcher } from "@/features/account/components/shell-role-switcher";
@@ -33,13 +34,15 @@ export function AdminShell({ children, roles }: AdminShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-secondary bg-primary px-4 py-3">
           <div className="flex items-center gap-3">
-            <button
+            <Button
               type="button"
-              className="hidden rounded-lg px-2 py-1 text-sm underline sm:inline"
+              color="link-gray"
+              size="sm"
+              className="hidden sm:inline-flex"
               onClick={() => setRailCollapsed((value) => !value)}
             >
               {railCollapsed ? "Pokaż panel boczny" : "Zwiń panel boczny"}
-            </button>
+            </Button>
             <span className="text-sm font-semibold text-primary sm:hidden">Administracja</span>
           </div>
           <div className="flex items-center gap-3">
