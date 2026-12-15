@@ -159,14 +159,14 @@ test.describe("E07 screenshot pairs", () => {
   test.describe.configure({ mode: "serial" });
 
   test.beforeAll(async () => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "Local Supabase with service role required");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E07-REQ-05: requires service role for local Supabase");
     await ensureScreenshotAdmin();
     reportMonths = await ensureScreenshotTrainerWithReports();
   });
 
   for (const screen of SCREENS) {
     test(`capture ${screen.slug}`, async ({ browser }) => {
-      test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "Local Supabase with service role required");
+      test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E07-REQ-05: requires service role for local Supabase");
 
       for (const width of WIDTHS) {
         const outDir = path.join(OUTPUT_ROOT, screen.slug, String(width));
