@@ -23,6 +23,9 @@ import {
 
 export const TRAINER_PASSWORD = "haslo1234";
 
+/** Ephemeral admin used only for guarded SQL cleanup (is_admin() bypass on workshop triggers). */
+export const CLEANUP_ADMIN_USER_ID = "c0000001-0001-4001-8001-000000000099";
+
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 
 function isLoopbackUrl(url: string): boolean {
@@ -203,29 +206,122 @@ export async function cleanupTrainerAndFacilities(input: {
     assertLocalDatabaseUrl(dbUrl);
     const trainerIdsParam = userIds.length > 0 ? userIds.join(",") : "";
     const facilityIdsParam = facilityIds.length > 0 ? facilityIds.join(",") : "";
+    const adminId = assertUuid(CLEANUP_ADMIN_USER_ID);
     const sql = `
+      BEGIN;
+
+      INSERT INTO auth.users (
+        id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+        raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+      )
+      VALUES (
+        :'admin_id'::uuid,
+        '00000000-0000-0000-0000-000000000000',
+        'authenticated',
+        'authenticated',
+        'cleanup-admin@example.com',
+        'unused',
+        now(),
+        '{}'::jsonb,
+        jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'),
+        now(),
+        now()
+      )
+      ON CONFLICT (id) DO NOTHING;
+
+      INSERT INTO lpa.trainers (
+        id, first_name, last_name, activation_status, first_reporting_month
+      )
+      VALUES (
+        :'admin_id'::uuid,
+        'Cleanup',
+        'Admin',
+        'active',
+        date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date
+      )
+      ON CONFLICT (id) DO NOTHING;
+
+      INSERT INTO lpa.user_roles (user_id, role)
+      VALUES (:'admin_id'::uuid, 'admin')
+      ON CONFLICT (user_id, role) DO NOTHING;
+
+      SELECT set_config('lpa.cleanup.trainer_ids', :'trainer_ids', true);
+      SELECT set_config('lpa.cleanup.facility_ids', :'facility_ids', true);
+
+      -- report_revisions / monthly_reports: no DELETE grant for authenticated (RLS alone is not enough).
       DELETE FROM lpa.report_revisions rev
       USING lpa.monthly_reports mr
       WHERE rev.report_id = mr.id
-        AND :'trainer_ids' <> ''
-        AND mr.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]);
+        AND current_setting('lpa.cleanup.trainer_ids', true) <> ''
+        AND mr.trainer_id = ANY(
+          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+        );
+
+      SELECT set_config(
+        'request.jwt.claims',
+        json_build_object('sub', :'admin_id', 'role', 'authenticated')::text,
+        true
+      );
+
+      SET LOCAL ROLE authenticated;
+
       DELETE FROM lpa.workshop_documents d
       USING lpa.workshops w
       WHERE d.workshop_id = w.id
         AND (
-          (:'trainer_ids' <> '' AND w.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]))
-          OR (:'facility_ids' <> '' AND w.facility_id = ANY(string_to_array(:'facility_ids', ',')::uuid[]))
+          (
+            current_setting('lpa.cleanup.trainer_ids', true) <> ''
+            AND w.trainer_id = ANY(
+              string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+            )
+          )
+          OR (
+            current_setting('lpa.cleanup.facility_ids', true) <> ''
+            AND w.facility_id = ANY(
+              string_to_array(current_setting('lpa.cleanup.facility_ids', true), ',')::uuid[]
+            )
+          )
         );
+
       DELETE FROM lpa.workshops w
-      WHERE (:'trainer_ids' <> '' AND w.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]))
-         OR (:'facility_ids' <> '' AND w.facility_id = ANY(string_to_array(:'facility_ids', ',')::uuid[]));
+      WHERE (
+          current_setting('lpa.cleanup.trainer_ids', true) <> ''
+          AND w.trainer_id = ANY(
+            string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+          )
+        )
+         OR (
+          current_setting('lpa.cleanup.facility_ids', true) <> ''
+          AND w.facility_id = ANY(
+            string_to_array(current_setting('lpa.cleanup.facility_ids', true), ',')::uuid[]
+          )
+        );
+
+      RESET ROLE;
+
       DELETE FROM lpa.monthly_reports mr
-      WHERE :'trainer_ids' <> '' AND mr.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]);
+      WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
+        AND mr.trainer_id = ANY(
+          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+        );
+
       DELETE FROM lpa.facilities f
-      WHERE (:'facility_ids' <> '' AND f.id = ANY(string_to_array(:'facility_ids', ',')::uuid[]))
-         OR (:'trainer_ids' <> '' AND f.owner_trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]));
+      WHERE (
+          current_setting('lpa.cleanup.facility_ids', true) <> ''
+          AND f.id = ANY(string_to_array(current_setting('lpa.cleanup.facility_ids', true), ',')::uuid[])
+        )
+         OR (
+          current_setting('lpa.cleanup.trainer_ids', true) <> ''
+          AND f.owner_trainer_id = ANY(string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[])
+        );
+
+      COMMIT;
     `;
-    execPsql(dbUrl, sql, { trainer_ids: trainerIdsParam, facility_ids: facilityIdsParam });
+    execPsql(dbUrl, sql, {
+      admin_id: adminId,
+      trainer_ids: trainerIdsParam,
+      facility_ids: facilityIdsParam,
+    });
   }
 
   for (const userId of userIds) {
