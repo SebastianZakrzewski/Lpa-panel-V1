@@ -43,7 +43,7 @@ export async function proxy(request: NextRequest) {
     path.startsWith("/forgot-password") ||
     path.startsWith("/reset-password");
 
-  if (user && isAuthRoute) {
+  if (user && isAuthRoute && !path.startsWith("/reset-password")) {
     const home = await resolveAuthenticatedHome(supabase, user.id);
     if (home) {
       return redirectWithSession(request, response, home);

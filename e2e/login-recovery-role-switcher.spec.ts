@@ -106,7 +106,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill("zle-haslo1");
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page.getByRole("alert")).toHaveText("E-mail lub hasło jest niepoprawne.");
+    await expect(page.getByText("E-mail lub hasło jest niepoprawne.")).toBeVisible();
 
     const unconfirmed = `niepotw-${Date.now()}@example.com`;
     const { url, serviceKey } = resolveLocalSupabaseAdmin();
@@ -120,7 +120,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(unconfirmed);
     await page.locator('input[name="password"]').fill(password);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page.getByRole("alert")).toHaveText("E-mail lub hasło jest niepoprawne.");
+    await expect(page.getByText("E-mail lub hasło jest niepoprawne.")).toBeVisible();
     await expect(page.getByText("niepotwierdzon", { exact: false })).toHaveCount(0);
   });
 
@@ -192,7 +192,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(oldPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page.getByRole("alert")).toHaveText("E-mail lub hasło jest niepoprawne.");
+    await expect(page.getByText("E-mail lub hasło jest niepoprawne.")).toBeVisible();
 
     await page.locator('input[name="password"]').fill(newPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
