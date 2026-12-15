@@ -1,19 +1,18 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
-describe("unit / facilities route guards (AD-38)", () => {
-  it("checks trainer role before facility queries in route modules", () => {
-    const listPage = readFileSync("app/(trainer)/facilities/page.tsx", "utf8");
-    const detailPage = readFileSync(
-      "app/(trainer)/facilities/[id]/page.tsx",
-      "utf8",
+import { resolveRoleHomePath } from "@/features/account/domain/role-home";
+import { hasTrainerAccess } from "@/features/account/domain/app-role";
+
+describe("unit / facilities access (E02-REQ-01, AD-38)", () => {
+  it("admin-only role is not trainer access (forbidden facilities)", () => {
+    const roles = new Set(["admin"] as const);
+    expect(hasTrainerAccess(roles)).toBe(false);
+  });
+
+  it("dual role keeps trainer home for shell switcher (E02-REQ-05)", () => {
+    expect(resolveRoleHomePath([{ role: "trainer" }, { role: "admin" }])).toBe(
+      "/months",
     );
-    expect(listPage).toMatch(
-      /guardTrainerFacilitiesPage[\s\S]*listOwnActiveFacilities/,
-    );
-    expect(detailPage).toMatch(
-      /guardTrainerFacilitiesPage[\s\S]*readOwnFacilityById/,
-    );
+    expect(hasTrainerAccess(new Set(["trainer", "admin"]))).toBe(true);
   });
 });

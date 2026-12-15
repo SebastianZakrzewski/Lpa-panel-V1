@@ -13,6 +13,10 @@ import {
   type FacilityGapLabel,
 } from "@/features/facilities/domain/facility-profile";
 import {
+  firstFacilityFieldErrorMessage,
+  facilityShapeAriaInvalid,
+} from "@/features/facilities/domain/facility-field-errors";
+import {
   FACILITY_OFFLINE_MESSAGE,
   FACILITY_SAVE_FAILED,
   FACILITY_SAVED_MESSAGE,
@@ -76,6 +80,9 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const postalRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const contactPersonRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const noteRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isDirty =
     form.name !== saved.name ||
@@ -111,20 +118,34 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
   }, [isDirty]);
 
   function focusFirstFieldError(errors: Record<string, string>) {
-    const order = ["postalCode", "email", "name"] as const;
+    const order = [
+      "postalCode",
+      "email",
+      "name",
+      "contactPerson",
+      "phone",
+      "note",
+      "kind",
+    ] as const;
     for (const key of order) {
-      if (errors[key]) {
-        const map = {
-          postalCode: postalRef,
-          email: emailRef,
-          name: nameRef,
-        } as const;
-        map[key].current?.focus();
+      if (!errors[key]) {
+        continue;
+      }
+      const refMap = {
+        postalCode: postalRef,
+        email: emailRef,
+        name: nameRef,
+        contactPerson: contactPersonRef,
+        phone: phoneRef,
+        note: noteRef,
+      } as const;
+      if (key in refMap) {
+        refMap[key as keyof typeof refMap].current?.focus();
         return;
       }
-    }
-    if (errors.kind) {
-      document.querySelector<HTMLSelectElement>('select[name="kind"]')?.focus();
+      if (key === "kind") {
+        document.querySelector<HTMLSelectElement>('select[name="kind"]')?.focus();
+      }
     }
   }
 
@@ -148,10 +169,7 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
     const clientAssessment = assessFacility(payload);
     if (!clientAssessment.ok) {
       setFieldErrors(clientAssessment.fieldErrors);
-      const firstMessage = clientAssessment.fieldErrors.postalCode
-        ?? clientAssessment.fieldErrors.email
-        ?? null;
-      setShapeBanner(firstMessage);
+      setShapeBanner(firstFacilityFieldErrorMessage(clientAssessment.fieldErrors));
       focusFirstFieldError(clientAssessment.fieldErrors);
       return;
     }
@@ -164,10 +182,8 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
         setFormError(result.formError ?? null);
-        if (result.fieldErrors?.postalCode || result.fieldErrors?.email) {
-          setShapeBanner(
-            result.fieldErrors.postalCode ?? result.fieldErrors.email ?? null,
-          );
+        if (result.fieldErrors) {
+          setShapeBanner(firstFacilityFieldErrorMessage(result.fieldErrors));
         }
         focusFirstFieldError(result.fieldErrors ?? {});
         return;
@@ -241,7 +257,7 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         name="name"
         value={form.name}
         onChange={(value) => setForm((f) => ({ ...f, name: value }))}
-        isInvalid={Boolean(fieldErrors.name)}
+        isInvalid={facilityShapeAriaInvalid("name") && Boolean(fieldErrors.name)}
         hint={fieldErrors.name}
       />
       <NativeSelect
@@ -284,7 +300,11 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         name="contactPerson"
         value={form.contactPerson}
         onChange={(value) => setForm((f) => ({ ...f, contactPerson: value }))}
-        isInvalid={Boolean(fieldErrors.contactPerson)}
+        ref={contactPersonRef}
+        isInvalid={
+          facilityShapeAriaInvalid("contactPerson") &&
+          Boolean(fieldErrors.contactPerson)
+        }
         hint={fieldErrors.contactPerson}
       />
       <Input
@@ -292,7 +312,8 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         name="phone"
         value={form.phone}
         onChange={(value) => setForm((f) => ({ ...f, phone: value }))}
-        isInvalid={Boolean(fieldErrors.phone)}
+        ref={phoneRef}
+        isInvalid={facilityShapeAriaInvalid("phone") && Boolean(fieldErrors.phone)}
         hint={fieldErrors.phone}
       />
       <Input
@@ -309,7 +330,8 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         name="note"
         value={form.note}
         onChange={(value) => setForm((f) => ({ ...f, note: value }))}
-        isInvalid={Boolean(fieldErrors.note)}
+        textAreaRef={noteRef}
+        isInvalid={facilityShapeAriaInvalid("note") && Boolean(fieldErrors.note)}
         hint={fieldErrors.note}
       />
       <Button type="submit" isDisabled={pending}>

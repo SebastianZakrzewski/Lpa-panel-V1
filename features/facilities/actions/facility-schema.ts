@@ -19,9 +19,6 @@ export const saveFacilitySchema = z
     phone: z.string().optional(),
     email: z.string().optional(),
     note: z.string().optional(),
-    owner_trainer_id: z.unknown().optional(),
-    archived_at: z.unknown().optional(),
-    created_at: z.unknown().optional(),
   })
   .strict();
 

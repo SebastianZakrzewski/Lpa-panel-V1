@@ -68,25 +68,31 @@ SELECT is(
 );
 
 SELECT ok(
-  EXISTS (
-    SELECT 1
+  (
+    SELECT indexdef ILIKE '%owner_trainer_id%'
+      AND indexdef ILIKE '%created_at%'
+      AND indexdef ILIKE '%id%'
+      AND indexdef ILIKE '%archived_at IS NULL%'
     FROM pg_indexes
     WHERE schemaname = 'lpa'
       AND tablename = 'facilities'
       AND indexname = 'facilities_owner_active_created_idx'
   ),
-  'owner active created partial index exists (E02-REQ-89)'
+  'owner partial index keys and archived_at predicate (E02-REQ-89)'
 );
 
 SELECT ok(
-  EXISTS (
-    SELECT 1
+  (
+    SELECT indexdef ILIKE '%created_at%'
+      AND indexdef ILIKE '%id%'
+      AND indexdef ILIKE '%archived_at IS NULL%'
+      AND indexdef NOT ILIKE '%owner_trainer_id%'
     FROM pg_indexes
     WHERE schemaname = 'lpa'
       AND tablename = 'facilities'
       AND indexname = 'facilities_active_created_idx'
   ),
-  'global active created partial index exists (E02-REQ-89)'
+  'global partial index keys and archived_at predicate (E02-REQ-89)'
 );
 
 SELECT is(
@@ -95,13 +101,17 @@ SELECT is(
     FROM pg_constraint c
     INNER JOIN pg_class rel ON rel.oid = c.conrelid
     INNER JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+    INNER JOIN unnest(c.conkey) AS colnum(attnum) ON true
+    INNER JOIN pg_attribute attr
+      ON attr.attrelid = rel.oid
+      AND attr.attnum = colnum.attnum
     WHERE nsp.nspname = 'lpa'
       AND rel.relname = 'facilities'
       AND c.contype = 'c'
-      AND pg_get_constraintdef(c.oid) ILIKE '%profile_text_rejects_pesel%'
+      AND attr.attname IN ('notes', 'contact_person', 'phone')
   ),
   0,
-  'no digit-sequence CHECK on facilities (E02-REQ-57)'
+  'no CHECK constraint on notes, contact_person or phone columns (E02-REQ-57)'
 );
 
 SELECT is_empty(
@@ -125,15 +135,16 @@ SELECT hasnt_column(
   'is_complete column absent (E02-REQ-80)'
 );
 
-SELECT ok(
+SELECT is(
   (
-    SELECT pg_get_functiondef(p.oid) LIKE '%owner_trainer_id cannot be changed%'
+    SELECT md5(p.prosrc)
     FROM pg_proc p
     INNER JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'lpa'
       AND p.proname = 'facilities_guard_owner'
   ),
-  'facilities_guard_owner still locks owner_trainer_id only (E02-REQ-62)'
+  '0f33e2b36db8b901a21a35d67f16258d',
+  'facilities_guard_owner body unchanged vs baseline (E02-REQ-62)'
 );
 
 SELECT is(

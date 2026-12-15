@@ -2,11 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
-import {
-  insertFacilityForOwner,
-  readOwnFacilityById,
-  updateOwnFacility,
-} from "@/features/facilities/repositories/facilities-repository";
+import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
 import type { Database } from "@/lib/supabase/database.types";
 import {
   resolveSupabaseAnonKey,
@@ -47,12 +43,12 @@ async function createActiveTrainerClient() {
   });
   expect(signInError).toBeNull();
 
-  return { userClient, userId, email };
+  return { userClient, userId, email, admin };
 }
 
 describe("integration / E02 facilities under user JWT", () => {
   it.skipIf(!hasLocalSupabase)(
-    "isolates trainer A from trainer B (E02-REQ-08, INV-3)",
+    "isolates trainer A from trainer B via RLS (E02-REQ-08, INV-3)",
     async () => {
       const a = await createActiveTrainerClient();
       const b = await createActiveTrainerClient();
@@ -75,21 +71,52 @@ describe("integration / E02 facilities under user JWT", () => {
         assessed.fields,
       );
       expect(row).toBeTruthy();
+      const facilityId = row!.id;
+      const originalCity = row!.city;
 
-      const crossRead = await readOwnFacilityById(
-        b.userClient,
-        b.userId,
-        row!.id,
-      );
-      expect(crossRead.row).toBeNull();
+      const { data: crossSelect, error: crossSelectError } = await b.userClient
+        .from("facilities")
+        .select("*")
+        .eq("id", facilityId)
+        .maybeSingle();
+      expect(crossSelectError).toBeNull();
+      expect(crossSelect).toBeNull();
 
-      const forgedUpdate = await updateOwnFacility(
-        b.userClient,
-        b.userId,
-        row!.id,
-        assessed.fields,
-      );
-      expect(forgedUpdate.row).toBeNull();
+      const { data: updateRows, error: updateError } = await b.userClient
+        .from("facilities")
+        .update({ city: "Miasto obce" })
+        .eq("id", facilityId)
+        .select("id");
+      expect(updateError).toBeNull();
+      expect(updateRows ?? []).toHaveLength(0);
+
+      const { data: afterRow, error: afterError } = await a.admin
+        .schema("lpa")
+        .from("facilities")
+        .select("city")
+        .eq("id", facilityId)
+        .single();
+      expect(afterError).toBeNull();
+      expect(afterRow?.city).toBe(originalCity);
+
+      const forgedInsert = await b.userClient
+        .from("facilities")
+        .insert({
+          name: "Placówka obca",
+          kind: "school",
+          owner_trainer_id: a.userId,
+          city: "Miasto",
+          postal_code: "00-000",
+          phone: "999",
+        })
+        .select("owner_trainer_id")
+        .maybeSingle();
+
+      if (forgedInsert.error) {
+        expect(forgedInsert.data).toBeNull();
+      } else {
+        expect(forgedInsert.data?.owner_trainer_id).toBe(b.userId);
+      }
     },
   );
 
@@ -141,6 +168,79 @@ describe("integration / E02 facilities under user JWT", () => {
       );
       expect(row?.postal_code).toBe("00-000");
       expect(row?.city).toBeNull();
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "does not list archived facilities for the owner (E02-REQ-48)",
+    async () => {
+      const { userClient, userId, admin } = await createActiveTrainerClient();
+      const assessed = assessFacility({
+        name: "Placówka archiwum",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+
+      const { row } = await insertFacilityForOwner(
+        userClient,
+        userId,
+        assessed.fields,
+      );
+      expect(row?.id).toBeTruthy();
+
+      const archiveRes = await admin
+        .schema("lpa")
+        .from("facilities")
+        .update({ archived_at: new Date().toISOString() })
+        .eq("id", row!.id);
+      expect(archiveRes.error).toBeNull();
+
+      const { data: listed, error: listError } = await userClient
+        .from("facilities")
+        .select("id")
+        .eq("owner_trainer_id", userId)
+        .is("archived_at", null);
+      expect(listError).toBeNull();
+      expect(listed?.some((r) => r.id === row!.id)).toBe(false);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "dual-role trainer can list own facilities (E02-REQ-05)",
+    async () => {
+      const trainer = await createActiveTrainerClient();
+      const roleRes = await trainer.admin
+        .schema("lpa")
+        .from("user_roles")
+        .insert({ user_id: trainer.userId, role: "admin" });
+      expect(roleRes.error).toBeNull();
+
+      const assessed = assessFacility({
+        name: "Placówka dual",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+
+      await insertFacilityForOwner(trainer.userClient, trainer.userId, assessed.fields);
+
+      const { data: listed, error: listError } = await trainer.userClient
+        .from("facilities")
+        .select("name")
+        .is("archived_at", null);
+      expect(listError).toBeNull();
+      expect(listed?.length).toBeGreaterThanOrEqual(1);
     },
   );
 });
