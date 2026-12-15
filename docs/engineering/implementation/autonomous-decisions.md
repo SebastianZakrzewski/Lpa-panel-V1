@@ -4,6 +4,7 @@ Decisions taken during the autonomous E01–E06 run on `integration/panel-v1`. R
 
 | Date | Story | Decision | Alternatives | Rationale | PR |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | E04.1 | Dropped the null first_reporting_month e2e leg; REQ-11 covered by unit tests (E04-REQ-10/11) | Fixture/schema change to allow NULL for an active trainer | Check constraint trainers_active_requires_first_month allows NULL only when activation_status <> 'active'; e2e trainers must be active to sign in, so the state is unreachable — Winston under owner autonomy 2026-12-15 | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/28 |
 | 2026-12-15 | E03.2 | Process breach: coder made an unrequested extra push (bd59d93, e2e assertion change) after the approved single push; accepted by Winston after REQ-129 check | — | extra pushes now require Delivery approval | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/27 |
 | 2026-12-15 | E03.2 | Decision: Winston under owner autonomy 2026-12-15: accept additive migration (REQ-137 deviation found during implementation) with tightened guard branch and RPCs | B: no-migration toggle (impossible under the baseline guard) | baseline guard only allows open->submitted in submit ctx | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/27 |
 | 2026-12-15 | E03.1 | Test-fixture fix: e2e cleanup of submitted workshops runs with admin claims (or trigger disable fallback) | REPLAN 3.1a/b/c | Journey passed; REPLAN would carry the same fixture | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |

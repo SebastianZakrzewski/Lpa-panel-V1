@@ -36,8 +36,11 @@ test.describe("E04 obligation window and timing chips", () => {
       await expect(marchRow.getByText("Z warsztatami")).toHaveCount(0);
 
       await list.getByRole("link", { name: "01.2026" }).click();
+      await page.waitForURL(/\/months\?month=2026-01/);
+      await expect(page.getByRole("heading", { name: /Raport — 01\.2026/ })).toBeVisible();
       const reportTiming = page.getByLabel("Miejsce na chip terminu");
-      await expect(reportTiming.getByText("Zaległy")).toBeVisible();
+      await expect(reportTiming).toHaveCount(1);
+      await expect(reportTiming.getByText("Zaległy")).toHaveCount(1);
       await expect(page.getByText("Zwykły")).toHaveCount(0);
 
       await page.goto("/months");
