@@ -59,7 +59,7 @@ A confirmed trainer lists, creates, and updates only their own facilities, inclu
 - **E02-REQ-30 — Chip on read:** The panel shall compute the incomplete chip on read.
 - **E02-REQ-31 — Chip not stored:** The panel shall not store the incomplete chip.
 - **E02-REQ-32 — Gap list:** WHEN the saved facility is incomplete, the panel shall list each missing required item.
-- **E02-REQ-33 — Invalid only:** The panel shall set aria-invalid only on a rejected postal code or email.
+- **E02-REQ-33 — Invalid only:** The panel shall set aria-invalid only on a rejected postal code or email. **Exception (owner 2026-12-15):** aria-invalid is also set on an empty or whitespace-only name when save rejects it (REQ-65/66).
 - **E02-REQ-34 — First focus:** IF the save rejects a field, THEN the panel shall focus the first rejected field.
 - **E02-REQ-35 — Repeat sentence:** IF the save rejects a field, THEN the panel shall repeat that sentence above the fields.
 - **E02-REQ-36 — Saved status:** WHEN the save succeeds, the panel shall show „Placówka zapisana.”

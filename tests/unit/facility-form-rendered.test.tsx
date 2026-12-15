@@ -144,6 +144,7 @@ describe("unit / FacilityForm rendered validation (E02-REQ-33/34)", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert").textContent).toBe(NAME_REQUIRED_MESSAGE);
       expect(screen.getByLabelText(/^Nazwa/i).getAttribute("aria-invalid")).toBe("true");
+      expect(document.activeElement).toBe(screen.getByLabelText(/^Nazwa/i));
     });
     expect(saveFacilityAction).not.toHaveBeenCalled();
   });
