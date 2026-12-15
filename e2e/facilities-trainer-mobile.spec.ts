@@ -17,10 +17,7 @@ test.describe("E02 trainer facilities @mobile", () => {
   test("admin-only session sees Nie znaleziono on /facilities (E02-REQ-07)", async ({
     page,
   }) => {
-    test.skip(
-      !process.env.SUPABASE_SERVICE_ROLE_KEY,
-      "requires local service role to mint an admin-only user",
-    );
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-202: requires service role to mint an admin-only user");
 
     const { createClient } = await import("@supabase/supabase-js");
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
