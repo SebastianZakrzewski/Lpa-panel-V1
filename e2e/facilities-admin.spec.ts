@@ -85,12 +85,13 @@ test.describe("E02 admin facilities @desktop", () => {
       await expect(row).toBeVisible();
       await expect(row.getByText("Profil bez nazwy firmy", { exact: true })).toBeVisible();
       await row.click();
-      await expect(page.getByLabel("Podgląd placówki")).toBeVisible();
-      await expect(page.getByText("Profil bez nazwy firmy")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Zapisz placówkę" })).not.toBeVisible();
-      await expect(page.getByText("Raport")).not.toBeVisible();
+      const preview = page.getByLabel("Podgląd placówki");
+      await expect(preview).toBeVisible();
+      await expect(preview.getByText("Profil bez nazwy firmy")).toBeVisible();
+      await expect(preview.getByRole("button", { name: "Zapisz placówkę" })).not.toBeVisible();
+      await expect(preview.getByText("Raport")).not.toBeVisible();
     } finally {
-      fixture.cleanup();
+      await fixture.cleanup();
     }
   });
 
@@ -118,7 +119,7 @@ test.describe("E02 admin facilities @desktop", () => {
       await expect(page.getByText(`Strona ${lastPage} z ${lastPage}`)).toBeVisible();
       await expect(page.getByRole("button", { name: new RegExp(fixture.name) })).toBeVisible();
     } finally {
-      fixture.cleanup();
+      await fixture.cleanup();
     }
   });
 
@@ -146,7 +147,7 @@ test.describe("E02 admin facilities @desktop", () => {
       await expect(row).toBeFocused();
       expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
     } finally {
-      fixture.cleanup();
+      await fixture.cleanup();
     }
   });
 });
@@ -176,7 +177,7 @@ test.describe("E02 admin facilities @narrow", () => {
       await expect(dialog).not.toBeVisible();
       await expect(card).toBeFocused();
     } finally {
-      fixture.cleanup();
+      await fixture.cleanup();
     }
   });
 });
