@@ -1,8 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-import { submitSignup } from "./helpers/auth-signup";
+import { seedAdminMatrixMonthPair } from "./helpers/admin-matrix-data";
+import { resolveE2eTimingMonthQueries } from "./support/e04-timing-months";
+import {
+  cleanupTrainerAndFacilities,
+  createTrainerFixture,
+  TRAINER_PASSWORD,
+} from "../tests/support/fixtures";
 
 const DESKTOP = { width: 1280, height: 800 };
+const SIDE_PREVIEW = { width: 1024, height: 800 };
 const NARROW = { width: 800, height: 800 };
 
 async function createAdminSession(page: import("@playwright/test").Page) {
@@ -29,47 +36,219 @@ async function createAdminSession(page: import("@playwright/test").Page) {
   await page.waitForURL(/\/admin/, { timeout: 30_000 });
 }
 
+async function loginTrainer(
+  page: import("@playwright/test").Page,
+  email: string,
+) {
+  await page.goto("/login");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+  await page.getByRole("button", { name: "Zaloguj" }).click();
+  await page.waitForURL(/\/(months|company)/, { timeout: 30_000 });
+}
+
 function skipUnlessAdminDesktop(testInfo: import("@playwright/test").TestInfo) {
   test.skip(testInfo.project.name !== "admin-desktop", "SEL-210: admin-desktop project only");
+}
+
+function matrixUrl(monthQuery: string, pageNum?: number) {
+  const pagePart = pageNum ? `&page=${pageNum}` : "";
+  return `/admin/matrix?month=${monthQuery}${pagePart}`;
 }
 
 test.describe("E06 admin matrix @desktop", () => {
   test.use({ viewport: DESKTOP });
 
-  test("trainer session sees Nie znaleziono on /admin/matrix (E06-REQ-05, 06)", async ({
-    page,
-  }, testInfo) => {
+  test("anonymous user is sent to login from /admin/matrix (E06-REQ-07)", async ({ page }, testInfo) => {
     skipUnlessAdminDesktop(testInfo);
-    const email = `trainer-matrix-deny-${crypto.randomUUID()}@example.com`;
-    const password = "haslo1234";
-    await submitSignup(page, email, password);
-    await page.goto("/admin/matrix?month=2026-05");
-    await expect(page.getByText("Nie znaleziono.")).toBeVisible();
+    await page.goto(matrixUrl("2026-05"));
+    await page.waitForURL(/\/login/, { timeout: 30_000 });
   });
 
-  test("admin sees matrix table and Otwórz returns focus (E06-REQ-20, 32, 43)", async ({
+  test("trainer session sees Nie znaleziono on /admin/matrix (E06-REQ-05, E06-REQ-06)", async ({
     page,
   }, testInfo) => {
     skipUnlessAdminDesktop(testInfo);
-    await createAdminSession(page);
-    await page.goto("/admin/matrix?month=2026-05");
-    await page.waitForURL(/\/admin\/matrix/, { timeout: 30_000 });
-    await expect(page.getByRole("table")).toBeVisible();
-    const openLink = page.getByRole("button", { name: "Otwórz" }).first();
-    if (await openLink.isVisible()) {
-      await openLink.focus();
-      await openLink.click();
-      await page.getByRole("button", { name: "Zamknij" }).click();
-      await expect(openLink).toBeFocused();
+  test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for trainer fixture");
+
+    const trainer = await createTrainerFixture();
+    try {
+      await loginTrainer(page, trainer.email);
+      await page.goto(matrixUrl("2026-05"));
+      await page.waitForURL(/\/admin\/matrix/, { timeout: 30_000 });
+      await expect(page.getByText("Nie znaleziono.")).toBeVisible();
+      await expect(page.getByRole("table")).not.toBeVisible();
+    } finally {
+      await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
   });
 
-  test("narrow viewport shows cards (E06-REQ-22, 68)", async ({ page }, testInfo) => {
+  test("submitted report opens with body; draft cell hides workshop body (E06-REQ-32, E06-REQ-29, E06-REQ-73)", async ({
+    page,
+  }, testInfo) => {
     skipUnlessAdminDesktop(testInfo);
-    await page.setViewportSize(NARROW);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for matrix seed");
+
+    const { onTimeMonthQuery } = resolveE2eTimingMonthQueries();
+    const monthIso = `${onTimeMonthQuery}-01`;
+    const seed = await seedAdminMatrixMonthPair(monthIso, onTimeMonthQuery);
+    try {
+      await createAdminSession(page);
+      await page.goto(matrixUrl(onTimeMonthQuery));
+      await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
+        timeout: 30_000,
+      });
+      await expect(page.getByRole("table")).toBeVisible();
+
+      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
+      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      await openBtn.focus();
+      await openBtn.click();
+      await expect(page.getByRole("region", { name: "Odczyt raportu" })).toBeVisible();
+      await expect(page.getByText(seed.submitted.facilityName)).toBeVisible();
+      await expect(page.getByText(String(seed.submitted.children))).toBeVisible();
+
+      const draftRow = page.getByRole("row", { name: new RegExp(seed.draft.companyLabel) });
+      await expect(draftRow.getByText("Szkic. Treść jest niewidoczna.")).toBeVisible();
+      await expect(draftRow.getByText(seed.draft.hiddenFacilityName)).not.toBeVisible();
+      await expect(draftRow.getByRole("button", { name: "Otwórz" })).toHaveCount(0);
+    } finally {
+      await seed.cleanup();
+    }
+  });
+
+  test("Otwórz returns focus after Zamknij (E06-REQ-43, E06-REQ-20)", async ({ page }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for matrix seed");
+
+    const { onTimeMonthQuery } = resolveE2eTimingMonthQueries();
+    const monthIso = `${onTimeMonthQuery}-01`;
+    const seed = await seedAdminMatrixMonthPair(monthIso, onTimeMonthQuery);
+    try {
+      await createAdminSession(page);
+      await page.goto(matrixUrl(onTimeMonthQuery));
+      await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
+        timeout: 30_000,
+      });
+
+      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
+      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      await openBtn.focus();
+      await openBtn.click();
+      await page.getByRole("button", { name: "Zamknij" }).click();
+      await expect(openBtn).toBeFocused();
+    } finally {
+      await seed.cleanup();
+    }
+  });
+
+  test("Esc closes preview and returns focus to the cell (E06-REQ-43)", async ({ page }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for matrix seed");
+
+    const { onTimeMonthQuery } = resolveE2eTimingMonthQueries();
+    const monthIso = `${onTimeMonthQuery}-01`;
+    const seed = await seedAdminMatrixMonthPair(monthIso, onTimeMonthQuery);
+    try {
+      await createAdminSession(page);
+      await page.goto(matrixUrl(onTimeMonthQuery));
+      await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
+        timeout: 30_000,
+      });
+
+      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
+      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      await openBtn.focus();
+      await openBtn.click();
+      await expect(page.getByRole("region", { name: "Odczyt raportu" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("region", { name: "Odczyt raportu" })).not.toBeVisible();
+      await expect(openBtn).toBeFocused();
+    } finally {
+      await seed.cleanup();
+    }
+  });
+
+  test("command menu navigates to macierz (E06-REQ-55, E06-REQ-54)", async ({ page }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for admin user");
+
+    const { onTimeMonthQuery } = resolveE2eTimingMonthQueries();
     await createAdminSession(page);
-    await page.goto("/admin/matrix?month=2026-05");
-    await page.waitForURL(/\/admin\/matrix/, { timeout: 30_000 });
-    await expect(page.getByRole("list").first()).toBeVisible();
+    await page.goto(`/admin?month=${onTimeMonthQuery}`);
+    await page.waitForURL(new RegExp(`/admin\\?month=${onTimeMonthQuery}`), { timeout: 30_000 });
+
+    await page.keyboard.press("Control+K");
+    await expect(page.getByRole("dialog", { name: "Menu poleceń" })).toBeVisible();
+    await page.getByRole("link", { name: "Macierz" }).click();
+    await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
+      timeout: 30_000,
+    });
+  });
+
+  test("at 1024px side preview does not trap focus (E06-REQ-74)", async ({ page }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for matrix seed");
+
+    await page.setViewportSize(SIDE_PREVIEW);
+    const { onTimeMonthQuery } = resolveE2eTimingMonthQueries();
+    const monthIso = `${onTimeMonthQuery}-01`;
+    const seed = await seedAdminMatrixMonthPair(monthIso, onTimeMonthQuery);
+    try {
+      await createAdminSession(page);
+      await page.goto(matrixUrl(onTimeMonthQuery));
+      await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
+        timeout: 30_000,
+      });
+
+      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
+      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      await openBtn.click();
+      await expect(page.getByRole("region", { name: "Odczyt raportu" })).toBeVisible();
+
+      await page.getByRole("button", { name: "Zamknij" }).focus();
+      await page.keyboard.press("Tab");
+      const activeTag = await page.evaluate(() => document.activeElement?.tagName ?? "");
+      expect(activeTag).not.toBe("BODY");
+      const previewRegion = page.getByRole("region", { name: "Odczyt raportu" });
+      const focusStillInPreview = await previewRegion.evaluate((region) =>
+        region.contains(document.activeElement),
+      );
+      expect(focusStillInPreview).toBe(false);
+    } finally {
+      await seed.cleanup();
+    }
+  });
+
+  test("narrow viewport shows cards; Esc returns focus to card (E06-REQ-22, E06-REQ-68)", async ({
+    page,
+  }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for matrix seed");
+
+    await page.setViewportSize(NARROW);
+    const { onTimeMonthQuery } = resolveE2eTimingMonthQueries();
+    const monthIso = `${onTimeMonthQuery}-01`;
+    const seed = await seedAdminMatrixMonthPair(monthIso, onTimeMonthQuery);
+    try {
+      await createAdminSession(page);
+      await page.goto(matrixUrl(onTimeMonthQuery));
+      await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
+        timeout: 30_000,
+      });
+
+      const card = page.getByRole("listitem").filter({
+        hasText: seed.submitted.companyLabel,
+      });
+      await expect(card).toBeVisible();
+      const openBtn = card.getByRole("button", { name: "Otwórz" });
+      await openBtn.focus();
+      await openBtn.click();
+      await expect(page.getByRole("button", { name: "Zamknij" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(openBtn).toBeFocused();
+    } finally {
+      await seed.cleanup();
+    }
   });
 });

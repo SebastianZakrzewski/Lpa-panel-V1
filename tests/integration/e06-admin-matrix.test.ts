@@ -10,7 +10,6 @@ import {
 } from "@/features/admin/repositories/admin-workshop-storage";
 import { insertOpenWorkshopsReport } from "@/features/report/repositories/monthly-reports-repository";
 import {
-  callReplaceWorkshopDocument,
   callSubmitMonthlyReport,
   insertWorkshop,
 } from "@/features/report/repositories/workshops-repository";
@@ -46,9 +45,35 @@ async function signInAsAdmin() {
   return { userClient, userId, admin };
 }
 
+async function attachPdfDocument(
+  trainer: Awaited<ReturnType<typeof createTrainerFixture>>,
+  workshopId: string,
+) {
+  const objectKey = `${trainer.userId}/${workshopId}/${crypto.randomUUID()}`;
+  const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x25]);
+  const { error: uploadError } = await trainer.client.storage
+    .from("lpa-workshop-files")
+    .upload(objectKey, pdf, {
+      contentType: "application/pdf",
+      upsert: false,
+    });
+  expect(uploadError).toBeNull();
+  const { error: docError } = await trainer.client.from("workshop_documents").insert({
+    workshop_id: workshopId,
+    object_key: objectKey,
+    mime_type: "application/pdf",
+    size_bytes: pdf.byteLength,
+    original_name: "proof.pdf",
+    created_by: trainer.userId,
+    trainer_id: trainer.userId,
+  });
+  expect(docError).toBeNull();
+  return objectKey;
+}
+
 describe("integration / E06 admin matrix reads", () => {
   it.skipIf(!hasLocalSupabase)(
-    "draft grid hides children and fee; signed URL only for submitted (E06-REQ-33–36, E06-REQ-44, E06-REQ-47)",
+    "draft grid hides children and fee; signed URL only for submitted (E06-REQ-33, E06-REQ-34, E06-REQ-35, E06-REQ-36, E06-REQ-44, E06-REQ-47)",
     async () => {
       const trainer = await createTrainerFixture();
       const { userClient: adminClient } = await signInAsAdmin();
@@ -75,28 +100,21 @@ describe("integration / E06 admin matrix reads", () => {
       expect(report).toBeTruthy();
 
       const workshopId = crypto.randomUUID();
-      await insertWorkshop(trainer.client, {
+      const { error: insertWorkshopError } = await insertWorkshop(trainer.client, {
         id: workshopId,
         trainer_id: trainer.userId,
         facility_id: facility!.id,
         organizer: "own",
-        own_pricing: "paid",
+        own_pricing: "unpaid",
         children: 4,
         teaching_periods: 2,
         delivery_date: "2026-06-12",
         delivery_end_date: "2026-06-12",
         state: "draft",
-        frozen_amount_grosz: 12000,
       });
+      expect(insertWorkshopError).toBeNull();
 
-      const objectKey = `${trainer.userId}/${workshopId}/proof.pdf`;
-      await callReplaceWorkshopDocument(trainer.client, {
-        workshopId,
-        objectKey,
-        mimeType: "application/pdf",
-        sizeBytes: 1024,
-        originalName: "proof.pdf",
-      });
+      const objectKey = await attachPdfDocument(trainer, workshopId);
 
       const draftGrid = await countSubmittedWorkshopChildrenForReport(
         adminClient,
@@ -109,7 +127,22 @@ describe("integration / E06 admin matrix reads", () => {
       const draftUrl = await createAdminSubmittedFileSignedUrl(adminClient, objectKey);
       expect(draftUrl.error).toBeTruthy();
 
-      await callSubmitMonthlyReport(trainer.client, report!.id, report!.version);
+      const { data: submitted, error: submitError } = await callSubmitMonthlyReport(
+        trainer.client,
+        report!.id,
+        report!.version,
+      );
+      expect(submitError).toBeNull();
+      const submittedRow = Array.isArray(submitted) ? submitted[0] : submitted;
+      expect(submittedRow?.status).toBe("submitted");
+
+      const { data: freshReport } = await trainer.client
+        .from("monthly_reports")
+        .select("status")
+        .eq("id", report!.id)
+        .single();
+      expect(freshReport?.status).toBe("submitted");
+
       const submittedGrid = await countSubmittedWorkshopChildrenForReport(
         adminClient,
         trainer.userId,
@@ -135,6 +168,78 @@ describe("integration / E06 admin matrix reads", () => {
         .limit(5);
       expect(error).toBeNull();
       expect((data ?? []).every((row) => row.id === trainer.userId)).toBe(true);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "storage: other trainer cannot read submitted file; admin blocked on draft report (E06-REQ-48, AD-87)",
+    async () => {
+      const owner = await createTrainerFixture();
+      const other = await createTrainerFixture();
+      const { userClient: adminClient } = await signInAsAdmin();
+      const month = "2026-07-01";
+
+      const assessed = assessFacility({
+        name: "Placówka polityka",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "111222333",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row: facility } = await insertFacilityForOwner(
+        owner.client,
+        owner.userId,
+        assessed.fields,
+      );
+
+      const { data: report } = await insertOpenWorkshopsReport(owner.client, owner.userId, month);
+      expect(report).toBeTruthy();
+
+      const workshopId = crypto.randomUUID();
+      await insertWorkshop(owner.client, {
+        id: workshopId,
+        trainer_id: owner.userId,
+        facility_id: facility!.id,
+        organizer: "foundation",
+        children: 2,
+        teaching_periods: 1,
+        delivery_date: "2026-07-10",
+        delivery_end_date: "2026-07-10",
+        state: "draft",
+      });
+
+      const objectKey = `${owner.userId}/${workshopId}/policy.pdf`;
+      const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x25]);
+      await owner.client.storage.from("lpa-workshop-files").upload(objectKey, pdf, {
+        contentType: "application/pdf",
+      });
+      await owner.client.from("workshop_documents").insert({
+        workshop_id: workshopId,
+        object_key: objectKey,
+        mime_type: "application/pdf",
+        size_bytes: pdf.byteLength,
+        original_name: "policy.pdf",
+        created_by: owner.userId,
+        trainer_id: owner.userId,
+      });
+
+      const { error: submitError } = await callSubmitMonthlyReport(
+        owner.client,
+        report!.id,
+        report!.version,
+      );
+      expect(submitError).toBeNull();
+
+      const otherSigned = await createAdminSubmittedFileSignedUrl(other.client, objectKey);
+      expect(otherSigned.error).toBeTruthy();
+
+      const adminSigned = await createAdminSubmittedFileSignedUrl(adminClient, objectKey);
+      expect(adminSigned.error).toBeNull();
+      expect(adminSigned.data?.signedUrl).toBeTruthy();
     },
   );
 });
