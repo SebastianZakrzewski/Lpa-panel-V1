@@ -1,6 +1,6 @@
 -- Minimal Supabase-compatible stubs for prepush pgTAP on a throwaway postgres:16 container.
--- Mirrors what `supabase start` provides before LPA migrations run (auth/storage roles, extensions).
--- Not applied in CI; CI uses full `scripts/ci-supabase-start.sh`.
+-- Mirrors the roles and auth/storage surfaces Supabase applies before LPA migrations (see pre-push vs CI table in
+-- docs/engineering/process/implementation-workflow.md). CI uses full `scripts/ci-supabase-start.sh` instead.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

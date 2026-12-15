@@ -8,6 +8,7 @@ cd "$ROOT"
 CONTAINER="lpa-prepush-gate-$$"
 PORT=""
 DB_URL=""
+SELECTED_IMAGE=""
 DOCKER=(docker)
 
 log() {
@@ -43,6 +44,41 @@ cleanup_container() {
   fi
 }
 
+postgres_image_candidates() {
+  local primary="${PREPUSH_PG_IMAGE:-postgres:16}"
+  local tag="${primary##*:}"
+  if [[ "$tag" == "$primary" || "$tag" == *"/"* ]]; then
+    tag="16"
+    primary="postgres:16"
+  fi
+  local repo="${primary%:*}"
+  if [[ "$repo" == "$primary" ]]; then
+    repo="postgres"
+    primary="postgres:${tag}"
+  fi
+
+  echo "$primary"
+  if [[ "$repo" == "postgres" && "$tag" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    echo "mirror.gcr.io/library/postgres:${tag}"
+    echo "public.ecr.aws/docker/library/postgres:${tag}"
+  fi
+}
+
+pull_postgres_image() {
+  local img
+  while IFS= read -r img; do
+    [[ -z "$img" ]] && continue
+    log "pull ${img}"
+    if "${DOCKER[@]}" pull "$img" >/dev/null 2>&1; then
+      SELECTED_IMAGE="$img"
+      log "using image ${SELECTED_IMAGE}"
+      return 0
+    fi
+    log "pull failed for ${img}, trying next mirror"
+  done < <(postgres_image_candidates)
+  fail "could not pull postgres image (set PREPUSH_PG_IMAGE or check registry access)"
+}
+
 install_pgtap_in_container() {
   log "installing postgresql-16-pgtap inside container"
   "${DOCKER[@]}" exec "$CONTAINER" bash -c \
@@ -63,11 +99,7 @@ apply_lpa_migrations() {
   done
 }
 
-run_pgtap() {
-  if npx supabase test db --remote="$DB_URL" --yes; then
-    return 0
-  fi
-  log "supabase test db --remote failed; retrying with direct psql on supabase/tests/*.sql"
+run_pgtap_via_psql() {
   local testfile
   shopt -s nullglob
   local tests=(supabase/tests/*.sql)
@@ -76,6 +108,20 @@ run_pgtap() {
     log "pgTAP $(basename "$testfile")"
     psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$testfile"
   done
+}
+
+run_pgtap() {
+  local db_url_ssl="${DB_URL}?sslmode=disable"
+  if [[ "${DOCKER[0]}" == "docker" ]]; then
+    log "pgTAP via supabase test db --db-url"
+    if npx supabase test db --db-url "$db_url_ssl" --yes; then
+      return 0
+    fi
+    log "supabase test db failed; falling back to psql on supabase/tests/*.sql"
+  else
+    log "pgTAP via psql (supabase CLI needs unsandboxed docker for test db runner)"
+  fi
+  run_pgtap_via_psql
 }
 
 run_integration_if_configured() {
@@ -100,11 +146,12 @@ run_integration_if_configured() {
 run_db_gate() {
   trap cleanup_container EXIT
   pick_port
-  log "starting postgres:16 on 127.0.0.1:${PORT}"
+  pull_postgres_image
+  log "starting ${SELECTED_IMAGE} on 127.0.0.1:${PORT}"
   "${DOCKER[@]}" run -d --name "$CONTAINER" \
     -e POSTGRES_PASSWORD=postgres \
     -p "127.0.0.1:${PORT}:5432" \
-    postgres:16 >/dev/null
+    "$SELECTED_IMAGE" >/dev/null
 
   for _ in $(seq 1 60); do
     if "${DOCKER[@]}" exec "$CONTAINER" pg_isready -U postgres -q; then
@@ -122,7 +169,7 @@ run_db_gate() {
   psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/prepush-postgres-stubs.sql
   psql "$DB_URL" -v ON_ERROR_STOP=1 -q -c "CREATE EXTENSION IF NOT EXISTS pgtap;"
 
-  log "apply migrations (same order as supabase/migrations/, seeded reset not required for pgTAP)"
+  log "apply migrations (filename order; no seed — pgTAP fixtures are self-contained)"
   apply_lpa_migrations
 
   log "pgTAP"

@@ -12,7 +12,7 @@ bash scripts/prepush-gate.sh
 
 (or `npm run prepush-gate`).
 
-The script runs `typecheck`, `lint`, and unit tests, then starts a throwaway `postgres:16` container, applies [`scripts/prepush-postgres-stubs.sql`](../../../scripts/prepush-postgres-stubs.sql) and LPA migrations in filename order, and runs pgTAP the same way CI does (`supabase test db`, with a psql fallback). Integration tests run only when loopback Supabase env vars are already set (full `supabase start`); they are skipped otherwise because they need Auth and PostgREST, not Postgres alone.
+The script runs `typecheck`, `lint`, and unit tests, then starts a throwaway Postgres container (`PREPUSH_PG_IMAGE`, default `postgres:16`, with automatic pull fallbacks to `mirror.gcr.io/library/postgres:16` and `public.ecr.aws/docker/library/postgres:16`), applies [`scripts/prepush-postgres-stubs.sql`](../../../scripts/prepush-postgres-stubs.sql) and LPA migrations in filename order, and runs pgTAP. When the Supabase CLI can talk to Docker without `sudo`, it uses `supabase test db --db-url …?sslmode=disable` (same SQL files as CI); otherwise it runs those files with `psql` (equivalent assertions, no pg_prove wrapper). Integration tests run only when loopback Supabase env vars are already set (full `supabase start`); they are skipped otherwise because they need Auth and PostgREST, not Postgres alone.
 
 Full local `supabase start` is **not** part of this gate (Realtime migrate failures on CLI 3.6.0). Push only when the gate exits 0. Paste a short summary of gate output into the pull request body.
 
@@ -76,3 +76,14 @@ The pre-push gate does **not** replace full CI. These jobs still run only on Git
 | `secret-scan`, `specs` | Full git history / BMad ticket lint |
 
 See [`.github/workflows/quality-gates.yml`](../../../.github/workflows/quality-gates.yml).
+
+### Pre-push vs CI `pgtap` (intentional differences)
+
+| Topic | CI (`pgtap` job) | Pre-push gate |
+| --- | --- | --- |
+| Stack | `scripts/ci-supabase-start.sh` (full local Supabase DB image, Postgres **17** per `supabase/config.toml`) | Throwaway **`postgres:16`** (or `PREPUSH_PG_IMAGE`) + [`prepush-postgres-stubs.sql`](../../../scripts/prepush-postgres-stubs.sql) |
+| Migrations | `supabase db reset` (tracks history, applies seed when enabled) | Ordered `psql -f supabase/migrations/*.sql`, **no seed** (pgTAP files use their own fixtures) |
+| Test runner | `npx supabase test db` (Docker-backed pg_prove) | `supabase test db --db-url` when unsandboxed Docker works; else `psql -f supabase/tests/*.sql` |
+| Auth schema | Full Supabase `auth` / `storage` catalog | Minimal stub matching roles `anon`, `authenticated`, `service_role` and `auth.users` columns used in pgTAP |
+
+If pgTAP passes in pre-push but fails in CI (or the reverse), compare seed state, Postgres major version, and stub drift before blaming application code.
