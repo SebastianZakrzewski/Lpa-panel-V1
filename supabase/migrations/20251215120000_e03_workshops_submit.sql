@@ -322,7 +322,7 @@ SET search_path = lpa, public
 AS $function$
 DECLARE
   mr lpa.monthly_reports%ROWTYPE;
-  w lpa.workshops%ROWTYPE;
+  ws_row lpa.workshops%ROWTYPE;
   internals record;
   snap jsonb;
   ws_count int;
@@ -368,34 +368,34 @@ BEGIN
     RAISE EXCEPTION 'invalid_kind';
   END IF;
 
-  FOR w IN
+  FOR ws_row IN
     SELECT *
-    FROM lpa.workshops w
-    WHERE w.trainer_id = mr.trainer_id
-      AND w.report_month = mr.month
-      AND w.state IN ('draft', 'returned')
+    FROM lpa.workshops
+    WHERE trainer_id = mr.trainer_id
+      AND report_month = mr.month
+      AND state IN ('draft', 'returned')
   LOOP
-    IF w.organizer = 'own' AND NOT EXISTS (
-      SELECT 1 FROM lpa.workshop_documents d WHERE d.workshop_id = w.id
+    IF ws_row.organizer = 'own' AND NOT EXISTS (
+      SELECT 1 FROM lpa.workshop_documents d WHERE d.workshop_id = ws_row.id
     ) THEN
       RAISE EXCEPTION 'missing_document';
     END IF;
 
-    IF w.facility_id IS NULL OR NOT lpa.facility_is_complete(w.facility_id) THEN
+    IF ws_row.facility_id IS NULL OR NOT lpa.facility_is_complete(ws_row.facility_id) THEN
       RAISE EXCEPTION 'incomplete_facility';
     END IF;
   END LOOP;
 
   PERFORM set_config('lpa.submit_ctx', 'on', true);
 
-  FOR w IN
+  FOR ws_row IN
     SELECT *
-    FROM lpa.workshops w
-    WHERE w.trainer_id = mr.trainer_id
-      AND w.report_month = mr.month
-      AND w.state IN ('draft', 'returned')
+    FROM lpa.workshops
+    WHERE trainer_id = mr.trainer_id
+      AND report_month = mr.month
+      AND state IN ('draft', 'returned')
   LOOP
-    internals := lpa.licence_amount_internals(w.id);
+    internals := lpa.licence_amount_internals(ws_row.id);
 
     UPDATE lpa.workshops ws
     SET
@@ -403,7 +403,7 @@ BEGIN
       agreement_rate_id = (internals).rate_id,
       state = 'submitted',
       version = ws.version + 1
-    WHERE ws.id = w.id;
+    WHERE ws.id = ws_row.id;
   END LOOP;
 
   SELECT coalesce(max(revision), 0) + 1 INTO rev

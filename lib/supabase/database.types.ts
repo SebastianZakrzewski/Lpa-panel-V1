@@ -364,6 +364,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "workshops_agreement_rate_id_fkey"
+      columns: ["agreement_rate_id"]
+isOneToOne: false
+      referencedRelation: "agreement_rates"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "workshops_facility_id_fkey"
       columns: ["facility_id"]
 isOneToOne: false
@@ -397,7 +403,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "fold_decimal_digits_to_ascii":
+            "facility_is_complete":
+{ Args: { p_facility_id: string }; Returns: boolean
+                           },
+"fold_decimal_digits_to_ascii":
 { Args: { p_text: string }; Returns: string
                            },
 "in_submit_ctx":
@@ -406,17 +415,20 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
-"profile_text_rejects_pesel":
-{ Args: { value: string }; Returns: boolean
-                           },
 "licence_amount":
 { Args: { p_workshop_id: string }; Returns: number
                            },
-"submit_monthly_report":
-{ Args: { p_report_id: string; p_version: number }; Returns: Database["lpa"]["Tables"]["monthly_reports"]["Row"]
+"licence_amount_internals":
+{ Args: { p_workshop_id: string }; Returns: Record<string, unknown>
+                           },
+"profile_text_rejects_pesel":
+{ Args: { value: string }; Returns: boolean
                            },
 "replace_workshop_document":
-{ Args: { p_workshop_id: string; p_object_key: string; p_mime_type: string; p_size_bytes: number; p_original_name: string }; Returns: Database["lpa"]["Tables"]["workshop_documents"]["Row"]
+{ Args: { p_mime_type: string,p_object_key: string,p_original_name: string,p_size_bytes: number,p_workshop_id: string }; Returns: { created_at: string, created_by: string, id: string, mime_type: string, object_key: string, original_name: string, size_bytes: number, trainer_id: string, workshop_id: string }; SetofOptions: { from: "*" to: "workshop_documents" isOneToOne: true isSetofReturn: false }
+                           },
+"submit_monthly_report":
+{ Args: { p_report_id: string,p_version: number }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*" to: "monthly_reports" isOneToOne: true isSetofReturn: false }
                            }
           }
           Enums: {

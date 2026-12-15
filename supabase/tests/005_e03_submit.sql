@@ -1,10 +1,16 @@
 BEGIN;
 SELECT plan(18);
 
-SELECT has_constraint(
-  'lpa',
-  'monthly_reports',
-  'monthly_reports_trainer_month_unique',
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_constraint c
+    INNER JOIN pg_class rel ON rel.oid = c.conrelid
+    INNER JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+    WHERE nsp.nspname = 'lpa'
+      AND rel.relname = 'monthly_reports'
+      AND c.conname = 'monthly_reports_trainer_month_unique'
+  ),
   'G6 monthly_reports_trainer_month_unique exists (R4)'
 );
 
