@@ -54,6 +54,8 @@ export type ReminderPassDeps = {
   watcher: WatcherPing;
   siteUrl: string;
   technicalEmails: Set<string>;
+  /** Owner-supplied EMAIL_FROM for mail footer; optional in local/CI. */
+  emailFrom?: string;
 };
 
 export async function runReminderPass(
@@ -120,6 +122,7 @@ export async function runReminderPass(
           currentMonthIso,
           deadlineDay: config.reportingDeadlineDay,
           siteUrl: deps.siteUrl,
+          fromAddress: deps.emailFrom,
         });
         const subject = reminderSubject(
           target.kind,

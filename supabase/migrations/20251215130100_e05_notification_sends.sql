@@ -17,7 +17,7 @@ ALTER TABLE lpa.notification_sends ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON lpa.notification_sends FROM PUBLIC, anon, authenticated;
 
--- Cron service role (AD-66 orphan sweep, AD-67 claims, AD-69 reporting read path).
+-- service_role grants: consumed only by app/api/cron/notices (reminder cron module).
 GRANT SELECT, INSERT, UPDATE ON lpa.notification_sends TO service_role;
 GRANT SELECT ON lpa.workshop_documents TO service_role;
 GRANT SELECT ON lpa.monthly_reports TO service_role;

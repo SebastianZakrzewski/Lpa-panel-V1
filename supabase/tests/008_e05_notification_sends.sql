@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(8);
+SELECT plan(12);
 
 SELECT has_table('lpa', 'notification_sends', 'notification_sends table exists');
 
@@ -104,6 +104,42 @@ SELECT ok(
       AND pg_get_constraintdef(con.oid) LIKE '%late_notice%'
   ),
   'kind CHECK allows month_reminder and late_notice only'
+);
+
+SELECT ok(
+  has_table_privilege('service_role', 'lpa.notification_sends', 'SELECT')
+    AND has_table_privilege('service_role', 'lpa.notification_sends', 'INSERT')
+    AND has_table_privilege('service_role', 'lpa.notification_sends', 'UPDATE')
+    AND NOT has_table_privilege('service_role', 'lpa.notification_sends', 'DELETE')
+    AND NOT has_table_privilege('service_role', 'lpa.notification_sends', 'TRUNCATE'),
+  'service_role claim privileges on notification_sends without DELETE or TRUNCATE'
+);
+
+SELECT ok(
+  has_table_privilege('service_role', 'lpa.workshop_documents', 'SELECT')
+    AND NOT has_table_privilege('service_role', 'lpa.workshop_documents', 'INSERT')
+    AND NOT has_table_privilege('service_role', 'lpa.workshop_documents', 'UPDATE')
+    AND NOT has_table_privilege('service_role', 'lpa.workshop_documents', 'DELETE')
+    AND NOT has_table_privilege('service_role', 'lpa.workshop_documents', 'TRUNCATE'),
+  'service_role SELECT only on workshop_documents'
+);
+
+SELECT ok(
+  has_table_privilege('service_role', 'lpa.monthly_reports', 'SELECT')
+    AND NOT has_table_privilege('service_role', 'lpa.monthly_reports', 'INSERT')
+    AND NOT has_table_privilege('service_role', 'lpa.monthly_reports', 'UPDATE')
+    AND NOT has_table_privilege('service_role', 'lpa.monthly_reports', 'DELETE')
+    AND NOT has_table_privilege('service_role', 'lpa.monthly_reports', 'TRUNCATE'),
+  'service_role SELECT only on monthly_reports'
+);
+
+SELECT ok(
+  has_table_privilege('service_role', 'lpa.app_config', 'SELECT')
+    AND NOT has_table_privilege('service_role', 'lpa.app_config', 'INSERT')
+    AND NOT has_table_privilege('service_role', 'lpa.app_config', 'UPDATE')
+    AND NOT has_table_privilege('service_role', 'lpa.app_config', 'DELETE')
+    AND NOT has_table_privilege('service_role', 'lpa.app_config', 'TRUNCATE'),
+  'service_role SELECT only on app_config'
 );
 
 SELECT * FROM finish();

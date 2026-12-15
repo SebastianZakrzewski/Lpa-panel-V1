@@ -5,8 +5,6 @@ import type { NotificationKind } from "@/features/notices/domain/notification-ki
 const DUTY_LINE = "Ta wiadomość dotyczy obowiązku raportu." as const;
 const BUTTON_LABEL = "Otwórz raport" as const;
 const WORDMARK = "Kamiński Foundation" as const;
-/** Production pattern per arch epic (public-repo-leak-check: no literal mailbox in source). */
-export const EMAIL_FROM_PATTERN = ["panel@", "updates.example.com"].join("");
 
 export function reminderSubject(
   kind: NotificationKind,
@@ -46,6 +44,8 @@ export function renderReminderHtml(params: {
   currentMonthIso: string;
   deadlineDay: number;
   siteUrl: string;
+  /** From EMAIL_FROM when set (owner-supplied); omitted in HTML/text when undefined. */
+  fromAddress?: string;
 }): { html: string; text: string; buttonUrl: string } {
   const sentence = reminderBodySentence(
     params.kind,
@@ -55,6 +55,10 @@ export function renderReminderHtml(params: {
   );
   const relative = monthReportPath(params.periodMonth);
   const buttonUrl = new URL(relative, params.siteUrl).toString();
+  const senderFooter = params.fromAddress
+    ? `<p style="margin:16px 0 0;font-size:12px;color:#525F70;">${params.fromAddress}</p>`
+    : "";
+  const senderText = params.fromAddress ? `\n\n${params.fromAddress}` : "";
 
   const html = `<!DOCTYPE html>
 <html lang="pl">
@@ -70,12 +74,12 @@ export function renderReminderHtml(params: {
           <p style="margin:24px 0 0;font-size:14px;line-height:20px;">${DUTY_LINE}</p>
         </td></tr>
       </table>
-      <p style="margin:16px 0 0;font-size:12px;color:#525F70;">${EMAIL_FROM_PATTERN}</p>
+      ${senderFooter}
     </td></tr>
   </table>
 </body></html>`;
 
-  const text = `${WORDMARK}\n\n${sentence}\n\n${buttonUrl}\n\n${DUTY_LINE}\n\n${EMAIL_FROM_PATTERN}`;
+  const text = `${WORDMARK}\n\n${sentence}\n\n${buttonUrl}\n\n${DUTY_LINE}${senderText}`;
 
   return { html, text, buttonUrl };
 }

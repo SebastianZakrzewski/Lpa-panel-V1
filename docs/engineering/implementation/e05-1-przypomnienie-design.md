@@ -14,7 +14,7 @@ Production hourly cron at `app/api/cron/notices/` runs a bounded orphan storage 
 
 | Change | Implementation |
 | --- | --- |
-| G10 `REVOKE ALL` + month CHECK | `supabase/migrations/20251215130100_e05_notification_sends.sql`; pgTAP `008_e05_notification_sends.sql` (plan 8) |
+| G10 `REVOKE ALL` + month CHECK | `supabase/migrations/20251215130100_e05_notification_sends.sql`; pgTAP `008_e05_notification_sends.sql` (plan 12, service_role least privilege) |
 | Shared `isSafeRelativeReturnPath` | `lib/auth/is-safe-relative-return-path.ts`; `proxy.ts` + `features/account/domain/safe-return-path.ts`; proxy skips `/api/**` |
 | Cron enabled only in production | `VERCEL_ENV === 'production' && CI !== 'true'` in `cron-auth.ts`; 404 otherwise |
 | `CRON_SECRET` | `crypto.timingSafeEqual` on equal-length UTF-8 buffers; length mismatch → reject; 401 |
@@ -47,7 +47,8 @@ Production hourly cron at `app/api/cron/notices/` runs a bounded orphan storage 
 - `UNIQUE (trainer_id, kind, period_month)`.
 - `ENABLE ROW LEVEL SECURITY` with **no** authenticated policy.
 - `REVOKE ALL ON lpa.notification_sends FROM PUBLIC, anon, authenticated`.
-- `GRANT` to `service_role` only: full claim path on `notification_sends`; `SELECT` on `workshop_documents`, `monthly_reports`, and `app_config` for orphan sweep and AD-69 reads (trainers / `user_roles` already granted in baseline).
+- `GRANT` to `service_role` only (comment: consumed solely by `app/api/cron/notices/`): `SELECT`/`INSERT`/`UPDATE` on `notification_sends`; `SELECT` on `workshop_documents`, `monthly_reports`, and `app_config` (trainers / `user_roles` already in baseline). pgTAP asserts no `DELETE`/`TRUNCATE` on `notification_sends` and read-only on the three lookup tables.
+- Mail **from** address: owner-supplied `EMAIL_FROM` env only (Resend adapter errors in production when missing; fake sender does not require it). No literal sender mailbox in source.
 
 Rollback: `DROP TABLE IF EXISTS lpa.notification_sends;`
 

@@ -17,11 +17,12 @@ export const dynamic = "force-dynamic";
 
 function resolveMailSender() {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (apiKey && from) {
-    return createResendMailSender(apiKey, from);
+  const from = process.env.EMAIL_FROM ?? "";
+  if (!apiKey) {
+    return createFakeMailSender();
   }
-  return createFakeMailSender();
+  const requireFrom = process.env.VERCEL_ENV === "production";
+  return createResendMailSender(apiKey, from, { requireFrom });
 }
 
 function resolveWatcher() {
@@ -55,6 +56,7 @@ export async function GET(request: Request) {
     watcher: resolveWatcher(),
     siteUrl,
     technicalEmails: resolveTechnicalEmailsFromEnv(),
+    emailFrom: process.env.EMAIL_FROM,
   });
 
   return NextResponse.json({ ok: true, summary });

@@ -2,7 +2,21 @@ import { Resend } from "resend";
 
 import type { MailSender, OutboundMail, SendMailResult } from "./mail-sender";
 
-export function createResendMailSender(apiKey: string, from: string): MailSender {
+export class ResendMailConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ResendMailConfigError";
+  }
+}
+
+export function createResendMailSender(
+  apiKey: string,
+  from: string,
+  options: { requireFrom: boolean },
+): MailSender {
+  if (options.requireFrom && from.trim() === "") {
+    throw new ResendMailConfigError("EMAIL_FROM is required for Resend in production");
+  }
   const resend = new Resend(apiKey);
   return {
     async send(mail: OutboundMail): Promise<SendMailResult> {
