@@ -6,6 +6,7 @@ Shared facts for every implementation role:
 
 - [`implementation-management.md`](implementation-management.md)
 - [`quality-gates.md`](quality-gates.md)
+- Process standards: [`implementation-workflow.md`](../process/implementation-workflow.md), [`db-and-test-pitfalls.md`](../process/db-and-test-pitfalls.md), [`brief-template.md`](../process/brief-template.md)
 - [`AGENTS.md`](../../../AGENTS.md) engineering rules, which point at the architecture spine's implementation patterns and testing standard
 
 ## Manager (LPA Delivery)
@@ -33,16 +34,22 @@ Leave Linear unread. One story, one branch `cursor/<story-slug>`, one pull reque
 
 ## Reviewer
 
-Model: `grok-4.7` with model_params `{"fast": "false", "reasoning_effort": "medium"}` (string values; reasoning medium, not high). If the host cannot select that model or apply those model_params, stop and tell Delivery. Do not substitute.
+Model: `grok-4.7` with model_params `{"fast": "false", "reasoning_effort": "medium"}` (string values; reasoning medium, not high). If the host cannot select that model or apply those model_params, stop and tell Delivery. Do not substitute. Never fast mode, high reasoning, or Composer.
 
 This session has not seen the coder's chat. Load:
 
 - The story leaf file and the plan beside it.
-- The unified diff of the story's pull request.
-- The shared facts above.
+- The story's `risk` from the leaf file.
+- The diff to review (see tier below).
+- The shared facts above and [`implementation-workflow.md`](../process/implementation-workflow.md) tiered review.
 - Each `INV-*` id the story names, from the architecture spine's invariants section, and no other decision unless the diff cites it.
 
-Run `bmad-code-review` with review `thorough`. The LPA lens checks non-`example.com` emails, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the named invariants. Do not merge. Do not push to `main` or to `integration/panel-v1`.
+| `risk` | Diff scope | `bmad-code-review` |
+| --- | --- | --- |
+| `high` | Full pull request diff (round 1) | `thorough` |
+| `medium` / `low` | Diff only; round 1 = full PR diff, follow-ups = since previous reviewed head | Diff-only brief; CI must be 11/11 on the head under review |
+
+The LPA lens checks non-`example.com` emails, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the named invariants. Do not merge. Do not push to `main` or to `integration/panel-v1`.
 
 ## Architect (Winston)
 
