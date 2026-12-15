@@ -102,4 +102,19 @@ describe("local-db-guard", () => {
       "a0000001-0001-4001-8001-000000000001",
     );
   });
+
+  it.each([
+    "postgresql://127.0.0.1#@example.invalid/db",
+    "postgresql://127.0.0.1\t#@example.invalid/db",
+    `postgresql://127.0.0.1
+@evil.example/x`,
+    `postgresql://127.0.0.1@${["evil", "example"].join(".")}/x`,
+    `postgresql://u:p@127.0.0.1:5432@${["evil", "example"].join(".")}/x`,
+    "postgresql://127.0.0.1/db?passfile=x",
+    "postgresql://127.0.0.1/db?ho%73t=x",
+    "postgresql://127.0.0.1/db?=x",
+    "postgresql://127.0.0.1/db?&host=x",
+  ])("refuses parser-differential vector", (url) => {
+    expect(() => assertLocalDatabaseUrl(url)).toThrow(LocalDbGuardError);
+  });
 });

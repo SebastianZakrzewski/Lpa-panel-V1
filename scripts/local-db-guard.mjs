@@ -18,6 +18,55 @@ export class LocalDbGuardError extends Error {
 }
 
 /**
+ * @param {string} raw
+ */
+function assertNoParserDifferentialChars(raw) {
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    if (code === 0x23 /* # */) {
+      throw new LocalDbGuardError("fragment (#) is not allowed in database url");
+    }
+    if (code <= 0x20 || code === 0x7f) {
+      throw new LocalDbGuardError(
+        "control characters and whitespace are not allowed in database url",
+      );
+    }
+  }
+}
+
+/**
+ * @param {string} authority
+ */
+function deriveLibpqHostname(authority) {
+  const hostPart = authority.includes("@")
+    ? authority.slice(authority.lastIndexOf("@") + 1)
+    : authority;
+  if (hostPart.startsWith("[")) {
+    const end = hostPart.indexOf("]");
+    if (end === -1) {
+      throw new LocalDbGuardError("invalid IPv6 authority");
+    }
+    return hostPart.slice(1, end).toLowerCase();
+  }
+  const colon = hostPart.lastIndexOf(":");
+  if (colon > 0 && /^\d+$/.test(hostPart.slice(colon + 1))) {
+    return hostPart.slice(0, colon).toLowerCase();
+  }
+  return hostPart.toLowerCase();
+}
+
+/**
+ * @param {string} whatwgHostname from URL.hostname (may be bracketed IPv6)
+ */
+function normalizeWhatwgHostname(whatwgHostname) {
+  let hostname = whatwgHostname;
+  if (hostname.startsWith("[") && hostname.endsWith("]")) {
+    hostname = hostname.slice(1, -1);
+  }
+  return hostname.toLowerCase();
+}
+
+/**
  * Fail-closed: only loopback postgres URLs with optional sslmode query param.
  * @param {string} dbUrl
  * @returns {string} the same URL when allowed
@@ -27,11 +76,17 @@ export function assertLocalDatabaseUrl(dbUrl) {
     throw new LocalDbGuardError("empty database url");
   }
 
-  const authorityMatch = dbUrl.match(/^postgres(?:ql)?:\/\/([^/?#]*)/i);
-  if (authorityMatch?.[1]?.includes("%")) {
+  assertNoParserDifferentialChars(dbUrl);
+
+  const authorityMatch = dbUrl.match(/^postgres(?:ql)?:\/\/([^/?]*)/i);
+  if (!authorityMatch) {
+    throw new LocalDbGuardError("unparsable database url");
+  }
+  const rawAuthority = authorityMatch[1];
+  if (rawAuthority.includes("%")) {
     throw new LocalDbGuardError("percent-encoded authority is not allowed");
   }
-  if (authorityMatch?.[1]?.includes(",")) {
+  if (rawAuthority.includes(",")) {
     throw new LocalDbGuardError("multi-host authority is not allowed");
   }
 
@@ -63,11 +118,22 @@ export function assertLocalDatabaseUrl(dbUrl) {
     throw new LocalDbGuardError("trailing-dot host is not allowed");
   }
 
+  const libpqHost = deriveLibpqHostname(rawAuthority);
+  const normalizedWhatwg = normalizeWhatwgHostname(parsed.hostname);
+  if (libpqHost !== normalizedWhatwg) {
+    throw new LocalDbGuardError(
+      "libpq host does not match validated loopback host",
+    );
+  }
+
   if (!LOOPBACK_HOSTS.has(hostname)) {
     throw new LocalDbGuardError("host must be 127.0.0.1, localhost, or ::1");
   }
 
   for (const key of parsed.searchParams.keys()) {
+    if (key === "") {
+      throw new LocalDbGuardError("empty query parameter name is not allowed");
+    }
     if (key.toLowerCase() !== "sslmode") {
       throw new LocalDbGuardError(`forbidden query parameter: ${key}`);
     }
@@ -111,5 +177,5 @@ export function execPsql(dbUrl, psqlArgs, options = {}) {
   assertLocalDatabaseUrl(dbUrl);
   const env = buildSanitizedPgEnv(options.env ?? process.env);
   const encoding = options.encoding ?? "utf8";
-  return execFileSync("psql", [...psqlArgs, dbUrl], { encoding, env });
+  return execFileSync("psql", ["-X", ...psqlArgs, dbUrl], { encoding, env });
 }

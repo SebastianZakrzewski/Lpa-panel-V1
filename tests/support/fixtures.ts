@@ -21,6 +21,21 @@ import {
 
 const TRAINER_PASSWORD = "haslo1234";
 
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
+
+function isLoopbackUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    let hostname = parsed.hostname;
+    if (hostname.startsWith("[") && hostname.endsWith("]")) {
+      hostname = hostname.slice(1, -1);
+    }
+    return LOOPBACK_HOSTS.has(hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 export type TrainerFixture = {
   userId: string;
   email: string;
@@ -39,7 +54,7 @@ function requireLocalSupabaseConfig() {
   const url = resolveSupabaseUrl();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const anon = resolveSupabaseAnonKey();
-  if (!url?.includes("127.0.0.1") || !serviceKey || !anon) {
+  if (!url || !isLoopbackUrl(url) || !serviceKey || !anon) {
     throw new Error("Local Supabase URL, service role, and anon key are required");
   }
   return { url, serviceKey, anon };
@@ -138,13 +153,14 @@ export async function createFacilityFixture(
 
 export function resolveLocalDatabaseUrl(): string {
   return (
+    process.env.DB_URL ??
     process.env.DATABASE_URL ??
     "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
   );
 }
 
-/** Seed facilities are treated as at most three days old; oldest mode is older than that. */
-const OLDEST_CREATED_AT_INTERVAL = "4 days";
+/** Oldest isolation uses now() minus four days; assumes a fresh `supabase start` as in CI (seed rows use default now() at seed time). */
+const OLDEST_CREATED_AT_INTERVAL_DAYS = 4;
 
 export function setFacilityCreatedAt(
   facilityId: string,
@@ -154,17 +170,29 @@ export function setFacilityCreatedAt(
   const dbUrl = resolveLocalDatabaseUrl();
   assertLocalDatabaseUrl(dbUrl);
 
-  let timestampSql: string;
+  let timestamp: Date;
   if (mode === "newest") {
-    timestampSql = "now() + interval '1 minute'";
+    timestamp = new Date(Date.now() + 60_000);
   } else if (mode === "oldest") {
-    timestampSql = `now() - interval '${OLDEST_CREATED_AT_INTERVAL}'`;
+    timestamp = new Date(
+      Date.now() - OLDEST_CREATED_AT_INTERVAL_DAYS * 24 * 60 * 60 * 1000,
+    );
   } else {
-    timestampSql = `'${mode.toISOString()}'::timestamptz`;
+    timestamp = mode;
   }
 
-  const sql = `UPDATE lpa.facilities SET created_at = ${timestampSql} WHERE id = :'id'::uuid;`;
-  execPsql(dbUrl, ["-v", "ON_ERROR_STOP=1", "-v", `id=${id}`, "-c", sql]);
+  const sql =
+    "UPDATE lpa.facilities SET created_at = :'ts'::timestamptz WHERE id = :'id'::uuid;";
+  execPsql(dbUrl, [
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-v",
+    `id=${id}`,
+    "-v",
+    `ts=${timestamp.toISOString()}`,
+    "-c",
+    sql,
+  ]);
 }
 
 export async function cleanupTrainerAndFacilities(input: {
@@ -174,13 +202,23 @@ export async function cleanupTrainerAndFacilities(input: {
 }): Promise<void> {
   const admin = input.admin ?? createServiceRoleAdmin();
   if (input.facilityIds?.length) {
-    const { error } = await admin
-      .schema("lpa")
-      .from("facilities")
-      .delete()
-      .in("id", input.facilityIds);
-    if (error) {
-      throw new Error(`cleanup facilities: ${error.message}`);
+    const ids = input.facilityIds.map((facilityId) => assertUuid(facilityId));
+    const dbUrl = resolveLocalDatabaseUrl();
+    assertLocalDatabaseUrl(dbUrl);
+    const sql =
+      "DELETE FROM lpa.facilities WHERE id = ANY(string_to_array(:'ids', ',')::uuid[]);";
+    try {
+      execPsql(dbUrl, [
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        `ids=${ids.join(",")}`,
+        "-c",
+        sql,
+      ]);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`cleanup facilities: ${message}`);
     }
   }
   for (const userId of input.userIds ?? []) {
