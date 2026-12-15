@@ -106,3 +106,7 @@ Verify: On a desktop viewport an administrator sees the fallback company name, o
 - Decision: 2026-12-14 04:48 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. This story waits on story 1.
 - Decision: 2026-12-14 05:04 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1.
 - Assumption: Offset paging stays correct while facilities stay in the hundreds or a few thousand. Tens of thousands would need a different tool, and nothing in the sources suggests that count.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: one final targeted fix push on PR #23 (option a) — CI failures were test-only (fixture grant, ambiguous locator, pagination target) plus the preview notFound blocker; blocking the story would stall E03/E06.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: REPLAN — one final test-only push; option (b) rejected because dropping REQ-113/114/115 page-level coverage hides the test-isolation problem.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: resume after E02.T merged (433afeb) — one push adopting tests/support/fixtures.ts, setFacilityCreatedAt, scripts/local-db-guard.mjs and the getByLabel("Podgląd placówki") scope; local guard copy removed.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: option (b) locator-only push (row-scoped company fallback) — only the proven-broken assertion changes; cleanup debt to backlog.

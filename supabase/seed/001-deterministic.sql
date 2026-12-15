@@ -33,7 +33,7 @@ BEGIN
     activation_status = EXCLUDED.activation_status;
 
   INSERT INTO lpa.facilities (
-    id, owner_trainer_id, kind, name, city, postal_code, address, phone, email
+    id, owner_trainer_id, kind, name, city, postal_code, address, phone, email, created_at
   )
   VALUES
     (
@@ -45,7 +45,8 @@ BEGIN
       '00-000',
       NULL,
       '123456789',
-      'placowka-a@example.com'
+      'placowka-a@example.com',
+      now() - interval '2 days'
     ),
     (
       'f0000001-0001-4001-8001-000000000002',
@@ -56,8 +57,30 @@ BEGIN
       NULL,
       NULL,
       NULL,
-      NULL
+      NULL,
+      now() - interval '3 days'
     )
-  ON CONFLICT (id) DO NOTHING;
+  ON CONFLICT (id) DO UPDATE SET
+    created_at = EXCLUDED.created_at;
+
+  FOR n IN 3..26 LOOP
+    INSERT INTO lpa.facilities (
+      id,
+      owner_trainer_id,
+      kind,
+      name,
+      city,
+      created_at
+    )
+    VALUES (
+      ('f0000001-0001-4001-8001-' || lpad(n::text, 12, '0'))::uuid,
+      CASE WHEN n % 3 = 0 THEN uid_c WHEN n % 2 = 0 THEN uid_b ELSE uid_a END,
+      CASE WHEN n % 2 = 0 THEN 'organization'::text ELSE 'school'::text END,
+      'Placówka seed ' || n::text,
+      'Miasto seed ' || n::text,
+      now() - (n || ' hours')::interval
+    )
+    ON CONFLICT (id) DO NOTHING;
+  END LOOP;
 END
 $seed$;
