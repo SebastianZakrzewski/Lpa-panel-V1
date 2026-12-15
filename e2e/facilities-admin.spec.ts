@@ -81,10 +81,11 @@ test.describe("E02 admin facilities @desktop", () => {
       await expect(page.getByRole("heading", { name: "Placówki" })).toBeVisible({
         timeout: 30_000,
       });
-      const row = page.getByRole("button", { name: new RegExp(fixture.name) });
-      await expect(row).toBeVisible();
-      await expect(row.getByText("Profil bez nazwy firmy", { exact: true })).toBeVisible();
-      await row.click();
+      const rowButton = page.getByRole("button", { name: new RegExp(fixture.name) });
+      const tableRow = page.getByRole("row").filter({ has: rowButton });
+      await expect(rowButton).toBeVisible();
+      await expect(tableRow.getByText("Profil bez nazwy firmy", { exact: true })).toBeVisible();
+      await rowButton.click();
       const preview = page.getByLabel("Podgląd placówki");
       await expect(preview).toBeVisible();
       await expect(preview.getByText("Profil bez nazwy firmy")).toBeVisible();
