@@ -10,7 +10,7 @@ import {
 
 test.describe("E03 zero month report mobile journey", () => {
   test.beforeEach(({}, testInfo) => {
-    test.skip(testInfo.project.name !== "trainer-mobile", "mobile zero-report journey");
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-205: mobile zero-report journey");
   });
 
   test("empty month, zero choice, submit, workshop hides and returns zero action", async ({
@@ -61,7 +61,7 @@ test.describe("E03 zero month report mobile journey", () => {
 
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
-      await expect(workshopList).toHaveCount(1);
+      await expect(workshopList.getByRole("listitem")).toHaveCount(1);
       await expect(
         page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
       ).toBeHidden();
@@ -71,7 +71,7 @@ test.describe("E03 zero month report mobile journey", () => {
       await page.getByRole("button", { name: "Wybierz plik" }).click();
 
       await page.getByRole("button", { name: "Usuń warsztat" }).click();
-      await expect(workshopList).toHaveCount(0);
+      await expect(workshopList.getByRole("listitem")).toHaveCount(0);
       await expect(
         page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
       ).toBeVisible();

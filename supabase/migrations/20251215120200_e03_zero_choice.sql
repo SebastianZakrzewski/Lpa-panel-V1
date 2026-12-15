@@ -36,17 +36,17 @@ BEGIN
      AND TG_OP = 'UPDATE'
      AND OLD.status = 'open'
      AND NEW.status = 'open'
+     AND OLD.trainer_id = auth.uid()
+     AND NEW.trainer_id IS NOT DISTINCT FROM OLD.trainer_id
+     AND NEW.month IS NOT DISTINCT FROM OLD.month
+     AND NEW.version IS NOT DISTINCT FROM OLD.version
+     AND NEW.submitted_at IS NOT DISTINCT FROM OLD.submitted_at
+     AND NEW.created_at IS NOT DISTINCT FROM OLD.created_at
+     AND NEW.updated_at IS NOT DISTINCT FROM OLD.updated_at
+     AND NEW.kind IN ('workshops', 'zero')
+     AND NEW.kind IS DISTINCT FROM OLD.kind
   THEN
-    IF NEW.trainer_id IS NOT DISTINCT FROM OLD.trainer_id
-       AND NEW.month IS NOT DISTINCT FROM OLD.month
-       AND NEW.version IS NOT DISTINCT FROM OLD.version
-       AND NEW.status IS NOT DISTINCT FROM OLD.status
-       AND NEW.kind IN ('workshops', 'zero')
-       AND NEW.kind IS DISTINCT FROM OLD.kind
-    THEN
-      RETURN NEW;
-    END IF;
-    RAISE EXCEPTION 'monthly_reports: invalid zero-choice update';
+    RETURN NEW;
   END IF;
 
   IF NOT lpa.in_submit_ctx() THEN
@@ -94,8 +94,32 @@ AS $function$
 DECLARE
   mr lpa.monthly_reports%ROWTYPE;
   ws_count int;
+  first_month date;
+  config_start date;
+  warsaw_month date;
 BEGIN
   IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_found';
+  END IF;
+
+  IF p_month IS DISTINCT FROM date_trunc('month', p_month::timestamp without time zone)::date THEN
+    RAISE EXCEPTION 'not_found';
+  END IF;
+
+  warsaw_month := date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date;
+
+  SELECT t.first_reporting_month, ac.reporting_start_month
+  INTO first_month, config_start
+  FROM lpa.trainers t
+  INNER JOIN lpa.app_config ac ON ac.id = true
+  WHERE t.id = auth.uid();
+
+  IF NOT FOUND OR first_month IS NULL THEN
+    RAISE EXCEPTION 'not_found';
+  END IF;
+
+  IF p_month < GREATEST(first_month, COALESCE(config_start, first_month))
+     OR p_month > warsaw_month THEN
     RAISE EXCEPTION 'not_found';
   END IF;
 
@@ -103,11 +127,10 @@ BEGIN
   INTO ws_count
   FROM lpa.workshops w
   WHERE w.trainer_id = auth.uid()
-    AND w.report_month = p_month
-    AND w.state IN ('draft', 'returned');
+    AND w.report_month = p_month;
 
   IF ws_count > 0 THEN
-    RAISE EXCEPTION 'workshops_present';
+    RAISE EXCEPTION 'not_found';
   END IF;
 
   PERFORM set_config('lpa.zero_choice_ctx', 'on', true);

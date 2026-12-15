@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(37);
+SELECT plan(39);
 
 SELECT ok(
   EXISTS (
@@ -364,16 +364,16 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT EXISTS (
-    SELECT 1
+  (
+    SELECT count(*)::int
     FROM pg_proc p
     INNER JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'lpa'
       AND p.prokind = 'f'
       AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
-      AND p.proname ~ '(^accept_|^return_|unsubmit|reopen)'
-  ),
-  'INV-6 no accept/return/unsubmit RPC EXECUTE for authenticated'
+      AND pg_get_function_result(p.oid) = 'lpa.monthly_reports'
+  ) = 3,
+  'INV-6 only submit and zero-choice RPCs return monthly_reports to authenticated'
 );
 
 SELECT lives_ok(
@@ -428,6 +428,22 @@ SELECT is(
   ),
   'submitted',
   'stale report version on submitted row succeeds without write (S2 / AD-50)'
+);
+
+SELECT throws_ok(
+  $$
+    SELECT lpa.choose_zero_monthly_report((SELECT report_month FROM e03_ctx));
+  $$,
+  'not_found',
+  'INV-6 choose_zero cannot change submitted monthly report'
+);
+
+SELECT throws_ok(
+  $$
+    SELECT lpa.switch_monthly_report_to_workshops((SELECT report_id FROM e03_ctx));
+  $$,
+  'not_found',
+  'INV-6 switch cannot change submitted monthly report'
 );
 
 SELECT throws_ok(

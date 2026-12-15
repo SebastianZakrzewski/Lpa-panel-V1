@@ -29,12 +29,13 @@ test.describe("E03 month report mobile journey", () => {
       const month = "2026-07";
       await page.goto(`/months?month=${month}`);
 
+      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
       const saveButton = page.getByRole("button", { name: "Zapisz szkic" });
       await saveButton.click();
       await saveButton.click();
 
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
-      await expect(workshopList).toHaveCount(1);
+      await expect(workshopList.getByRole("listitem")).toHaveCount(1);
 
       const gapList = page.getByLabel("Lista braków");
       await expect(gapList.getByText(facilityName)).toBeVisible();
