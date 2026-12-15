@@ -18,7 +18,7 @@ companions: []
 
 # E02 trainer facilities
 
-Epic technical design for [Placówki trenera](../epic-placowki-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions are AD-38 through AD-42. AD-1 through AD-37 stay where they are. AD-43 through AD-49 stay reserved. E03 starts at AD-50.
+Epic technical design for [Placówki trenera](../epic-placowki-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions are AD-38 through AD-43. AD-1 through AD-37 stay where they are. AD-44 through AD-49 stay reserved. E03 starts at AD-50.
 
 The owner accepted this pack on 2026-12-14 04:48 Europe/Warsaw. This file stays draft until the owner commits the `lpa` baseline pull. Kind codes, `kind` nullability, the body of `facilities_guard_owner`, and the violating-row count come from that pull. This file does not guess them.
 
@@ -247,6 +247,14 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Prevents:** an admin write action in phase 1, and a client-supplied owner id
 - **Rule:** Read `facilities_guard_owner` before coding the save. An allow-list gains `postal_code` in the G5 file. A function that only locks `owner_trainer_id` stays unchanged. The action sets `owner_trainer_id` from the JWT and ignores a client value. `facilities_update_admin` and admin `DELETE` stay until phase 2 (V-01) and have no action. Phase-1 pgTAP asserts those policies still exist. The phase-2 test file asserts they are gone and is not applied to production early. The app writes no `archived_at` and issues no `DELETE`.
 - **Why:** The old app can still write until cutover. The panel does not.
+
+### AD-43 — Leave-guard release modes
+
+- **Status:** Accepted by the owner 2026-12-15 under autonomous mode (Winston)
+- **Binds:** E02.0, E01 leave guard (company profile), E02.1 facilities leave guard consumer
+- **Prevents:** `history.back()` racing `router.replace` in Next.js 16.5.1 (discarding pending navigation), and a duplicate same-URL history entry that breaks the E01 „restoring a dirty company name” Back test
+- **Rule:** `releaseBackGuard(mode)` requires `restore` or `beforeReplace`. `restore` is the E01 clean-after-dirty path: pop the synthetic entry with `history.back()` when armed. `beforeReplace` runs only immediately before `router.replace`: synchronous `history.replaceState` that strips `companyLeaveGuard` without traversal. Arming and re-push merge a plain-object `history.state` (not null, not array, not primitive) with `companyLeaveGuard: true`. `setLeaveDirty(false)` uses `restore`.
+- **Why:** Async `history.back()` triggers ACTION_RESTORE against pending App Router navigation. ReplaceState-only release on restore left two `/company` entries so the first Back never left the page and `confirmLeave`'s `history.go(-2)` sizing broke.
 
 Digit-sequence rule, bound by AD-29 and accepted with this pack: notes, contact person, and phone reuse the E01 check. The screen uses the ux-epic sentence. A normal 9-digit phone does not match. The `CHECK` waits for a violating-row count of zero.
 
