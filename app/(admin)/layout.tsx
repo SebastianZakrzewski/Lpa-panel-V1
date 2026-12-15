@@ -1,33 +1,21 @@
 import { redirect } from "next/navigation";
 
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { AdminShell } from "@/features/account/components/admin-shell";
+import { adminShellAllowed, requireSessionUser } from "@/features/account/server/load-session-roles";
 
 export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
+  const auth = await requireSessionUser();
+  if (!auth.ok) {
     redirect("/login");
   }
 
-  const { data: roles, error: rolesError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id);
-
-  if (rolesError) {
-    redirect("/login");
-  }
-
-  const isAdmin = roles?.some((row) => row.role === "admin") ?? false;
-  if (!isAdmin) {
+  if (!adminShellAllowed(auth.session.roles)) {
     redirect("/months");
   }
 
-  return <div className="min-h-screen bg-secondary">{children}</div>;
+  return <AdminShell roles={auth.session.roles}>{children}</AdminShell>;
 }

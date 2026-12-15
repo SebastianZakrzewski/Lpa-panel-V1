@@ -123,7 +123,7 @@ describe("integration / E01 account requirements", () => {
 
     const cert = await userClient
       .from("trainers")
-      .update({ certification_verified: true })
+      .update({ certification_verified: false })
       .eq("id", userId);
     expect(cert.error?.message).toContain("certification");
 

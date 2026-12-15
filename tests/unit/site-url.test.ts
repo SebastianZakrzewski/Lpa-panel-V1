@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { buildAuthConfirmRedirectUrl, resolveSiteUrl } from "@/lib/site-url";
+import {
+  buildAuthConfirmRedirectUrl,
+  buildAuthRecoveryRedirectUrl,
+  resolveSiteUrl,
+} from "@/lib/site-url";
 
 describe("resolveSiteUrl", () => {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
@@ -23,5 +27,8 @@ describe("resolveSiteUrl", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "http://127.0.0.1:3000/";
     expect(resolveSiteUrl()).toBe("http://127.0.0.1:3000");
     expect(buildAuthConfirmRedirectUrl()).toBe("http://127.0.0.1:3000/auth/confirm");
+    expect(buildAuthRecoveryRedirectUrl()).toBe(
+      "http://127.0.0.1:3000/auth/confirm?flow=recovery",
+    );
   });
 });

@@ -76,11 +76,12 @@ A trainer who already confirmed in the registration story signs in, recovers a p
 | E01-REQ-60, E01-REQ-63, E01-REQ-64 | Seeded confirmed trainer, then a wrong password, then an unconfirmed address | `/months` on success. The same credentials sentence on both failures | Playwright, mobile, `@example.com` |
 | E01-REQ-66, E01-REQ-68, E01-REQ-73, E01-REQ-74 | Recovery for a missing address, then a valid 3600-second link and a new password | One sentence either way. Old password works until save. Then the role home | Playwright, mail catcher |
 | E01-REQ-69, E01-REQ-71 | Expired recovery code, then two different new passwords | Dead-link screen. „Hasła są różne.” The old password still works | Playwright |
-| E01-REQ-62, E01-REQ-81, E01-REQ-86 | Dual-role seed on a desktop viewport | Login opens `/months`. „Administracja” opens `/admin`. The current button is pressed | Playwright, desktop |
-| E01-REQ-83, E01-REQ-80 | Viewport below 640 px, then a single-role account | Switcher in the header. Switcher hidden for one role | Playwright |
-| E01-REQ-79 | Migration on a seeded trainer | Password hash unchanged | Migration test, seeded |
-| E01-REQ-87, E01-REQ-88 | Each navigation request | Roles come from `lpa.user_roles`. No last-used-role cookie | Vitest integration |
-| E01-REQ-91, E01-REQ-94 | No session, then an admin JWT updating a trainer profile | Trainer data refused. Admin update refused | pgTAP and integration |
+| E01-REQ-62, E01-REQ-81, E01-REQ-85, E01-REQ-86 | Dual-role seed on a desktop viewport | Login opens `/months`. „Administracja” opens `/admin`, then „Mój raport” returns `/months` | Playwright, desktop |
+| E01-REQ-82, E01-REQ-83, E01-REQ-80, E01-REQ-84 | Desktop dual-role rail, mobile dual-role header, single-role hidden, collapsed admin rail | Switcher placement per AD-31 | Playwright |
+| E01-REQ-87, E01-REQ-88, E01-REQ-89 | Layouts and login | Roles from `lpa.user_roles`; no last-used-role cookie; session unchanged after switcher | Vitest unit/source + Playwright cookies |
+| E01-REQ-90 | Failed destination navigation | Not automated: switcher uses full-page links; a failed destination leaves the prior shell until navigation completes (no optimistic shell swap) | Documented |
+| E01-REQ-91, E01-REQ-92, E01-REQ-94 | No session; baseline `trainers` policies unchanged; no E01 admin write path | Trainer data refused; `/admin` → `/login`; no admin update path in E01 | pgTAP, proxy unit, source guard |
+| E01-REQ-79 | No E01.2 migration | Moot: no migration in E01.2 touches password hashes | — |
 
 Verify: A seeded confirmed trainer signs in, resets the password through the 1-hour link, and a dual-role account opens „Mój raport” then „Administracja”.
 
@@ -107,5 +108,6 @@ Verify: A seeded confirmed trainer signs in, resets the password through the 1-h
 - Decision: 2026-12-14 05:40 Europe/Warsaw — E05 seam on this login action. A mail URL may pass a same-origin relative return path. A login that started on SCR-01 still opens the role home (W2).
 - Decision: 2026-12-14 04:38 Europe/Warsaw — Epic UX wording wins. The new-password label includes „co najmniej 8 znaków”.
 - Decision: 2026-12-14 — The owner pastes the recovery HTML template into Auth for production and for Preview. Link lifetime and the 8-character minimum are the story 1 Auth settings.
+- Decision: 2026-12-15 — No admin update path added in E01 (baseline `trainers_update_admin` policy unchanged; dropping it is an owner decision, not this story).
 - Assumption: The gate mock shows login and recovery without SCR-16, the 8-character label, or the role-home ending. The epic EXPERIENCE.md and the parent DESIGN.md win where that file differs.
 - High-risk check: a seeded existing trainer signs in with the original password after the migration.
