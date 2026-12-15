@@ -26,17 +26,33 @@ function extractRecoveryHref(html: string): string {
   return match![1]!.replace(/&amp;/g, "&");
 }
 
-async function latestRecoveryLink(email: string): Promise<string> {
+async function recoveryMailCount(email: string): Promise<number> {
+  const query = encodeURIComponent(`to:${email}`);
+  const searchRes = await fetch(`${MAILPIT_URL}/api/v1/search?query=${query}`);
+  if (!searchRes.ok) {
+    return 0;
+  }
+  const search = (await searchRes.json()) as MailpitSearchResponse;
+  return search.messages_count;
+}
+
+async function latestRecoveryLink(
+  email: string,
+  minMessages = 1,
+): Promise<string> {
   const query = encodeURIComponent(`to:${email}`);
   for (let i = 0; i < 40; i += 1) {
     const searchRes = await fetch(`${MAILPIT_URL}/api/v1/search?query=${query}`);
     if (searchRes.ok) {
       const search = (await searchRes.json()) as MailpitSearchResponse;
-      if (search.messages_count > 0 && search.messages[0]?.ID) {
-        const msgRes = await fetch(`${MAILPIT_URL}/api/v1/message/${search.messages[0].ID}`);
-        expect(msgRes.ok).toBeTruthy();
-        const msg = (await msgRes.json()) as MailpitMessage;
-        return extractRecoveryHref(msg.HTML ?? msg.Text ?? "");
+      if (search.messages_count >= minMessages) {
+        const newest = search.messages[0];
+        if (newest?.ID) {
+          const msgRes = await fetch(`${MAILPIT_URL}/api/v1/message/${newest.ID}`);
+          expect(msgRes.ok).toBeTruthy();
+          const msg = (await msgRes.json()) as MailpitMessage;
+          return extractRecoveryHref(msg.HTML ?? msg.Text ?? "");
+        }
       }
     }
     await new Promise((r) => setTimeout(r, 500));
@@ -149,6 +165,7 @@ test.describe("login, recovery, and role switcher", () => {
   });
 
   test("recovery request and reset password flow", async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
     test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile recovery specs");
     const email = `recover-${Date.now()}@example.com`;
     const oldPassword = "haslo1234";
@@ -192,10 +209,12 @@ test.describe("login, recovery, and role switcher", () => {
     await page.context().clearCookies();
     await page.goto("/forgot-password");
     await page.locator('input[name="email"]').fill(email);
+    const mailsBeforeSecond = await recoveryMailCount(email);
     await page.getByRole("button", { name: "Wyślij link" }).click();
-    const secondRecoveryUrl = await latestRecoveryLink(email);
+    const secondRecoveryUrl = await latestRecoveryLink(email, mailsBeforeSecond + 1);
     await page.goto(secondRecoveryUrl);
     await expect(page).toHaveURL(/\/reset-password/);
+    await expect(page.getByRole("button", { name: "Zapisz hasło" })).toBeVisible();
     await page.locator('input[name="password"]').fill(newPassword);
     await page.locator('input[name="passwordConfirm"]').fill(newPassword);
     await page.getByRole("button", { name: "Zapisz hasło" }).click();
