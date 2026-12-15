@@ -33,7 +33,7 @@ test.describe("E03 month report mobile journey", () => {
       await saveButton.click();
       await saveButton.click();
 
-      const workshopList = page.getByRole("list").filter({ hasText: facilityName });
+      const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList).toHaveCount(1);
 
       const gapList = page.getByLabel("Lista braków");

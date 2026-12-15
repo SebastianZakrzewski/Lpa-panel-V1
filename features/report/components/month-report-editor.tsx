@@ -320,7 +320,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
         </Button>
       </section>
 
-      <ul className="space-y-4">
+      <ul className="space-y-4" aria-label="Warsztaty w miesiącu">
         {data.workshops.map((w) => (
           <li key={w.id} className="rounded-lg border border-secondary p-3 text-sm">
             <p className="font-medium">{w.facilityName}</p>

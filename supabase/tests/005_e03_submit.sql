@@ -73,7 +73,14 @@ CREATE TEMP TABLE e03_ctx (
   report_month date,
   delivery_date date,
   open_stale_trainer uuid,
-  open_stale_report uuid
+  open_stale_report uuid,
+  missing_doc_trainer uuid,
+  missing_doc_report uuid,
+  incomplete_trainer uuid,
+  incomplete_report uuid,
+  zero_trainer uuid,
+  zero_report uuid,
+  replace_new_object_key text
 );
 
 GRANT SELECT ON e03_ctx TO authenticated;
@@ -205,6 +212,35 @@ SELECT throws_ok(
   'trainer cannot move only delivery_end_date across months (INV-11)'
 );
 
+RESET role;
+
+DO $do$
+DECLARE
+  uid uuid;
+  ws uuid;
+  new_key text;
+BEGIN
+  SELECT trainer_a, workshop_id INTO uid, ws FROM e03_ctx;
+  new_key := uid::text || '/' || ws::text || '/' || gen_random_uuid()::text;
+  INSERT INTO storage.objects (id, bucket_id, name, owner, metadata)
+  VALUES (
+    gen_random_uuid(),
+    'lpa-workshop-files',
+    new_key,
+    uid,
+    jsonb_build_object('mimetype', 'application/pdf', 'size', '200')
+  );
+  UPDATE e03_ctx SET replace_new_object_key = new_key;
+END
+$do$;
+
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
+  true
+);
+
 SELECT lives_ok($$
   DO $do$
   DECLARE
@@ -213,16 +249,9 @@ SELECT lives_ok($$
     old_key text;
     new_key text;
   BEGIN
-    SELECT trainer_a, workshop_id, object_key INTO uid, ws, old_key FROM e03_ctx;
-    new_key := uid::text || '/' || ws::text || '/' || gen_random_uuid()::text;
-    INSERT INTO storage.objects (id, bucket_id, name, owner, metadata)
-    VALUES (
-      gen_random_uuid(),
-      'lpa-workshop-files',
-      new_key,
-      uid,
-      jsonb_build_object('mimetype', 'application/pdf', 'size', '200')
-    );
+    SELECT trainer_a, workshop_id, object_key, replace_new_object_key
+    INTO uid, ws, old_key, new_key
+    FROM e03_ctx;
     PERFORM lpa.replace_workshop_document(ws, new_key, 'application/pdf', 200, 'new.pdf');
     IF NOT EXISTS (
       SELECT 1 FROM lpa.workshop_documents d WHERE d.workshop_id = ws AND d.object_key = new_key
@@ -528,6 +557,8 @@ SELECT lives_ok($$
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state, organizer, own_pricing, children
     )
     VALUES (ws, uid, fac, d, d, 'draft', 'own', 'unpaid', 1);
+    UPDATE e03_ctx
+    SET missing_doc_trainer = uid, missing_doc_report = rep;
   END
   $do$;
 $$, 'missing document fixture');
@@ -537,7 +568,7 @@ SELECT set_config(
   'request.jwt.claims',
   json_build_object(
     'sub',
-    (SELECT u.id::text FROM auth.users u WHERE u.email = 'e03-missing-doc@example.com' LIMIT 1),
+    (SELECT missing_doc_trainer::text FROM e03_ctx),
     'role',
     'authenticated'
   )::text,
@@ -547,10 +578,7 @@ SELECT set_config(
 SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
-      (SELECT mr.id FROM lpa.monthly_reports mr
-       INNER JOIN auth.users u ON u.id = mr.trainer_id
-       WHERE u.email = 'e03-missing-doc@example.com'
-       LIMIT 1),
+      (SELECT missing_doc_report FROM e03_ctx),
       1
     );
   $$,
@@ -594,6 +622,8 @@ SELECT lives_ok($$
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state, organizer, children
     )
     VALUES (ws, uid, fac_bad, d, d, 'draft', 'foundation', 1);
+    UPDATE e03_ctx
+    SET incomplete_trainer = uid, incomplete_report = rep;
   END
   $do$;
 $$, 'incomplete facility fixture');
@@ -603,7 +633,7 @@ SELECT set_config(
   'request.jwt.claims',
   json_build_object(
     'sub',
-    (SELECT u.id::text FROM auth.users u WHERE u.email = 'e03-incomplete@example.com' LIMIT 1),
+    (SELECT incomplete_trainer::text FROM e03_ctx),
     'role',
     'authenticated'
   )::text,
@@ -613,10 +643,7 @@ SELECT set_config(
 SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
-      (SELECT mr.id FROM lpa.monthly_reports mr
-       INNER JOIN auth.users u ON u.id = mr.trainer_id
-       WHERE u.email = 'e03-incomplete@example.com'
-       LIMIT 1),
+      (SELECT incomplete_report FROM e03_ctx),
       1
     );
   $$,
@@ -659,6 +686,8 @@ SELECT lives_ok($$
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state, organizer, children
     )
     VALUES (ws, uid, fac, m + 13, m + 13, 'draft', 'foundation', 1);
+    UPDATE e03_ctx
+    SET zero_trainer = uid, zero_report = rep;
   END
   $do$;
 $$, 'zero report with workshop fixture');
@@ -668,7 +697,7 @@ SELECT set_config(
   'request.jwt.claims',
   json_build_object(
     'sub',
-    (SELECT u.id::text FROM auth.users u WHERE u.email = 'e03-zero@example.com' LIMIT 1),
+    (SELECT zero_trainer::text FROM e03_ctx),
     'role',
     'authenticated'
   )::text,
@@ -678,10 +707,7 @@ SELECT set_config(
 SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
-      (SELECT mr.id FROM lpa.monthly_reports mr
-       INNER JOIN auth.users u ON u.id = mr.trainer_id
-       WHERE u.email = 'e03-zero@example.com'
-       LIMIT 1),
+      (SELECT zero_report FROM e03_ctx),
       1
     );
   $$,
