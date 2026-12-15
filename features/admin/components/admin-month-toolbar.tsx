@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import { AdminExportButtons } from "@/features/admin/components/admin-export-buttons";
 import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 
 type Props = {
   selectedMonth: string;
+  monthInUrl: boolean;
 };
 
-export function AdminMonthToolbar({ selectedMonth }: Props) {
+export function AdminMonthToolbar({ selectedMonth, monthInUrl }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const search = useSearchParams();
@@ -67,6 +69,7 @@ export function AdminMonthToolbar({ selectedMonth }: Props) {
           </Link>
         ))}
       </nav>
+      <AdminExportButtons selectedMonth={monthInUrl ? selectedMonth : null} />
     </div>
   );
 }

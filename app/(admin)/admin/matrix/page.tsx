@@ -26,13 +26,14 @@ export default async function AdminMatrixPage({ searchParams }: MatrixPageProps)
     redirect(`/admin/matrix?month=${month}${pagePart}`);
   }
 
+  const monthInUrl = Boolean(params.month);
   const selectedMonth = parseAdminMonthSearchParam(params.month);
   const supabase = await createServerSupabaseClient();
   const { count, error: countError } = await countAdminTrainers(supabase);
   if (countError) {
     return (
       <>
-        <AdminMonthToolbar selectedMonth={selectedMonth} />
+        <AdminMonthToolbar selectedMonth={selectedMonth} monthInUrl={monthInUrl} />
         <AdminReadError />
       </>
     );
@@ -57,7 +58,7 @@ export default async function AdminMatrixPage({ searchParams }: MatrixPageProps)
 
   return (
     <>
-      <AdminMonthToolbar selectedMonth={selectedMonth} />
+      <AdminMonthToolbar selectedMonth={selectedMonth} monthInUrl={monthInUrl} />
       {data.ok === false ? (
         <AdminReadError />
       ) : (

@@ -14,6 +14,7 @@ type AdminHomeProps = {
 export default async function AdminHomePage({ searchParams }: AdminHomeProps) {
   await guardAdminRoute();
   const params = await searchParams;
+  const monthInUrl = Boolean(params.month);
   const selectedMonth = parseAdminMonthSearchParam(params.month);
 
   const overview = await loadAdminOverview(selectedMonth);
@@ -22,7 +23,7 @@ export default async function AdminHomePage({ searchParams }: AdminHomeProps) {
 
   return (
     <>
-      <AdminMonthToolbar selectedMonth={selectedMonth} />
+      <AdminMonthToolbar selectedMonth={selectedMonth} monthInUrl={monthInUrl} />
       {overview.ok === false ? (
         <AdminReadError />
       ) : (
@@ -30,6 +31,7 @@ export default async function AdminHomePage({ searchParams }: AdminHomeProps) {
           selectedMonth={selectedMonth}
           counts={overview.counts}
           totalTrainers={count ?? 0}
+          monthInUrl={monthInUrl}
         />
       )}
     </>
