@@ -80,7 +80,7 @@ test.describe("E02 trainer facilities @mobile", () => {
     await page.locator('select[name="kind"]').selectOption("school");
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
-    await page.waitForURL(/\/facilities\/[0-9a-f-]+/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/facilities\/[0-9a-f-]{36}$/);
 
     await page.goto("/facilities");
     await expect(page.getByText("Niekompletna")).toBeVisible({ timeout: 30_000 });
@@ -103,10 +103,8 @@ test.describe("E02 trainer facilities @mobile", () => {
     await page.locator('input[name="name"]').fill("Placówka A");
     await page.locator('select[name="kind"]').selectOption("school");
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
-    await expect(page.getByText("Placówka zapisana.")).toBeVisible({
-      timeout: 30_000,
-    });
-    await page.waitForURL(/\/facilities\/[0-9a-f-]+/, { timeout: 30_000 });
+    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
+    await expect(page).toHaveURL(/\/facilities\/[0-9a-f-]{36}$/);
     const facilityId = page.url().split("/").pop()!;
 
     const trainerBContext = await browser.newContext({ viewport: MOBILE });
