@@ -107,6 +107,13 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: true
+      - run: npm run screenshots
+        env:
+          CI: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e07-1-screenshot-pairs
+          path: .screenshot-pairs/
 
   build:
     name: build

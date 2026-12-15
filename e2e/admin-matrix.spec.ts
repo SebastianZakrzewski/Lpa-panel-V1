@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { ADMIN_MATRIX_CAPTION } from "../features/admin/domain/admin-messages";
 import { seedAdminMatrixMonthPair } from "./helpers/admin-matrix-data";
 import { resolveE2eTimingMonthQueries } from "./support/e04-timing-months";
 import {
@@ -77,7 +78,7 @@ test.describe("E06 admin matrix @desktop", () => {
       await page.goto(matrixUrl("2026-05"));
       await page.waitForURL(/\/admin\/matrix/, { timeout: 30_000 });
       await expect(page.getByText("Nie znaleziono.")).toBeVisible();
-      await expect(page.getByRole("table")).not.toBeVisible();
+      await expect(page.getByRole("grid", { name: ADMIN_MATRIX_CAPTION })).not.toBeVisible();
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
@@ -98,7 +99,7 @@ test.describe("E06 admin matrix @desktop", () => {
       await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
         timeout: 30_000,
       });
-      await expect(page.getByRole("table")).toBeVisible();
+      await expect(page.getByRole("grid", { name: ADMIN_MATRIX_CAPTION })).toBeVisible();
 
       const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
       const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });

@@ -37,8 +37,7 @@ beforeEach(() => {
 });
 
 function listTable() {
-  const tables = screen.getAllByRole("table");
-  return within(tables[tables.length - 1]!);
+  return within(screen.getByRole("grid", { name: "Lista placówek" }));
 }
 
 function previewRoot() {

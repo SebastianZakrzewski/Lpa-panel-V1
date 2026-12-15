@@ -36,6 +36,7 @@ out/
 coverage/
 playwright-report/
 test-results/
+.screenshot-pairs/
 blob-report/
 
 # Supabase local

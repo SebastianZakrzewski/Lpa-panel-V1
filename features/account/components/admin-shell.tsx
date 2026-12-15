@@ -20,7 +20,9 @@ export function AdminShell({ children, roles }: AdminShellProps) {
     <div className="flex min-h-screen bg-secondary">
       <aside
         className={`hidden border-r border-secondary bg-primary sm:flex sm:flex-col ${
-          railCollapsed ? "sm:w-0 sm:overflow-hidden sm:border-0" : "sm:w-56 sm:p-4"
+          railCollapsed
+            ? "sm:w-0 sm:overflow-hidden sm:border-0"
+            : "sm:w-[var(--width-sidebar)] sm:p-4"
         }`}
         aria-hidden={railCollapsed}
       >

@@ -1,0 +1,165 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Page } from "@playwright/test";
+
+import type { Database } from "@/lib/supabase/database.types";
+import { resolveSupabaseAnonKey, resolveSupabaseUrl } from "@/lib/guard/resolve-supabase-url";
+
+import {
+  createFacilityFixture,
+  createServiceRoleAdmin,
+  E2E_FIRST_REPORTING_MONTH,
+  setTrainerFirstReportingMonth,
+  TRAINER_PASSWORD,
+  type TrainerFixture,
+} from "../../tests/support/fixtures";
+
+export const E07_SCREENSHOT_ADMIN_EMAIL = "e07-screenshots-admin@example.com";
+export const E07_SCREENSHOT_TRAINER_EMAIL = "e07-screenshots-trainer@example.com";
+
+const SEEDED_TRAINER_EMAIL = "trener-a@example.com";
+const SEEDED_FACILITY_ID = "f0000001-0001-4001-8001-000000000001";
+
+async function waitForTrainerRow(admin: ReturnType<typeof createServiceRoleAdmin>, userId: string) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const { data } = await admin.schema("lpa").from("trainers").select("id").eq("id", userId).maybeSingle();
+    if (data) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`Trainer row missing for screenshot user ${userId}`);
+}
+
+export async function ensureScreenshotAdmin(): Promise<void> {
+  const admin = createServiceRoleAdmin();
+  const { data: existing } = await admin.auth.admin.listUsers();
+  const found = existing.users.find((user) => user.email === E07_SCREENSHOT_ADMIN_EMAIL);
+  if (found) {
+    await admin.schema("lpa").from("user_roles").upsert({ user_id: found.id, role: "admin" });
+    return;
+  }
+  const { data: created, error } = await admin.auth.admin.createUser({
+    email: E07_SCREENSHOT_ADMIN_EMAIL,
+    password: TRAINER_PASSWORD,
+    email_confirm: true,
+  });
+  if (error || !created.user) {
+    throw new Error(`Failed to create screenshot admin: ${error?.message ?? "no user"}`);
+  }
+  await admin.schema("lpa").from("user_roles").insert({ user_id: created.user.id, role: "admin" });
+}
+
+async function ensureScreenshotTrainerFixture(): Promise<TrainerFixture> {
+  const admin = createServiceRoleAdmin();
+  const { data: existing } = await admin.auth.admin.listUsers();
+  const prior = existing.users.find((user) => user.email === E07_SCREENSHOT_TRAINER_EMAIL);
+  if (prior) {
+    const url = resolveSupabaseUrl();
+    const anon = resolveSupabaseAnonKey();
+    if (!url || !anon) {
+      throw new Error("Local Supabase required for screenshot trainer login");
+    }
+    const client = createClient<Database>(url, anon, { db: { schema: "lpa" } });
+    const { error: signInError } = await client.auth.signInWithPassword({
+      email: E07_SCREENSHOT_TRAINER_EMAIL,
+      password: TRAINER_PASSWORD,
+    });
+    if (signInError) {
+      throw new Error(signInError.message);
+    }
+    return { userId: prior.id, email: E07_SCREENSHOT_TRAINER_EMAIL, client };
+  }
+
+  const { data: created, error } = await admin.auth.admin.createUser({
+    email: E07_SCREENSHOT_TRAINER_EMAIL,
+    password: TRAINER_PASSWORD,
+    email_confirm: true,
+    user_metadata: { app: "lpa", signup_source: "lpa_panel" },
+  });
+  if (error || !created.user) {
+    throw new Error(`Failed to create screenshot trainer: ${error?.message ?? "no user"}`);
+  }
+  await waitForTrainerRow(admin, created.user.id);
+  setTrainerFirstReportingMonth(created.user.id, E2E_FIRST_REPORTING_MONTH);
+
+  const url = resolveSupabaseUrl();
+  const anon = resolveSupabaseAnonKey();
+  if (!url || !anon) {
+    throw new Error("Local Supabase required for screenshot trainer login");
+  }
+  const client = createClient<Database>(url, anon, { db: { schema: "lpa" } });
+  const { error: signInError } = await client.auth.signInWithPassword({
+    email: E07_SCREENSHOT_TRAINER_EMAIL,
+    password: TRAINER_PASSWORD,
+  });
+  if (signInError) {
+    throw new Error(signInError.message);
+  }
+  return { userId: created.user.id, email: E07_SCREENSHOT_TRAINER_EMAIL, client };
+}
+
+export async function ensureScreenshotTrainerWithReports(): Promise<{
+  draftMonth: string;
+  submittedMonth: string;
+}> {
+  const draftMonth = "2026-07";
+  const submittedMonth = "2026-08";
+  const admin = createServiceRoleAdmin();
+  const trainer = await ensureScreenshotTrainerFixture();
+
+  const { count } = await admin
+    .schema("lpa")
+    .from("facilities")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_trainer_id", trainer.userId);
+  if (!count) {
+    await createFacilityFixture(trainer, { name: "Placówka przykładowa E07" });
+  }
+
+  const { error: openError } = await admin.schema("lpa").from("monthly_reports").upsert(
+    {
+      trainer_id: trainer.userId,
+      month: `${draftMonth}-01`,
+      status: "open",
+      kind: "workshops",
+    },
+    { onConflict: "trainer_id,month" },
+  );
+  if (openError) {
+    throw new Error(`Failed to seed draft report: ${openError.message}`);
+  }
+
+  const { error: submittedError } = await admin.schema("lpa").from("monthly_reports").upsert(
+    {
+      trainer_id: trainer.userId,
+      month: `${submittedMonth}-01`,
+      status: "submitted",
+      kind: "zero",
+    },
+    { onConflict: "trainer_id,month" },
+  );
+  if (submittedError) {
+    throw new Error(`Failed to seed submitted report: ${submittedError.message}`);
+  }
+
+  return { draftMonth, submittedMonth };
+}
+
+export async function loginWithPassword(
+  page: Page,
+  email: string,
+  password: string = TRAINER_PASSWORD,
+): Promise<void> {
+  await page.goto("/login");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("button", { name: "Zaloguj" }).click();
+}
+
+export const e07ScreenshotTargets = {
+  seededTrainerEmail: SEEDED_TRAINER_EMAIL,
+  seededFacilityId: SEEDED_FACILITY_ID,
+  adminEmail: E07_SCREENSHOT_ADMIN_EMAIL,
+  trainerEmail: E07_SCREENSHOT_TRAINER_EMAIL,
+};

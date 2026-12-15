@@ -22,6 +22,7 @@ import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month
 import { buildCellAccessibleName } from "@/features/admin/domain/matrix-month-cell";
 import type { MatrixTrainerRowView } from "@/features/admin/server/build-trainer-matrix-row";
 import { Button } from "@/components/base/buttons/button";
+import { Table, TableCard } from "@/components/application/table/table";
 import { KindChip, StageChip, TimingChip, timingLabel } from "@/features/report/components/report-chips";
 import { STAGE_MISSING_CHIP, STAGE_OPEN_CHIP, STAGE_SUBMITTED_CHIP } from "@/features/report/domain/report-messages";
 
@@ -149,6 +150,7 @@ export function AdminMatrixList({
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <div className="min-w-0 flex-1">
+        <h1 className="text-display-xs px-4 pt-8 font-semibold text-primary">Macierz raportów</h1>
         {pager}
         {!isDesktop && (
           <ul className="flex flex-col gap-3 px-4 pb-8">
@@ -202,100 +204,90 @@ export function AdminMatrixList({
           </ul>
         )}
         {isDesktop && (
-          <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full min-w-max border-collapse text-sm">
-              <caption className="sr-only">{ADMIN_MATRIX_CAPTION}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="border border-secondary px-2 py-2 text-left">
-                    Firma
-                  </th>
-                  <th scope="col" className="border border-secondary px-2 py-2 text-left">
-                    Rejestracja
-                  </th>
+          <div className="px-4 pb-4">
+            <TableCard.Root className="ring-1 ring-secondary">
+              <Table aria-label={ADMIN_MATRIX_CAPTION} size="sm" className="min-w-max text-sm">
+                <Table.Header>
+                  <Table.Head id="company" label="Firma" isRowHeader />
+                  <Table.Head id="registered" label="Rejestracja" />
                   {columnMonths.map((month) => (
-                    <th key={month} scope="col" className="border border-secondary px-2 py-2">
-                      {month.slice(0, 7)}
-                    </th>
+                    <Table.Head key={month} id={month} label={month.slice(0, 7)} />
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {trainers.map((row) => {
-                  const company =
-                    row.companyName?.trim() || ADMIN_BLANK_COMPANY;
-                  return (
-                    <tr key={row.trainerId}>
-                      <th scope="row" className="border border-secondary px-2 py-2 text-left font-normal">
-                        {company}
-                      </th>
-                      <td className="border border-secondary px-2 py-2">
-                        {formatRegistrationDate(row.createdAt)}
-                      </td>
-                      {row.monthCells
-                        ? row.monthCells.map((cell) => {
-                            const focusKey = `${row.trainerId}-${cell.month}`;
-                            const aria = buildCellAccessibleName({
-                              companyLabel: company,
-                              monthLabel: cell.month.slice(0, 7),
-                              stageLabel: stageLabel(cell.stage),
-                              kindLabel:
-                                cell.kind === "zero"
-                                  ? "Zerowy"
-                                  : cell.kind === "workshops"
-                                    ? "Z warsztatami"
-                                    : null,
-                              timingLabel: cell.timing
-                                ? timingLabel(cell.timing)
-                                : null,
-                            });
-                            return (
-                              <td
-                                key={cell.month}
-                                className="border border-secondary px-2 py-2 align-top"
-                              >
-                                <div
-                                  className="flex min-w-[10rem] flex-col gap-1"
-                                  tabIndex={0}
-                                  ref={(node) => {
-                                    if (node) {
-                                      focusRefs.current.set(focusKey, node);
-                                    }
-                                  }}
-                                  aria-label={aria}
-                                >
-                                  <MatrixCellChips cell={cell} />
-                                  {cell.stage === "open" && (
-                                    <span className="text-xs">{ADMIN_DRAFT_CELL_SENTENCE}</span>
-                                  )}
-                                  {cell.stage === "submitted" && cell.reportId && (
-                                    <Button
-                                      type="button"
-                                      color="link-color"
-                                      size="sm"
-                                      className="text-left text-xs"
-                                      ref={(node) => {
-                                        if (node) {
-                                          triggerRefs.current.set(focusKey, node);
-                                        }
-                                      }}
-                                      onClick={() => openReport(cell.reportId!, focusKey)}
-                                    >
-                                      {ADMIN_OPEN_REPORT_LABEL}
-                                    </Button>
-                                  )}
-                                </div>
-                              </td>
-                            );
-                          })
-                        : columnMonths.map((month) => (
-                            <td key={month} className="border border-secondary px-2 py-2" />
-                          ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                </Table.Header>
+                <Table.Body>
+                  {trainers.map((row) => {
+                    const company =
+                      row.companyName?.trim() || ADMIN_BLANK_COMPANY;
+                    return (
+                      <Table.Row key={row.trainerId}>
+                        <Table.Cell className="align-top font-semibold text-primary">
+                          {company}
+                        </Table.Cell>
+                        <Table.Cell className="align-top">
+                          {formatRegistrationDate(row.createdAt)}
+                        </Table.Cell>
+                        {row.monthCells
+                          ? row.monthCells.map((cell) => {
+                              const focusKey = `${row.trainerId}-${cell.month}`;
+                              const aria = buildCellAccessibleName({
+                                companyLabel: company,
+                                monthLabel: cell.month.slice(0, 7),
+                                stageLabel: stageLabel(cell.stage),
+                                kindLabel:
+                                  cell.kind === "zero"
+                                    ? "Zerowy"
+                                    : cell.kind === "workshops"
+                                      ? "Z warsztatami"
+                                      : null,
+                                timingLabel: cell.timing
+                                  ? timingLabel(cell.timing)
+                                  : null,
+                              });
+                              return (
+                                <Table.Cell key={cell.month} className="align-top">
+                                  <div
+                                    className="flex min-w-[10rem] flex-col gap-1"
+                                    tabIndex={0}
+                                    ref={(node) => {
+                                      if (node) {
+                                        focusRefs.current.set(focusKey, node);
+                                      }
+                                    }}
+                                    aria-label={aria}
+                                  >
+                                    <MatrixCellChips cell={cell} />
+                                    {cell.stage === "open" && (
+                                      <span className="text-xs">{ADMIN_DRAFT_CELL_SENTENCE}</span>
+                                    )}
+                                    {cell.stage === "submitted" && cell.reportId && (
+                                      <Button
+                                        type="button"
+                                        color="link-color"
+                                        size="sm"
+                                        className="text-left text-xs"
+                                        ref={(node) => {
+                                          if (node) {
+                                            triggerRefs.current.set(focusKey, node);
+                                          }
+                                        }}
+                                        onClick={() => openReport(cell.reportId!, focusKey)}
+                                      >
+                                        {ADMIN_OPEN_REPORT_LABEL}
+                                      </Button>
+                                    )}
+                                  </div>
+                                </Table.Cell>
+                              );
+                            })
+                          : columnMonths.map((month) => (
+                              <Table.Cell key={month} />
+                            ))}
+                      </Table.Row>
+                    );
+                  })}
+                </Table.Body>
+              </Table>
+            </TableCard.Root>
           </div>
         )}
         {pager}
