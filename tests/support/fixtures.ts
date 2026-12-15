@@ -21,7 +21,7 @@ import {
   execPsql,
 } from "../../scripts/local-db-guard.mjs";
 
-const TRAINER_PASSWORD = "haslo1234";
+export const TRAINER_PASSWORD = "haslo1234";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 

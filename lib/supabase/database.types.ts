@@ -353,14 +353,14 @@ isOneToOne: false
                   ]
                 },"workshops": {
                   Row: {
-                    "children": number | null,"confirmation_status": string,"created_at": string,"delivery_date": string,"delivery_end_date": string | null,"facility_id": string | null,"foundation_hours": number | null,"id": string,"is_historical": boolean,"notes": string | null,"organizer": Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation": string | null,"report_month": string | null,"state": string,"teaching_periods": number | null,"trainer_id": string,"updated_at": string,"version": number
+                    "agreement_rate_id": string | null,"children": number | null,"confirmation_status": string,"created_at": string,"delivery_date": string,"delivery_end_date": string | null,"facility_id": string | null,"foundation_hours": number | null,"frozen_amount_grosz": number | null,"id": string,"is_historical": boolean,"notes": string | null,"organizer": Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation": string | null,"own_pricing": string | null,"report_month": string | null,"state": string,"teaching_periods": number | null,"trainer_id": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "children"?: number | null,"confirmation_status"?: string,"created_at"?: string,"delivery_date": string,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"id": string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"report_month"?: never,"state"?: string,"teaching_periods"?: number | null,"trainer_id": string,"updated_at"?: string,"version"?: number
+                    "agreement_rate_id"?: string | null,"children"?: number | null,"confirmation_status"?: string,"created_at"?: string,"delivery_date": string,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"frozen_amount_grosz"?: number | null,"id": string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"own_pricing"?: string | null,"report_month"?: never,"state"?: string,"teaching_periods"?: number | null,"trainer_id": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "children"?: number | null,"confirmation_status"?: string,"created_at"?: string,"delivery_date"?: string,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"id"?: string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"report_month"?: never,"state"?: string,"teaching_periods"?: number | null,"trainer_id"?: string,"updated_at"?: string,"version"?: number
+                    "agreement_rate_id"?: string | null,"children"?: number | null,"confirmation_status"?: string,"created_at"?: string,"delivery_date"?: string,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"frozen_amount_grosz"?: number | null,"id"?: string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"own_pricing"?: string | null,"report_month"?: never,"state"?: string,"teaching_periods"?: number | null,"trainer_id"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -408,6 +408,15 @@ isOneToOne: false
                            },
 "profile_text_rejects_pesel":
 { Args: { value: string }; Returns: boolean
+                           },
+"licence_amount":
+{ Args: { p_workshop_id: string }; Returns: number
+                           },
+"submit_monthly_report":
+{ Args: { p_report_id: string; p_version: number }; Returns: Database["lpa"]["Tables"]["monthly_reports"]["Row"]
+                           },
+"replace_workshop_document":
+{ Args: { p_workshop_id: string; p_object_key: string; p_mime_type: string; p_size_bytes: number; p_original_name: string }; Returns: Database["lpa"]["Tables"]["workshop_documents"]["Row"]
                            }
           }
           Enums: {

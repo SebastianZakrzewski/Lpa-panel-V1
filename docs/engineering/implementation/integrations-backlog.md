@@ -18,6 +18,11 @@ Each story that introduces an external seam appends one row before its pull requ
 | Supabase Auth recovery redirect | `lib/site-url.ts` `buildAuthRecoveryRedirectUrl()`, `app/auth/confirm/route.ts` | Local `additional_redirect_urls` includes recovery confirm URL | Auth redirect allow list (production + Preview) | SEL-201 |
 | Supabase Auth redirect (production + Preview) | `supabase/config.toml` (local/CI) | Local recovery confirm URL already allowed in `additional_redirect_urls` | Add `https://panel.<foundation-domain>/auth/confirm?flow=recovery` to Supabase Auth redirect URLs in production and Preview (placeholder hostname only in docs) | SEL-202 |
 | Facilities digit-sequence CHECK on legacy rows | `features/facilities/domain/` (action rejects); no migration CHECK yet | Action rejects PESEL-shaped runs in notes, contact person, and phone | Owner runs violating-row count on prod (count only). If zero, follow-up migration adds the CHECK | SEL-202 |
+| G7 violating-row count (`workshop_documents` duplicate `workshop_id`) | E03 migrations use advisory lock + trigger instead of unique index | Add unique when count is zero | Owner runs count only on live DB before enabling G7 | SEL-204 |
+| `monthly_reports.kind` distribution on live DB | Panel writes `workshops` / `zero` only | Add CHECK when owner confirms domain | Owner count by kind (count only) | SEL-204 |
+| Legacy `own_compensation` / `foundation_hours` vs G8 `own_pricing` / `teaching_periods` | Panel reads/writes G8 only | Dual-write to legacy columns | Owner confirms old app semantics before any backfill | SEL-204 |
+| Old app updates submitted months (AD-53) | Panel actions refuse trainer writes when `status = submitted` | Phase-2 trainer lock trigger | Owner confirms whether legacy app mutates submitted rows | SEL-204 |
+| Old app reads `agreement_rates` (G4) | Panel never selects `agreement_rates`; G12 definer only | REVOKE trainer SELECT | Owner security review: baseline grants trainers INSERT/UPDATE/DELETE on rates | SEL-204 |
 
 No other seams in this story.
 

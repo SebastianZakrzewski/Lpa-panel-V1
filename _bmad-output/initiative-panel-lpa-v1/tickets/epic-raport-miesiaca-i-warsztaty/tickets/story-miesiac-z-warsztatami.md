@@ -196,3 +196,11 @@ Verify: On a mobile viewport a confirmed trainer saves a workshop draft, uploads
 - Open question: Whether the old app reads `agreement_rates`. This story does not query that table and does not ship G4.
 - Assumption: A null licence amount shows „Kwota niedostępna” and does not block submit. The screen format uses locale pl-PL and currency PLN with two fraction digits. This file holds no sample amount.
 - High-risk check: a second submit does not recompute the frozen amount, and unit tests contain no rate.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R1 — keep baseline `open`/`submitted` status vocabulary; panel maps arch “draft” to `open`.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R2 — keep baseline workshop `state` check; no new constraint.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R3 — no new `kind` check; app writes `workshops` or `zero` only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R4 — G6 already present as `monthly_reports_trainer_month_unique`; pgTAP asserts only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R5 — no G7 unique; advisory lock + one-doc trigger + `lpa.replace_workshop_document` SECURITY INVOKER.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R6 — `licence_amount` uses `agreement_rates.valid @> delivery_date`, not `valid_from` (deviation from arch text).
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R7 — G8 `own_pricing`; panel does not read/write `own_compensation` or `foundation_hours`; KF lessons in `teaching_periods`.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R8 — keep `workshops_guard_report_month` trigger plus action date-in-month checks on draft save.
