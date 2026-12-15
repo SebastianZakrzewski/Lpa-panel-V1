@@ -28,7 +28,7 @@ export const CLEANUP_ADMIN_USER_ID = "c0000001-0001-4001-8001-000000000099";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 
-/** Matches e2e month query params (2026-07 / 2026-08) when CI runs in late 2026. */
+/** Default first_reporting_month for ephemeral trainers (no E04 backlog in lateness specs). */
 export const E2E_FIRST_REPORTING_MONTH = "2026-01-01";
 
 function isLoopbackUrl(url: string): boolean {
@@ -288,14 +288,15 @@ export async function cleanupTrainerAndFacilities(input: {
       SELECT set_config('lpa.cleanup.trainer_ids', :'trainer_ids', true);
       SELECT set_config('lpa.cleanup.facility_ids', :'facility_ids', true);
 
-      -- report_revisions / monthly_reports: no DELETE grant for authenticated (RLS alone is not enough).
       DELETE FROM lpa.report_revisions rev
-      USING lpa.monthly_reports mr
-      WHERE rev.report_id = mr.id
-        AND current_setting('lpa.cleanup.trainer_ids', true) <> ''
-        AND mr.trainer_id = ANY(
-          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
-        );
+      WHERE rev.report_id IN (
+        SELECT mr.id
+        FROM lpa.monthly_reports mr
+        WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
+          AND mr.trainer_id = ANY(
+            string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+          )
+      );
 
       SELECT set_config(
         'request.jwt.claims',

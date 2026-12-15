@@ -58,7 +58,8 @@ A trainer files a late month and a 2026 backlog month. Lateness does not block s
 | E04-REQ-38, E04-REQ-39 | A late month and a backlog month | Both calls use classifyMonths. No second function | Vitest unit, review of the diff |
 | E04-REQ-40, E04-REQ-41, E04-REQ-42, E04-REQ-43 | An on_time month, a late month, and a backlog month on SCR-07 | The matching chip. The late sentence or the backlog sentence. Neither sentence on an on_time month | Playwright, mobile |
 | E04-REQ-44, E04-REQ-45, E04-REQ-46 | The class result for a late month and a backlog month | The chip word is Spóźniony or Zaległy. The result has no imperative sentence | Vitest unit |
-| E04-REQ-47, E04-REQ-48, E04-REQ-49, E04-REQ-50, E04-REQ-51, E04-REQ-52, E04-REQ-57 | A mobile late month with no E03 gap, then with a missing file | Submit stays enabled and succeeds for lateness alone. The file gap still disables it. After success the three chips show and the screen is read-only | Playwright, mobile |
+| E04-REQ-47, E04-REQ-48, E04-REQ-50, E04-REQ-51, E04-REQ-52, E04-REQ-57 | A mobile late month with no E03 gap, then with a missing file | Submit stays enabled and succeeds for lateness alone. The file gap still disables it. After success the three chips show and the screen is read-only | Playwright, mobile |
+| E04-REQ-49 | An open report with an incomplete facility | „Złóż raport” stays disabled | Vitest unit (`tests/unit/month-timing-messages.test.ts`) |
 | E04-REQ-53, E04-REQ-54, E04-REQ-55, E04-REQ-56 | A backlog month after Warsaw day 5, zero submit, then a skipped month | Zero submit and workshop submit both succeed. The chip stays Zaległy. The skipped month stays Brak and other months stay open | Playwright, mobile |
 | E04-REQ-58, E04-REQ-59, E04-REQ-60 | The story diff | No mail send, no admin table, no new route | Review of the diff |
 
@@ -86,3 +87,5 @@ Verify: On a mobile viewport a trainer files a late month and a backlog month. T
 - Decision: 2026-12-14 05:27 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1 and on E03 story 1.
 - Decision: 2026-12-14 05:17 Europe/Warsaw — Clock cases for day 5 and day 6, including the October 2026 daylight-saving month, live in story 1. This story reuses that function.
 - High-risk check: a late month with no E03 gap still reaches stage Złożony, and the chip stays Spóźniony.
+- Decision: 2026-12-15 — Winston under owner autonomy: E03 `choose_zero_monthly_report` month floor fixed in migration `20251215130000_e04_backlog_month_floor.sql` to match `classify-months.ts`; seed `reporting_start_month` set to `2026-01-01`. No other SQL functions contained the old floor (`submit_monthly_report`, `switch_monthly_report_to_workshops`, workshop save path checked).
+- Decision: 2026-12-15 — Trainer timing sentences on SCR-07 only via `trainerTimingMessage`; submit gate unchanged (`isMonthReportSubmitEnabled` ignores timing for INV-8).
