@@ -30,3 +30,7 @@ export const EMPTY_OBLIGATION_MONTHS = "Brak miesięcy obowiązku.";
 export const TIMING_ON_TIME_LABEL = "W terminie";
 export const TIMING_LATE_LABEL = "Spóźniony";
 export const TIMING_BACKLOG_LABEL = "Zaległy";
+export const TIMING_LATE_TRAINER_MESSAGE =
+  "Raport jest spóźniony. Złożenie jest nadal możliwe.";
+export const TIMING_BACKLOG_TRAINER_MESSAGE =
+  "Ten miesiąc jest zaległy. Złóż raport zerowy albo raport z warsztatami.";

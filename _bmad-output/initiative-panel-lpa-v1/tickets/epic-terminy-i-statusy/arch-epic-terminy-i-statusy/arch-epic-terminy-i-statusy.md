@@ -96,11 +96,11 @@ Chip words are not a second function. `on_time` is „W terminie”. `late` is �
 
 ## Data schema and migrations
 
-This epic adds no table, column, index, policy, or function in SQL. It does not add a timing column and it does not add a SQL view.
+This epic adds no table, column, index, policy, or function in SQL, except the E03 floor defect fix in story 4.2 (Winston, 2026-12-15): one forward migration replaces `lpa.choose_zero_monthly_report` month-floor logic only. It does not add a timing column and it does not add a SQL view.
 
 `first_reporting_month` stays the E01 column. `submitted_at` stays the E03 submit timestamp. `final_reporting_month` stays unread as an end date.
 
-Rollback of this epic deletes no SQL. There is no migration file.
+Rollback of story 4.2 reapplies the prior `choose_zero_monthly_report` from `20251215120200_e03_zero_choice.sql`. Other E04 stories still ship no migration file.
 
 ## Component and state flows
 

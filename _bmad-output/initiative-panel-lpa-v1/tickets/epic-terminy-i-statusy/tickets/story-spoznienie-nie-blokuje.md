@@ -86,3 +86,5 @@ Verify: On a mobile viewport a trainer files a late month and a backlog month. T
 - Decision: 2026-12-14 05:27 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1 and on E03 story 1.
 - Decision: 2026-12-14 05:17 Europe/Warsaw — Clock cases for day 5 and day 6, including the October 2026 daylight-saving month, live in story 1. This story reuses that function.
 - High-risk check: a late month with no E03 gap still reaches stage Złożony, and the chip stays Spóźniony.
+- Decision: 2026-12-15 — Winston under owner autonomy: E03 `choose_zero_monthly_report` month floor fixed in migration `20251215130000_e04_backlog_month_floor.sql` to match `classify-months.ts`; seed `reporting_start_month` set to `2026-01-01`. No other SQL functions contained the old floor (`submit_monthly_report`, `switch_monthly_report_to_workshops`, workshop save path checked).
+- Decision: 2026-12-15 — Trainer timing sentences on SCR-07 only via `trainerTimingMessage`; submit gate unchanged (`isMonthReportSubmitEnabled` ignores timing for INV-8).

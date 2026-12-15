@@ -24,6 +24,7 @@ import {
   UPLOAD_HINT,
   ZERO_MONTHLY_ACTION_LABEL,
 } from "@/features/report/domain/report-messages";
+import { trainerTimingMessage } from "@/features/report/domain/month-timing-messages";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
 import { Button } from "@/components/base/buttons/button";
@@ -292,6 +293,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
   }
 
   const showFile = draft.model === "own_unpaid" || draft.model === "own_paid";
+  const timingMessage = trainerTimingMessage(data.monthTiming);
 
   return (
     <div className="space-y-6 pb-28">
@@ -308,6 +310,12 @@ export function MonthReportEditor({ data, facilities }: Props) {
           <TimingChip timing={data.monthTiming} />
         </span>
       </div>
+
+      {timingMessage && (
+        <p className="text-sm text-secondary" data-testid="trainer-timing-message">
+          {timingMessage}
+        </p>
+      )}
 
       {data.workshops.length === 0 && (
         <div className="flex flex-col gap-2 sm:flex-row">

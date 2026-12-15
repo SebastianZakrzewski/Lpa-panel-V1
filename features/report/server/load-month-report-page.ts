@@ -1,7 +1,6 @@
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
   buildSubmitGaps,
-  canSubmitReport,
   formatLicencePln,
   isLicenceLineApplicable,
   type WorkshopModelKey,
@@ -15,6 +14,7 @@ import {
   listWorkshopsForTrainerMonth,
 } from "@/features/report/repositories/workshops-repository";
 import type { MonthTiming } from "@/features/report/domain/classify-months";
+import { isMonthReportSubmitEnabled } from "@/features/report/domain/month-report-submit";
 import { classifyTrainerMonth } from "@/features/report/server/classify-trainer-months";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -169,7 +169,7 @@ export async function loadMonthReportPage(
     companyReminder,
     workshops: workshopModels,
     gaps,
-    submitEnabled: status === "open" && canSubmitReport(gaps),
+    submitEnabled: isMonthReportSubmitEnabled(status, gaps),
     submittedMessage: status === "submitted",
     submittedIsZero: status === "submitted" && reportKind === "zero",
     monthTiming: classified.timing,
