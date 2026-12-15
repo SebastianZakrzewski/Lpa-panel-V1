@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AdminExportButtons } from "@/features/admin/components/admin-export-buttons";
 import { ADMIN_EMPTY_MONTH_DATA, ADMIN_NAV_MATRIX, ADMIN_NAV_TRAINERS } from "@/features/admin/domain/admin-messages";
 import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import type { AdminOverviewCounts } from "@/features/admin/server/load-admin-overview";
@@ -8,9 +9,15 @@ type Props = {
   selectedMonth: string;
   counts: AdminOverviewCounts;
   totalTrainers: number;
+  monthInUrl: boolean;
 };
 
-export function AdminOverviewPanel({ selectedMonth, counts, totalTrainers }: Props) {
+export function AdminOverviewPanel({
+  selectedMonth,
+  counts,
+  totalTrainers,
+  monthInUrl,
+}: Props) {
   const monthQs = formatAdminMonthSearchParam(selectedMonth);
   const hasData = totalTrainers > 0;
 
@@ -35,6 +42,10 @@ export function AdminOverviewPanel({ selectedMonth, counts, totalTrainers }: Pro
           </li>
         </ul>
       )}
+      <AdminExportButtons
+        selectedMonth={monthInUrl ? selectedMonth : null}
+        layout="overview"
+      />
       <nav className="flex flex-wrap gap-3 text-sm">
         <Link className="underline" href={`/admin/matrix?month=${monthQs}`}>
           {ADMIN_NAV_MATRIX}

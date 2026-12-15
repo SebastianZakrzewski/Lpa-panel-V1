@@ -12,12 +12,13 @@ type TrainersPageProps = {
 export default async function AdminTrainersPage({ searchParams }: TrainersPageProps) {
   await guardAdminRoute();
   const params = await searchParams;
+  const monthInUrl = Boolean(params.month);
   const selectedMonth = parseAdminMonthSearchParam(params.month);
   const data = await loadAdminTrainersPage({ selectedMonth });
 
   return (
     <>
-      <AdminMonthToolbar selectedMonth={selectedMonth} />
+      <AdminMonthToolbar selectedMonth={selectedMonth} monthInUrl={monthInUrl} />
       {data.ok === false ? (
         <AdminReadError />
       ) : (

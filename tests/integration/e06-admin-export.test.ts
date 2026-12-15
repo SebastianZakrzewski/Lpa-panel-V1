@@ -1,0 +1,247 @@
+import { Readable } from "node:stream";
+
+import { createClient } from "@supabase/supabase-js";
+import ExcelJS from "exceljs";
+import { describe, expect, it } from "vitest";
+
+import { assessFacility } from "@/features/facilities/domain/facility-profile";
+import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
+import { buildAdminWorkshopsExportStream } from "@/features/admin/server/build-admin-workshops-export";
+import { buildAdminSummaryExportStream } from "@/features/admin/server/build-admin-summary-export";
+import { WORKSHOP_EXPORT_PAGE_SIZE } from "@/features/admin/domain/admin-export-workbook";
+import {
+  insertOpenWorkshopsReport,
+} from "@/features/report/repositories/monthly-reports-repository";
+import {
+  callSubmitMonthlyReport,
+  insertWorkshop,
+} from "@/features/report/repositories/workshops-repository";
+import type { Database } from "@/lib/supabase/database.types";
+import {
+  resolveSupabaseAnonKey,
+  resolveSupabaseUrl,
+} from "@/lib/guard/resolve-supabase-url";
+
+import {
+  createServiceRoleAdmin,
+  createTrainerFixture,
+  hasLocalSupabaseForFixtures,
+} from "../support/fixtures";
+
+const url = resolveSupabaseUrl();
+const anon = resolveSupabaseAnonKey();
+const hasLocalSupabase = hasLocalSupabaseForFixtures();
+
+async function signInAsAdmin() {
+  const admin = createServiceRoleAdmin();
+  const email = `admin-export-${crypto.randomUUID()}@example.com`;
+  const password = "haslo1234";
+  const { data: created } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  const userId = created.user!.id;
+  await admin.schema("lpa").from("user_roles").insert({ user_id: userId, role: "admin" });
+  const userClient = createClient<Database>(url!, anon!, { db: { schema: "lpa" } });
+  await userClient.auth.signInWithPassword({ email, password });
+  return { userClient, userId, admin };
+}
+
+async function readWorkbook(stream: Readable): Promise<ExcelJS.Workbook> {
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of stream) {
+    chunks.push(Buffer.from(chunk));
+  }
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(Buffer.concat(chunks) as unknown as ExcelJS.Buffer);
+  return wb;
+}
+
+describe("integration / E06 admin export", () => {
+  it.skipIf(!hasLocalSupabase)(
+    "draft and open workshops omitted from workshop and summary files (E06-REQ-111,118,124,125, INV-7c)",
+    async () => {
+      const submittedTrainer = await createTrainerFixture();
+      const draftTrainer = await createTrainerFixture();
+      const openTrainer = await createTrainerFixture();
+      const { userClient: adminClient } = await signInAsAdmin();
+      const month = "2026-08-01";
+
+      async function seedTrainerWorkshop(
+        trainer: Awaited<ReturnType<typeof createTrainerFixture>>,
+        label: string,
+        submit: boolean,
+      ) {
+        const assessed = assessFacility({
+          name: `Placówka ${label}`,
+          kind: "school",
+          city: "Miasto",
+          postalCode: "00-000",
+          phone: "123456789",
+        });
+        expect(assessed.ok).toBe(true);
+        if (!assessed.ok) {
+          return;
+        }
+        const { row: facility } = await insertFacilityForOwner(
+          trainer.client,
+          trainer.userId,
+          assessed.fields,
+        );
+        const { data: report } = await insertOpenWorkshopsReport(
+          trainer.client,
+          trainer.userId,
+          month,
+        );
+        expect(report).toBeTruthy();
+        const workshopId = crypto.randomUUID();
+        await insertWorkshop(trainer.client, {
+          id: workshopId,
+          trainer_id: trainer.userId,
+          facility_id: facility!.id,
+          organizer: "foundation",
+          children: 3,
+          teaching_periods: 2,
+          delivery_date: "2026-08-12",
+          delivery_end_date: "2026-08-12",
+          state: "draft",
+        });
+        if (submit) {
+          const { error } = await callSubmitMonthlyReport(
+            trainer.client,
+            report!.id,
+            report!.version,
+          );
+          expect(error).toBeNull();
+        }
+      }
+
+      const admin = createServiceRoleAdmin();
+      await admin
+        .schema("lpa")
+        .from("trainers")
+        .update({ company_name: "eksport-firma-zlozony" })
+        .eq("id", submittedTrainer.userId);
+      await admin
+        .schema("lpa")
+        .from("trainers")
+        .update({ company_name: "eksport-firma-szkic" })
+        .eq("id", draftTrainer.userId);
+      await admin
+        .schema("lpa")
+        .from("trainers")
+        .update({ company_name: "eksport-firma-otwarty" })
+        .eq("id", openTrainer.userId);
+
+      await seedTrainerWorkshop(submittedTrainer, "sub", true);
+      await seedTrainerWorkshop(draftTrainer, "draft", false);
+      await seedTrainerWorkshop(openTrainer, "open", false);
+
+      const workshopsBuilt = await buildAdminWorkshopsExportStream(adminClient, month, {
+        pageSize: 2,
+      });
+      expect(workshopsBuilt.ok).toBe(true);
+      if (!workshopsBuilt.ok) {
+        return;
+      }
+      const wb = await readWorkbook(workshopsBuilt.stream);
+      const sheet = wb.worksheets[0];
+      const companies =
+        sheet
+          ?.getSheetValues()
+          .slice(2)
+          .map((row) => (Array.isArray(row) ? String(row[1] ?? "") : "")) ?? [];
+      expect(companies.filter((name) => name.includes("eksport-firma-zlozony"))).toHaveLength(1);
+      expect(companies.some((name) => name.includes("eksport-firma-szkic"))).toBe(false);
+      expect(companies.some((name) => name.includes("eksport-firma-otwarty"))).toBe(false);
+
+      const summaryBuilt = await buildAdminSummaryExportStream(adminClient, month, {
+        reportingStartMonth: "2026-01-01",
+        deadlineDay: 5,
+      });
+      expect(summaryBuilt.ok).toBe(true);
+      if (!summaryBuilt.ok) {
+        return;
+      }
+      const summaryWb = await readWorkbook(summaryBuilt.stream);
+      const summarySheet = summaryWb.worksheets[0];
+      const summaryRows =
+        summarySheet?.getSheetValues().slice(2).filter(Array.isArray) ?? [];
+      const submittedRow = summaryRows.find((row) =>
+        String(row[1] ?? "").includes("eksport-firma-zlozony"),
+      );
+      const draftRow = summaryRows.find((row) =>
+        String(row[1] ?? "").includes("eksport-firma-szkic"),
+      );
+      expect(submittedRow?.[6]).toBe("Złożony");
+      expect(draftRow?.[6]).toBe("Szkic");
+      expect(draftRow?.[2]).toBe("");
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "paging uses stable page size (delta 1, page size injection)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const { userClient: adminClient } = await signInAsAdmin();
+      const month = "2026-09-01";
+      const service = createServiceRoleAdmin();
+      await service
+        .schema("lpa")
+        .from("trainers")
+        .update({ company_name: "eksport-paging-firma" })
+        .eq("id", trainer.userId);
+      const assessed = assessFacility({
+        name: "Placówka paging",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123456789",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row: facility } = await insertFacilityForOwner(
+        trainer.client,
+        trainer.userId,
+        assessed.fields,
+      );
+      const { data: report } = await insertOpenWorkshopsReport(
+        trainer.client,
+        trainer.userId,
+        month,
+      );
+      expect(report).toBeTruthy();
+      for (let index = 0; index < 3; index += 1) {
+        await insertWorkshop(trainer.client, {
+          id: crypto.randomUUID(),
+          trainer_id: trainer.userId,
+          facility_id: facility!.id,
+          organizer: "foundation",
+          children: 1,
+          teaching_periods: 1,
+          delivery_date: `2026-09-${10 + index}`,
+          delivery_end_date: `2026-09-${10 + index}`,
+          state: "draft",
+        });
+      }
+      await callSubmitMonthlyReport(trainer.client, report!.id, report!.version);
+
+      const built = await buildAdminWorkshopsExportStream(adminClient, month, { pageSize: 2 });
+      expect(built.ok).toBe(true);
+      if (!built.ok) {
+        return;
+      }
+      const wb = await readWorkbook(built.stream);
+      const companies =
+        wb.worksheets[0]
+          ?.getSheetValues()
+          .slice(2)
+          .map((row) => (Array.isArray(row) ? String(row[1] ?? "") : "")) ?? [];
+      expect(companies.filter((name) => name.includes("eksport-paging-firma"))).toHaveLength(3);
+      expect(WORKSHOP_EXPORT_PAGE_SIZE).toBe(1000);
+    },
+  );
+});

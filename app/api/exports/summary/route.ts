@@ -1,0 +1,99 @@
+import { parseExportMonthSearchParam } from "@/features/admin/domain/admin-export-schema";
+import { logAdminExport } from "@/features/admin/server/admin-export-log";
+import {
+  emptyExportResponse,
+  loadExportAppConfig,
+  resolveAdminExportActor,
+  streamExportResponse,
+} from "@/features/admin/server/admin-export-http";
+import {
+  exportOverlapKey,
+  withExportOverlapGuard,
+} from "@/features/admin/server/admin-export-overlap-guard";
+import { buildAdminSummaryExportStream } from "@/features/admin/server/build-admin-summary-export";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  const auth = await resolveAdminExportActor();
+  if (!auth.ok) {
+    logAdminExport({
+      event: "admin_export_summary",
+      actor: null,
+      month: null,
+      result: "forbidden",
+      rowCount: 0,
+    });
+    return emptyExportResponse(404);
+  }
+
+  const url = new URL(request.url);
+  const monthParam = parseExportMonthSearchParam(url.searchParams.get("month"));
+  if (!monthParam) {
+    logAdminExport({
+      event: "admin_export_summary",
+      actor: auth.actorId,
+      month: url.searchParams.get("month"),
+      result: "invalid_month",
+      rowCount: 0,
+    });
+    return emptyExportResponse(404);
+  }
+
+  const month = monthParam.month;
+  const overlapKey = exportOverlapKey(auth.actorId, "summary");
+  const guarded = await withExportOverlapGuard(overlapKey, async () => {
+    const config = await loadExportAppConfig();
+    if (!config.ok) {
+      return { kind: "error" as const, rowCount: 0 };
+    }
+    const built = await buildAdminSummaryExportStream(
+      config.supabase,
+      month,
+      {
+        reportingStartMonth: config.reportingStartMonth,
+        deadlineDay: config.deadlineDay,
+      },
+    );
+    if (!built.ok) {
+      return { kind: "error" as const, rowCount: 0 };
+    }
+    return { kind: "stream" as const, built };
+  });
+
+  if (!guarded.ok) {
+    logAdminExport({
+      event: "admin_export_summary",
+      actor: auth.actorId,
+      month,
+      result: "overlap",
+      rowCount: 0,
+    });
+    return emptyExportResponse(429);
+  }
+
+  const result = guarded.value;
+  if (result.kind === "error") {
+    logAdminExport({
+      event: "admin_export_summary",
+      actor: auth.actorId,
+      month,
+      result: "error",
+      rowCount: 0,
+    });
+    return emptyExportResponse(404);
+  }
+
+  logAdminExport({
+    event: "admin_export_summary",
+    actor: auth.actorId,
+    month,
+    result: "success",
+    rowCount: result.built.rowCount,
+  });
+  return streamExportResponse(
+    result.built.stream,
+    `zestawienie-${month.slice(0, 7)}.xlsx`,
+  );
+}

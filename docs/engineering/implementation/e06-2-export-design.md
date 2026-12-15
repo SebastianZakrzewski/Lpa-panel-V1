@@ -229,3 +229,20 @@ Route handler → Zod month → requireAdminAccess → repository reads → pure
 - `package.json` — **exceljs** after approval only
 
 No changes to `classify-months.ts`, submit/freeze SQL, or service-role module boundaries.
+
+---
+
+## Architect deltas (2026-12-15)
+
+Neutral record of implementation adjustments agreed for Phase 2:
+
+1. **PostgREST paging:** Workshop list uses `.range()` pages (1000 default) with stable `delivery_date`, `id` ordering; after paging, total rows must match pre-count or the route logs `result:"error"` and returns an empty body.
+2. **exceljs:** Production dependency pinned to `"4.4.0"`; imports only from server export modules; client graph test rejects `exceljs` under `"use client"` files; routes set `runtime = "nodejs"`, `dynamic = "force-dynamic"`, and `Cache-Control: no-store`.
+3. **Overlap guard:** In-memory per-actor lock released in `finally` (per Node instance only); covered by `admin-export-overlap-guard.test.ts`.
+4. **HTTP refusals:** Non-admin and invalid month → 404 empty body; cap → 413; overlap → 429; all refusals zero-length; only session/role resolution before admin check.
+5. **INV-7 query filter:** Single shared PostgREST builder embeds `trainers.monthly_reports!inner` with `status=submitted`, `kind=workshops`, same trainer and month; count and list share `buildSubmittedWorkshopsExportQuery`; domain assert on embed; integration seeds draft/open/submitted; mutation test expects throw when embed is `open`.
+6. **Summary scope:** Union of trainers in `classifyMonths` window for the export month and any trainer with a `monthly_reports` row for that month (including deactivated).
+7. **Date cells:** `YYYY-MM-DD` → UTC midnight with date `numFmt`; unit tests under `TZ=UTC` and `TZ=Europe/Warsaw`.
+8. **escapeWorkbookText:** Applied to user text cells (company, facility, labels); not applied to numeric/date cells; six-prefix unit test.
+9. **Stream errors:** Builder/route log `result:"error"` with `rowCount` only (no cell values).
+10. **Logs:** `event`, `actor`, `month`, `result`, `rowCount` only (no email).

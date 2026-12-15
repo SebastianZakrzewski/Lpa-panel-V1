@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import {
   ADMIN_COMMAND_MENU_BUTTON,
   ADMIN_COMMAND_MENU_TITLE,
+  ADMIN_EXPORT_FAILED,
   ADMIN_EXPORT_SUMMARY,
   ADMIN_EXPORT_WORKSHOPS,
   ADMIN_FILTER_MISS,
@@ -15,6 +16,8 @@ import {
   ADMIN_NAV_OVERVIEW,
   ADMIN_NAV_TRAINERS,
 } from "@/features/admin/domain/admin-messages";
+import { downloadAdminExport } from "@/features/admin/components/admin-export-buttons";
+import { parseAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import { Input } from "@/components/base/input/input";
 
 const DESKTOP_MIN = 1024;
@@ -31,6 +34,7 @@ export function AdminCommandMenu() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia(`(min-width: ${DESKTOP_MIN}px)`).matches
@@ -51,29 +55,56 @@ export function AdminCommandMenu() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const items: CommandItem[] = [
-    { id: "overview", label: ADMIN_NAV_OVERVIEW, href: `/admin${monthQs}` },
-    { id: "matrix", label: ADMIN_NAV_MATRIX, href: `/admin/matrix${monthQs}` },
-    { id: "trainers", label: ADMIN_NAV_TRAINERS, href: `/admin/trainers${monthQs}` },
-    { id: "facilities", label: ADMIN_NAV_FACILITIES, href: `/admin/facilities` },
-    {
-      id: "export-workshops",
-      label: ADMIN_EXPORT_WORKSHOPS,
-      disabled: !month,
-    },
-    { id: "export-summary", label: ADMIN_EXPORT_SUMMARY, disabled: !month },
-  ];
-
-  const filtered = items.filter((item) =>
-    item.label.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-
   const close = useCallback(() => {
     setOpen(false);
     setQuery("");
     setActiveIndex(0);
     openerRef.current?.focus();
   }, []);
+
+  const runExport = useCallback(
+    async (kind: "workshops" | "summary") => {
+      if (!month) {
+        return;
+      }
+      setExportError(null);
+      try {
+        await downloadAdminExport(kind, parseAdminMonthSearchParam(month));
+        setOpen(false);
+        setQuery("");
+        setActiveIndex(0);
+      } catch {
+        setExportError(ADMIN_EXPORT_FAILED);
+      }
+    },
+    [month],
+  );
+
+  const items: CommandItem[] = useMemo(
+    () => [
+      { id: "overview", label: ADMIN_NAV_OVERVIEW, href: `/admin${monthQs}` },
+      { id: "matrix", label: ADMIN_NAV_MATRIX, href: `/admin/matrix${monthQs}` },
+      { id: "trainers", label: ADMIN_NAV_TRAINERS, href: `/admin/trainers${monthQs}` },
+      { id: "facilities", label: ADMIN_NAV_FACILITIES, href: `/admin/facilities` },
+      {
+        id: "export-workshops",
+        label: ADMIN_EXPORT_WORKSHOPS,
+        disabled: !month,
+        action: () => runExport("workshops"),
+      },
+      {
+        id: "export-summary",
+        label: ADMIN_EXPORT_SUMMARY,
+        disabled: !month,
+        action: () => runExport("summary"),
+      },
+    ],
+    [month, monthQs, runExport],
+  );
+
+  const filtered = items.filter((item) =>
+    item.label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   useEffect(() => {
     if (!isDesktop) {
@@ -182,13 +213,25 @@ export function AdminCommandMenu() {
                 }
                 return (
                   <li key={item.id} role="option" aria-selected={active}>
-                    <button type="button" className={common} disabled={item.disabled}>
+                    <button
+                      type="button"
+                      className={common}
+                      disabled={item.disabled}
+                      onClick={() => {
+                        void item.action?.();
+                      }}
+                    >
                       {item.label}
                     </button>
                   </li>
                 );
               })}
             </ul>
+            {exportError && (
+              <p role="alert" className="mt-2 text-sm text-error-primary">
+                {exportError}
+              </p>
+            )}
           </div>
         </div>
       )}
