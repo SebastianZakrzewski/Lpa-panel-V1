@@ -193,8 +193,22 @@ SET search_path = lpa, public
 AS $function$
 BEGIN
   IF TG_OP = 'UPDATE' AND NOT lpa.is_admin() THEN
-    IF NEW.report_month IS DISTINCT FROM OLD.report_month THEN
+    IF date_trunc('month', NEW.delivery_date::timestamp) IS DISTINCT FROM date_trunc(
+      'month',
+      OLD.delivery_date::timestamp
+    ) THEN
       RAISE EXCEPTION 'workshops: report month cannot change';
+    END IF;
+    IF NEW.delivery_end_date IS NOT NULL OR OLD.delivery_end_date IS NOT NULL THEN
+      IF date_trunc(
+        'month',
+        COALESCE(NEW.delivery_end_date, NEW.delivery_date)::timestamp
+      ) IS DISTINCT FROM date_trunc(
+        'month',
+        COALESCE(OLD.delivery_end_date, OLD.delivery_date)::timestamp
+      ) THEN
+        RAISE EXCEPTION 'workshops: report month cannot change';
+      END IF;
     END IF;
   END IF;
   RETURN NEW;

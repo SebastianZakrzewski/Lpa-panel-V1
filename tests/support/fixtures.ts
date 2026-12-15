@@ -195,20 +195,35 @@ export async function cleanupTrainerAndFacilities(input: {
   facilityIds?: string[];
 }): Promise<void> {
   const admin = input.admin ?? createServiceRoleAdmin();
-  if (input.facilityIds?.length) {
-    const ids = input.facilityIds.map((facilityId) => assertUuid(facilityId));
+  const userIds = (input.userIds ?? []).map((userId) => assertUuid(userId));
+  const facilityIds = (input.facilityIds ?? []).map((facilityId) => assertUuid(facilityId));
+
+  if (userIds.length > 0 || facilityIds.length > 0) {
     const dbUrl = resolveLocalDatabaseUrl();
     assertLocalDatabaseUrl(dbUrl);
-    const sql =
-      "DELETE FROM lpa.facilities WHERE id = ANY(string_to_array(:'ids', ',')::uuid[]);";
-    try {
-      execPsql(dbUrl, sql, { ids: ids.join(",") });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      throw new Error(`cleanup facilities: ${message}`);
-    }
+    const trainerIdsParam = userIds.length > 0 ? userIds.join(",") : "";
+    const facilityIdsParam = facilityIds.length > 0 ? facilityIds.join(",") : "";
+    const sql = `
+      DELETE FROM lpa.workshop_documents d
+      USING lpa.workshops w
+      WHERE d.workshop_id = w.id
+        AND (
+          (:'trainer_ids' <> '' AND w.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]))
+          OR (:'facility_ids' <> '' AND w.facility_id = ANY(string_to_array(:'facility_ids', ',')::uuid[]))
+        );
+      DELETE FROM lpa.workshops w
+      WHERE (:'trainer_ids' <> '' AND w.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]))
+         OR (:'facility_ids' <> '' AND w.facility_id = ANY(string_to_array(:'facility_ids', ',')::uuid[]));
+      DELETE FROM lpa.monthly_reports mr
+      WHERE :'trainer_ids' <> '' AND mr.trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]);
+      DELETE FROM lpa.facilities f
+      WHERE (:'facility_ids' <> '' AND f.id = ANY(string_to_array(:'facility_ids', ',')::uuid[]))
+         OR (:'trainer_ids' <> '' AND f.owner_trainer_id = ANY(string_to_array(:'trainer_ids', ',')::uuid[]));
+    `;
+    execPsql(dbUrl, sql, { trainer_ids: trainerIdsParam, facility_ids: facilityIdsParam });
   }
-  for (const userId of input.userIds ?? []) {
+
+  for (const userId of userIds) {
     const { error } = await admin.auth.admin.deleteUser(userId);
     if (error) {
       throw new Error(`cleanup user ${userId}: ${error.message}`);

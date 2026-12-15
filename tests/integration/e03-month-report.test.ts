@@ -176,12 +176,70 @@ describe("integration / E03 month report", () => {
         expect(attach.formError).toBe(FILE_TYPE_MESSAGE);
       }
 
-      const listed = await trainer.client.storage.from("lpa-workshop-files").list(trainer.userId);
-      const names = listed.data?.flatMap((d) => d.name) ?? [];
-      expect(names.some((n) => objectKey.includes(n ?? "")) || listed.data?.length === 0).toBeTruthy();
+      const { data: storedBytes, error: downloadError } = await trainer.client.storage
+        .from("lpa-workshop-files")
+        .download(objectKey);
+      expect(downloadError).toBeNull();
+      expect(storedBytes).toBeTruthy();
 
       const { data: doc } = await fetchWorkshopDocument(trainer.client, workshopId);
       expect(doc).toBeNull();
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "trainer cannot reopen a submitted report (INV-6 / E03-REQ-111)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const assessed = assessFacility({
+        name: "Placówka INV-6",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123456789",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      const month = "2026-11-01";
+      const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
+      expect(report).toBeTruthy();
+
+      const workshopId = crypto.randomUUID();
+      await insertWorkshop(trainer.client, {
+        id: workshopId,
+        trainer_id: trainer.userId,
+        facility_id: row!.id,
+        organizer: "foundation",
+        teaching_periods: 1,
+        children: 2,
+        delivery_date: "2026-11-14",
+        delivery_end_date: "2026-11-14",
+        state: "draft",
+      });
+
+      const { error: submitError } = await callSubmitMonthlyReport(
+        trainer.client,
+        report!.id,
+        report!.version,
+      );
+      expect(submitError).toBeNull();
+
+      const { error: reopenError } = await trainer.client
+        .from("monthly_reports")
+        .update({ status: "open" })
+        .eq("id", report!.id);
+      expect(reopenError).toBeTruthy();
+      expect(reopenError?.message).toMatch(/submit context/i);
+
+      const { data: after } = await trainer.client
+        .from("monthly_reports")
+        .select("status")
+        .eq("id", report!.id)
+        .single();
+      expect(after?.status).toBe("submitted");
     },
   );
 

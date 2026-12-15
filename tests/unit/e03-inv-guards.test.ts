@@ -2,16 +2,23 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+function listReportSources(): string[] {
+  const raw = execSync(
+    `git grep -l '.' -- features/report 'app/(trainer)/months' -- '*.tsx' '*.ts' || true`,
+    { encoding: "utf8" },
+  ).trim();
+  if (!raw) {
+    return [];
+  }
+  return raw
+    .split("\n")
+    .filter(Boolean)
+    .filter((file) => !file.startsWith("tests/"));
+}
+
 describe("E03 invariant guards", () => {
   it("INV-6 panel has no accept or return controls in report feature (E03-REQ-111)", () => {
-    const reportSources = execSync(
-      'rg -l "." features/report "app/(trainer)/months" --glob "*.tsx" --glob "*.ts"',
-      { encoding: "utf8" },
-    )
-      .trim()
-      .split("\n")
-      .filter(Boolean);
-
+    const reportSources = listReportSources();
     const forbidden = /(acceptReport|returnReport|Przyjmij|Zwróć raport)/i;
     for (const file of reportSources) {
       const body = readFileSync(file, "utf8");

@@ -209,3 +209,4 @@ Verify: On a mobile viewport a confirmed trainer saves a workshop draft, uploads
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (3) B6 — byte sniff in attach action before insert; storage trigger stays fail-closed on claimed mime and trusted size only.
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (4) Single fix round covers B1–B10 and all non-blocking items; REQ/INV matrix is merge gate.
 - Note: baseline `sync_workshop_confirmation_on_documents` still updates `confirmation_status` on document insert; E03-REQ-54 applies to panel actions only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: PR #25 auto-fix — trigger compares `date_trunc` of `delivery_date` (generated `report_month` is NULL in BEFORE triggers); in-place edit of `20251215120000_e03_workshops_submit.sql` — migration not applied outside CI/local and no live DB.

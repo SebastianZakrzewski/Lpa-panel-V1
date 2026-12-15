@@ -9,9 +9,11 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { z } from "zod";
 
-const schema = z.object({
-  workshopId: z.string().uuid(),
-});
+const schema = z
+  .object({
+    workshopId: z.string().uuid(),
+  })
+  .strict();
 
 export async function deleteWorkshopAction(
   raw: unknown,

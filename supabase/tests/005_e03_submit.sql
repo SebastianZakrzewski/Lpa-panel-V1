@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(31);
+SELECT plan(34);
 
 SELECT ok(
   EXISTS (
@@ -61,25 +61,35 @@ SELECT ok(
 CREATE TEMP TABLE e03_ctx (
   trainer_a uuid,
   trainer_b uuid,
+  admin_user uuid,
   facility_complete uuid,
   facility_incomplete uuid,
+  facility_b uuid,
   report_id uuid,
   workshop_id uuid,
+  workshop_admin_target uuid,
   workshop_doc_id uuid,
   object_key text,
   report_month date,
-  delivery_date date
+  delivery_date date,
+  open_stale_trainer uuid,
+  open_stale_report uuid
 );
+
+GRANT SELECT ON e03_ctx TO authenticated;
 
 SELECT lives_ok($$
   DO $do$
   DECLARE
     uid_a uuid := gen_random_uuid();
     uid_b uuid := gen_random_uuid();
+    uid_admin uuid := gen_random_uuid();
     fac_ok uuid := gen_random_uuid();
     fac_bad uuid := gen_random_uuid();
+    fac_b uuid := gen_random_uuid();
     rep uuid := gen_random_uuid();
     ws uuid := gen_random_uuid();
+    ws_admin uuid := gen_random_uuid();
     doc uuid := gen_random_uuid();
     obj_key text;
     m date := date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date;
@@ -95,21 +105,20 @@ SELECT lives_ok($$
         jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()),
       (uid_b, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
         'e03-b@example.com', 'unused', now(), '{}'::jsonb,
+        jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()),
+      (uid_admin, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+        'e03-admin@example.com', 'unused', now(), '{}'::jsonb,
         jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now());
 
-    INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, first_reporting_month)
-    VALUES
-      (uid_a, 'A', 'Test', 'active', m),
-      (uid_b, 'B', 'Test', 'active', m);
-
-    INSERT INTO lpa.user_roles (user_id, role) VALUES (uid_a, 'trainer'), (uid_b, 'trainer');
+    INSERT INTO lpa.user_roles (user_id, role) VALUES (uid_admin, 'admin');
 
     INSERT INTO lpa.facilities (
       id, owner_trainer_id, kind, name, city, postal_code, phone, email
     )
     VALUES
       (fac_ok, uid_a, 'school', 'Placówka kompletna', 'Miasto', '00-000', '123456789', 'a@example.com'),
-      (fac_bad, uid_a, 'organization', 'Placówka niekompletna', 'Miasto', NULL, NULL, NULL);
+      (fac_bad, uid_a, 'organization', 'Placówka niekompletna', 'Miasto', NULL, NULL, NULL),
+      (fac_b, uid_b, 'school', 'Placówka B', 'Miasto', '00-000', '987654321', 'b@example.com');
 
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid_a, m, 'workshops', 'open', 1);
@@ -117,7 +126,9 @@ SELECT lives_ok($$
     INSERT INTO lpa.workshops (
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state, organizer, own_pricing, children, version
     )
-    VALUES (ws, uid_a, fac_ok, d, d, 'draft', 'own', 'unpaid', 2, 1);
+    VALUES
+      (ws, uid_a, fac_ok, d, d, 'draft', 'own', 'unpaid', 2, 1),
+      (ws_admin, uid_a, fac_ok, d + 1, d + 1, 'draft', 'own', 'unpaid', 1, 1);
 
     obj_key := uid_a::text || '/' || ws::text || '/' || gen_random_uuid()::text;
 
@@ -137,13 +148,116 @@ SELECT lives_ok($$
 
     DELETE FROM e03_ctx;
     INSERT INTO e03_ctx (
-      trainer_a, trainer_b, facility_complete, facility_incomplete,
-      report_id, workshop_id, workshop_doc_id, object_key, report_month, delivery_date
+      trainer_a, trainer_b, admin_user, facility_complete, facility_incomplete, facility_b,
+      report_id, workshop_id, workshop_admin_target, workshop_doc_id, object_key, report_month, delivery_date
     )
-    VALUES (uid_a, uid_b, fac_ok, fac_bad, rep, ws, doc, obj_key, m, d);
+    VALUES (
+      uid_a, uid_b, uid_admin, fac_ok, fac_bad, fac_b,
+      rep, ws, ws_admin, doc, obj_key, m, d
+    );
   END
   $do$;
 $$, 'E03 submit fixtures with FK rows');
+
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
+  true
+);
+
+SELECT lives_ok(
+  $$
+    UPDATE lpa.workshops
+    SET children = 3
+    WHERE id = (SELECT workshop_id FROM e03_ctx);
+  $$,
+  'same report month workshop re-save succeeds (R8 date_trunc guard)'
+);
+
+SELECT throws_ok(
+  $$
+    UPDATE lpa.workshops
+    SET delivery_date = delivery_date + interval '32 days'
+    WHERE id = (SELECT workshop_id FROM e03_ctx);
+  $$,
+  'workshops: report month cannot change',
+  'trainer cannot move workshop across months (INV-11)'
+);
+
+SELECT lives_ok($$
+  DO $do$
+  DECLARE
+    uid uuid;
+    ws uuid;
+    old_key text;
+    new_key text;
+  BEGIN
+    SELECT trainer_a, workshop_id, object_key INTO uid, ws, old_key FROM e03_ctx;
+    new_key := uid::text || '/' || ws::text || '/' || gen_random_uuid()::text;
+    INSERT INTO storage.objects (id, bucket_id, name, owner, metadata)
+    VALUES (
+      gen_random_uuid(),
+      'lpa-workshop-files',
+      new_key,
+      uid,
+      jsonb_build_object('mimetype', 'application/pdf', 'size', '200')
+    );
+    PERFORM lpa.replace_workshop_document(ws, new_key, 'application/pdf', 200, 'new.pdf');
+    IF NOT EXISTS (
+      SELECT 1 FROM lpa.workshop_documents d WHERE d.workshop_id = ws AND d.object_key = new_key
+    ) THEN
+      RAISE EXCEPTION 'replace did not swap row';
+    END IF;
+    IF EXISTS (
+      SELECT 1 FROM lpa.workshop_documents d WHERE d.workshop_id = ws AND d.object_key = old_key
+    ) THEN
+      RAISE EXCEPTION 'replace left old key';
+    END IF;
+    UPDATE e03_ctx SET object_key = new_key;
+  END
+  $do$;
+$$, 'replace_workshop_document swaps atomically on open workshop');
+
+RESET role;
+
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', admin_user::text, 'role', 'authenticated')::text FROM e03_ctx),
+  true
+);
+
+SELECT lives_ok(
+  $$
+    UPDATE lpa.workshops
+    SET delivery_date = delivery_date + interval '32 days',
+        delivery_end_date = delivery_end_date + interval '32 days'
+    WHERE id = (SELECT workshop_admin_target FROM e03_ctx);
+  $$,
+  'admin may move workshop delivery across months (R8 admin bypass)'
+);
+
+RESET role;
+
+SELECT throws_ok(
+  $$
+    INSERT INTO lpa.workshop_documents (
+      workshop_id, trainer_id, object_key, mime_type, size_bytes, original_name, created_by
+    )
+    SELECT
+      workshop_id,
+      trainer_a,
+      trainer_a::text || '/extra.pdf',
+      'application/pdf',
+      10,
+      'extra.pdf',
+      trainer_a
+    FROM e03_ctx;
+  $$,
+  'workshop_documents: only one document per workshop',
+  'second document on same workshop rejected'
+);
 
 SET LOCAL role authenticated;
 SELECT set_config(
@@ -206,6 +320,16 @@ SELECT is(
   'stale report version on submitted row succeeds without write (S2 / AD-50)'
 );
 
+SELECT throws_ok(
+  $$
+    UPDATE lpa.monthly_reports
+    SET status = 'open'
+    WHERE id = (SELECT report_id FROM e03_ctx);
+  $$,
+  'monthly_reports: updates require submit context',
+  'INV-6 trainer cannot reopen submitted report via direct update'
+);
+
 RESET role;
 
 SELECT lives_ok($$
@@ -224,11 +348,9 @@ SELECT lives_ok($$
       'e03-open-stale@example.com', 'unused', now(), '{}'::jsonb,
       jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
     );
-    INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, first_reporting_month)
-    VALUES (uid, 'O', 'Test', 'active', m);
-    INSERT INTO lpa.user_roles (user_id, role) VALUES (uid, 'trainer');
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'workshops', 'open', 3);
+    UPDATE e03_ctx SET open_stale_trainer = uid, open_stale_report = rep;
   END
   $do$;
 $$, 'open stale version fixture');
@@ -236,14 +358,19 @@ $$, 'open stale version fixture');
 SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  json_build_object('sub', (SELECT trainer_a::text FROM e03_ctx), 'role', 'authenticated')::text,
+  json_build_object(
+    'sub',
+    (SELECT open_stale_trainer::text FROM e03_ctx),
+    'role',
+    'authenticated'
+  )::text,
   true
 );
 
 SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
-      (SELECT id FROM lpa.monthly_reports WHERE status = 'open' AND version = 3 LIMIT 1),
+      (SELECT open_stale_report FROM e03_ctx),
       1
     );
   $$,
@@ -281,6 +408,13 @@ SELECT ok(
   'licence_amount returns integer only (never rate)'
 );
 
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
+  true
+);
+
 SELECT throws_ok(
   $$
     UPDATE lpa.workshops
@@ -291,14 +425,12 @@ SELECT throws_ok(
   'S1 trainer cannot update frozen_amount_grosz directly'
 );
 
-INSERT INTO lpa.user_roles (user_id, role)
-SELECT trainer_a, 'admin'::lpa.app_role FROM e03_ctx
-ON CONFLICT DO NOTHING;
+RESET role;
 
 SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
+  (SELECT json_build_object('sub', admin_user::text, 'role', 'authenticated')::text FROM e03_ctx),
   true
 );
 
@@ -333,9 +465,6 @@ SELECT lives_ok($$
       'e03-missing-doc@example.com', 'unused', now(), '{}'::jsonb,
       jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
     );
-    INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, first_reporting_month)
-    VALUES (uid, 'M', 'Test', 'active', m);
-    INSERT INTO lpa.user_roles (user_id, role) VALUES (uid, 'trainer');
     INSERT INTO lpa.facilities (
       id, owner_trainer_id, kind, name, city, postal_code, phone
     )
@@ -355,11 +484,7 @@ SELECT set_config(
   'request.jwt.claims',
   json_build_object(
     'sub',
-    (SELECT trainer_id::text FROM lpa.monthly_reports WHERE id = (
-      SELECT id FROM lpa.monthly_reports
-      WHERE trainer_id IN (SELECT id FROM lpa.trainers WHERE first_name = 'M' AND last_name = 'Test')
-      LIMIT 1
-    )),
+    (SELECT u.id::text FROM auth.users u WHERE u.email = 'e03-missing-doc@example.com' LIMIT 1),
     'role',
     'authenticated'
   )::text,
@@ -370,8 +495,8 @@ SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
       (SELECT id FROM lpa.monthly_reports mr
-       INNER JOIN lpa.trainers t ON t.id = mr.trainer_id
-       WHERE t.first_name = 'M' AND t.last_name = 'Test'
+       INNER JOIN auth.users u ON u.id = mr.trainer_id
+       WHERE u.email = 'e03-missing-doc@example.com'
        LIMIT 1),
       1
     );
@@ -386,6 +511,7 @@ SELECT lives_ok($$
   DO $do$
   DECLARE
     uid uuid := gen_random_uuid();
+    fac_bad uuid := gen_random_uuid();
     rep uuid := gen_random_uuid();
     ws uuid := gen_random_uuid();
     m date := date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date;
@@ -400,17 +526,16 @@ SELECT lives_ok($$
       'e03-incomplete@example.com', 'unused', now(), '{}'::jsonb,
       jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
     );
-    INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, first_reporting_month)
-    VALUES (uid, 'I', 'Test', 'active', m);
-    INSERT INTO lpa.user_roles (user_id, role) VALUES (uid, 'trainer');
+    INSERT INTO lpa.facilities (
+      id, owner_trainer_id, kind, name, city
+    )
+    VALUES (fac_bad, uid, 'organization', 'Niekompletna', 'Miasto');
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'workshops', 'open', 1);
     INSERT INTO lpa.workshops (
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state, organizer, children
     )
-    VALUES (
-      ws, uid, (SELECT facility_incomplete FROM e03_ctx), d, d, 'draft', 'foundation', 1
-    );
+    VALUES (ws, uid, fac_bad, d, d, 'draft', 'foundation', 1);
   END
   $do$;
 $$, 'incomplete facility fixture');
@@ -420,7 +545,7 @@ SELECT set_config(
   'request.jwt.claims',
   json_build_object(
     'sub',
-    (SELECT t.id::text FROM lpa.trainers t WHERE t.first_name = 'I' AND t.last_name = 'Test' LIMIT 1),
+    (SELECT u.id::text FROM auth.users u WHERE u.email = 'e03-incomplete@example.com' LIMIT 1),
     'role',
     'authenticated'
   )::text,
@@ -431,8 +556,9 @@ SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
       (SELECT mr.id FROM lpa.monthly_reports mr
-       INNER JOIN lpa.trainers t ON t.id = mr.trainer_id
-       WHERE t.first_name = 'I' LIMIT 1),
+       INNER JOIN auth.users u ON u.id = mr.trainer_id
+       WHERE u.email = 'e03-incomplete@example.com'
+       LIMIT 1),
       1
     );
   $$,
@@ -446,6 +572,7 @@ SELECT lives_ok($$
   DO $do$
   DECLARE
     uid uuid := gen_random_uuid();
+    fac uuid := gen_random_uuid();
     rep uuid := gen_random_uuid();
     ws uuid := gen_random_uuid();
     m date := date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date;
@@ -459,17 +586,16 @@ SELECT lives_ok($$
       'e03-zero@example.com', 'unused', now(), '{}'::jsonb,
       jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
     );
-    INSERT INTO lpa.trainers (id, first_name, last_name, activation_status, first_reporting_month)
-    VALUES (uid, 'Z', 'Test', 'active', m);
-    INSERT INTO lpa.user_roles (user_id, role) VALUES (uid, 'trainer');
+    INSERT INTO lpa.facilities (
+      id, owner_trainer_id, kind, name, city, postal_code, phone
+    )
+    VALUES (fac, uid, 'school', 'Zero fac', 'Miasto', '00-000', '123');
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'zero', 'open', 1);
     INSERT INTO lpa.workshops (
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state, organizer, children
     )
-    VALUES (
-      ws, uid, (SELECT facility_complete FROM e03_ctx), m + 13, m + 13, 'draft', 'foundation', 1
-    );
+    VALUES (ws, uid, fac, m + 13, m + 13, 'draft', 'foundation', 1);
   END
   $do$;
 $$, 'zero report with workshop fixture');
@@ -479,7 +605,7 @@ SELECT set_config(
   'request.jwt.claims',
   json_build_object(
     'sub',
-    (SELECT t.id::text FROM lpa.trainers t WHERE t.first_name = 'Z' LIMIT 1),
+    (SELECT u.id::text FROM auth.users u WHERE u.email = 'e03-zero@example.com' LIMIT 1),
     'role',
     'authenticated'
   )::text,
@@ -490,94 +616,15 @@ SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
       (SELECT mr.id FROM lpa.monthly_reports mr
-       INNER JOIN lpa.trainers t ON t.id = mr.trainer_id
-       WHERE t.first_name = 'Z' LIMIT 1),
+       INNER JOIN auth.users u ON u.id = mr.trainer_id
+       WHERE u.email = 'e03-zero@example.com'
+       LIMIT 1),
       1
     );
   $$,
   'zero_report_has_workshops',
   'zero report rule rejects workshops in month'
 );
-
-RESET role;
-
-SELECT throws_ok(
-  $$
-    INSERT INTO lpa.workshop_documents (
-      workshop_id, trainer_id, object_key, mime_type, size_bytes, original_name, created_by
-    )
-    SELECT
-      workshop_id,
-      trainer_a,
-      trainer_a::text || '/extra.pdf',
-      'application/pdf',
-      10,
-      'extra.pdf',
-      trainer_a
-    FROM e03_ctx;
-  $$,
-  'workshop_documents: only one document per workshop',
-  'second document on same workshop rejected'
-);
-
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
-  true
-);
-
-SELECT throws_ok(
-  $$
-    UPDATE lpa.workshops
-    SET delivery_date = delivery_date + interval '32 days'
-    WHERE id = (SELECT workshop_id FROM e03_ctx);
-  $$,
-  'workshops: report month cannot change',
-  'INV-11 report month cannot move across months'
-);
-
-RESET role;
-
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text FROM e03_ctx),
-  true
-);
-
-SELECT lives_ok($$
-  DO $do$
-  DECLARE
-    uid uuid;
-    ws uuid;
-    old_key text;
-    new_key text;
-  BEGIN
-    SELECT trainer_a, workshop_id, object_key INTO uid, ws, old_key FROM e03_ctx;
-    new_key := uid::text || '/' || ws::text || '/' || gen_random_uuid()::text;
-    INSERT INTO storage.objects (id, bucket_id, name, owner, metadata)
-    VALUES (
-      gen_random_uuid(),
-      'lpa-workshop-files',
-      new_key,
-      uid,
-      jsonb_build_object('mimetype', 'application/pdf', 'size', '200')
-    );
-    PERFORM lpa.replace_workshop_document(ws, new_key, 'application/pdf', 200, 'new.pdf');
-    IF NOT EXISTS (
-      SELECT 1 FROM lpa.workshop_documents d WHERE d.workshop_id = ws AND d.object_key = new_key
-    ) THEN
-      RAISE EXCEPTION 'replace did not swap row';
-    END IF;
-    IF EXISTS (
-      SELECT 1 FROM lpa.workshop_documents d WHERE d.workshop_id = ws AND d.object_key = old_key
-    ) THEN
-      RAISE EXCEPTION 'replace left old key';
-    END IF;
-  END
-  $do$;
-$$, 'replace_workshop_document swaps atomically');
 
 RESET role;
 

@@ -18,6 +18,7 @@ test.describe("E03 month report mobile journey", () => {
     const facilityName = `Placówka E03 ${crypto.randomUUID().slice(0, 8)}`;
     const facilityId = await createFacilityFixture(trainer, { name: facilityName });
 
+    let failure: unknown;
     try {
       await page.goto("/login");
       await page.locator('input[name="email"]').fill(trainer.email);
@@ -53,11 +54,23 @@ test.describe("E03 month report mobile journey", () => {
       ).toBeVisible();
       await expect(page.getByRole("button", { name: "Zapisz szkic" })).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Złóż raport" })).toHaveCount(0);
+    } catch (err) {
+      failure = err;
     } finally {
-      await cleanupTrainerAndFacilities({
-        userIds: [trainer.userId],
-        facilityIds: [facilityId],
-      });
+      try {
+        await cleanupTrainerAndFacilities({
+          userIds: [trainer.userId],
+          facilityIds: [facilityId],
+        });
+      } catch (cleanupErr) {
+        console.error("E03 mobile cleanup failed:", cleanupErr);
+        if (!failure) {
+          throw cleanupErr;
+        }
+      }
+    }
+    if (failure) {
+      throw failure;
     }
   });
 });
