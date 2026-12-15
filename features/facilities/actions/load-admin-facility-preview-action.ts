@@ -1,7 +1,5 @@
 "use server";
 
-import { notFound } from "next/navigation";
-
 import { mapFacilityRowToFormState, readAdminActiveFacilityById } from "@/features/facilities/repositories/facilities-repository";
 import { requireAdminFacilitiesAccess } from "@/features/facilities/server/require-admin-facilities-access";
 import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
@@ -13,6 +11,7 @@ export type AdminFacilityPreviewResult =
       form: FacilityFormState;
       companyName: string | null;
     }
+  | { ok: false; reason: "not-found" }
   | { ok: false; reason: "read-failed" };
 
 const UUID_RE =
@@ -21,13 +20,13 @@ const UUID_RE =
 export async function loadAdminFacilityPreviewAction(
   facilityId: string,
 ): Promise<AdminFacilityPreviewResult> {
-  if (!UUID_RE.test(facilityId)) {
-    notFound();
-  }
-
   const auth = await requireAdminFacilitiesAccess();
   if (!auth.ok) {
-    notFound();
+    return { ok: false, reason: "not-found" };
+  }
+
+  if (!UUID_RE.test(facilityId)) {
+    return { ok: false, reason: "not-found" };
   }
 
   const supabase = await createServerSupabaseClient();
@@ -36,7 +35,7 @@ export async function loadAdminFacilityPreviewAction(
     return { ok: false, reason: "read-failed" };
   }
   if (!row) {
-    notFound();
+    return { ok: false, reason: "not-found" };
   }
 
   return {

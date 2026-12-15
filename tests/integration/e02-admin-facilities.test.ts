@@ -1,3 +1,5 @@
+import { execSync } from "node:child_process";
+
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
@@ -19,6 +21,17 @@ const anon = resolveSupabaseAnonKey();
 const hasLocalSupabase = Boolean(
   url?.includes("127.0.0.1") && serviceKey && anon,
 );
+
+const localPostgresUrl =
+  process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+
+function setFacilityCreatedAt(ids: string[], createdAt: string) {
+  const idList = ids.map((id) => `'${id}'`).join(", ");
+  execSync(
+    `psql "${localPostgresUrl}" -v ON_ERROR_STOP=1 -c "UPDATE lpa.facilities SET created_at = '${createdAt}'::timestamptz WHERE id IN (${idList});"`,
+    { stdio: "pipe" },
+  );
+}
 
 const FORBIDDEN_LIST_KEYS = [
   "phone",
@@ -167,14 +180,13 @@ describe("integration / E02 admin facilities under user JWT", () => {
       const idA = "a1111111-1111-4111-8111-111111111111";
       const idB = "b2222222-2222-4222-8222-222222222222";
 
-      const { error: insertError } = await trainer.admin.schema("lpa").from("facilities").insert([
+      const { error: insertError } = await trainer.userClient.from("facilities").insert([
         {
           id: idA,
           owner_trainer_id: trainer.userId,
           kind: "school",
           name: "Tiebreak A",
           city: "Miasto",
-          created_at: tieTs,
         },
         {
           id: idB,
@@ -182,10 +194,10 @@ describe("integration / E02 admin facilities under user JWT", () => {
           kind: "school",
           name: "Tiebreak B",
           city: "Miasto",
-          created_at: tieTs,
         },
       ]);
       expect(insertError).toBeNull();
+      setFacilityCreatedAt([idA, idB], tieTs);
 
       const { rows } = await listAdminActiveFacilitiesPage(adminClient, 0, 100);
       const tied = rows.filter((row) => row.facility.created_at === tieTs);

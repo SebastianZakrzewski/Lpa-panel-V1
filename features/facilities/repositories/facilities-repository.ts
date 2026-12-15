@@ -25,7 +25,7 @@ export type AdminFacilityRow = {
 type FacilityClient = SupabaseClient<Database, "lpa">;
 
 const ADMIN_LIST_SELECT =
-  "id, name, city, address, kind, postal_code, phone, email, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
+  "id, name, city, address, kind, postal_code, phone, email, contact_person, notes, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
 
 const ADMIN_PREVIEW_SELECT =
   "id, name, city, address, kind, postal_code, phone, email, contact_person, notes, created_at, owner_trainer_id, archived_at, updated_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
@@ -39,6 +39,8 @@ type FacilityListRowRaw = {
   postal_code: string | null;
   phone: string | null;
   email: string | null;
+  contact_person: string | null;
+  notes: string | null;
   created_at: string;
   trainers: { company_name: string | null } | null;
 };
@@ -47,23 +49,18 @@ type FacilityPreviewRowRaw = FacilityRow & {
   trainers: { company_name: string | null } | null;
 };
 
-function computeIsIncomplete(row: {
-  name: string;
-  kind: string;
-  city: string | null;
-  postal_code: string | null;
-  phone: string | null;
-  email: string | null;
-  address: string | null;
-}): boolean {
+/** Same chip verdict as trainer `FacilityList` (AD-39); list payload still omits PII fields (AD-41). */
+export function computeAdminFacilityIsIncomplete(row: FacilityListRowRaw): boolean {
   const assessed = assessFacility({
     name: row.name,
     kind: row.kind,
     city: row.city ?? "",
     postalCode: row.postal_code ?? "",
     street: row.address ?? "",
+    contactPerson: row.contact_person ?? "",
     phone: row.phone ?? "",
     email: row.email ?? "",
+    note: row.notes ?? "",
   });
   return assessed.ok && !assessed.isComplete;
 }
@@ -77,7 +74,7 @@ function mapAdminListRow(row: FacilityListRowRaw): AdminFacilityRow {
       address: row.address,
       created_at: row.created_at,
       companyName: row.trainers?.company_name ?? null,
-      isIncomplete: computeIsIncomplete(row),
+      isIncomplete: computeAdminFacilityIsIncomplete(row),
     },
   };
 }

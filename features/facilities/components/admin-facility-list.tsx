@@ -14,6 +14,7 @@ import {
   EMPTY_ADMIN_FACILITY_LIST_MESSAGE,
   FACILITY_READ_FAILED,
   INCOMPLETE_CHIP_LABEL,
+  NOT_FOUND_MESSAGE,
   STREET_FALLBACK,
 } from "@/features/facilities/domain/facility-messages";
 import type { AdminFacilityRow } from "@/features/facilities/repositories/facilities-repository";
@@ -35,6 +36,7 @@ type PreviewState =
       form: FacilityFormState;
       companyName: string | null;
     }
+  | { status: "not-found"; facilityId: string }
   | { status: "error"; facilityId: string };
 
 const DESKTOP_PREVIEW_MIN = 1024;
@@ -75,20 +77,31 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
     lastOpenedFacilityId.current = facilityId;
     pendingPreviewId.current = facilityId;
     setPreview({ status: "loading", facilityId });
-    const result = await loadAdminFacilityPreviewAction(facilityId);
-    if (pendingPreviewId.current !== facilityId) {
-      return;
+    try {
+      const result = await loadAdminFacilityPreviewAction(facilityId);
+      if (pendingPreviewId.current !== facilityId) {
+        return;
+      }
+      if (result.ok) {
+        setPreview({
+          status: "ready",
+          facilityId,
+          form: result.form,
+          companyName: result.companyName,
+        });
+        return;
+      }
+      if (result.reason === "not-found") {
+        setPreview({ status: "not-found", facilityId });
+        return;
+      }
+      setPreview({ status: "error", facilityId });
+    } catch {
+      if (pendingPreviewId.current !== facilityId) {
+        return;
+      }
+      setPreview({ status: "error", facilityId });
     }
-    if (result.ok) {
-      setPreview({
-        status: "ready",
-        facilityId,
-        form: result.form,
-        companyName: result.companyName,
-      });
-      return;
-    }
-    setPreview({ status: "error", facilityId });
   }, []);
 
   useEffect(() => {
@@ -150,6 +163,10 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
       <FacilityReadOnlyPreview form={preview.form} companyName={preview.companyName} />
     ) : preview.status === "loading" ? (
       <p className="text-sm text-tertiary">Ładowanie podglądu…</p>
+    ) : preview.status === "not-found" ? (
+      <p role="status" className="text-sm text-tertiary">
+        {NOT_FOUND_MESSAGE}
+      </p>
     ) : preview.status === "error" ? (
       <p role="alert" className="text-sm text-error-primary">
         {FACILITY_READ_FAILED}

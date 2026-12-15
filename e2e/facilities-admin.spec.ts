@@ -66,8 +66,15 @@ test.describe("E02 admin facilities @desktop", () => {
     await expect(page.getByRole("heading", { name: "Placówki" })).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByText("Profil bez nazwy firmy")).toBeVisible();
-    await page.getByRole("button", { name: /Placówka przykładowa A/ }).click();
+    const sampleARow = page.getByRole("button", { name: /Placówka przykładowa A/ });
+    await page.goto("/admin/facilities?page=2");
+    await expect(page.getByText("Strona 2 z")).toBeVisible();
+    await expect(sampleARow).toBeVisible();
+    const seedThreeRow = page.getByRole("button", { name: /Placówka seed 3/ });
+    await expect(
+      seedThreeRow.getByText("Profil bez nazwy firmy", { exact: true }),
+    ).toBeVisible();
+    await sampleARow.click();
     await expect(page.getByLabel("Podgląd placówki")).toBeVisible();
     await expect(page.getByText("Firma przykładowa A")).toBeVisible();
     await expect(page.getByRole("button", { name: "Zapisz placówkę" })).not.toBeVisible();
@@ -78,7 +85,8 @@ test.describe("E02 admin facilities @desktop", () => {
     page,
   }) => {
     await createAdminSession(page);
-    await page.goto("/admin/facilities");
+    await page.goto("/admin/facilities?page=2");
+    await expect(page.getByText("Strona 2 z")).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 120));
     const scrollY = await page.evaluate(() => window.scrollY);
     const row = page.getByRole("button", { name: /Placówka przykładowa A/ });
@@ -98,7 +106,8 @@ test.describe("E02 admin facilities @narrow", () => {
     page,
   }) => {
     await createAdminSession(page);
-    await page.goto("/admin/facilities");
+    await page.goto("/admin/facilities?page=2");
+    await expect(page.getByText("Strona 2 z")).toBeVisible();
     const card = page.getByRole("button", { name: /Placówka przykładowa A/ });
     await card.click();
     const dialog = page.getByRole("dialog", { name: "Podgląd placówki" });

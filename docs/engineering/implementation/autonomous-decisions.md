@@ -4,6 +4,7 @@ Decisions taken during the autonomous E01–E06 run on `integration/panel-v1`. R
 
 | Date | Story | Decision | Alternatives | Rationale | PR |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | E02.2 | One final targeted fix push after CI fix budget exhausted | (b) block E02.2 until owner returns; (c) split preview notFound fix into a follow-up | Remaining failures were test-only plus one AD-38 blocker; downstream stories depend on 2.2 | #23 |
 | 2026-12-15 | E02.0 Leave-guard release modes (AD-43) | Split `releaseBackGuard` into required `restore` (E01 `history.back`) and `beforeReplace` (synchronous `replaceState` before `router.replace`); arm by merging plain-object `history.state` | Single `history.back()` release for all paths; replaceState-only release for all paths | `history.back()` races `router.replace` in Next 16.5.1; replaceState-only on restore duplicates the URL and breaks E01 first-Back e2e | this PR |
 | 2026-12-15 | E02.1 | `kind` codes `school` / `organization` with UI labels „Szkoła lub placówka edukacyjna” and „Organizacja lub klub” | Other enum sets or free text | Matches committed baseline: `NOT NULL DEFAULT 'school'` with `CHECK (kind IN ('school','organization'))`; REQ-64 does not apply | [#21](https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/21) |
 | 2026-12-15 | E02.1 | `facilities_guard_owner` locks **only** `owner_trainer_id` | Broader column guard | Aligns with baseline trigger scope (REQ-62); REQ-61 does not apply | [#21](https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/21) |
