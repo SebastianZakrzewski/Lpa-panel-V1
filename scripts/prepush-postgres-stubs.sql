@@ -1,4 +1,4 @@
--- Minimal Supabase-compatible stubs for prepush pgTAP on a throwaway postgres:16 container.
+-- Minimal Supabase-compatible stubs for prepush pgTAP on a throwaway stock Postgres container (default major 17).
 -- Mirrors the roles and auth/storage surfaces Supabase applies before LPA migrations (see pre-push vs CI table in
 -- docs/engineering/process/implementation-workflow.md). CI uses full `scripts/ci-supabase-start.sh` instead.
 

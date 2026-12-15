@@ -9,14 +9,16 @@ CONTAINER="lpa-prepush-gate-$$"
 PORT=""
 DB_URL=""
 SELECTED_IMAGE=""
+PG_MAJOR=""
 DOCKER=(docker)
+PSQL_RUNNER=(node scripts/prepush-exec-psql.mjs)
 
 log() {
   printf 'prepush-gate: %s\n' "$*"
 }
 
 fail() {
-  printf 'prepush-gate: ERROR: %s\n' "$*" >&2
+  printf 'prepush-gate: ERROR: %s\n' "${*}" >&2
   exit 1
 }
 
@@ -45,11 +47,11 @@ cleanup_container() {
 }
 
 postgres_image_candidates() {
-  local primary="${PREPUSH_PG_IMAGE:-postgres:16}"
+  local primary="${PREPUSH_PG_IMAGE:-postgres:17}"
   local tag="${primary##*:}"
   if [[ "$tag" == "$primary" || "$tag" == *"/"* ]]; then
-    tag="16"
-    primary="postgres:16"
+    tag="17"
+    primary="postgres:17"
   fi
   local repo="${primary%:*}"
   if [[ "$repo" == "$primary" ]]; then
@@ -64,6 +66,16 @@ postgres_image_candidates() {
   fi
 }
 
+derive_postgres_major() {
+  local tag="${SELECTED_IMAGE##*:}"
+  tag="${tag%%/*}"
+  if [[ "$tag" =~ ^([0-9]+) ]]; then
+    PG_MAJOR="${BASH_REMATCH[1]}"
+  else
+    fail "could not derive Postgres major version from image ${SELECTED_IMAGE}"
+  fi
+}
+
 pull_postgres_image() {
   local img
   while IFS= read -r img; do
@@ -72,6 +84,7 @@ pull_postgres_image() {
     if "${DOCKER[@]}" pull "$img" >/dev/null 2>&1; then
       SELECTED_IMAGE="$img"
       log "using image ${SELECTED_IMAGE}"
+      derive_postgres_major
       return 0
     fi
     log "pull failed for ${img}, trying next mirror"
@@ -80,9 +93,19 @@ pull_postgres_image() {
 }
 
 install_pgtap_in_container() {
-  log "installing postgresql-16-pgtap inside container"
+  local pkg="postgresql-${PG_MAJOR}-pgtap"
+  log "installing ${pkg} inside container"
   "${DOCKER[@]}" exec "$CONTAINER" bash -c \
-    'export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq postgresql-16-pgtap >/dev/null'
+    "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq ${pkg} >/dev/null"
+}
+
+exec_psql_file() {
+  local file="$1"
+  local tap_flag=()
+  if [[ "${2:-}" == "--tap" ]]; then
+    tap_flag=(--tap)
+  fi
+  "${PSQL_RUNNER[@]}" "${tap_flag[@]}" "$DB_URL" "$file"
 }
 
 apply_lpa_migrations() {
@@ -95,7 +118,7 @@ apply_lpa_migrations() {
   fi
   for migration in "${files[@]}"; do
     log "migration $(basename "$migration")"
-    psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$migration"
+    exec_psql_file "$migration"
   done
 }
 
@@ -106,21 +129,43 @@ run_pgtap_via_psql() {
   shopt -u nullglob
   for testfile in "${tests[@]}"; do
     log "pgTAP $(basename "$testfile")"
-    psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$testfile"
+    exec_psql_file "$testfile" --tap
   done
+}
+
+try_pgtap_pg_prove_in_container() {
+  if ! "${DOCKER[@]}" exec "$CONTAINER" command -v pg_prove >/dev/null 2>&1; then
+    return 1
+  fi
+  log "pgTAP via pg_prove inside container"
+  local tmpdir
+  tmpdir="$(mktemp -d)"
+  cp supabase/tests/*.sql "$tmpdir/"
+  "${DOCKER[@]}" cp "$tmpdir/." "${CONTAINER}:/tmp/pgtap-tests/"
+  rm -rf "$tmpdir"
+  "${DOCKER[@]}" exec -e PGHOST=127.0.0.1 -e PGUSER=postgres -e PGPASSWORD=postgres \
+    -e PGDATABASE=postgres "$CONTAINER" \
+    pg_prove -r /tmp/pgtap-tests
 }
 
 run_pgtap() {
   local db_url_ssl="${DB_URL}?sslmode=disable"
+  local use_supabase_cli=false
   if [[ "${DOCKER[0]}" == "docker" ]]; then
-    log "pgTAP via supabase test db --db-url"
-    if npx supabase test db --db-url "$db_url_ssl" --yes; then
-      return 0
-    fi
-    log "supabase test db failed; falling back to psql on supabase/tests/*.sql"
-  else
-    log "pgTAP via psql (supabase CLI needs unsandboxed docker for test db runner)"
+    use_supabase_cli=true
   fi
+
+  if [[ "$use_supabase_cli" == true ]]; then
+    log "pgTAP via supabase test db --db-url"
+    npx supabase test db --db-url "$db_url_ssl" --yes
+    return 0
+  fi
+
+  if try_pgtap_pg_prove_in_container; then
+    return 0
+  fi
+
+  log "pgTAP via guarded psql with TAP output checks (supabase CLI needs unsandboxed docker)"
   run_pgtap_via_psql
 }
 
@@ -147,7 +192,7 @@ run_db_gate() {
   trap cleanup_container EXIT
   pick_port
   pull_postgres_image
-  log "starting ${SELECTED_IMAGE} on 127.0.0.1:${PORT}"
+  log "starting ${SELECTED_IMAGE} (Postgres ${PG_MAJOR}) on 127.0.0.1:${PORT}"
   "${DOCKER[@]}" run -d --name "$CONTAINER" \
     -e POSTGRES_PASSWORD=postgres \
     -p "127.0.0.1:${PORT}:5432" \
@@ -166,8 +211,8 @@ run_db_gate() {
   DB_URL="postgresql://postgres:postgres@127.0.0.1:${PORT}/postgres"
 
   log "auth/storage stubs"
-  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/prepush-postgres-stubs.sql
-  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -c "CREATE EXTENSION IF NOT EXISTS pgtap;"
+  exec_psql_file scripts/prepush-postgres-stubs.sql
+  printf '%s\n' "CREATE EXTENSION IF NOT EXISTS pgtap;" | "${PSQL_RUNNER[@]}" "$DB_URL" "-"
 
   log "apply migrations (filename order; no seed — pgTAP fixtures are self-contained)"
   apply_lpa_migrations
