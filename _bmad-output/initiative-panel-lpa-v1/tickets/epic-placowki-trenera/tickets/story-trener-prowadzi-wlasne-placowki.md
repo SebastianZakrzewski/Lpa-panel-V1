@@ -13,7 +13,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy.html
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
-after: ["1.1"]
+after: ["1.1", 3]
 refined: true
 hitl: true
 risk: high

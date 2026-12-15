@@ -22,3 +22,9 @@ No other seams in this story.
 Services the owner still wires at the end, once a story has added the adapter: Resend (email DNS), Cloudflare Turnstile, Sentry EU, n8n, Cloudflare R2 and the age backup key, GitHub environment secrets, and the live Supabase Auth settings. A service with no adapter in the tree has no row.
 
 Local stand-ins the adapters use until that wiring: email to a console or local mailbox (Supabase Inbucket), Turnstile test keys or a verify-always fake, a Sentry no-op, and a backup job that writes to a local directory.
+
+## Tech debt (not blocking)
+
+| Item | Owner | Notes |
+| --- | --- | --- |
+| cloud-agent local Supabase start fails at Realtime migrate (CLI 3.6.0); local e2e unavailable for coders | engineering | CI remains the e2e gate; cloud agents run typecheck, lint, and unit only |

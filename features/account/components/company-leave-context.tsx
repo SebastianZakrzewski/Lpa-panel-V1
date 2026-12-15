@@ -14,12 +14,64 @@ import {
 
 import { Button } from "@/components/base/buttons/button";
 
+export type ReleaseBackGuardMode = "restore" | "beforeReplace";
+
+/** Plain-object copy of `history.state` for guard push/replace; otherwise `{}`. */
+export function companyLeaveGuardHistoryBase(state: unknown): Record<string, unknown> {
+  if (state !== null && typeof state === "object" && !Array.isArray(state)) {
+    return { ...(state as Record<string, unknown>) };
+  }
+  return {};
+}
+
+export function companyLeaveStateWithGuard(state: unknown): Record<string, unknown> {
+  return { ...companyLeaveGuardHistoryBase(state), companyLeaveGuard: true };
+}
+
+export function companyLeaveStateWithoutGuard(state: unknown): Record<string, unknown> {
+  const next = companyLeaveGuardHistoryBase(state);
+  delete next.companyLeaveGuard;
+  return next;
+}
+
+export function runLeaveGuardRelease(
+  mode: ReleaseBackGuardMode,
+  guardHistoryPushed: boolean,
+  skipBackGuard: boolean,
+  historyLike: Pick<History, "back" | "replaceState" | "state"> & {
+    location: { href: string };
+  },
+  ignorePopState: { current: boolean },
+): boolean {
+  if (!guardHistoryPushed || skipBackGuard) {
+    return false;
+  }
+  ignorePopState.current = true;
+  if (mode === "restore") {
+    historyLike.back();
+  } else {
+    historyLike.replaceState(
+      companyLeaveStateWithoutGuard(historyLike.state),
+      "",
+      historyLike.location.href,
+    );
+  }
+  queueMicrotask(() => {
+    ignorePopState.current = false;
+  });
+  return true;
+}
+
 type CompanyLeaveContextValue = {
   setLeaveDirty: (dirty: boolean) => void;
   attemptNavigate: (href: string) => void;
   clearPendingLeave: () => void;
-  /** Drops the synthetic guard history entry without leaving the page (e.g. before save redirect). */
-  releaseBackGuard: () => void;
+  /**
+   * Drops the synthetic back-guard history entry.
+   * - `restore`: clean-after-dirty with no navigation following; pops via `history.back()` (E01).
+   * - `beforeReplace`: synchronous `replaceState` only, immediately before `router.replace`, so no duplicate entry remains and `router.replace` does not race `history.back()`.
+   */
+  releaseBackGuard: (mode: ReleaseBackGuardMode) => void;
   /** Ignore dirty signals until route changes (save redirect or confirmed shell leave). */
   beginConfirmedNavigation: () => void;
   /** Re-enable dirty tracking when the company form mounts again. */
@@ -43,14 +95,21 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     skipBackGuardRef.current = skipBackGuard;
   }, [skipBackGuard]);
 
-  const releaseBackGuard = useCallback(() => {
-    if (guardHistoryPushedRef.current && !skipBackGuardRef.current) {
+  const releaseBackGuard = useCallback((mode: ReleaseBackGuardMode) => {
+    const released = runLeaveGuardRelease(
+      mode,
+      guardHistoryPushedRef.current,
+      skipBackGuardRef.current,
+      {
+        back: () => history.back(),
+        replaceState: (...args) => history.replaceState(...args),
+        state: history.state,
+        location: window.location,
+      },
+      ignorePopStateRef,
+    );
+    if (released) {
       guardHistoryPushedRef.current = false;
-      ignorePopStateRef.current = true;
-      history.back();
-      queueMicrotask(() => {
-        ignorePopStateRef.current = false;
-      });
     }
   }, []);
 
@@ -60,7 +119,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (!dirty && !suppressDirtyRef.current) {
-        releaseBackGuard();
+        releaseBackGuard("restore");
       }
       setIsDirty(dirty);
       if (!dirty) {
@@ -99,13 +158,13 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
       return;
     }
     const currentUrl = window.location.href;
-    history.pushState({ companyLeaveGuard: true }, "", currentUrl);
+    history.pushState(companyLeaveStateWithGuard(history.state), "", currentUrl);
     guardHistoryPushedRef.current = true;
     const onPopState = () => {
       if (ignorePopStateRef.current || skipBackGuardRef.current) {
         return;
       }
-      history.pushState({ companyLeaveGuard: true }, "", currentUrl);
+      history.pushState(companyLeaveStateWithGuard(history.state), "", currentUrl);
       setPendingBack(true);
     };
     window.addEventListener("popstate", onPopState);
