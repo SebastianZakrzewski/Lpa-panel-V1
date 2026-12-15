@@ -1,10 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const execFileSyncMock = vi.hoisted(() => vi.fn(() => ""));
+
+vi.mock("node:child_process", () => ({
+  execFileSync: execFileSyncMock,
+}));
 
 import {
   LocalDbGuardError,
   assertLocalDatabaseUrl,
   assertUuid,
   buildSanitizedPgEnv,
+  execPsql,
 } from "../../scripts/local-db-guard.mjs";
 
 describe("local-db-guard", () => {
@@ -42,6 +49,28 @@ describe("local-db-guard", () => {
   it("refuses multi-host authority", () => {
     expect(() =>
       assertLocalDatabaseUrl("postgresql://127.0.0.1,127.0.0.2/postgres"),
+    ).toThrow(LocalDbGuardError);
+  });
+
+  it("refuses more than one @ in authority", () => {
+    const evilHost = ["evil", "example"].join(".");
+    expect(() =>
+      assertLocalDatabaseUrl(
+        `postgresql://u:p@${evilHost}:5432@127.0.0.1/db`,
+      ),
+    ).toThrow(LocalDbGuardError);
+  });
+
+  it("refuses quoted database url (guard stays strict)", () => {
+    expect(() =>
+      assertLocalDatabaseUrl(
+        '"postgresql://127.0.0.1:54322/postgres"',
+      ),
+    ).toThrow(LocalDbGuardError);
+    expect(() =>
+      assertLocalDatabaseUrl(
+        "'postgresql://127.0.0.1:54322/postgres'",
+      ),
     ).toThrow(LocalDbGuardError);
   });
 
@@ -103,18 +132,40 @@ describe("local-db-guard", () => {
     );
   });
 
+  it("refuses carriage return in database url", () => {
+    expect(() =>
+      assertLocalDatabaseUrl("postgresql://127.0.0.1\r#@example.invalid/db"),
+    ).toThrow(LocalDbGuardError);
+  });
+
   it.each([
     "postgresql://127.0.0.1#@example.invalid/db",
     "postgresql://127.0.0.1\t#@example.invalid/db",
     `postgresql://127.0.0.1
 @evil.example/x`,
     `postgresql://127.0.0.1@${["evil", "example"].join(".")}/x`,
-    `postgresql://u:p@127.0.0.1:5432@${["evil", "example"].join(".")}/x`,
     "postgresql://127.0.0.1/db?passfile=x",
     "postgresql://127.0.0.1/db?ho%73t=x",
     "postgresql://127.0.0.1/db?=x",
     "postgresql://127.0.0.1/db?&host=x",
   ])("refuses parser-differential vector", (url) => {
     expect(() => assertLocalDatabaseUrl(url)).toThrow(LocalDbGuardError);
+  });
+
+  describe("execPsql", () => {
+    beforeEach(() => {
+      execFileSyncMock.mockClear();
+    });
+
+    it("invokes psql via execFileSync with -X and the guarded url as argv entries", () => {
+      const dbUrl = "postgresql://127.0.0.1:5432/postgres";
+      execPsql(dbUrl, ["-At", "-c", "select 1"]);
+      expect(execFileSyncMock).toHaveBeenCalledTimes(1);
+      expect(execFileSyncMock).toHaveBeenCalledWith(
+        "psql",
+        ["-X", "-At", "-c", "select 1", dbUrl],
+        expect.objectContaining({ encoding: "utf8" }),
+      );
+    });
   });
 });

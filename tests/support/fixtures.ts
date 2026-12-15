@@ -12,6 +12,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import {
   resolveSupabaseAnonKey,
   resolveSupabaseUrl,
+  stripEnvQuotes,
 } from "@/lib/guard/resolve-supabase-url";
 import {
   assertLocalDatabaseUrl,
@@ -152,11 +153,11 @@ export async function createFacilityFixture(
 }
 
 export function resolveLocalDatabaseUrl(): string {
-  return (
+  const raw =
     process.env.DB_URL ??
     process.env.DATABASE_URL ??
-    "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
-  );
+    "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+  return stripEnvQuotes(raw);
 }
 
 /** Oldest isolation uses now() minus four days; assumes a fresh `supabase start` as in CI (seed rows use default now() at seed time). */

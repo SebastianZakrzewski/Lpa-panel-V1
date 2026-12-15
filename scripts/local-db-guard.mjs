@@ -83,6 +83,10 @@ export function assertLocalDatabaseUrl(dbUrl) {
     throw new LocalDbGuardError("unparsable database url");
   }
   const rawAuthority = authorityMatch[1];
+  const atCount = (rawAuthority.match(/@/g) ?? []).length;
+  if (atCount > 1) {
+    throw new LocalDbGuardError("multiple @ in authority is not allowed");
+  }
   if (rawAuthority.includes("%")) {
     throw new LocalDbGuardError("percent-encoded authority is not allowed");
   }
