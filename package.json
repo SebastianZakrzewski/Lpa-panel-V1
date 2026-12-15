@@ -16,7 +16,7 @@
     "test:pgtap": "npx supabase test db",
     "test:migrations": "tsx scripts/test-migrations.ts",
     "test:e2e": "playwright test",
-    "screenshots": "playwright test e2e/e07-screenshots.spec.ts --project=admin-desktop",
+    "screenshots": "playwright test --project=screenshots",
     "test:types-drift": "node scripts/check-types-drift.mjs",
     "prepush-gate": "bash scripts/prepush-gate.sh",
     "secret-scan": "node scripts/public-repo-leak-check.mjs",
