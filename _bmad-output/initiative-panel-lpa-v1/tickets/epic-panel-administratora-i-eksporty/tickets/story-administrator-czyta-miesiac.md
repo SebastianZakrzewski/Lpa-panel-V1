@@ -142,3 +142,5 @@ Verify: On a desktop viewport an administrator opens a submitted report from the
 - Assumption: The matrix mock's extra locked sentence and its 800 px breakpoint are dropped. The joint note wins.
 - Open question: The null `first_reporting_month` count stays on E04. This story shows no month cells for that row.
 - Risk: medium. A draft query that selects workshops would show a body the administrator must not see.
+- Decision: 2026-12-15 — Coder implemented SCR-08/14/15/09, AD-87 storage policy, and command-menu navigation on branch `cursor/story-administrator-czyta-miesiac-2b2a`. AD-81 indexes deferred pending owner baseline pull.
+- Decision: 2026-12-15 — REQ verification matrix for all E06-REQ-01..75: `docs/engineering/implementation/e06-req-verification-matrix.md` (updated on CI fix push).

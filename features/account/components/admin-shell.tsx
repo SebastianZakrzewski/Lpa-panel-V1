@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 
 import type { AppRole } from "@/features/account/domain/app-role";
+import { AdminCommandMenu } from "@/features/admin/components/admin-command-menu";
 import { ShellRoleSwitcher } from "@/features/account/components/shell-role-switcher";
 
 type AdminShellProps = {
@@ -41,7 +42,10 @@ export function AdminShell({ children, roles }: AdminShellProps) {
             </button>
             <span className="text-sm font-semibold text-primary sm:hidden">Administracja</span>
           </div>
-          <ShellRoleSwitcher roles={roles} placement="header" railCollapsed={railCollapsed} />
+          <div className="flex items-center gap-3">
+            <AdminCommandMenu />
+            <ShellRoleSwitcher roles={roles} placement="header" railCollapsed={railCollapsed} />
+          </div>
         </header>
         <main className="flex-1">{children}</main>
       </div>

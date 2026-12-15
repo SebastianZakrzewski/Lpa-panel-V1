@@ -87,8 +87,10 @@ jobs:
 
       - name: Cleanup staging always
         if: always()
+        env:
+          STAGING_DIR: ${{ steps.backup.outputs.staging_dir }}
         run: |
           set -euo pipefail
-          if [[ -n "${{ steps.backup.outputs.staging_dir }}" ]]; then
-            rm -rf "${{ steps.backup.outputs.staging_dir }}"
+          if [[ -n "$STAGING_DIR" ]]; then
+            rm -rf "$STAGING_DIR"
           fi
