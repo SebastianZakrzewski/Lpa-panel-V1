@@ -123,6 +123,7 @@ Verify: On a mobile viewport a confirmed trainer opens the month from the mail, 
 
 ## Notes
 
+- Decision: 2026-12-15 — Phase 1 design note added at `docs/engineering/implementation/e05-1-przypomnienie-design.md` on branch `cursor/story-przypomnienie-i-spoznienie`. Awaiting architect review before Phase 2 implementation. No sign-off claimed.
 - Decision: 2026-12-14 05:40 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on E04 story 1, E01 story 1, and E03 story 1.
 - Decision: 2026-12-14 05:49 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on E04 story 1, E01 story 1, and E03 story 1.
 - Decision: 2026-12-14 05:40 Europe/Warsaw — MSG-02 does not backfill months already past day 6. AD-17 in the spine is not edited.
