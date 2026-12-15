@@ -28,5 +28,17 @@ export function ShellRoleSwitcher({
     return <RoleSwitcher placement="rail" className={className} />;
   }
 
-  return <RoleSwitcher placement="header" className={className} />;
+  if (railCollapsed) {
+    return (
+      <div className={className}>
+        <RoleSwitcher placement="header" />
+      </div>
+    );
+  }
+
+  return (
+    <div className={`lg:hidden ${className}`}>
+      <RoleSwitcher placement="header" />
+    </div>
+  );
 }

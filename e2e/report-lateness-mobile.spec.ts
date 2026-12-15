@@ -122,7 +122,6 @@ test.describe("E04.2 lateness and backlog submit", () => {
   test("backlog zero and workshop submit stay Zaległy; skip leaves others open (E04-REQ-42, 53–56)", async ({
     page,
   }) => {
-    test.setTimeout(120_000);
     const trainer = await createTrainerFixture();
     setTrainerReportingMonthOnly(trainer.userId, "2026-04-01");
     const facilityName = `Placówka E042B ${crypto.randomUUID().slice(0, 8)}`;
@@ -162,10 +161,13 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await page.getByRole("button", { name: "Zapisz szkic" }).click();
     const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
     await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-    await expect(page.getByText("Wgrany", { exact: true })).toBeVisible({ timeout: 60_000 });
-    const submitWorkshop = page.getByRole("button", { name: "Złóż raport" });
-    await expect(submitWorkshop).toBeEnabled({ timeout: 60_000 });
-    await submitWorkshop.click();
+    await page.getByRole("button", { name: "Wybierz plik" }).click();
+    await expect(
+      page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),
+    ).toBeHidden({
+      timeout: 60_000,
+    });
+    await page.getByRole("button", { name: "Złóż raport" }).click();
     await expect(page.getByLabel("Miejsce na chip terminu").getByText("Zaległy")).toHaveCount(1);
   });
 });

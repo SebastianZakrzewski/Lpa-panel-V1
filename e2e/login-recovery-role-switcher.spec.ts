@@ -316,6 +316,28 @@ test.describe("login, recovery, and role switcher", () => {
     await expectNoLastUsedRoleCookie(page);
   });
 
+  test("collapsed admin rail shows switcher in the header", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "admin-desktop", "SEL-201: collapsed rail");
+    const email = `dual-col-${Date.now()}@example.com`;
+    const password = "haslo1234";
+    await createDualRoleUser(email, password);
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await page.getByRole("link", { name: "Administracja" }).click();
+    await expect(page).toHaveURL(/\/admin/);
+
+    await page.getByRole("button", { name: "Zwiń panel boczny" }).click();
+    await expect(
+      page.locator("header").getByRole("navigation", { name: "Przełącznik ról" }),
+    ).toBeVisible();
+    await expect(
+      page.locator("aside").getByRole("navigation", { name: "Przełącznik ról" }),
+    ).toHaveCount(0);
+  });
+
   test("dual-role switcher in header below 640px", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile switcher specs");
     const email = `dual-m-${Date.now()}@example.com`;
