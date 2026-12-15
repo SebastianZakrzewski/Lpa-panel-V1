@@ -91,3 +91,5 @@ $$;
 GRANT ALL ON auth.users TO postgres, service_role;
 GRANT ALL ON storage.buckets TO postgres, service_role;
 GRANT ALL ON storage.objects TO postgres, service_role;
+GRANT SELECT ON storage.buckets TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
