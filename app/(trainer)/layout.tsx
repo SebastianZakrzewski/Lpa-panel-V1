@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { ShellRoleSwitcher } from "@/features/account/components/shell-role-switcher";
 import { CompanyLeaveProvider } from "@/features/account/components/company-leave-context";
-import { TrainerShellNav } from "@/features/account/components/trainer-shell-nav";
+import { TrainerShellNav } from "@/features/facilities/components/trainer-shell-nav";
 import {
   adminShellAllowed,
   requireSessionUser,

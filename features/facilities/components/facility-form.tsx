@@ -88,7 +88,7 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
       return;
     }
     pendingReplaceFacilityIdRef.current = null;
-    releaseBackGuard();
+    releaseBackGuard("beforeReplace");
     router.replace(`/facilities/${facilityId}`);
   }, [saved.id, router, releaseBackGuard]);
 

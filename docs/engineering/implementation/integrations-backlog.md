@@ -30,3 +30,4 @@ Local stand-ins the adapters use until that wiring: email to a console or local 
 | Item | Owner | Notes |
 | --- | --- | --- |
 | cloud-agent local Supabase start fails at Realtime migrate (CLI 3.6.0); local e2e unavailable for coders | engineering | CI remains the e2e gate; cloud agents run typecheck, lint, and unit only |
+| After saving a new facility, Back from `/facilities/<id>` returns to `/facilities/new`; consider the new-facility page replacing its own history entry. Not a REQ; architect decision 2026-12-15. | product / UX | Low priority; does not block E02.1 merge |
