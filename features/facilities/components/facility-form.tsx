@@ -41,8 +41,11 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
     clearPendingLeave,
     beginConfirmedNavigation,
     resetLeaveSuppress,
+    releaseBackGuard,
     attemptNavigate,
   } = useCompanyLeave();
+
+  const pendingReplaceFacilityIdRef = useRef<string | null>(null);
 
   const [saved, setSaved] = useState(initial);
   const [form, setForm] = useState<FacilityFormState>(initial);
@@ -78,6 +81,16 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
   useEffect(() => {
     setLeaveDirty(isDirty);
   }, [isDirty, setLeaveDirty]);
+
+  useEffect(() => {
+    const facilityId = pendingReplaceFacilityIdRef.current;
+    if (!facilityId || saved.id !== facilityId) {
+      return;
+    }
+    pendingReplaceFacilityIdRef.current = null;
+    releaseBackGuard();
+    router.replace(`/facilities/${facilityId}`);
+  }, [saved.id, router, releaseBackGuard]);
 
   useEffect(() => {
     return () => setLeaveDirty(false);
@@ -183,7 +196,7 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
       setLeaveDirty(false);
       clearPendingLeave();
       if (!form.id) {
-        router.replace(`/facilities/${result.facilityId}`);
+        pendingReplaceFacilityIdRef.current = result.facilityId;
       }
     } catch {
       setFormError(FACILITY_SAVE_FAILED);
