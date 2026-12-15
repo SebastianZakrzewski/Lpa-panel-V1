@@ -143,9 +143,9 @@ BEGIN
     RAISE EXCEPTION 'not_found';
   END IF;
 
-  SELECT li.amount_grosz
+  SELECT amount_grosz
   INTO amount
-  FROM lpa.licence_amount_internals(p_workshop_id) AS li(amount_grosz integer, rate_id uuid);
+  FROM lpa.licence_amount_internals(p_workshop_id);
 
   RETURN amount;
 END;
@@ -399,9 +399,9 @@ BEGIN
       AND report_month = mr.month
       AND state IN ('draft', 'returned')
   LOOP
-    SELECT li.amount_grosz, li.rate_id
+    SELECT amount_grosz, rate_id
     INTO freeze_amount, freeze_rate_id
-    FROM lpa.licence_amount_internals(ws_row.id) AS li(amount_grosz integer, rate_id uuid);
+    FROM lpa.licence_amount_internals(ws_row.id);
 
     UPDATE lpa.workshops ws
     SET
