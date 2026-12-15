@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"facilities": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"city": string | null,"contact_person": string | null,"created_at": string,"email": string | null,"id": string,"kind": string,"name": string,"notes": string | null,"owner_trainer_id": string,"phone": string | null,"updated_at": string
+                    "address": string | null,"archived_at": string | null,"city": string | null,"contact_person": string | null,"created_at": string,"email": string | null,"id": string,"kind": string,"name": string,"notes": string | null,"owner_trainer_id": string,"phone": string | null,"postal_code": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name": string,"notes"?: string | null,"owner_trainer_id": string,"phone"?: string | null,"updated_at"?: string
+                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name": string,"notes"?: string | null,"owner_trainer_id": string,"phone"?: string | null,"postal_code"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"notes"?: string | null,"owner_trainer_id"?: string,"phone"?: string | null,"updated_at"?: string
+                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"notes"?: string | null,"owner_trainer_id"?: string,"phone"?: string | null,"postal_code"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

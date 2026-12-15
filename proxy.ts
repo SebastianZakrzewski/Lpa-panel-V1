@@ -30,7 +30,11 @@ function redirectWithSession(
 
 /** Optimistic cookie redirect only (AD-1 / spine). Business rules live in actions. */
 export async function proxy(request: NextRequest) {
-  const response = NextResponse.next({ request });
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", request.nextUrl.pathname);
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
   const supabase = createMiddlewareSupabaseClient(request, response);
   const {
     data: { user },
@@ -51,7 +55,10 @@ export async function proxy(request: NextRequest) {
 
   if (
     !user &&
-    (path.startsWith("/company") || path.startsWith("/months") || path.startsWith("/admin"))
+    (path.startsWith("/company") ||
+      path.startsWith("/months") ||
+      path.startsWith("/facilities") ||
+      path.startsWith("/admin"))
   ) {
     return redirectWithSession(request, response, "/login");
   }

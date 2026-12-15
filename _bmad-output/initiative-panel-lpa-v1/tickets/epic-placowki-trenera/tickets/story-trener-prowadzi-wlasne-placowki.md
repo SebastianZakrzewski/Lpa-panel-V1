@@ -161,6 +161,11 @@ Verify: On a mobile viewport a confirmed trainer with no facilities saves an inc
 
 - Decision: 2026-12-14 04:48 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text.
 - Decision: 2026-12-14 05:04 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started.
-- Open question: Kind codes, whether `kind` disallows null, the body of `facilities_guard_owner`, and the violating-row count. The owner answers after the baseline pull. Counts and codes only. No row contents in git.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: `kind` is `NOT NULL DEFAULT 'school'` with `CHECK (kind IN ('school','organization'))`. REQ-64 does not apply. REQ-65/66 apply. Map `school` → „Szkoła lub placówka edukacyjna”, `organization` → „Organizacja lub klub”.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: `facilities_guard_owner` locks only `owner_trainer_id` (REQ-62). REQ-61 does not apply.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: no digit-sequence `CHECK` in E02 migrations; the save action rejects. Owner violating-row count is integrations-backlog only.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: `street` maps to `address`; nullable `postal_code` only new column (REQ-58/59/60).
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: partial list indexes live in a separate migration from `postal_code` (REQ-59 rollback).
+- Decision: 2026-12-15 — REQ-70 rescope: baseline has no admin `DELETE` policy on `lpa.facilities` and no `DELETE` grant for `authenticated`. Phase-1 pgTAP asserts `facilities_update_admin` exists and the policy set matches baseline (no `DELETE` policy, no `DELETE` grant).
 - Assumption: A 9-digit phone does not match the E01 digit check. The screen sentence does not contain PESEL.
 - High-risk check: trainer A cannot read or update trainer B, and a checksum-shaped 11-digit run is not stored.
