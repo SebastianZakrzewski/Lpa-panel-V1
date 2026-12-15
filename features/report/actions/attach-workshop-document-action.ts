@@ -7,19 +7,26 @@ import {
   FILE_TYPE_MESSAGE,
   NOT_FOUND_MESSAGE,
 } from "@/features/report/domain/report-messages";
+import {
+  callReplaceWorkshopDocument,
+  fetchWorkshopDocument,
+} from "@/features/report/repositories/workshops-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { z } from "zod";
 
 const MAX_BYTES = 10_485_760;
 
-const schema = z.object({
-  workshopId: z.string().uuid(),
-  objectKey: z.string().min(1),
-  originalName: z.string().min(1),
-  mimeType: z.string().min(1),
-  sizeBytes: z.number().int().positive().max(MAX_BYTES),
-});
+const schema = z
+  .object({
+    workshopId: z.string().uuid(),
+    objectKey: z.string().min(1),
+    originalName: z.string().min(1),
+    mimeType: z.string().min(1),
+    sizeBytes: z.number().int().positive().max(MAX_BYTES),
+    replaceExisting: z.boolean().optional(),
+  })
+  .strict();
 
 function allowedMime(mime: string, bytes: Uint8Array): boolean {
   if (mime === "application/pdf") {
@@ -71,12 +78,24 @@ export async function attachWorkshopDocumentAction(
 
   const { data: workshop } = await supabase
     .from("workshops")
-    .select("trainer_id, organizer")
+    .select("trainer_id, organizer, report_month")
     .eq("id", parsed.data.workshopId)
     .maybeSingle();
 
   if (!workshop || workshop.trainer_id !== user.id || workshop.organizer !== "own") {
     return { ok: false, formError: NOT_FOUND_MESSAGE };
+  }
+
+  if (workshop.report_month) {
+    const { data: report } = await supabase
+      .from("monthly_reports")
+      .select("status")
+      .eq("trainer_id", user.id)
+      .eq("month", workshop.report_month)
+      .maybeSingle();
+    if (report?.status === "submitted") {
+      return { ok: false, formError: NOT_FOUND_MESSAGE };
+    }
   }
 
   const { data: blob, error: downloadError } = await supabase.storage
@@ -91,6 +110,32 @@ export async function attachWorkshopDocumentAction(
   if (bytes.byteLength > MAX_BYTES || !allowedMime(parsed.data.mimeType, bytes)) {
     await supabase.storage.from("lpa-workshop-files").remove([parsed.data.objectKey]);
     return { ok: false, formError: FILE_TYPE_MESSAGE };
+  }
+
+  const { data: priorDoc } = await fetchWorkshopDocument(supabase, parsed.data.workshopId);
+  const shouldReplace = Boolean(priorDoc) || parsed.data.replaceExisting;
+
+  if (shouldReplace && priorDoc) {
+    const oldKey = priorDoc.object_key;
+    const { data: replaced, error: replaceError } = await callReplaceWorkshopDocument(
+      supabase,
+      {
+        workshopId: parsed.data.workshopId,
+        objectKey: parsed.data.objectKey,
+        mimeType: parsed.data.mimeType,
+        sizeBytes: parsed.data.sizeBytes,
+        originalName: parsed.data.originalName,
+      },
+    );
+    if (replaceError || !replaced) {
+      await supabase.storage.from("lpa-workshop-files").remove([parsed.data.objectKey]);
+      return { ok: false, formError: FILE_TYPE_MESSAGE };
+    }
+    const row = Array.isArray(replaced) ? replaced[0] : replaced;
+    if (oldKey !== parsed.data.objectKey) {
+      await supabase.storage.from("lpa-workshop-files").remove([oldKey]);
+    }
+    return { ok: true, documentId: row.id };
   }
 
   const { data: inserted, error: insertError } = await supabase

@@ -204,3 +204,8 @@ Verify: On a mobile viewport a confirmed trainer saves a workshop draft, uploads
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R6 — `licence_amount` uses `agreement_rates.valid @> delivery_date`, not `valid_from` (deviation from arch text).
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R7 — G8 `own_pricing`; panel does not read/write `own_compensation` or `foundation_hours`; KF lessons in `teaching_periods`.
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R8 — keep `workshops_guard_report_month` trigger plus action date-in-month checks on draft save.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (1) S2 order — auth ownership check, `FOR UPDATE`, AD-50 idempotent return before version check, version check, gates and freeze; a submitted row returns before the version check.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (2) B7 — seed one `lpa.app_config` row in `supabase/seed/001-deterministic.sql` with placeholder dates and no amounts; production row verified read-only by owner (see integrations backlog).
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (3) B6 — byte sniff in attach action before insert; storage trigger stays fail-closed on claimed mime and trusted size only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (4) Single fix round covers B1–B10 and all non-blocking items; REQ/INV matrix is merge gate.
+- Note: baseline `sync_workshop_confirmation_on_documents` still updates `confirmation_status` on document insert; E03-REQ-54 applies to panel actions only.

@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import path from "node:path";
 
 import {
+  cleanupTrainerAndFacilities,
   createFacilityFixture,
   createTrainerFixture,
   TRAINER_PASSWORD,
@@ -11,23 +13,51 @@ test.describe("E03 month report mobile journey", () => {
     test.skip(testInfo.project.name !== "trainer-mobile", "mobile SCR-07 journey");
   });
 
-  test("draft, blocked submit, then submit read-only", async ({ page }) => {
+  test("draft twice, upload, gaps, submit, read-only", async ({ page }) => {
     const trainer = await createTrainerFixture();
-    await createFacilityFixture(trainer);
+    const facilityName = `Placówka E03 ${crypto.randomUUID().slice(0, 8)}`;
+    const facilityId = await createFacilityFixture(trainer, { name: facilityName });
 
-    await page.goto("/login");
-    await page.locator('input[name="email"]').fill(trainer.email);
-    await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-    await page.getByRole("button", { name: "Zaloguj" }).click();
-    await page.waitForURL(/\/months/);
+    try {
+      await page.goto("/login");
+      await page.locator('input[name="email"]').fill(trainer.email);
+      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+      await page.getByRole("button", { name: "Zaloguj" }).click();
+      await page.waitForURL(/\/months/);
 
-    const month = "2026-07";
-    await page.goto(`/months?month=${month}`);
+      const month = "2026-07";
+      await page.goto(`/months?month=${month}`);
 
-    await page.getByRole("button", { name: "Zapisz szkic" }).click();
-    await page.getByLabel("Lista braków").getByText("plik");
+      const saveButton = page.getByRole("button", { name: "Zapisz szkic" });
+      await saveButton.click();
+      await saveButton.click();
 
-    const submit = page.getByRole("button", { name: "Złóż raport" });
-    await expect(submit).toBeDisabled();
+      const workshopList = page.getByRole("list").filter({ hasText: facilityName });
+      await expect(workshopList).toHaveCount(1);
+
+      const gapList = page.getByLabel("Lista braków");
+      await expect(gapList.getByText(facilityName)).toBeVisible();
+      await expect(gapList.getByText("plik")).toBeVisible();
+
+      const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
+      await page.locator('input[type="file"]').setInputFiles(fixturePdf);
+      await page.getByRole("button", { name: "Wybierz plik" }).click();
+      await expect(gapList.getByText("plik")).toBeHidden({ timeout: 60_000 });
+
+      const submit = page.getByRole("button", { name: "Złóż raport" });
+      await expect(submit).toBeEnabled({ timeout: 30_000 });
+      await submit.click();
+
+      await expect(
+        page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Zapisz szkic" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Złóż raport" })).toHaveCount(0);
+    } finally {
+      await cleanupTrainerAndFacilities({
+        userIds: [trainer.userId],
+        facilityIds: [facilityId],
+      });
+    }
   });
 });

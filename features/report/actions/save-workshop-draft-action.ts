@@ -21,6 +21,7 @@ import {
 import {
   deleteWorkshopDocument,
   fetchWorkshopDocument,
+  deleteWorkshopAndDocument,
   insertWorkshop,
   updateWorkshopIfVersion,
 } from "@/features/report/repositories/workshops-repository";
@@ -73,47 +74,22 @@ export async function saveWorkshopDraftAction(
   const { organizer, ownPricing } = mapModelToOrganizer(input.model);
   const dates = normalizeOneDayDates(input.deliveryDate);
 
-  let reportId = input.reportId;
-  let reportVersion = input.reportVersion;
+  const { data: monthReport } = await fetchMonthlyReportForTrainerMonth(
+    supabase,
+    user.id,
+    input.reportMonth,
+  );
 
-  if (reportId) {
-    const { data: existingReport, error } = await fetchMonthlyReportForTrainerMonth(
-      supabase,
-      user.id,
-      input.reportMonth,
-    );
-    if (error || !existingReport || existingReport.id !== reportId) {
-      return { ok: false, formError: NOT_FOUND_MESSAGE };
-    }
-    if (existingReport.status === "submitted") {
-      return { ok: false, formError: NOT_FOUND_MESSAGE };
-    }
-    reportVersion = existingReport.version;
-  } else {
-    const { data: existingReport } = await fetchMonthlyReportForTrainerMonth(
-      supabase,
-      user.id,
-      input.reportMonth,
-    );
-    if (existingReport) {
-      if (existingReport.status === "submitted") {
-        return { ok: false, formError: NOT_FOUND_MESSAGE };
-      }
-      reportId = existingReport.id;
-      reportVersion = existingReport.version;
-    } else {
-      const { data: created, error: insertError } = await insertOpenWorkshopsReport(
-        supabase,
-        user.id,
-        input.reportMonth,
-      );
-      if (insertError || !created) {
-        return { ok: false, formError: REPORT_SAVE_FAILED };
-      }
-      reportId = created.id;
-      reportVersion = created.version;
-    }
+  if (monthReport?.status === "submitted") {
+    return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
+
+  if (input.reportId && monthReport && monthReport.id !== input.reportId) {
+    return { ok: false, formError: NOT_FOUND_MESSAGE };
+  }
+
+  let reportId = input.reportId ?? monthReport?.id;
+  let reportVersion = monthReport?.version ?? input.reportVersion;
 
   let kfFileRemovedMessage: string | undefined;
 
@@ -131,7 +107,6 @@ export async function saveWorkshopDraftAction(
         teaching_periods: input.teachingPeriods,
         delivery_date: dates.deliveryDate,
         delivery_end_date: dates.deliveryEndDate,
-        foundation_hours: null,
       },
     );
     if (updateError) {
@@ -147,10 +122,23 @@ export async function saveWorkshopDraftAction(
       kfFileRemovedMessage = KF_FILE_REMOVED_MESSAGE;
     }
 
+    if (!reportId) {
+      const { data: created, error: reportError } = await insertOpenWorkshopsReport(
+        supabase,
+        user.id,
+        input.reportMonth,
+      );
+      if (reportError || !created) {
+        return { ok: false, formError: REPORT_SAVE_FAILED };
+      }
+      reportId = created.id;
+      reportVersion = created.version;
+    }
+
     return {
       ok: true,
-      reportId,
-      reportVersion,
+      reportId: reportId!,
+      reportVersion: reportVersion!,
       workshopId: updated.id,
       workshopVersion: updated.version,
       kfFileRemovedMessage,
@@ -174,10 +162,24 @@ export async function saveWorkshopDraftAction(
     return { ok: false, formError: REPORT_SAVE_FAILED };
   }
 
+  if (!reportId) {
+    const { data: created, error: reportError } = await insertOpenWorkshopsReport(
+      supabase,
+      user.id,
+      input.reportMonth,
+    );
+    if (reportError || !created) {
+      await deleteWorkshopAndDocument(supabase, inserted.id);
+      return { ok: false, formError: REPORT_SAVE_FAILED };
+    }
+    reportId = created.id;
+    reportVersion = created.version;
+  }
+
   return {
     ok: true,
-    reportId,
-    reportVersion,
+    reportId: reportId!,
+    reportVersion: reportVersion!,
     workshopId: inserted.id,
     workshopVersion: inserted.version,
   };

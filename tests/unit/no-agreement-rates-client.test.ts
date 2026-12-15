@@ -9,8 +9,16 @@ describe("panel must not query agreement_rates from app code (E03-REQ-63)", () =
         'rg -n "agreement_rates" features app --glob "!**/*.md"',
         { encoding: "utf8" },
       ).trim();
-    } catch {
-      matches = "";
+    } catch (err) {
+      const code =
+        err && typeof err === "object" && "status" in err
+          ? (err as { status?: number }).status
+          : undefined;
+      if (code === 1) {
+        matches = "";
+      } else {
+        throw err;
+      }
     }
     expect(matches).toBe("");
   });

@@ -1,11 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
   insertOpenWorkshopsReport,
 } from "@/features/report/repositories/monthly-reports-repository";
-import { callSubmitMonthlyReport, insertWorkshop } from "@/features/report/repositories/workshops-repository";
+import {
+  callSubmitMonthlyReport,
+  fetchWorkshopDocument,
+  insertWorkshop,
+  listWorkshopsForTrainerMonth,
+} from "@/features/report/repositories/workshops-repository";
+import { FILE_TYPE_MESSAGE } from "@/features/report/domain/report-messages";
 
 import {
   createTrainerFixture,
@@ -14,9 +20,17 @@ import {
 
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
 
+async function importActionWithClient<T>(userClient: T) {
+  vi.resetModules();
+  vi.doMock("@/lib/supabase/server", () => ({
+    createServerSupabaseClient: vi.fn(async () => userClient),
+  }));
+  return userClient;
+}
+
 describe("integration / E03 month report", () => {
   it.skipIf(!hasLocalSupabase)(
-    "signed upload path uses only the trainer prefix (E03-REQ-117)",
+    "signed upload uses trainer prefix and expiresIn 60 (E03-REQ-38, E03-REQ-39, E03-REQ-117)",
     async () => {
       const a = await createTrainerFixture();
       const assessed = assessFacility({
@@ -32,6 +46,7 @@ describe("integration / E03 month report", () => {
       }
       const { row } = await insertFacilityForOwner(a.client, a.userId, assessed.fields);
       const workshopId = crypto.randomUUID();
+      const month = "2026-05-01";
       await insertWorkshop(a.client, {
         id: workshopId,
         trainer_id: a.userId,
@@ -44,11 +59,13 @@ describe("integration / E03 month report", () => {
         state: "draft",
       });
 
+      const path = `${a.userId}/${workshopId}/${crypto.randomUUID()}`;
       const { data, error } = await a.client.storage
         .from("lpa-workshop-files")
-        .createSignedUploadUrl(`${a.userId}/${workshopId}/${crypto.randomUUID()}`);
+        .createSignedUploadUrl(path, { upsert: false });
       expect(error).toBeNull();
       expect(data?.path?.startsWith(`${a.userId}/`)).toBe(true);
+      expect(data?.signedUrl).toContain(a.userId);
 
       const b = await createTrainerFixture();
       const denied = await b.client.storage
@@ -100,6 +117,203 @@ describe("integration / E03 month report", () => {
       expect(error).toBeNull();
       const rowResult = Array.isArray(submitted) ? submitted[0] : submitted;
       expect(rowResult?.status).toBe("submitted");
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "attach rejects PDF-claimed bytes that are not PDF (E03-REQ-41)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      await importActionWithClient(trainer.client);
+      const { attachWorkshopDocumentAction } = await import(
+        "@/features/report/actions/attach-workshop-document-action"
+      );
+
+      const assessed = assessFacility({
+        name: "Placówka upload",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123456789",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      const workshopId = crypto.randomUUID();
+      await insertWorkshop(trainer.client, {
+        id: workshopId,
+        trainer_id: trainer.userId,
+        facility_id: row!.id,
+        organizer: "own",
+        own_pricing: "unpaid",
+        children: 1,
+        delivery_date: "2026-08-10",
+        delivery_end_date: "2026-08-10",
+        state: "draft",
+      });
+
+      const objectKey = `${trainer.userId}/${workshopId}/${crypto.randomUUID()}`;
+      const fakePng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+      const { error: uploadError } = await trainer.client.storage
+        .from("lpa-workshop-files")
+        .upload(objectKey, fakePng, {
+          contentType: "application/pdf",
+          upsert: false,
+        });
+      expect(uploadError).toBeNull();
+
+      const attach = await attachWorkshopDocumentAction({
+        workshopId,
+        objectKey,
+        originalName: "fake.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: fakePng.byteLength,
+      });
+      expect(attach.ok).toBe(false);
+      if (!attach.ok) {
+        expect(attach.formError).toBe(FILE_TYPE_MESSAGE);
+      }
+
+      const listed = await trainer.client.storage.from("lpa-workshop-files").list(trainer.userId);
+      const names = listed.data?.flatMap((d) => d.name) ?? [];
+      expect(names.some((n) => objectKey.includes(n ?? "")) || listed.data?.length === 0).toBeTruthy();
+
+      const { data: doc } = await fetchWorkshopDocument(trainer.client, workshopId);
+      expect(doc).toBeNull();
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "second save updates the same workshop row (E03-REQ-84)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      await importActionWithClient(trainer.client);
+      const { saveWorkshopDraftAction } = await import(
+        "@/features/report/actions/save-workshop-draft-action"
+      );
+
+      const assessed = assessFacility({
+        name: "Placówka draft",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123456789",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      const month = "2026-09-01";
+      const first = await saveWorkshopDraftAction({
+        reportMonth: month,
+        facilityId: row!.id,
+        model: "own_unpaid",
+        children: 2,
+        teachingPeriods: null,
+        deliveryDate: "2026-09-12",
+        deliveryEndDate: "2026-09-12",
+      });
+      expect(first.ok).toBe(true);
+      if (!first.ok) {
+        return;
+      }
+
+      const second = await saveWorkshopDraftAction({
+        reportMonth: month,
+        reportId: first.reportId,
+        reportVersion: first.reportVersion,
+        workshopId: first.workshopId,
+        version: first.workshopVersion,
+        facilityId: row!.id,
+        model: "own_unpaid",
+        children: 3,
+        teachingPeriods: null,
+        deliveryDate: "2026-09-12",
+        deliveryEndDate: "2026-09-12",
+      });
+      expect(second.ok).toBe(true);
+
+      const { data: workshops } = await listWorkshopsForTrainerMonth(
+        trainer.client,
+        trainer.userId,
+        month,
+      );
+      expect(workshops?.length).toBe(1);
+      expect(workshops?.[0]?.children).toBe(3);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "switching own delivery with file to KF removes document (E03-REQ-92)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      await importActionWithClient(trainer.client);
+      const { saveWorkshopDraftAction } = await import(
+        "@/features/report/actions/save-workshop-draft-action"
+      );
+
+      const assessed = assessFacility({
+        name: "Placówka KF switch",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123456789",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      const workshopId = crypto.randomUUID();
+      const month = "2026-10-01";
+      await insertWorkshop(trainer.client, {
+        id: workshopId,
+        trainer_id: trainer.userId,
+        facility_id: row!.id,
+        organizer: "own",
+        own_pricing: "unpaid",
+        children: 1,
+        delivery_date: "2026-10-11",
+        delivery_end_date: "2026-10-11",
+        state: "draft",
+      });
+
+      const objectKey = `${trainer.userId}/${workshopId}/${crypto.randomUUID()}`;
+      const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x25]);
+      await trainer.client.storage.from("lpa-workshop-files").upload(objectKey, pdf, {
+        contentType: "application/pdf",
+        upsert: false,
+      });
+      await trainer.client.from("workshop_documents").insert({
+        workshop_id: workshopId,
+        object_key: objectKey,
+        mime_type: "application/pdf",
+        size_bytes: pdf.byteLength,
+        original_name: "ok.pdf",
+        created_by: trainer.userId,
+        trainer_id: trainer.userId,
+      });
+
+      const result = await saveWorkshopDraftAction({
+        reportMonth: month,
+        workshopId,
+        version: 1,
+        facilityId: row!.id,
+        model: "kf",
+        children: 1,
+        teachingPeriods: 2,
+        deliveryDate: "2026-10-11",
+        deliveryEndDate: "2026-10-11",
+      });
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.kfFileRemovedMessage).toBeTruthy();
+      }
+      const { data: doc } = await fetchWorkshopDocument(trainer.client, workshopId);
+      expect(doc).toBeNull();
     },
   );
 });

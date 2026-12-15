@@ -4,13 +4,16 @@ import type { ActionResult } from "@/features/account/domain/action-result";
 import { hasTrainerAccess } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
+import { createWorkshopSignedUploadUrl } from "@/features/report/repositories/workshop-storage";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { z } from "zod";
 
-const schema = z.object({
-  workshopId: z.string().uuid(),
-});
+const schema = z
+  .object({
+    workshopId: z.string().uuid(),
+  })
+  .strict();
 
 export type SignedUploadSuccess = {
   path: string;
@@ -62,9 +65,7 @@ export async function signedUploadUrlAction(
   const objectId = crypto.randomUUID();
   const path = `${user.id}/${parsed.data.workshopId}/${objectId}`;
 
-  const { data, error } = await supabase.storage
-    .from("lpa-workshop-files")
-    .createSignedUploadUrl(path, { upsert: false });
+  const { data, error } = await createWorkshopSignedUploadUrl(supabase, path);
 
   if (error || !data) {
     return { ok: false, formError: NOT_FOUND_MESSAGE };
@@ -72,7 +73,7 @@ export async function signedUploadUrlAction(
 
   return {
     ok: true,
-    path,
+    path: data.path,
     signedUrl: data.signedUrl,
   };
 }

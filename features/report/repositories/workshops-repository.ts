@@ -65,3 +65,22 @@ export async function callSubmitMonthlyReport(
     p_version: version,
   });
 }
+
+export async function callReplaceWorkshopDocument(
+  client: Client,
+  input: {
+    workshopId: string;
+    objectKey: string;
+    mimeType: string;
+    sizeBytes: number;
+    originalName: string;
+  },
+) {
+  return client.rpc("replace_workshop_document", {
+    p_workshop_id: input.workshopId,
+    p_object_key: input.objectKey,
+    p_mime_type: input.mimeType,
+    p_size_bytes: input.sizeBytes,
+    p_original_name: input.originalName,
+  });
+}

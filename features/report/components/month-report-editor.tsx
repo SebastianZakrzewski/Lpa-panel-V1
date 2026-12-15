@@ -10,6 +10,7 @@ import { attachWorkshopDocumentAction } from "@/features/report/actions/attach-w
 import {
   CHILDREN_LABEL,
   COMPANY_REMINDER_MESSAGE,
+  FILE_TYPE_MESSAGE,
   FILE_UPLOAD_RETRY_MESSAGE,
   HOURS_LABEL,
   REPORT_OFFLINE_MESSAGE,
@@ -31,8 +32,17 @@ type Props = {
 export function MonthReportEditor({ data, facilities }: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string> | null>(null);
   const [pending, setPending] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [clientReportId, setClientReportId] = useState(data.reportId);
+  const [clientReportVersion, setClientReportVersion] = useState(data.reportVersion);
+  const [workshopId, setWorkshopId] = useState<string | undefined>(
+    data.workshops[0]?.id,
+  );
+  const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(
+    data.workshops[0]?.version,
+  );
 
   const defaultFacility = facilities[0]?.id ?? "";
 
@@ -81,6 +91,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
     );
   }
 
+  function applySaveResult(
+    result: Extract<Awaited<ReturnType<typeof saveWorkshopDraftAction>>, { ok: true }>,
+  ) {
+    setClientReportId(result.reportId);
+    setClientReportVersion(result.reportVersion);
+    setWorkshopId(result.workshopId);
+    setWorkshopVersion(result.workshopVersion);
+  }
+
   async function handleSaveDraft() {
     if (!navigator.onLine) {
       setFormError(REPORT_OFFLINE_MESSAGE);
@@ -88,10 +107,13 @@ export function MonthReportEditor({ data, facilities }: Props) {
     }
     setPending(true);
     setFormError(null);
+    setFieldErrors(null);
     const result = await saveWorkshopDraftAction({
       reportMonth: data.month,
-      reportId: data.reportId ?? undefined,
-      reportVersion: data.reportVersion ?? undefined,
+      reportId: clientReportId ?? undefined,
+      reportVersion: clientReportVersion ?? undefined,
+      workshopId,
+      version: workshopVersion,
       facilityId: draft.facilityId,
       model: draft.model,
       children: Number(draft.children),
@@ -101,9 +123,13 @@ export function MonthReportEditor({ data, facilities }: Props) {
     });
     setPending(false);
     if (!result.ok) {
+      if (result.fieldErrors) {
+        setFieldErrors(result.fieldErrors);
+      }
       setFormError(result.formError ?? REPORT_SAVE_FAILED);
       return;
     }
+    applySaveResult(result);
     router.refresh();
   }
 
@@ -113,10 +139,13 @@ export function MonthReportEditor({ data, facilities }: Props) {
     }
     setUploading(true);
     setFormError(null);
-  const saveFirst = await saveWorkshopDraftAction({
+    setFieldErrors(null);
+    const saveFirst = await saveWorkshopDraftAction({
       reportMonth: data.month,
-      reportId: data.reportId ?? undefined,
-      reportVersion: data.reportVersion ?? undefined,
+      reportId: clientReportId ?? undefined,
+      reportVersion: clientReportVersion ?? undefined,
+      workshopId,
+      version: workshopVersion,
       facilityId: draft.facilityId,
       model: draft.model,
       children: Number(draft.children),
@@ -126,9 +155,13 @@ export function MonthReportEditor({ data, facilities }: Props) {
     });
     if (!saveFirst.ok) {
       setUploading(false);
+      if (saveFirst.fieldErrors) {
+        setFieldErrors(saveFirst.fieldErrors);
+      }
       setFormError(saveFirst.formError ?? REPORT_SAVE_FAILED);
       return;
     }
+    applySaveResult(saveFirst);
 
     const signed = await signedUploadUrlAction({ workshopId: saveFirst.workshopId });
     if (!signed.ok) {
@@ -154,23 +187,24 @@ export function MonthReportEditor({ data, facilities }: Props) {
       originalName: draft.file.name,
       mimeType: draft.file.type,
       sizeBytes: draft.file.size,
+      replaceExisting: Boolean(data.workshops.find((w) => w.id === saveFirst.workshopId)?.documentName),
     });
     setUploading(false);
     if (!attach.ok) {
-      setFormError(FILE_UPLOAD_RETRY_MESSAGE);
+      setFormError(attach.formError === FILE_TYPE_MESSAGE ? FILE_TYPE_MESSAGE : FILE_UPLOAD_RETRY_MESSAGE);
       return;
     }
     router.refresh();
   }
 
   async function handleSubmit() {
-    if (!data.reportId || !data.reportVersion) {
+    if (!clientReportId || !clientReportVersion) {
       return;
     }
     setPending(true);
     const result = await submitMonthlyReportAction({
-      reportId: data.reportId,
-      version: data.reportVersion,
+      reportId: clientReportId,
+      version: clientReportVersion,
     });
     setPending(false);
     if (!result.ok) {
@@ -193,6 +227,14 @@ export function MonthReportEditor({ data, facilities }: Props) {
         <p className="text-sm text-error-primary" role="alert">
           {formError}
         </p>
+      )}
+
+      {fieldErrors && (
+        <ul className="text-sm text-error-primary" role="alert">
+          {Object.entries(fieldErrors).map(([key, message]) => (
+            <li key={key}>{message}</li>
+          ))}
+        </ul>
       )}
 
       {data.gaps.length > 0 && (
@@ -292,7 +334,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
         <Button
           type="button"
           className="w-full"
-          isDisabled={!data.submitEnabled || pending || uploading}
+          isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
           onClick={() => void handleSubmit()}
         >
           Złóż raport

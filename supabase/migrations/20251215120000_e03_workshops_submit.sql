@@ -78,6 +78,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION lpa.facility_is_complete(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION lpa.facility_is_complete(uuid) FROM anon;
 
 CREATE OR REPLACE FUNCTION lpa.licence_amount_internals(p_workshop_id uuid, OUT amount_grosz integer, OUT rate_id uuid)
 RETURNS record
@@ -125,6 +126,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION lpa.licence_amount_internals(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION lpa.licence_amount_internals(uuid) FROM anon;
 
 CREATE OR REPLACE FUNCTION lpa.licence_amount(p_workshop_id uuid)
 RETURNS integer
@@ -137,7 +139,11 @@ DECLARE
   w lpa.workshops%ROWTYPE;
   internals record;
 BEGIN
-  SELECT * INTO STRICT w FROM lpa.workshops WHERE id = p_workshop_id;
+  SELECT * INTO w FROM lpa.workshops WHERE id = p_workshop_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not_found';
+  END IF;
 
   IF NOT lpa.is_admin() AND w.trainer_id IS DISTINCT FROM auth.uid() THEN
     RAISE EXCEPTION 'not_found';
@@ -405,6 +411,8 @@ BEGIN
       version = ws.version + 1
     WHERE ws.id = ws_row.id;
   END LOOP;
+
+  PERFORM set_config('lpa.submit_ctx', '', true);
 
   SELECT coalesce(max(revision), 0) + 1 INTO rev
   FROM lpa.report_revisions

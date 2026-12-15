@@ -23,6 +23,7 @@ Each story that introduces an external seam appends one row before its pull requ
 | Legacy `own_compensation` / `foundation_hours` vs G8 `own_pricing` / `teaching_periods` | Panel reads/writes G8 only | Dual-write to legacy columns | Owner confirms old app semantics before any backfill | SEL-204 |
 | Old app updates submitted months (AD-53) | Panel actions refuse trainer writes when `status = submitted` | Phase-2 trainer lock trigger | Owner confirms whether legacy app mutates submitted rows | SEL-204 |
 | Old app reads `agreement_rates` (G4) | Panel never selects `agreement_rates`; G12 definer only | REVOKE trainer SELECT | Owner security review: baseline grants trainers INSERT/UPDATE/DELETE on rates | SEL-204 |
+| `lpa.app_config` row on production | Seeded in `supabase/seed/001-deterministic.sql` for local/CI only | Production must already hold the row | Owner verifies read-only in production; the panel never writes `app_config` | SEL-204 |
 
 No other seams in this story.
 
