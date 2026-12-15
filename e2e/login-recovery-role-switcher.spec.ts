@@ -182,12 +182,14 @@ test.describe("login, recovery, and role switcher", () => {
     await page.getByRole("button", { name: "Zapisz hasło" }).click();
     await expect(page.getByText("Hasła są różne.")).toBeVisible();
 
-    await page.goto("/login");
+    await page.context().clearCookies();
+    await page.goto("/login", { waitUntil: "networkidle" });
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(oldPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
     await expect(page).toHaveURL(/\/months/);
 
+    await page.context().clearCookies();
     await page.goto("/forgot-password");
     await page.locator('input[name="email"]').fill(email);
     await page.getByRole("button", { name: "Wyślij link" }).click();
@@ -199,6 +201,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.getByRole("button", { name: "Zapisz hasło" }).click();
     await expect(page).toHaveURL(/\/months/);
 
+    await page.context().clearCookies();
     await page.goto("/login");
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(oldPassword);

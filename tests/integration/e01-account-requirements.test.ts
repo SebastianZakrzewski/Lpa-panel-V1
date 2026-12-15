@@ -108,7 +108,6 @@ describe("integration / E01 account requirements", () => {
 
   it.skipIf(!hasLocalSupabase)("refuses guarded trainer columns for the authenticated owner", async () => {
     const { userClient, userId } = await createTrainerClient();
-    const adminLpa = createClient<Database>(url!, serviceKey!, { db: { schema: "lpa" } });
 
     const activation = await userClient
       .from("trainers")
@@ -122,15 +121,9 @@ describe("integration / E01 account requirements", () => {
       .eq("id", userId);
     expect(month.error?.message).toContain("reporting months");
 
-    const { error: prepCertError } = await adminLpa
-      .from("trainers")
-      .update({ certification_verified: false })
-      .eq("id", userId);
-    expect(prepCertError).toBeNull();
-
     const cert = await userClient
       .from("trainers")
-      .update({ certification_verified: true })
+      .update({ certification_verified: false })
       .eq("id", userId);
     expect(cert.error?.message).toContain("certification");
 

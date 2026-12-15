@@ -49,6 +49,8 @@ CREATE TEMP TABLE e01_login_session_probe (
   trainer_b uuid NOT NULL
 );
 
+GRANT SELECT ON e01_login_session_probe TO authenticated;
+
 SELECT lives_ok($$
   DO $do$
   DECLARE
