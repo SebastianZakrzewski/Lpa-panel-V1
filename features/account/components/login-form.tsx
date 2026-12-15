@@ -119,11 +119,11 @@ export function LoginForm() {
         Zaloguj
       </Button>
       <p className="text-sm text-secondary">
-        <Link href="/forgot-password" className="underline">
+        <Link href="/forgot-password" className="text-link underline">
           Nie pamiętam hasła
         </Link>
         {" · "}
-        <Link href="/signup" className="underline">
+        <Link href="/signup" className="text-link underline">
           Załóż konto trenera
         </Link>
       </p>

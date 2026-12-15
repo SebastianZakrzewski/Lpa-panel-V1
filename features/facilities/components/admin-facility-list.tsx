@@ -20,6 +20,7 @@ import {
 import type { AdminFacilityRow } from "@/features/facilities/repositories/facilities-repository";
 import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
 import { Button } from "@/components/base/buttons/button";
+import { Table, TableCard } from "@/components/application/table/table";
 
 type AdminFacilityListProps = {
   rows: AdminFacilityRow[];
@@ -179,17 +180,15 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
         <div className="min-w-0 px-4 py-8 lg:px-6">
           <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
 
-          <div className="mt-4 hidden lg:block">
-            <table className="w-full border-collapse border border-secondary text-left text-sm">
-              <thead>
-                <tr className="border-b border-secondary text-xs font-medium text-tertiary">
-                  <th className="px-3 py-2">Nazwa</th>
-                  <th className="px-3 py-2">Miejscowość</th>
-                  <th className="px-3 py-2">Firma</th>
-                  <th className="px-3 py-2">Komplet</th>
-                </tr>
-              </thead>
-              <tbody>
+          <TableCard.Root className="mt-4 hidden ring-1 ring-secondary lg:block">
+            <Table aria-label="Lista placówek" size="sm" className="text-left text-sm">
+              <Table.Header>
+                <Table.Head id="name" label="Nazwa" isRowHeader />
+                <Table.Head id="city" label="Miejscowość" />
+                <Table.Head id="company" label="Firma" />
+                <Table.Head id="complete" label="Komplet" />
+              </Table.Header>
+              <Table.Body>
                 {rows.map((row) => (
                   <AdminTableRow
                     key={row.facility.id}
@@ -207,9 +206,9 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
                     }}
                   />
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </Table.Body>
+            </Table>
+          </TableCard.Root>
 
           <ul className="mt-4 flex flex-col gap-3 lg:hidden">
             {rows.map((row) => (
@@ -270,28 +269,30 @@ function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
   const companyLine = formatOwnerCompanyName(facility.companyName);
 
   return (
-    <tr className={`border-b border-secondary ${isSelected ? "bg-secondary" : ""}`}>
-      <td className="px-3 py-2 align-middle">
-        <button
+    <Table.Row className={isSelected ? "bg-secondary" : undefined}>
+      <Table.Cell className="align-middle">
+        <Button
           type="button"
+          color="tertiary"
+          size="sm"
           ref={setRef}
-          className="block w-full text-left font-semibold text-primary"
+          className="h-auto w-full justify-start rounded-none px-0 py-0 font-semibold text-primary hover:bg-transparent"
           onClick={onOpen}
         >
           {facility.name}
           <div className="text-sm font-normal text-tertiary">{streetLine}</div>
-        </button>
-      </td>
-      <td className="px-3 py-2 align-middle">{facility.city ?? ""}</td>
-      <td className="px-3 py-2 align-middle">{companyLine}</td>
-      <td className="px-3 py-2 align-middle">
+        </Button>
+      </Table.Cell>
+      <Table.Cell className="align-middle">{facility.city ?? ""}</Table.Cell>
+      <Table.Cell className="align-middle">{companyLine}</Table.Cell>
+      <Table.Cell className="align-middle">
         {facility.isIncomplete && (
-          <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+          <span className="inline-block rounded-full bg-warning-primary px-2 py-0.5 text-xs font-medium text-warning-primary">
             {INCOMPLETE_CHIP_LABEL}
           </span>
         )}
-      </td>
-    </tr>
+      </Table.Cell>
+    </Table.Row>
   );
 }
 
@@ -302,16 +303,18 @@ function AdminCardRow({ row, onOpen, setRef }: RowProps) {
 
   return (
     <li>
-      <button
+      <Button
         type="button"
+        color="tertiary"
+        size="md"
         ref={setRef}
-        className="block w-full rounded-lg border border-secondary bg-primary p-4 text-left text-primary"
+        className="h-auto w-full justify-start rounded-lg border border-secondary bg-primary p-4 text-left text-primary"
         onClick={onOpen}
       >
         <div className="font-semibold">
           {facility.name}{" "}
           {facility.isIncomplete && (
-            <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+            <span className="inline-block rounded-full bg-warning-primary px-2 py-0.5 text-xs font-medium text-warning-primary">
               {INCOMPLETE_CHIP_LABEL}
             </span>
           )}
@@ -319,7 +322,7 @@ function AdminCardRow({ row, onOpen, setRef }: RowProps) {
         <div>{facility.city ?? ""}</div>
         <div className="text-sm text-tertiary">{streetLine}</div>
         <div className="text-sm">{companyLine}</div>
-      </button>
+      </Button>
     </li>
   );
 }

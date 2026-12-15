@@ -28,10 +28,10 @@ export function TimingChip({ timing }: { timing: MonthTiming }) {
   const label = timingLabel(timing);
   const className =
     timing === "on_time"
-      ? `${chipBase} bg-success-secondary text-success-primary`
+      ? `${chipBase} bg-success-primary text-success-primary`
       : timing === "late"
-        ? `${chipBase} bg-warning-50 text-warning-700`
-        : `${chipBase} bg-[#F6E4E8] text-[#6B2D3C]`;
+        ? `${chipBase} bg-warning-primary text-warning-primary`
+        : `${chipBase} bg-[var(--color-report-backlog-bg)] text-[var(--color-report-backlog-text)]`;
 
   return <span className={className}>{label}</span>;
 }
@@ -45,9 +45,9 @@ export function StageChip({ status }: { status: "missing" | "open" | "submitted"
         : STAGE_MISSING_CHIP;
   const className =
     status === "submitted"
-      ? `${chipBase} bg-success-secondary text-success-primary`
+      ? `${chipBase} bg-success-primary text-success-primary`
       : status === "open"
-        ? `${chipBase} bg-brand-secondary text-brand-primary`
+        ? `${chipBase} bg-[var(--color-report-draft-bg)] text-[var(--color-report-draft-text)]`
         : `${chipBase} bg-secondary text-secondary`;
 
   return <span className={className}>{label}</span>;
@@ -56,6 +56,6 @@ export function StageChip({ status }: { status: "missing" | "open" | "submitted"
 export function KindChip({ kind }: { kind: "workshops" | "zero" }) {
   const label = kind === "zero" ? ZERO_REPORT_CHIP : WORKSHOPS_REPORT_CHIP;
   return (
-    <span className={`${chipBase} bg-brand-secondary text-brand-primary`}>{label}</span>
+    <span className={`${chipBase} bg-secondary text-secondary`}>{label}</span>
   );
 }

@@ -22,7 +22,7 @@ export function AdminOverviewPanel({
   const hasData = totalTrainers > 0;
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-8">
+    <div className="flex flex-col gap-6 px-6 py-8">
       <h1 className="text-display-xs font-semibold text-primary">Przegląd miesiąca</h1>
       {!hasData ? (
         <p role="status">{ADMIN_EMPTY_MONTH_DATA}</p>

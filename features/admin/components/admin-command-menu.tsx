@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
@@ -16,6 +15,7 @@ import {
   ADMIN_NAV_OVERVIEW,
   ADMIN_NAV_TRAINERS,
 } from "@/features/admin/domain/admin-messages";
+import { Button } from "@/components/base/buttons/button";
 import { downloadAdminExport } from "@/features/admin/components/admin-export-buttons";
 import { parseAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import { Input } from "@/components/base/input/input";
@@ -149,14 +149,9 @@ export function AdminCommandMenu() {
 
   return (
   <>
-      <button
-        ref={openerRef}
-        type="button"
-        className="rounded-lg border border-secondary px-3 py-1.5 text-sm"
-        onClick={() => setOpen(true)}
-      >
+      <Button type="button" color="secondary" size="sm" onClick={() => setOpen(true)} ref={openerRef}>
         {ADMIN_COMMAND_MENU_BUTTON}
-      </button>
+      </Button>
       {open && (
         <div
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-8"
@@ -195,34 +190,38 @@ export function AdminCommandMenu() {
               )}
               {filtered.map((item, index) => {
                 const active = index === activeIndex;
-                const common = `block w-full rounded-lg px-2 py-2 text-left text-sm ${
+                const optionClass = `h-auto w-full justify-start rounded-lg px-2 py-2 ${
                   active ? "bg-secondary" : ""
-                } ${item.disabled ? "opacity-50" : ""}`;
+                }`;
                 if (item.href && !item.disabled) {
                   return (
                     <li key={item.id} role="option" aria-selected={active}>
-                      <Link
+                      <Button
                         href={item.href}
-                        className={common}
-                        onClick={() => close()}
+                        color="tertiary"
+                        size="sm"
+                        className={optionClass}
+                        onPress={() => close()}
                       >
                         {item.label}
-                      </Link>
+                      </Button>
                     </li>
                   );
                 }
                 return (
                   <li key={item.id} role="option" aria-selected={active}>
-                    <button
+                    <Button
                       type="button"
-                      className={common}
-                      disabled={item.disabled}
-                      onClick={() => {
+                      color="tertiary"
+                      size="sm"
+                      className={optionClass}
+                      isDisabled={item.disabled}
+                      onPress={() => {
                         void item.action?.();
                       }}
                     >
                       {item.label}
-                    </button>
+                    </Button>
                   </li>
                 );
               })}

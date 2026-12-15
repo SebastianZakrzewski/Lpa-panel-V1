@@ -125,9 +125,10 @@ export function AdminSubmittedReportPreview({ view, onClose, trapFocus = false }
                 <div>
                   <dt>Plik</dt>
                   <dd>
-                    <button
+                    <Button
                       type="button"
-                      className="underline"
+                      color="link-color"
+                      size="sm"
                       onClick={async () => {
                         const result = await adminSignedDownloadUrlAction({
                           reportId: view.reportId,
@@ -139,7 +140,7 @@ export function AdminSubmittedReportPreview({ view, onClose, trapFocus = false }
                       }}
                     >
                       {workshop.documentName}
-                    </button>
+                    </Button>
                   </dd>
                 </div>
               )}

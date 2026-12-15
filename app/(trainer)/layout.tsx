@@ -36,7 +36,7 @@ export default async function TrainerLayout({
   return (
     <CompanyLeaveProvider>
       <div className="flex min-h-screen bg-secondary">
-        <aside className="hidden w-56 flex-col border-r border-secondary bg-primary p-4 sm:flex">
+        <aside className="hidden w-[var(--width-sidebar)] flex-col border-r border-secondary bg-primary p-4 sm:flex">
           <TrainerShellNav />
           <ShellRoleSwitcher roles={auth.session.roles} placement="rail" />
         </aside>
