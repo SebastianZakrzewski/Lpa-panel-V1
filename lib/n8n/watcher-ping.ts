@@ -1,7 +1,10 @@
 export const REMINDER_CRON_JOB_NAME = "reminder-cron" as const;
+export const NIGHTLY_BACKUP_JOB_NAME = "nightly-backup" as const;
+
+export type WatcherJobName = typeof REMINDER_CRON_JOB_NAME | typeof NIGHTLY_BACKUP_JOB_NAME;
 
 export interface WatcherPing {
-  ping(jobName: typeof REMINDER_CRON_JOB_NAME): Promise<void>;
+  ping(jobName: WatcherJobName): Promise<void>;
 }
 
 export function createHttpWatcherPing(webhookUrl: string): WatcherPing {

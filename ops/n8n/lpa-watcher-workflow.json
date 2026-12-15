@@ -1,0 +1,51 @@
+{
+  "name": "lpa-panel-watcher",
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Watcher webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "notes": "Plain-text body is the job name only: reminder-cron or nightly-backup."
+      }
+    },
+    {
+      "id": "store",
+      "name": "Store last ping",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "parameters": {
+        "notes": "Owner wires SMTP/API credentials in n8n UI; none belong in this export."
+      }
+    },
+    {
+      "id": "stale",
+      "name": "Stale checker",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "parameters": {
+        "notes": "Hourly: email owner@example.com when reminder-cron is 2 hours stale or nightly-backup is 26 hours stale."
+      }
+    },
+    {
+      "id": "alive",
+      "name": "Weekly alive",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "parameters": {
+        "notes": "Weekly alive email so an n8n outage is visible."
+      }
+    }
+  ],
+  "connections": {},
+  "meta": {
+    "reminderCronJobName": "reminder-cron",
+    "nightlyBackupJobName": "nightly-backup",
+    "staleReminderCronHours": 2,
+    "staleNightlyBackupHours": 26,
+    "weeklyAlive": true
+  }
+}

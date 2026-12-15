@@ -89,3 +89,5 @@ Verify: The owner checklist records table counts and object counts from an ephem
 - Open question: Trainer-row count for the `backup` Auth user. Count only. Story 1 already excludes that user from mail.
 - Open question: GitHub environment secrets, the R2 bucket, and the n8n alert address. Owner, outside the repo.
 - Risk: high. A dump of the wrong schema or a private key in git is the failure. The diff review and the drill counts are the checks.
+- Decision: 2026-12-15 — Phase 1 pushed design note `docs/engineering/implementation/e05-2-kopia-nocna-design.md` on branch `cursor/story-kopia-nocna-i-wartownik`. Ticket 2 plan `in-progress`. Architect design deltas (2026-12-15) incorporated; see `docs/engineering/implementation/autonomous-decisions.md`.
+- Decision: 2026-12-15 — Phase 2 implements those design deltas (`app_metadata.lpa_backup`, BYPASSRLS dump role, postgresql-client-17, head-object before ping, workflow hardening). Independent review pending.

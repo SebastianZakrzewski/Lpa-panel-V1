@@ -22,6 +22,17 @@ fail() {
   exit 1
 }
 
+assert_git_tree_matches_secret_scan() {
+  if ! git diff --quiet --exit-code HEAD; then
+    fail "working tree differs from HEAD; commit or stash before secret-scan (scanner uses git ls-files, same as CI on the pushed commit)"
+  fi
+  local untracked
+  untracked="$(git ls-files --others --exclude-standard)"
+  if [[ -n "$untracked" ]]; then
+    fail "untracked files present; commit or remove before secret-scan (scanner uses git ls-files only): ${untracked//$'\n'/, }"
+  fi
+}
+
 resolve_docker() {
   if docker info >/dev/null 2>&1; then
     DOCKER=(docker)
@@ -229,6 +240,8 @@ main() {
 
   log "lint"
   npm run lint
+
+  assert_git_tree_matches_secret_scan
 
   log "secret-scan"
   npm run secret-scan
