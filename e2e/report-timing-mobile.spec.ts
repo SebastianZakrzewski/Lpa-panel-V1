@@ -12,17 +12,14 @@ test.describe("E04 obligation window and timing chips", () => {
     test.skip(testInfo.project.name !== "trainer-mobile", "SEL-206: mobile timing journey");
   });
 
-  test("2026 registration shows backlog timing; 2027 hides 2026", async ({ page }) => {
-    const trainer2026 = await createTrainerFixture();
-    setTrainerReportingMonthOnly(trainer2026.userId, "2026-04-01");
+  test("2026 backlog chip", async ({ page }) => {
+    const trainer = await createTrainerFixture();
+    setTrainerReportingMonthOnly(trainer.userId, "2026-04-01");
 
-    const trainer2027 = await createTrainerFixture();
-    setTrainerReportingMonthOnly(trainer2027.userId, "2027-03-01");
-
-    const failures: unknown[] = [];
+    let failure: unknown;
     try {
       await page.goto("/login");
-      await page.locator('input[name="email"]').fill(trainer2026.email);
+      await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/months/);
@@ -46,29 +43,49 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.goto("/months");
       const aprilRow = list.getByRole("listitem").filter({ hasText: "04.2026" });
       await expect(aprilRow.getByText("Zaległy")).toHaveCount(0);
+    } catch (err) {
+      failure = err;
+    } finally {
+      try {
+        await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+      } catch (cleanupErr) {
+        console.error("E04 timing 2026 cleanup failed:", cleanupErr);
+        if (!failure) {
+          throw cleanupErr;
+        }
+      }
+    }
+    if (failure) {
+      throw failure;
+    }
+  });
 
+  test("2027 trainer does not see 2026", async ({ page }) => {
+    const trainer = await createTrainerFixture();
+    setTrainerReportingMonthOnly(trainer.userId, "2027-03-01");
+
+    let failure: unknown;
+    try {
       await page.goto("/login");
-      await page.locator('input[name="email"]').fill(trainer2027.email);
+      await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/months/);
       await expect(page.getByRole("link", { name: /2026/ })).toHaveCount(0);
     } catch (err) {
-      failures.push(err);
+      failure = err;
     } finally {
-      for (const trainer of [trainer2026, trainer2027]) {
-        try {
-          await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
-        } catch (cleanupErr) {
-          console.error("E04 timing cleanup failed:", cleanupErr);
-          if (failures.length === 0) {
-            failures.push(cleanupErr);
-          }
+      try {
+        await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+      } catch (cleanupErr) {
+        console.error("E04 timing 2027 cleanup failed:", cleanupErr);
+        if (!failure) {
+          throw cleanupErr;
         }
       }
     }
-    if (failures.length > 0) {
-      throw failures[0];
+    if (failure) {
+      throw failure;
     }
   });
 });
