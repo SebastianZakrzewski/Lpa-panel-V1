@@ -114,6 +114,8 @@ jobs:
         with:
           name: e07-1-screenshot-pairs
           path: .screenshot-pairs/
+          include-hidden-files: true
+          if-no-files-found: error
 
   build:
     name: build
