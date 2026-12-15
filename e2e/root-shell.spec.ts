@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("starter shell", () => {
-  test("root page responds and renders the Untitled UI shell", async ({ page }) => {
+test.describe("gate", () => {
+  test("root redirects to public signup", async ({ page }) => {
     const response = await page.goto("/");
     expect(response?.ok()).toBeTruthy();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Untitled UI");
+    await expect(page).toHaveURL(/\/signup/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rejestracja");
   });
 });

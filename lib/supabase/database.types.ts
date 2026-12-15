@@ -293,14 +293,14 @@ isOneToOne: true
                   ]
                 },"trainers": {
                   Row: {
-                    "activated_at": string | null,"activated_by": string | null,"activation_status": Database["lpa"]['Enums']["activation_status"],"billing": NonNullable<Json>,"certification_verified": boolean,"created_at": string,"email": string | null,"final_reporting_month": string | null,"first_name": string,"first_reporting_month": string | null,"id": string,"last_name": string,"phone": string | null,"updated_at": string,"welcome_email_sent_at": string | null
+                    "activated_at": string | null,"activated_by": string | null,"activation_status": Database["lpa"]['Enums']["activation_status"],"billing": NonNullable<Json>,"certification_verified": boolean,"company_address": string | null,"company_name": string | null,"company_tax_id": string | null,"created_at": string,"email": string | null,"final_reporting_month": string | null,"first_name": string,"first_reporting_month": string | null,"id": string,"last_name": string,"phone": string | null,"updated_at": string,"welcome_email_sent_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activated_at"?: string | null,"activated_by"?: string | null,"activation_status"?: Database["lpa"]['Enums']["activation_status"],"billing"?: NonNullable<Json>,"certification_verified"?: boolean,"created_at"?: string,"email"?: string | null,"final_reporting_month"?: string | null,"first_name"?: string,"first_reporting_month"?: string | null,"id": string,"last_name"?: string,"phone"?: string | null,"updated_at"?: string,"welcome_email_sent_at"?: string | null
+                    "activated_at"?: string | null,"activated_by"?: string | null,"activation_status"?: Database["lpa"]['Enums']["activation_status"],"billing"?: NonNullable<Json>,"certification_verified"?: boolean,"company_address"?: string | null,"company_name"?: string | null,"company_tax_id"?: string | null,"created_at"?: string,"email"?: string | null,"final_reporting_month"?: string | null,"first_name"?: string,"first_reporting_month"?: string | null,"id": string,"last_name"?: string,"phone"?: string | null,"updated_at"?: string,"welcome_email_sent_at"?: string | null
                   }
                   Update: {
-                    "activated_at"?: string | null,"activated_by"?: string | null,"activation_status"?: Database["lpa"]['Enums']["activation_status"],"billing"?: NonNullable<Json>,"certification_verified"?: boolean,"created_at"?: string,"email"?: string | null,"final_reporting_month"?: string | null,"first_name"?: string,"first_reporting_month"?: string | null,"id"?: string,"last_name"?: string,"phone"?: string | null,"updated_at"?: string,"welcome_email_sent_at"?: string | null
+                    "activated_at"?: string | null,"activated_by"?: string | null,"activation_status"?: Database["lpa"]['Enums']["activation_status"],"billing"?: NonNullable<Json>,"certification_verified"?: boolean,"company_address"?: string | null,"company_name"?: string | null,"company_tax_id"?: string | null,"created_at"?: string,"email"?: string | null,"final_reporting_month"?: string | null,"first_name"?: string,"first_reporting_month"?: string | null,"id"?: string,"last_name"?: string,"phone"?: string | null,"updated_at"?: string,"welcome_email_sent_at"?: string | null
                   }
                   Relationships: [
                     
@@ -397,11 +397,17 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "in_submit_ctx":
+            "fold_decimal_digits_to_ascii":
+{ Args: { p_text: string }; Returns: string
+                           },
+"in_submit_ctx":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"profile_text_rejects_pesel":
+{ Args: { value: string }; Returns: boolean
                            }
           }
           Enums: {
