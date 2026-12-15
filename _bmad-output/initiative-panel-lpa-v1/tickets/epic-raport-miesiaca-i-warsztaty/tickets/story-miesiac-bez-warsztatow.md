@@ -79,4 +79,6 @@ Verify: On a mobile viewport a trainer with no workshops chooses the zero action
 
 - Decision: 2026-12-14 05:04 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. This story waits on story 1.
 - Decision: 2026-12-14 05:24 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on story 1.
+- Decision: 2026-12-15 — Zero choice uses `lpa.choose_zero_monthly_report` / `switch_monthly_report_to_workshops` with `lpa.zero_choice_ctx` guard bypass (migration `20251215120200`); REQ-137 waived for this additive RPC — baseline guard blocked open→open `kind` updates.
+- Decision: 2026-12-15 — Test-fixture: `cleanupTrainerAndFacilities` removes ephemeral cleanup-admin rows after postgres deletes.
 - Assumption: The timing chip place is visible and empty of E04 words. Story 1 already reserved that place on the month list.

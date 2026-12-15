@@ -34,6 +34,14 @@ export async function insertOpenWorkshopsReport(
     .single();
 }
 
+export async function callChooseZeroMonthlyReport(client: Client, month: string) {
+  return client.rpc("choose_zero_monthly_report", { p_month: month });
+}
+
+export async function callSwitchMonthlyReportToWorkshops(client: Client, reportId: string) {
+  return client.rpc("switch_monthly_report_to_workshops", { p_report_id: reportId });
+}
+
 export async function fetchTrainerCompanyName(client: Client, trainerId: string) {
   return client.from("trainers").select("company_name").eq("id", trainerId).maybeSingle();
 }

@@ -27,24 +27,21 @@ All prepush `psql` calls use [`scripts/local-db-guard.mjs`](../../../scripts/loc
 
 ## 2. Tiered review
 
-Closes the open “review mode” decision.
+Owner rules (2026-12-15 13:06–13:14).
 
-| Story `risk` | Review |
+| Story `risk` | Merge gate |
 | --- | --- |
-| `high` | Full independent review on **grok-4.7**, `model_params` `{"fast":"false","reasoning_effort":"medium"}`, `bmad-code-review` **thorough** |
-| `medium` / `low` | CI **11/11** green, plus a **diff-only** review with the same model and params |
+| `high` | Independent **full** `bmad-code-review` on **composer-2.5**, `model_params` `{"fast":"false"}` |
+| `medium` / `low` | Green local **pre-push gate** and CI **11/11** on the PR head (no mandatory independent review) |
 
-Every follow-up review round covers only the diff since the previous reviewed head. Maximum **two** review rounds per pull request; then **REPLAN** by user journey.
+- **One PR per story**; do not split by user journey.
+- **At most one** review round on `risk: high`; after that the architect decides (merge, REPLAN, or targeted fix).
+- Every review (full, delta, or check) runs on **composer-2.5** with `model_params` `{"fast":"false"}`. Coder runs use the same model and params.
+- The pre-approved single auto-fix after review still **excludes** security findings, grants/RLS semantic changes, `AD-*` / `INV-*`, and migration-semantics changes — those go to the architect.
 
-Reviews never use fast mode, high reasoning effort, or Composer.
+## 3. Story sizing
 
-## 3. Story sizing (from E03.2)
-
-Split stories by user journey so each pull request stays small, for example:
-
-- schema + pgTAP
-- server actions + integration
-- UI + e2e
+**One story = one branch = one PR.** Do not split a single story across multiple pull requests by journey (schema / actions / UI). Keep scope inside the story ticket; use follow-up stories when the epic needs a new journey.
 
 ## 4. Short briefs
 
@@ -70,9 +67,9 @@ Consult Winston (separate session) for:
 
 **Merge gate for `integration/panel-v1` (tiered review, 2026-12-15):** all eleven CI checks green on the pull request head; public-repo leak check passed; tests cover acceptance criteria and `INV-*`; **no blocking review findings** from the tiered `bmad-code-review` above; Winston sign-off when `risk: high` or `AD-*` / `INV-*` conflict applies. Details in [`implementation-management.md`](../implementation/implementation-management.md).
 
-## 7. Parallel stories
+## 7. Story sequencing
 
-Independent stories may run in parallel when they do not touch the same migrations or the same files.
+Stories run **sequentially**, one at a time. One coding agent may implement consecutive stories in series, each on its own branch and PR — not in parallel on overlapping files or migrations.
 
 ## CI not reproduced locally
 

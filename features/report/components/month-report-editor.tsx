@@ -3,11 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { chooseZeroMonthlyReportAction } from "@/features/report/actions/choose-zero-monthly-report-action";
+import { deleteWorkshopAction } from "@/features/report/actions/delete-workshop-action";
+import { reopenWorkshopsMonthlyReportAction } from "@/features/report/actions/reopen-workshops-monthly-report-action";
 import { saveWorkshopDraftAction } from "@/features/report/actions/save-workshop-draft-action";
 import { submitMonthlyReportAction } from "@/features/report/actions/submit-monthly-report-action";
 import { signedUploadUrlAction } from "@/features/report/actions/signed-upload-url-action";
 import { attachWorkshopDocumentAction } from "@/features/report/actions/attach-workshop-document-action";
 import {
+  ADD_WORKSHOP_LABEL,
   CHILDREN_LABEL,
   COMPANY_REMINDER_MESSAGE,
   FILE_TYPE_MESSAGE,
@@ -17,6 +21,8 @@ import {
   REPORT_SAVE_FAILED,
   SUBMITTED_SUCCESS_MESSAGE,
   UPLOAD_HINT,
+  ZERO_MONTHLY_ACTION_LABEL,
+  ZERO_REPORT_CHIP,
 } from "@/features/report/domain/report-messages";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
@@ -37,6 +43,8 @@ export function MonthReportEditor({ data, facilities }: Props) {
   const [uploading, setUploading] = useState(false);
   const [clientReportId, setClientReportId] = useState(data.reportId);
   const [clientReportVersion, setClientReportVersion] = useState(data.reportVersion);
+  const [clientReportKind, setClientReportKind] = useState(data.reportKind);
+  const [showWorkshopComposer, setShowWorkshopComposer] = useState(data.workshops.length > 0);
   const [workshopId, setWorkshopId] = useState<string | undefined>(
     data.workshops[0]?.id,
   );
@@ -76,20 +84,25 @@ export function MonthReportEditor({ data, facilities }: Props) {
     return (
       <div className="space-y-4" aria-live="polite">
         <p>{SUBMITTED_SUCCESS_MESSAGE}</p>
-        <ul className="space-y-6">
-          {data.workshops.map((w) => (
-            <li key={w.id} className="rounded-lg border border-secondary p-4">
-              <p className="font-medium">{w.facilityName}</p>
-              <p>Model: {w.model}</p>
-              <p>Data: {w.deliveryDate}</p>
-              {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
-              {w.documentName && <p>Plik: {w.documentName}</p>}
-            </li>
-          ))}
-        </ul>
+        {!data.submittedIsZero && (
+          <ul className="space-y-6">
+            {data.workshops.map((w) => (
+              <li key={w.id} className="rounded-lg border border-secondary p-4">
+                <p className="font-medium">{w.facilityName}</p>
+                <p>Model: {w.model}</p>
+                <p>Data: {w.deliveryDate}</p>
+                {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
+                {w.documentName && <p>Plik: {w.documentName}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     );
   }
+
+  const isZeroDraft = clientReportKind === "zero";
+  const showZeroAction = data.workshops.length === 0 && !isZeroDraft;
 
   function applySaveResult(
     result: Extract<Awaited<ReturnType<typeof saveWorkshopDraftAction>>, { ok: true }>,
@@ -197,6 +210,57 @@ export function MonthReportEditor({ data, facilities }: Props) {
     router.refresh();
   }
 
+  async function handleChooseZero() {
+    setPending(true);
+    setFormError(null);
+    const result = await chooseZeroMonthlyReportAction({ reportMonth: data.month });
+    setPending(false);
+    if (!result.ok) {
+      setFormError(result.formError ?? REPORT_SAVE_FAILED);
+      return;
+    }
+    setClientReportId(result.reportId);
+    setClientReportVersion(result.reportVersion);
+    setClientReportKind("zero");
+    setShowWorkshopComposer(false);
+    router.refresh();
+  }
+
+  async function handleAddWorkshop() {
+    if (isZeroDraft && clientReportId) {
+      setPending(true);
+      const result = await reopenWorkshopsMonthlyReportAction({
+        reportId: clientReportId,
+        reportMonth: data.month,
+      });
+      setPending(false);
+      if (!result.ok) {
+        setFormError(result.formError ?? REPORT_SAVE_FAILED);
+        return;
+      }
+      setClientReportKind("workshops");
+      setClientReportVersion(result.reportVersion);
+    }
+    setShowWorkshopComposer(true);
+    router.refresh();
+  }
+
+  async function handleDeleteWorkshop(id: string) {
+    setPending(true);
+    setFormError(null);
+    const result = await deleteWorkshopAction({ workshopId: id });
+    setPending(false);
+    if (!result.ok) {
+      setFormError(result.formError ?? REPORT_SAVE_FAILED);
+      return;
+    }
+    if (workshopId === id) {
+      setWorkshopId(undefined);
+      setWorkshopVersion(undefined);
+    }
+    router.refresh();
+  }
+
   async function handleSubmit() {
     if (!clientReportId || !clientReportVersion) {
       return;
@@ -221,7 +285,36 @@ export function MonthReportEditor({ data, facilities }: Props) {
       {data.companyReminder && (
         <p className="text-sm text-secondary">{COMPANY_REMINDER_MESSAGE}</p>
       )}
-      <div aria-label="Miejsce na chip terminu" className="min-h-6" />
+      <div aria-label="Miejsce na chip terminu" className="min-h-6">
+        {isZeroDraft && (
+          <span className="inline-flex rounded-full border border-secondary px-3 py-1 text-sm">
+            {ZERO_REPORT_CHIP}
+          </span>
+        )}
+      </div>
+
+      {data.workshops.length === 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            type="button"
+            color="secondary"
+            isDisabled={pending || uploading}
+            onClick={() => void handleAddWorkshop()}
+          >
+            {ADD_WORKSHOP_LABEL}
+          </Button>
+          {showZeroAction && (
+            <Button
+              type="button"
+              color="secondary"
+              isDisabled={pending || uploading}
+              onClick={() => void handleChooseZero()}
+            >
+              {ZERO_MONTHLY_ACTION_LABEL}
+            </Button>
+          )}
+        </div>
+      )}
 
       {formError && (
         <p className="text-sm text-error-primary" role="alert">
@@ -244,6 +337,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
         </div>
       )}
 
+      {showWorkshopComposer && !isZeroDraft && (
       <section className="space-y-3 rounded-lg border border-secondary p-4">
         <h2 className="text-lg font-semibold">Warsztat</h2>
         <NativeSelect
@@ -319,6 +413,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
           Zapisz szkic
         </Button>
       </section>
+      )}
 
       <ul className="space-y-4" aria-label="Warsztaty w miesiącu">
         {data.workshops.map((w) => (
@@ -326,6 +421,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
             <p className="font-medium">{w.facilityName}</p>
             {w.documentName && <p>Plik: {w.documentName}</p>}
             {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
+            <Button
+              type="button"
+              color="secondary"
+              className="mt-2"
+              isDisabled={pending || uploading}
+              onClick={() => void handleDeleteWorkshop(w.id)}
+            >
+              Usuń warsztat
+            </Button>
           </li>
         ))}
       </ul>

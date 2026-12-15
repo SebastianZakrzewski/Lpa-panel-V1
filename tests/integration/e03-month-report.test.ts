@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
+  callChooseZeroMonthlyReport,
+  fetchMonthlyReportForTrainerMonth,
   insertOpenWorkshopsReport,
 } from "@/features/report/repositories/monthly-reports-repository";
 import {
@@ -372,6 +374,51 @@ describe("integration / E03 month report", () => {
       }
       const { data: doc } = await fetchWorkshopDocument(trainer.client, workshopId);
       expect(doc).toBeNull();
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "opening a month reuses the existing report row (E03-REQ-131..133, INV-10)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const month = "2026-08-01";
+      const first = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
+      expect(first.data?.id).toBeTruthy();
+      const again = await fetchMonthlyReportForTrainerMonth(
+        trainer.client,
+        trainer.userId,
+        month,
+      );
+      expect(again.data?.id).toBe(first.data!.id);
+      const { count } = await trainer.client
+        .from("monthly_reports")
+        .select("*", { count: "exact", head: true })
+        .eq("trainer_id", trainer.userId)
+        .eq("month", month);
+      expect(count).toBe(1);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "zero choice submits through submit_monthly_report (E03-REQ-126, E03-REQ-134)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const month = "2026-09-01";
+      const chosen = await callChooseZeroMonthlyReport(trainer.client, month);
+      expect(chosen.error).toBeNull();
+      const row = Array.isArray(chosen.data) ? chosen.data[0] : chosen.data;
+      expect(row?.kind).toBe("zero");
+
+      const submit = await callSubmitMonthlyReport(trainer.client, row!.id, row!.version);
+      expect(submit.error).toBeNull();
+      const submitted = Array.isArray(submit.data) ? submit.data[0] : submit.data;
+      expect(submitted?.status).toBe("submitted");
+
+      const { count } = await trainer.client
+        .from("report_revisions")
+        .select("*", { count: "exact", head: true })
+        .eq("report_id", row!.id);
+      expect(count).toBe(1);
     },
   );
 });

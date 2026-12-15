@@ -37,7 +37,7 @@ Use `@example.com` only in examples. No real names, production hostnames, amount
 
 ### Agent instructions (verbatim line)
 
-Subagents only on grok-4.7 medium fast off; if the model can't be set, run lenses sequentially yourself.
+Run every `bmad-code-review` lens sequentially in the session (no subagents). Coder and reviewer use **composer-2.5** with `{"fast":"false"}`.
 
 **Before push:** `bash scripts/prepush-gate.sh` (report summary in PR body).
 
@@ -49,7 +49,7 @@ Subagents only on grok-4.7 medium fast off; if the model can't be set, run lense
 **PR:** `<url>`  
 **Reviewed head:** `<sha>` (first round) or `<previous-reviewed-sha>..<new-head>` (follow-up)
 
-**Model:** grok-4.7, `{"fast":"false","reasoning_effort":"medium"}`, `bmad-code-review` thorough. No fast mode, no high reasoning, no Composer.
+**Model:** composer-2.5, `{"fast":"false"}`, `bmad-code-review` thorough.
 
 Load: story leaf, plan, full PR diff, `INV-*` ids from the story, [`context-packs.md`](../implementation/context-packs.md) reviewer section.
 
@@ -64,8 +64,8 @@ Deliver: blocking vs non-blocking findings; public-repo leak check; invariant co
 **Diff since last review:** `<base-sha>..<head-sha>`  
 **CI:** eleven jobs green on `<head-sha>`
 
-**Model:** grok-4.7, `{"fast":"false","reasoning_effort":"medium"}`. Review only the diff hunk(s) above; do not re-audit unchanged code.
+**Model:** composer-2.5, `{"fast":"false"}`. Review only the diff hunk(s) above; do not re-audit unchanged code.
 
-Round **2** maximum; otherwise REPLAN by user journey.
+At most **one** review round on `risk: high`; otherwise the architect decides.
 
 **Fix routing:** same coding agent as the PR author.

@@ -315,6 +315,15 @@ export async function cleanupTrainerAndFacilities(input: {
           AND f.owner_trainer_id = ANY(string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[])
         );
 
+      DELETE FROM lpa.user_roles ur
+      WHERE ur.user_id = :'admin_id'::uuid;
+
+      DELETE FROM lpa.trainers t
+      WHERE t.id = :'admin_id'::uuid;
+
+      DELETE FROM auth.users u
+      WHERE u.id = :'admin_id'::uuid;
+
       COMMIT;
     `;
     execPsql(dbUrl, sql, {

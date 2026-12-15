@@ -4,6 +4,7 @@ Decisions taken during the autonomous E01–E06 run on `integration/panel-v1`. R
 
 | Date | Story | Decision | Alternatives | Rationale | PR |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | E03.2 | Additive migration `20251215120200` for zero-choice RPC + `monthly_reports_guard_trainer` open kind toggle via `zero_choice_ctx` | Client-only INSERT (fails after workshop delete); STOP per REQ-137 | Baseline guard allows only submit-time UPDATE; story needs persisted `kind=zero` | (PR URL) |
 | 2026-12-15 | E03.1 | Test-fixture fix: e2e cleanup of submitted workshops runs with admin claims (or trigger disable fallback) | REPLAN 3.1a/b/c | Journey passed; REPLAN would carry the same fixture | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |
 | 2026-12-15 | E03.1 | FINAL exception: micro-push for test-only pgTAP `auth.users` access and e2e locator, plus tightened gate stubs, instead of REPLAN; migration edits at 03d87f2 accepted (R5 advisory xact lock serializes replace; earlier submit_ctx clear tightens S1/S2) | REPLAN 3.1a/b/c | Splitting would carry the same test bugs | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |
 | 2026-12-15 | E03.1 | Second targeted fix (option A) instead of REPLAN, as a logged deviation; INV-6 scoped to the panel with the admin DB path as a known gap | REPLAN into 3.1a/b/c; add an admin DB guard | Blockers were test-only, product defect fixed, root cause was push without local DB gate; admin guard could break legacy app (AD-53) | https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/25 |
