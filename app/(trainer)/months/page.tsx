@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { KindChip, StageChip, TimingChip } from "@/features/report/components/report-chips";
 import { MonthReportEditor } from "@/features/report/components/month-report-editor";
+import { EMPTY_OBLIGATION_MONTHS } from "@/features/report/domain/report-messages";
 import { loadMonthReportPage } from "@/features/report/server/load-month-report-page";
+import { classifyTrainerMonths } from "@/features/report/server/classify-trainer-months";
 import { guardTrainerMonthsPage } from "@/features/report/server/require-trainer-report-access";
-import { fetchTrainerFirstReportingMonth } from "@/features/report/repositories/monthly-reports-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function parseMonthParam(raw: string | undefined): string | null {
@@ -19,24 +21,16 @@ function monthLabel(iso: string): string {
   return `${m}.${y}`;
 }
 
-async function listReportingMonths(trainerId: string): Promise<string[]> {
-  const supabase = await createServerSupabaseClient();
-  const { data: trainer } = await fetchTrainerFirstReportingMonth(supabase, trainerId);
-
-  const start = trainer?.first_reporting_month
-    ? new Date(trainer.first_reporting_month)
-    : new Date();
-  const end = new Date();
-  end.setUTCDate(1);
-
-  const months: string[] = [];
-  const cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
-  while (cursor <= end) {
-    const iso = cursor.toISOString().slice(0, 10);
-    months.push(iso);
-    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+function reportStage(
+  status: string | undefined,
+): "missing" | "open" | "submitted" {
+  if (status === "submitted") {
+    return "submitted";
   }
-  return months.reverse();
+  if (status === "open") {
+    return "open";
+  }
+  return "missing";
 }
 
 export default async function MonthsPage({
@@ -51,31 +45,48 @@ export default async function MonthsPage({
   const supabase = await createServerSupabaseClient();
 
   if (!month) {
-    const months = await listReportingMonths(session.userId);
+    const classified = await classifyTrainerMonths(session.userId);
     const { data: reports } = await supabase
       .from("monthly_reports")
-      .select("month, status")
+      .select("month, status, kind")
       .eq("trainer_id", session.userId);
 
-    const statusByMonth = new Map(
-      (reports ?? []).map((r) => [r.month, r.status] as const),
+    const reportByMonth = new Map(
+      (reports ?? []).map((r) => [r.month, r] as const),
     );
 
     return (
       <div className="space-y-4">
         <h1 className="text-display-xs font-semibold text-primary">Miesiące</h1>
-        <ul className="divide-y divide-secondary rounded-lg border border-secondary">
-          {months.map((m) => (
-            <li key={m} className="flex items-center justify-between px-4 py-3">
-              <Link href={`/months?month=${m.slice(0, 7)}`} className="underline">
-                {monthLabel(m)}
-              </Link>
-              <span aria-label="Miejsce na chip terminu" className="min-w-16 text-sm text-secondary">
-                {statusByMonth.get(m) === "submitted" ? "Złożony" : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {classified.length === 0 ? (
+          <p>{EMPTY_OBLIGATION_MONTHS}</p>
+        ) : (
+          <ul className="divide-y divide-secondary rounded-lg border border-secondary">
+            {classified.map(({ month: m, timing }) => {
+              const report = reportByMonth.get(m);
+              const stage = reportStage(report?.status);
+              return (
+                <li key={m} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <Link href={`/months?month=${m.slice(0, 7)}`} className="underline">
+                    {monthLabel(m)}
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StageChip status={stage} />
+                    {stage !== "missing" && report?.kind === "zero" && (
+                      <KindChip kind="zero" />
+                    )}
+                    {stage !== "missing" && report?.kind === "workshops" && (
+                      <KindChip kind="workshops" />
+                    )}
+                    <span aria-label="Miejsce na chip terminu">
+                      <TimingChip timing={timing} />
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     );
   }

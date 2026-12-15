@@ -14,6 +14,8 @@ import {
   callLicenceAmount,
   listWorkshopsForTrainerMonth,
 } from "@/features/report/repositories/workshops-repository";
+import type { MonthTiming } from "@/features/report/domain/classify-months";
+import { classifyTrainerMonth } from "@/features/report/server/classify-trainer-months";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type WorkshopViewModel = {
@@ -41,6 +43,7 @@ export type MonthReportPageData = {
   submitEnabled: boolean;
   submittedMessage: boolean;
   submittedIsZero: boolean;
+  monthTiming: MonthTiming;
 };
 
 function mapOrganizerToModel(
@@ -152,6 +155,11 @@ export async function loadMonthReportPage(
     hasAnyWorkshop: workshopRows.length > 0,
   });
 
+  const classified = await classifyTrainerMonth(trainerId, month);
+  if (!classified) {
+    throw new Error("not_found");
+  }
+
   return {
     month,
     reportId: report?.id ?? null,
@@ -164,5 +172,6 @@ export async function loadMonthReportPage(
     submitEnabled: status === "open" && canSubmitReport(gaps),
     submittedMessage: status === "submitted",
     submittedIsZero: status === "submitted" && reportKind === "zero",
+    monthTiming: classified.timing,
   };
 }

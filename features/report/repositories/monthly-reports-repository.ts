@@ -53,3 +53,11 @@ export async function fetchTrainerFirstReportingMonth(client: Client, trainerId:
     .eq("id", trainerId)
     .maybeSingle();
 }
+
+export async function fetchTrainerReportingWindow(client: Client, trainerId: string) {
+  return client
+    .from("trainers")
+    .select("first_reporting_month, final_reporting_month")
+    .eq("id", trainerId)
+    .maybeSingle();
+}

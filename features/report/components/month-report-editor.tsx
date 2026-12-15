@@ -10,6 +10,7 @@ import { saveWorkshopDraftAction } from "@/features/report/actions/save-workshop
 import { submitMonthlyReportAction } from "@/features/report/actions/submit-monthly-report-action";
 import { signedUploadUrlAction } from "@/features/report/actions/signed-upload-url-action";
 import { attachWorkshopDocumentAction } from "@/features/report/actions/attach-workshop-document-action";
+import { KindChip, StageChip, TimingChip } from "@/features/report/components/report-chips";
 import {
   ADD_WORKSHOP_LABEL,
   CHILDREN_LABEL,
@@ -22,7 +23,6 @@ import {
   SUBMITTED_SUCCESS_MESSAGE,
   UPLOAD_HINT,
   ZERO_MONTHLY_ACTION_LABEL,
-  ZERO_REPORT_CHIP,
 } from "@/features/report/domain/report-messages";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
@@ -80,9 +80,22 @@ export function MonthReportEditor({ data, facilities }: Props) {
     [data.gaps],
   );
 
+  const stageStatus = data.submittedMessage
+    ? "submitted"
+    : data.reportId
+      ? "open"
+      : "missing";
+
   if (data.submittedMessage) {
     return (
       <div className="space-y-4" aria-live="polite">
+        <div className="flex flex-wrap gap-2">
+          <StageChip status="submitted" />
+          {data.reportKind && <KindChip kind={data.reportKind} />}
+          <span aria-label="Miejsce na chip terminu">
+            <TimingChip timing={data.monthTiming} />
+          </span>
+        </div>
         <p>{SUBMITTED_SUCCESS_MESSAGE}</p>
         {!data.submittedIsZero && (
           <ul className="space-y-6">
@@ -285,12 +298,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
       {data.companyReminder && (
         <p className="text-sm text-secondary">{COMPANY_REMINDER_MESSAGE}</p>
       )}
-      <div aria-label="Miejsce na chip terminu" className="min-h-6">
-        {isZeroDraft && (
-          <span className="inline-flex rounded-full border border-secondary px-3 py-1 text-sm">
-            {ZERO_REPORT_CHIP}
-          </span>
+      <div className="flex flex-wrap gap-2">
+        <StageChip status={stageStatus} />
+        {stageStatus !== "missing" && clientReportKind === "zero" && <KindChip kind="zero" />}
+        {stageStatus !== "missing" && clientReportKind === "workshops" && (
+          <KindChip kind="workshops" />
         )}
+        <span aria-label="Miejsce na chip terminu">
+          <TimingChip timing={data.monthTiming} />
+        </span>
       </div>
 
       {data.workshops.length === 0 && (
