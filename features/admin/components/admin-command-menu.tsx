@@ -31,7 +31,11 @@ export function AdminCommandMenu() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia(`(min-width: ${DESKTOP_MIN}px)`).matches
+      : false,
+  );
   const openerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const pathname = usePathname();
@@ -134,6 +138,7 @@ export function AdminCommandMenu() {
           <div
             role="dialog"
             aria-modal="true"
+            aria-label={ADMIN_COMMAND_MENU_TITLE}
             aria-labelledby={titleId}
             className="w-full max-w-lg rounded-xl bg-primary p-4 shadow-lg"
           >

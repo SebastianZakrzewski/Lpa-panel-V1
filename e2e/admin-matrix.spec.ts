@@ -104,9 +104,15 @@ test.describe("E06 admin matrix @desktop", () => {
       const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
       await openBtn.focus();
       await openBtn.click();
-      await expect(page.getByRole("region", { name: "Odczyt raportu" })).toBeVisible();
-      await expect(page.getByText(seed.submitted.facilityName)).toBeVisible();
-      await expect(page.getByText(String(seed.submitted.children))).toBeVisible();
+      const preview = page.getByRole("region", { name: "Odczyt raportu" });
+      await expect(preview).toBeVisible();
+      await expect(preview.getByText(seed.submitted.facilityName)).toBeVisible();
+      const workshopItem = preview
+        .locator("li")
+        .filter({ hasText: seed.submitted.facilityName });
+      await expect(
+        workshopItem.getByText(String(seed.submitted.children), { exact: true }),
+      ).toBeVisible();
 
       const draftRow = page.getByRole("row", { name: new RegExp(seed.draft.companyLabel) });
       await expect(draftRow.getByText("Szkic. Treść jest niewidoczna.")).toBeVisible();
@@ -177,6 +183,7 @@ test.describe("E06 admin matrix @desktop", () => {
     await createAdminSession(page);
     await page.goto(`/admin?month=${onTimeMonthQuery}`);
     await page.waitForURL(new RegExp(`/admin\\?month=${onTimeMonthQuery}`), { timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Menu poleceń" })).toBeVisible();
 
     await page.keyboard.press("Control+K");
     await expect(page.getByRole("dialog", { name: "Menu poleceń" })).toBeVisible();
@@ -204,17 +211,17 @@ test.describe("E06 admin matrix @desktop", () => {
       const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
       const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
       await openBtn.click();
-      await expect(page.getByRole("region", { name: "Odczyt raportu" })).toBeVisible();
+      const previewRegion = page.getByRole("region", { name: "Odczyt raportu" });
+      await expect(previewRegion).toBeVisible();
+      await expect(page.getByRole("button", { name: "Zamknij" })).toBeFocused();
 
-      await page.getByRole("button", { name: "Zamknij" }).focus();
       await page.keyboard.press("Tab");
       const activeTag = await page.evaluate(() => document.activeElement?.tagName ?? "");
       expect(activeTag).not.toBe("BODY");
-      const previewRegion = page.getByRole("region", { name: "Odczyt raportu" });
       const focusStillInPreview = await previewRegion.evaluate((region) =>
         region.contains(document.activeElement),
       );
-      expect(focusStillInPreview).toBe(false);
+      expect(focusStillInPreview).toBe(true);
     } finally {
       await seed.cleanup();
     }

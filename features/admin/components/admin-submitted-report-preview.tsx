@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { adminSignedDownloadUrlAction } from "@/features/admin/actions/admin-signed-download-url-action";
 import type { AdminSubmittedReportView } from "@/features/admin/server/load-admin-submitted-report";
 import {
@@ -19,16 +21,69 @@ type Props = {
   trapFocus?: boolean;
 };
 
+const PANE_FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function AdminSubmittedReportPreview({ view, onClose, trapFocus = false }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) {
+      return;
+    }
+    if (trapFocus) {
+      root.focus();
+      return;
+    }
+    const closeButton = root.querySelector<HTMLButtonElement>('button[data-text]');
+    (closeButton ?? root.querySelector("button"))?.focus();
+  }, [trapFocus]);
+
+  useEffect(() => {
+    if (trapFocus) {
+      return;
+    }
+    const root = rootRef.current;
+    if (!root) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") {
+        return;
+      }
+      const nodes = [...root.querySelectorAll<HTMLElement>(PANE_FOCUSABLE)].filter(
+        (node) => node.offsetParent !== null,
+      );
+      if (nodes.length === 0) {
+        return;
+      }
+      const first = nodes[0]!;
+      const last = nodes[nodes.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    root.addEventListener("keydown", onKeyDown);
+    return () => root.removeEventListener("keydown", onKeyDown);
+  }, [trapFocus]);
+
   return (
     <div
+      ref={rootRef}
       className="flex h-full flex-col gap-4 p-4"
       role="region"
       aria-label="Odczyt raportu"
       {...(trapFocus ? { tabIndex: -1 } : {})}
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-md font-semibold text-primary">Odczyt raportu</h2>
+        <h2 className="text-md font-semibold text-primary" tabIndex={trapFocus ? -1 : undefined}>
+          Odczyt raportu
+        </h2>
         <Button type="button" onClick={onClose}>
           Zamknij
         </Button>

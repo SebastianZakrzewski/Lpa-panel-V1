@@ -55,8 +55,8 @@
 | E06-REQ-51 | features/admin/components/admin-trainers-list.tsx filter | WEAK: client filter by month/status |
 | E06-REQ-52 | features/admin/components/admin-trainers-list.tsx | WEAK: Nic nie pasuje copy |
 | E06-REQ-53 | features/admin/domain/admin-messages.ts ADMIN_CLEAR_FILTER | WEAK: button in trainers list |
-| E06-REQ-54 | e2e/admin-matrix.spec.ts: command menu navigates |  |
-| E06-REQ-55 | e2e/admin-matrix.spec.ts: command menu navigates to macierz |  |
+| E06-REQ-54 | e2e/admin-matrix.spec.ts: command menu navigates (Ctrl+K) | Branch (a): `AdminCommandMenu` mounted in `admin-shell.tsx` |
+| E06-REQ-55 | e2e/admin-matrix.spec.ts: command menu navigates to macierz | Same as REQ-54 |
 | E06-REQ-56 | tests/unit/e06-admin-req-coverage.test.ts: command menu links facilities |  |
 | E06-REQ-57 | tests/unit/e06-admin-req-coverage.test.ts: command menu omits add-trainer |  |
 | E06-REQ-58 | tests/unit/e06-admin-req-coverage.test.ts: command menu omits block |  |

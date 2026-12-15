@@ -66,6 +66,8 @@ export function AdminMatrixList({
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
   const focusRefs = useRef(new Map<string, HTMLElement>());
   const cardFocusRefs = useRef(new Map<string, HTMLElement>());
+  const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
+  const restoreFocusKeyRef = useRef<string | null>(null);
   const totalPages = Math.max(1, Math.ceil(totalCount / ADMIN_MATRIX_PAGE_SIZE));
   const monthQs = formatAdminMonthSearchParam(selectedMonth);
 
@@ -82,12 +84,20 @@ export function AdminMatrixList({
       return;
     }
     const focusKey = "focusKey" in preview ? preview.focusKey : null;
+    restoreFocusKeyRef.current = focusKey;
     setPreview({ status: "idle" });
-    if (focusKey) {
-      const map = isDesktop ? focusRefs : cardFocusRefs;
-      map.current.get(focusKey)?.focus();
+  }, [preview]);
+
+  useEffect(() => {
+    if (preview.status !== "idle" || !restoreFocusKeyRef.current) {
+      return;
     }
-  }, [preview, isDesktop]);
+    const focusKey = restoreFocusKeyRef.current;
+    restoreFocusKeyRef.current = null;
+    queueMicrotask(() => {
+      triggerRefs.current.get(focusKey)?.focus();
+    });
+  }, [preview.status]);
 
   useEffect(() => {
     if (preview.status === "idle") {
@@ -172,6 +182,11 @@ export function AdminMatrixList({
                         <button
                           type="button"
                           className="text-left text-sm underline"
+                          ref={(node) => {
+                            if (node) {
+                              triggerRefs.current.set(focusKey, node);
+                            }
+                          }}
                           onClick={() => openReport(cell.reportId!, focusKey)}
                         >
                           {ADMIN_OPEN_REPORT_LABEL}
@@ -255,6 +270,11 @@ export function AdminMatrixList({
                                     <button
                                       type="button"
                                       className="text-left text-xs underline"
+                                      ref={(node) => {
+                                        if (node) {
+                                          triggerRefs.current.set(focusKey, node);
+                                        }
+                                      }}
                                       onClick={() => openReport(cell.reportId!, focusKey)}
                                     >
                                       {ADMIN_OPEN_REPORT_LABEL}
