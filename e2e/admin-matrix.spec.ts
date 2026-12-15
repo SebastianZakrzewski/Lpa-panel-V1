@@ -186,8 +186,9 @@ test.describe("E06 admin matrix @desktop", () => {
     await expect(page.getByRole("button", { name: "Menu poleceń" })).toBeVisible();
 
     await page.keyboard.press("Control+K");
-    await expect(page.getByRole("dialog", { name: "Menu poleceń" })).toBeVisible();
-    await page.getByRole("link", { name: "Macierz" }).click();
+    const commandMenu = page.getByRole("dialog", { name: "Menu poleceń" });
+    await expect(commandMenu).toBeVisible();
+    await commandMenu.getByRole("link", { name: "Macierz", exact: true }).click();
     await page.waitForURL(new RegExp(`/admin/matrix\\?month=${onTimeMonthQuery}`), {
       timeout: 30_000,
     });
