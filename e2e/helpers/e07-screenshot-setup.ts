@@ -51,30 +51,44 @@ async function findAuthUserByEmail(email: string) {
   return null;
 }
 
+async function resolveAuthUserIdByEmail(email: string, password: string): Promise<string> {
+  const listed = await findAuthUserByEmail(email);
+  if (listed) {
+    return listed.id;
+  }
+  const url = resolveSupabaseUrl();
+  const anon = resolveSupabaseAnonKey();
+  if (!url || !anon) {
+    throw new Error("Local Supabase required to resolve auth users");
+  }
+  const probe = createClient(url, anon);
+  const { data, error } = await probe.auth.signInWithPassword({ email, password });
+  if (error || !data.user) {
+    throw new Error(`Cannot resolve auth user ${email}: ${error?.message ?? "no user"}`);
+  }
+  await probe.auth.signOut();
+  return data.user.id;
+}
+
 export async function ensureScreenshotAdmin(): Promise<void> {
   const admin = createServiceRoleAdmin();
+  let userId: string;
   const existing = await findAuthUserByEmail(E07_SCREENSHOT_ADMIN_EMAIL);
   if (existing) {
-    await admin.schema("lpa").from("user_roles").upsert({ user_id: existing.id, role: "admin" });
-    return;
-  }
-  const { data: created, error } = await admin.auth.admin.createUser({
-    email: E07_SCREENSHOT_ADMIN_EMAIL,
-    password: TRAINER_PASSWORD,
-    email_confirm: true,
-  });
-  if (error) {
-    const retry = await findAuthUserByEmail(E07_SCREENSHOT_ADMIN_EMAIL);
-    if (retry) {
-      await admin.schema("lpa").from("user_roles").upsert({ user_id: retry.id, role: "admin" });
-      return;
+    userId = existing.id;
+  } else {
+    const { data: created, error } = await admin.auth.admin.createUser({
+      email: E07_SCREENSHOT_ADMIN_EMAIL,
+      password: TRAINER_PASSWORD,
+      email_confirm: true,
+    });
+    if (error || !created.user) {
+      userId = await resolveAuthUserIdByEmail(E07_SCREENSHOT_ADMIN_EMAIL, TRAINER_PASSWORD);
+    } else {
+      userId = created.user.id;
     }
-    throw new Error(`Failed to create screenshot admin: ${error.message}`);
   }
-  if (!created.user) {
-    throw new Error("Failed to create screenshot admin: no user");
-  }
-  await admin.schema("lpa").from("user_roles").insert({ user_id: created.user.id, role: "admin" });
+  await admin.schema("lpa").from("user_roles").upsert({ user_id: userId, role: "admin" });
 }
 
 function signInTrainerClient(email: string): TrainerFixture {

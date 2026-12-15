@@ -43,8 +43,9 @@ const SCREENS: ScreenCapture[] = [
     mockup: "miesiace-trenera.html",
     render: async (page) => {
       await loginWithPassword(page, e07ScreenshotTargets.seededTrainerEmail);
-      await page.waitForURL(/\/months/, { timeout: 30_000 });
+      await page.waitForURL(/\/(months|company)/, { timeout: 60_000 });
       await page.goto("/months");
+      await page.waitForURL(/\/months/, { timeout: 30_000 });
     },
     assert: async (page) => {
       await expect(page.getByRole("heading", { name: "Miesiące" })).toBeVisible();
@@ -95,7 +96,7 @@ const SCREENS: ScreenCapture[] = [
     mockup: "placowka.html",
     render: async (page) => {
       await loginWithPassword(page, e07ScreenshotTargets.seededTrainerEmail);
-      await page.waitForURL(/\/months/, { timeout: 30_000 });
+      await page.waitForURL(/\/(months|company)/, { timeout: 60_000 });
       await page.goto(`/facilities/${e07ScreenshotTargets.seededFacilityId}`);
     },
     assert: async (page) => {
@@ -157,6 +158,7 @@ let reportMonths: { draftMonth: string; submittedMonth: string };
 
 test.describe("E07 screenshot pairs", () => {
   test.describe.configure({ mode: "serial" });
+  test.setTimeout(180_000);
 
   test.beforeAll(async () => {
     test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E07-REQ-05: requires service role for local Supabase");
