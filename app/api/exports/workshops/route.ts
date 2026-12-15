@@ -52,12 +52,12 @@ export async function GET(request: Request) {
     const built = await buildAdminWorkshopsExportStream(config.supabase, month);
     if (!built.ok) {
       if (built.reason === "cap_exceeded") {
-        return { kind: "cap" as const, rowCount: 0 };
+        return { kind: "cap" as const, rowCount: built.rowCount };
       }
       if (built.reason === "page_mismatch") {
-        return { kind: "page_mismatch" as const, rowCount: 0 };
+        return { kind: "page_mismatch" as const, rowCount: built.rowCount };
       }
-      return { kind: "error" as const, rowCount: 0 };
+      return { kind: "error" as const, rowCount: built.rowCount };
     }
     return { kind: "stream" as const, built };
   });
@@ -80,7 +80,7 @@ export async function GET(request: Request) {
       actor: auth.actorId,
       month,
       result: "cap_exceeded",
-      rowCount: 0,
+      rowCount: result.rowCount,
     });
     return emptyExportResponse(413);
   }
@@ -90,7 +90,7 @@ export async function GET(request: Request) {
       actor: auth.actorId,
       month,
       result: "error",
-      rowCount: 0,
+      rowCount: result.rowCount,
     });
     return emptyExportResponse(404);
   }
@@ -100,7 +100,7 @@ export async function GET(request: Request) {
       actor: auth.actorId,
       month,
       result: "error",
-      rowCount: 0,
+      rowCount: result.rowCount,
     });
     return emptyExportResponse(404);
   }

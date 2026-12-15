@@ -14,7 +14,7 @@ Story: `story-administrator-pobiera-miesiac.md`. Status key: **FULL** = dedicate
 | 83 | FULL | `e2e/admin-export.spec.ts` download with `status=zlozony` filter in URL |
 | 84 | FULL | routes `streamExportResponse` + exceljs `WorkbookWriter` |
 | 85 | FULL | server-only `build-admin-*-export.ts` |
-| 86 | FULL | `WORKSHOP_EXPORT_CAP` + route 413 empty body; WEAK: 10001-row seed N/A (cap constant + route branch) |
+| 86 | FULL | `e06-admin-export-routes.test.ts` 413 empty body + `cap_exceeded` log with workshop count; `WORKSHOP_EXPORT_CAP` constant |
 | 87 | FULL | `ADMIN_EXPORT_FAILED` alert in `AdminExportButtons` |
 | 88 | FULL | export failure does not clear month input (client state) |
 | 89 | FULL | `admin-export-log.ts` JSON fields |
@@ -28,9 +28,9 @@ Story: `story-administrator-pobiera-miesiac.md`. Status key: **FULL** = dedicate
 | 97 | FULL | integration workshop row company column |
 | 98 | FULL | `companyNameForExport` unit |
 | 99 | FULL | integration facility column |
-| 100 | FULL | parsed workbook header/body grep unit integration |
-| 101 | FULL | same |
-| 102 | FULL | same |
+| 100 | FULL | `e06-admin-export.test.ts` exact workshop header row (7 cols); no NIP column |
+| 101 | FULL | same test; forbidden phone/email/street header patterns absent |
+| 102 | FULL | same test; no confirmation file name / rate / registration-date headers |
 | 103 | FULL | children integer cells integration |
 | 104 | FULL | `frozenGroszToFeeCell` / builder hours blank for non-KF |
 | 105 | FULL | `deliveryDateCellValue` TZ unit |
@@ -55,4 +55,4 @@ Story: `story-administrator-pobiera-miesiac.md`. Status key: **FULL** = dedicate
 | 124 | FULL | integration draft children omitted |
 | 125 | FULL | integration draft fee omitted |
 
-**MISSING:** none (REQ 86 10001-row exercised via cap constant + 413 branch; REQ 119 zero row covered in unit/domain).
+**MISSING:** none (REQ 119 zero row covered in unit/domain; REQ 86 10k+ rows not seedable in CI — cap enforced via constant + route vitest).

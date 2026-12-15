@@ -6,8 +6,6 @@ import { WORKSHOP_EXPORT_PAGE_SIZE } from "@/features/admin/domain/admin-export-
 
 type Client = SupabaseClient<Database, "lpa">;
 
-export type SubmittedWorkshopQueryMode = "submitted-only" | "unfiltered-for-mutation-test";
-
 const WORKSHOP_EXPORT_SELECT = `
   id,
   trainer_id,
@@ -64,32 +62,21 @@ type QueryOptions = {
 export function buildSubmittedWorkshopsExportQuery(
   client: Client,
   month: string,
-  mode: SubmittedWorkshopQueryMode = "submitted-only",
   options: QueryOptions = {},
 ) {
-  let query = client
+  return client
     .from("workshops")
     .select(WORKSHOP_EXPORT_SELECT, { count: "exact", head: options.head ?? false })
     .eq("report_month", month)
+    .eq("trainers.monthly_reports.month", month)
+    .eq("trainers.monthly_reports.status", "submitted")
+    .eq("trainers.monthly_reports.kind", "workshops")
     .order("delivery_date", { ascending: true })
     .order("id", { ascending: true });
-
-  if (mode === "submitted-only") {
-    query = query
-      .eq("trainers.monthly_reports.month", month)
-      .eq("trainers.monthly_reports.status", "submitted")
-      .eq("trainers.monthly_reports.kind", "workshops");
-  }
-
-  return query;
 }
 
-export async function countSubmittedWorkshopRowsForMonth(
-  client: Client,
-  month: string,
-  mode: SubmittedWorkshopQueryMode = "submitted-only",
-) {
-  const { count, error } = await buildSubmittedWorkshopsExportQuery(client, month, mode, {
+export async function countSubmittedWorkshopRowsForMonth(client: Client, month: string) {
+  const { count, error } = await buildSubmittedWorkshopsExportQuery(client, month, {
     head: true,
   });
   return { count: count ?? 0, error };
@@ -100,10 +87,9 @@ export async function listSubmittedWorkshopRowsPage(
   month: string,
   offset: number,
   pageSize: number,
-  mode: SubmittedWorkshopQueryMode = "submitted-only",
 ) {
   const end = offset + pageSize - 1;
-  return buildSubmittedWorkshopsExportQuery(client, month, mode).range(offset, end);
+  return buildSubmittedWorkshopsExportQuery(client, month).range(offset, end);
 }
 
 export async function listAllSubmittedWorkshopRowsForMonth(
@@ -111,17 +97,11 @@ export async function listAllSubmittedWorkshopRowsForMonth(
   month: string,
   options: {
     pageSize?: number;
-    mode?: SubmittedWorkshopQueryMode;
     expectedCount?: number;
   } = {},
 ) {
   const pageSize = options.pageSize ?? WORKSHOP_EXPORT_PAGE_SIZE;
-  const mode = options.mode ?? "submitted-only";
-  const { count, error: countError } = await countSubmittedWorkshopRowsForMonth(
-    client,
-    month,
-    mode,
-  );
+  const { count, error: countError } = await countSubmittedWorkshopRowsForMonth(client, month);
   if (countError) {
     return { rows: [] as SubmittedWorkshopExportRow[], count: 0, error: countError, mismatch: false };
   }
@@ -129,7 +109,7 @@ export async function listAllSubmittedWorkshopRowsForMonth(
   const expected = options.expectedCount ?? count;
   const rows: SubmittedWorkshopExportRow[] = [];
   for (let offset = 0; offset < count; offset += pageSize) {
-    const { data, error } = await listSubmittedWorkshopRowsPage(client, month, offset, pageSize, mode);
+    const { data, error } = await listSubmittedWorkshopRowsPage(client, month, offset, pageSize);
     if (error) {
       return { rows: [], count, error, mismatch: false };
     }

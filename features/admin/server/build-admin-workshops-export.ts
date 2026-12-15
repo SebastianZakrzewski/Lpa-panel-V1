@@ -14,7 +14,6 @@ import {
 import {
   countSubmittedWorkshopRowsForMonth,
   listSubmittedWorkshopRowsPage,
-  type SubmittedWorkshopQueryMode,
 } from "@/features/admin/repositories/admin-export-read-repository";
 import { mapWorkshopRowForExport } from "@/features/admin/server/admin-export-map-row";
 import type { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -33,29 +32,27 @@ const HEADERS = [
 
 export type WorkshopsExportBuildResult =
   | { ok: true; stream: PassThrough; rowCount: number }
-  | { ok: false; reason: "cap_exceeded" | "read-error" | "page_mismatch" | "builder-error" };
+  | {
+      ok: false;
+      reason: "cap_exceeded" | "read-error" | "page_mismatch" | "builder-error";
+      rowCount: number;
+    };
 
 export async function buildAdminWorkshopsExportStream(
   client: Client,
   month: string,
   options: {
     pageSize?: number;
-    mode?: SubmittedWorkshopQueryMode;
   } = {},
 ): Promise<WorkshopsExportBuildResult> {
   const pageSize = options.pageSize ?? WORKSHOP_EXPORT_PAGE_SIZE;
-  const mode = options.mode ?? "submitted-only";
 
-  const { count, error: countError } = await countSubmittedWorkshopRowsForMonth(
-    client,
-    month,
-    mode,
-  );
+  const { count, error: countError } = await countSubmittedWorkshopRowsForMonth(client, month);
   if (countError) {
-    return { ok: false, reason: "read-error" };
+    return { ok: false, reason: "read-error", rowCount: 0 };
   }
   if (count > WORKSHOP_EXPORT_CAP) {
-    return { ok: false, reason: "cap_exceeded" };
+    return { ok: false, reason: "cap_exceeded", rowCount: count };
   }
 
   const stream = new PassThrough();
@@ -71,11 +68,10 @@ export async function buildAdminWorkshopsExportStream(
         month,
         offset,
         pageSize,
-        mode,
       );
       if (error) {
         stream.destroy(error);
-        return { ok: false, reason: "read-error" };
+        return { ok: false, reason: "read-error", rowCount: written };
       }
       for (const raw of data ?? []) {
         const mapped = mapWorkshopRowForExport(raw, month);
@@ -100,13 +96,13 @@ export async function buildAdminWorkshopsExportStream(
 
     if (written !== count) {
       stream.destroy(new Error("page count mismatch"));
-      return { ok: false, reason: "page_mismatch" };
+      return { ok: false, reason: "page_mismatch", rowCount: written };
     }
 
     await workbook.commit();
     return { ok: true, stream, rowCount: written };
   } catch {
     stream.destroy();
-    return { ok: false, reason: "builder-error" };
+    return { ok: false, reason: "builder-error", rowCount: written };
   }
 }

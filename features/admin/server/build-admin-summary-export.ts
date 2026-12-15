@@ -35,7 +35,11 @@ const HEADERS = [
 
 export type SummaryExportBuildResult =
   | { ok: true; stream: PassThrough; rowCount: number }
-  | { ok: false; reason: "read-error" | "builder-error" };
+  | {
+      ok: false;
+      reason: "read-error" | "page_mismatch" | "builder-error";
+      rowCount: number;
+    };
 
 export async function buildAdminSummaryExportStream(
   client: Client,
@@ -45,7 +49,7 @@ export async function buildAdminSummaryExportStream(
 ): Promise<SummaryExportBuildResult> {
   const { data: trainers, error: trainersError } = await listAdminTrainersOrdered(client);
   if (trainersError) {
-    return { ok: false, reason: "read-error" };
+    return { ok: false, reason: "read-error", rowCount: 0 };
   }
 
   const trainerIds = (trainers ?? []).map((row) => row.id);
@@ -57,7 +61,11 @@ export async function buildAdminSummaryExportStream(
     ]);
 
   if (allReportsError || reportsError || workshopBundle.error) {
-    return { ok: false, reason: "read-error" };
+    return { ok: false, reason: "read-error", rowCount: 0 };
+  }
+
+  if (workshopBundle.mismatch) {
+    return { ok: false, reason: "page_mismatch", rowCount: 0 };
   }
 
   const workshopsByTrainer = new Map<
@@ -83,7 +91,7 @@ export async function buildAdminSummaryExportStream(
       workshopsByTrainer.set(raw.trainer_id, list);
     }
   } catch {
-    return { ok: false, reason: "builder-error" };
+    return { ok: false, reason: "builder-error", rowCount: 0 };
   }
 
   const reportsByTrainer = new Map<string, Array<{ month: string; submittedAt: Date | null }>>();
@@ -158,6 +166,6 @@ export async function buildAdminSummaryExportStream(
     return { ok: true, stream, rowCount: written };
   } catch {
     stream.destroy();
-    return { ok: false, reason: "builder-error" };
+    return { ok: false, reason: "builder-error", rowCount: written };
   }
 }

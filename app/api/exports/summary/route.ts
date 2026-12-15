@@ -57,7 +57,10 @@ export async function GET(request: Request) {
       },
     );
     if (!built.ok) {
-      return { kind: "error" as const, rowCount: 0 };
+      if (built.reason === "page_mismatch") {
+        return { kind: "page_mismatch" as const, rowCount: built.rowCount };
+      }
+      return { kind: "error" as const, rowCount: built.rowCount };
     }
     return { kind: "stream" as const, built };
   });
@@ -74,13 +77,23 @@ export async function GET(request: Request) {
   }
 
   const result = guarded.value;
+  if (result.kind === "page_mismatch") {
+    logAdminExport({
+      event: "admin_export_summary",
+      actor: auth.actorId,
+      month,
+      result: "error",
+      rowCount: result.rowCount,
+    });
+    return emptyExportResponse(404);
+  }
   if (result.kind === "error") {
     logAdminExport({
       event: "admin_export_summary",
       actor: auth.actorId,
       month,
       result: "error",
-      rowCount: 0,
+      rowCount: result.rowCount,
     });
     return emptyExportResponse(404);
   }

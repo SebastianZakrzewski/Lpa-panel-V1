@@ -32,6 +32,59 @@ const url = resolveSupabaseUrl();
 const anon = resolveSupabaseAnonKey();
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
 
+const WORKSHOP_EXPORT_HEADERS = [
+  "Firma",
+  "Placówka",
+  "Data realizacji",
+  "Model",
+  "Liczba dzieci",
+  "Godziny",
+  "Opłata",
+] as const;
+
+const SUMMARY_EXPORT_HEADERS = [
+  "Firma",
+  "Godziny KF",
+  "Dzieci (odpłatnie)",
+  "Licencja",
+  "Dzieci (nieodpłatnie)",
+  "Status",
+] as const;
+
+const FORBIDDEN_EXPORT_HEADER_PATTERNS = [
+  /^nip$/i,
+  /telefon/i,
+  /e-?mail/i,
+  /ulica/i,
+  /pliku/i,
+  /stawka/i,
+  /rejestracj/i,
+] as const;
+
+function headerCells(sheet: ExcelJS.Worksheet | undefined): string[] {
+  const row = sheet?.getRow(1);
+  if (!row) {
+    return [];
+  }
+  return WORKSHOP_EXPORT_HEADERS.map((_, index) => String(row.getCell(index + 1).value ?? ""));
+}
+
+function summaryHeaderCells(sheet: ExcelJS.Worksheet | undefined): string[] {
+  const row = sheet?.getRow(1);
+  if (!row) {
+    return [];
+  }
+  return SUMMARY_EXPORT_HEADERS.map((_, index) => String(row.getCell(index + 1).value ?? ""));
+}
+
+function assertNoForbiddenHeaders(headers: string[]) {
+  for (const header of headers) {
+    for (const pattern of FORBIDDEN_EXPORT_HEADER_PATTERNS) {
+      expect(header, `forbidden header ${header}`).not.toMatch(pattern);
+    }
+  }
+}
+
 async function signInAsAdmin() {
   const admin = createServiceRoleAdmin();
   const email = `admin-export-${crypto.randomUUID()}@example.com`;
@@ -59,6 +112,81 @@ async function readWorkbook(stream: Readable): Promise<ExcelJS.Workbook> {
 }
 
 describe("integration / E06 admin export", () => {
+  it.skipIf(!hasLocalSupabase)(
+    "workshop and summary files expose only approved headers (E06-REQ-100,101,102,107,122)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const { userClient: adminClient } = await signInAsAdmin();
+      const month = "2026-10-01";
+      const service = createServiceRoleAdmin();
+      await service
+        .schema("lpa")
+        .from("trainers")
+        .update({ company_name: "eksport-header-firma" })
+        .eq("id", trainer.userId);
+
+      const assessed = assessFacility({
+        name: "Placówka header",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123456789",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row: facility } = await insertFacilityForOwner(
+        trainer.client,
+        trainer.userId,
+        assessed.fields,
+      );
+      const { data: report } = await insertOpenWorkshopsReport(
+        trainer.client,
+        trainer.userId,
+        month,
+      );
+      expect(report).toBeTruthy();
+      await insertWorkshop(trainer.client, {
+        id: crypto.randomUUID(),
+        trainer_id: trainer.userId,
+        facility_id: facility!.id,
+        organizer: "foundation",
+        children: 2,
+        teaching_periods: 1,
+        delivery_date: "2026-10-15",
+        delivery_end_date: "2026-10-15",
+        state: "draft",
+      });
+      await callSubmitMonthlyReport(trainer.client, report!.id, report!.version);
+
+      const workshopsBuilt = await buildAdminWorkshopsExportStream(adminClient, month);
+      expect(workshopsBuilt.ok).toBe(true);
+      if (!workshopsBuilt.ok) {
+        return;
+      }
+      const workshopWb = await readWorkbook(workshopsBuilt.stream);
+      const workshopHeaders = headerCells(workshopWb.worksheets[0]);
+      expect(workshopHeaders).toEqual([...WORKSHOP_EXPORT_HEADERS]);
+      expect(workshopHeaders).toHaveLength(7);
+      assertNoForbiddenHeaders(workshopHeaders);
+
+      const summaryBuilt = await buildAdminSummaryExportStream(adminClient, month, {
+        reportingStartMonth: "2026-01-01",
+        deadlineDay: 5,
+      });
+      expect(summaryBuilt.ok).toBe(true);
+      if (!summaryBuilt.ok) {
+        return;
+      }
+      const summaryWb = await readWorkbook(summaryBuilt.stream);
+      const summaryHeaders = summaryHeaderCells(summaryWb.worksheets[0]);
+      expect(summaryHeaders).toEqual([...SUMMARY_EXPORT_HEADERS]);
+      expect(summaryHeaders).toHaveLength(6);
+      assertNoForbiddenHeaders(summaryHeaders);
+    },
+  );
+
   it.skipIf(!hasLocalSupabase)(
     "draft and open workshops omitted from workshop and summary files (E06-REQ-111,118,124,125, INV-7c)",
     async () => {
