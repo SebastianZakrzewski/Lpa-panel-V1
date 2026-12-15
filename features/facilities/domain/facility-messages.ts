@@ -7,5 +7,7 @@ export const FACILITY_OFFLINE_MESSAGE = "Brak połączenia. Zapis nie doszedł."
 export const FACILITY_SAVED_MESSAGE = "Placówka zapisana." as const;
 export const NOT_FOUND_MESSAGE = "Nie znaleziono." as const;
 export const EMPTY_FACILITY_LIST_MESSAGE = "Nie masz placówek." as const;
+export const EMPTY_ADMIN_FACILITY_LIST_MESSAGE = "Brak placówek." as const;
+export const COMPANY_NAME_FALLBACK = "Profil bez nazwy firmy" as const;
 export const STREET_FALLBACK = "Bez ulicy" as const;
 export const INCOMPLETE_CHIP_LABEL = "Niekompletna" as const;

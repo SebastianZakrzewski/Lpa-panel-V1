@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AdminShell } from "@/features/account/components/admin-shell";
@@ -13,7 +14,13 @@ export default async function AdminLayout({
     redirect("/login");
   }
 
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const isAdminFacilitiesRoute = pathname.startsWith("/admin/facilities");
+
   if (!adminShellAllowed(auth.session.roles)) {
+    if (isAdminFacilitiesRoute) {
+      return <>{children}</>;
+    }
     redirect("/months");
   }
 

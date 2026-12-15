@@ -1,0 +1,306 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { loadAdminFacilityPreviewAction } from "@/features/facilities/actions/load-admin-facility-preview-action";
+import { FacilityReadOnlyPreview } from "@/features/facilities/components/facility-read-only-preview";
+import {
+  ADMIN_FACILITY_PAGE_SIZE,
+  formatAdminPagerLabel,
+} from "@/features/facilities/domain/admin-facilities-paging";
+import { formatOwnerCompanyName } from "@/features/facilities/domain/format-company-name";
+import { assessFacility } from "@/features/facilities/domain/facility-profile";
+import {
+  EMPTY_ADMIN_FACILITY_LIST_MESSAGE,
+  INCOMPLETE_CHIP_LABEL,
+  STREET_FALLBACK,
+} from "@/features/facilities/domain/facility-messages";
+import {
+  mapFacilityRowToFormState,
+  type AdminFacilityRow,
+} from "@/features/facilities/repositories/facilities-repository";
+import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
+import { Button } from "@/components/base/buttons/button";
+
+type AdminFacilityListProps = {
+  rows: AdminFacilityRow[];
+  page: number;
+  totalCount: number;
+};
+
+type PreviewState =
+  | { status: "idle" }
+  | { status: "loading"; facilityId: string }
+  | {
+      status: "ready";
+      facilityId: string;
+      form: FacilityFormState;
+      companyName: string | null;
+    }
+  | { status: "error"; facilityId: string };
+
+const DESKTOP_PREVIEW_MIN = 1024;
+
+export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListProps) {
+  const totalPages = Math.max(1, Math.ceil(totalCount / ADMIN_FACILITY_PAGE_SIZE));
+  const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
+  const [isDesktop, setIsDesktop] = useState(true);
+  const rowFocusRefs = useRef(new Map<string, HTMLButtonElement>());
+  const lastOpenedFacilityId = useRef<string | null>(null);
+  const scrollPositionRef = useRef(0);
+
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${DESKTOP_PREVIEW_MIN}px)`);
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const closePreview = useCallback(() => {
+    const facilityId = lastOpenedFacilityId.current;
+    setPreview({ status: "idle" });
+    window.scrollTo({ top: scrollPositionRef.current });
+    if (facilityId) {
+      const trigger = rowFocusRefs.current.get(facilityId);
+      trigger?.focus();
+    }
+  }, []);
+
+  const openPreview = useCallback(async (facilityId: string) => {
+    scrollPositionRef.current = window.scrollY;
+    lastOpenedFacilityId.current = facilityId;
+    setPreview({ status: "loading", facilityId });
+    const result = await loadAdminFacilityPreviewAction(facilityId);
+    if (result.ok) {
+      setPreview({
+        status: "ready",
+        facilityId,
+        form: result.form,
+        companyName: result.companyName,
+      });
+      return;
+    }
+    setPreview({ status: "error", facilityId });
+  }, []);
+
+  useEffect(() => {
+    if (preview.status === "idle") {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePreview();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [preview.status, closePreview]);
+
+  if (rows.length === 0 && totalCount === 0) {
+    return (
+      <div>
+        <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
+        <p role="status">{EMPTY_ADMIN_FACILITY_LIST_MESSAGE}</p>
+      </div>
+    );
+  }
+
+  const pager =
+    totalPages > 1 ? (
+      <nav className="mt-4 flex flex-wrap items-center gap-3" aria-label="Paginacja">
+        {page > 1 ? (
+          <Link
+            href={`/admin/facilities?page=${page - 1}`}
+            className="inline-flex min-h-10 items-center rounded-full border border-secondary px-3 text-sm font-semibold text-primary no-underline"
+          >
+            Poprzednia
+          </Link>
+        ) : (
+          <Button type="button" isDisabled>
+            Poprzednia
+          </Button>
+        )}
+        <span>{formatAdminPagerLabel(page, totalPages)}</span>
+        {page < totalPages ? (
+          <Link
+            href={`/admin/facilities?page=${page + 1}`}
+            className="inline-flex min-h-10 items-center rounded-full border border-secondary px-3 text-sm font-semibold text-primary no-underline"
+          >
+            Następna
+          </Link>
+        ) : (
+          <Button type="button" isDisabled>
+            Następna
+          </Button>
+        )}
+      </nav>
+    ) : null;
+
+  const previewPanel =
+    preview.status === "ready" ? (
+      <FacilityReadOnlyPreview form={preview.form} companyName={preview.companyName} />
+    ) : preview.status === "loading" ? (
+      <p className="text-sm text-tertiary">Ładowanie podglądu…</p>
+    ) : preview.status === "error" ? (
+      <p role="alert" className="text-sm text-error-primary">
+        Nie udało się wczytać danych.
+      </p>
+    ) : null;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-0">
+        <div className="min-w-0 px-4 py-8 lg:px-6">
+          <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
+
+          <div className="mt-4 hidden lg:block">
+            <table className="w-full border-collapse border border-secondary text-left text-sm">
+              <thead>
+                <tr className="border-b border-secondary text-xs font-medium text-tertiary">
+                  <th className="px-3 py-2">Nazwa</th>
+                  <th className="px-3 py-2">Miejscowość</th>
+                  <th className="px-3 py-2">Firma</th>
+                  <th className="px-3 py-2">Komplet</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <AdminTableRow
+                    key={row.facility.id}
+                    row={row}
+                    isSelected={
+                      preview.status !== "idle" && preview.facilityId === row.facility.id
+                    }
+                    onOpen={() => openPreview(row.facility.id)}
+                    setRef={(element) => {
+                      if (element) {
+                        rowFocusRefs.current.set(row.facility.id, element);
+                      } else {
+                        rowFocusRefs.current.delete(row.facility.id);
+                      }
+                    }}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="mt-4 flex flex-col gap-3 lg:hidden">
+            {rows.map((row) => (
+              <AdminCardRow
+                key={row.facility.id}
+                row={row}
+                onOpen={() => openPreview(row.facility.id)}
+                setRef={(element) => {
+                  if (element) {
+                    rowFocusRefs.current.set(row.facility.id, element);
+                  } else {
+                    rowFocusRefs.current.delete(row.facility.id);
+                  }
+                }}
+              />
+            ))}
+          </ul>
+
+          {pager}
+        </div>
+
+        {isDesktop && preview.status !== "idle" && (
+          <aside
+            className="hidden border-l border-secondary bg-primary px-4 py-6 lg:block"
+            aria-label="Podgląd placówki"
+          >
+            {previewPanel}
+          </aside>
+        )}
+      </div>
+
+      {!isDesktop && preview.status !== "idle" && (
+        <div
+          className="fixed inset-0 z-50 flex bg-primary/45 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Podgląd placówki"
+        >
+          <div className="mt-12 max-h-[calc(100vh-3rem)] w-full overflow-auto bg-primary p-4 shadow-lg">
+            {previewPanel}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type RowProps = {
+  row: AdminFacilityRow;
+  onOpen: () => void;
+  setRef: (element: HTMLButtonElement | null) => void;
+  isSelected?: boolean;
+};
+
+function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
+  const form = mapFacilityRowToFormState(row.facility);
+  const assessed = assessFacility(form);
+  const incomplete = assessed.ok && !assessed.isComplete;
+  const streetLine = form.street.trim() ? form.street : STREET_FALLBACK;
+  const companyLine = formatOwnerCompanyName(row.companyName);
+
+  return (
+    <tr className={`border-b border-secondary ${isSelected ? "bg-secondary" : ""}`}>
+      <td className="px-3 py-2 align-middle">
+        <button
+          type="button"
+          ref={setRef}
+          className="block w-full text-left font-semibold text-primary"
+          onClick={onOpen}
+        >
+          {row.facility.name}
+          <div className="text-sm font-normal text-tertiary">{streetLine}</div>
+        </button>
+      </td>
+      <td className="px-3 py-2 align-middle">{row.facility.city ?? ""}</td>
+      <td className="px-3 py-2 align-middle">{companyLine}</td>
+      <td className="px-3 py-2 align-middle">
+        {incomplete && (
+          <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+            {INCOMPLETE_CHIP_LABEL}
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+function AdminCardRow({ row, onOpen, setRef }: RowProps) {
+  const form = mapFacilityRowToFormState(row.facility);
+  const assessed = assessFacility(form);
+  const incomplete = assessed.ok && !assessed.isComplete;
+  const streetLine = form.street.trim() ? form.street : STREET_FALLBACK;
+  const companyLine = formatOwnerCompanyName(row.companyName);
+
+  return (
+    <li>
+      <button
+        type="button"
+        ref={setRef}
+        className="block w-full rounded-lg border border-secondary bg-primary p-4 text-left text-primary"
+        onClick={onOpen}
+      >
+        <div className="font-semibold">
+          {row.facility.name}{" "}
+          {incomplete && (
+            <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+              {INCOMPLETE_CHIP_LABEL}
+            </span>
+          )}
+        </div>
+        <div>{row.facility.city ?? ""}</div>
+        <div className="text-sm text-tertiary">{streetLine}</div>
+        <div className="text-sm">{companyLine}</div>
+      </button>
+    </li>
+  );
+}

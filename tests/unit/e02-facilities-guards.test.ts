@@ -26,6 +26,14 @@ describe("unit / E02 facilities guards", () => {
       names.some((n) => n.includes("facilities") && n.includes("phase")),
     ).toBe(false);
   });
+
+  it("does not call submit_monthly_report in admin facilities code (E02-REQ-126)", () => {
+    const root = join(process.cwd(), "features/facilities");
+    const files = walkTs(root);
+    const appAdmin = readFileSync("app/(admin)/facilities/page.tsx", "utf8");
+    const joined = [...files.map((f) => readFileSync(f, "utf8")), appAdmin].join("\n");
+    expect(joined).not.toMatch(/submit_monthly_report/);
+  });
 });
 
 function walkTs(dir: string): string[] {
