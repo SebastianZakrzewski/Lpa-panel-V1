@@ -1,26 +1,91 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ADMIN_FACILITY_PAGE_SIZE } from "@/features/facilities/domain/admin-facilities-paging";
+import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import type { NormalizedFacilityFields } from "@/features/facilities/domain/facility-profile";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type FacilityRow = Database["lpa"]["Tables"]["facilities"]["Row"];
 
-export type AdminFacilityRow = {
-  facility: FacilityRow;
+/** List payload: display fields and chip only — no phone, email, notes, or contact person (AD-41). */
+export type AdminFacilityListItem = {
+  id: string;
+  name: string;
+  city: string | null;
+  address: string | null;
+  created_at: string;
   companyName: string | null;
+  isIncomplete: boolean;
+};
+
+export type AdminFacilityRow = {
+  facility: AdminFacilityListItem;
 };
 
 type FacilityClient = SupabaseClient<Database, "lpa">;
 
 const ADMIN_LIST_SELECT =
+  "id, name, city, address, kind, postal_code, phone, email, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
+
+const ADMIN_PREVIEW_SELECT =
   "id, name, city, address, kind, postal_code, phone, email, contact_person, notes, created_at, owner_trainer_id, archived_at, updated_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
 
-type FacilityWithTrainerCompany = FacilityRow & {
+type FacilityListRowRaw = {
+  id: string;
+  name: string;
+  city: string | null;
+  address: string | null;
+  kind: string;
+  postal_code: string | null;
+  phone: string | null;
+  email: string | null;
+  created_at: string;
   trainers: { company_name: string | null } | null;
 };
 
-function mapAdminFacilityRow(row: FacilityWithTrainerCompany): AdminFacilityRow {
+type FacilityPreviewRowRaw = FacilityRow & {
+  trainers: { company_name: string | null } | null;
+};
+
+function computeIsIncomplete(row: {
+  name: string;
+  kind: string;
+  city: string | null;
+  postal_code: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+}): boolean {
+  const assessed = assessFacility({
+    name: row.name,
+    kind: row.kind,
+    city: row.city ?? "",
+    postalCode: row.postal_code ?? "",
+    street: row.address ?? "",
+    phone: row.phone ?? "",
+    email: row.email ?? "",
+  });
+  return assessed.ok && !assessed.isComplete;
+}
+
+function mapAdminListRow(row: FacilityListRowRaw): AdminFacilityRow {
+  return {
+    facility: {
+      id: row.id,
+      name: row.name,
+      city: row.city,
+      address: row.address,
+      created_at: row.created_at,
+      companyName: row.trainers?.company_name ?? null,
+      isIncomplete: computeIsIncomplete(row),
+    },
+  };
+}
+
+function mapAdminPreviewRow(row: FacilityPreviewRowRaw): {
+  facility: FacilityRow;
+  companyName: string | null;
+} {
   const { trainers, ...facility } = row;
   return {
     facility: facility as FacilityRow,
@@ -135,7 +200,7 @@ export async function listAdminActiveFacilitiesPage(
     .range(offset, offset + limit - 1);
 
   return {
-    rows: (data ?? []).map((row) => mapAdminFacilityRow(row as FacilityWithTrainerCompany)),
+    rows: (data ?? []).map((row) => mapAdminListRow(row as FacilityListRowRaw)),
     error,
   };
 }
@@ -143,10 +208,10 @@ export async function listAdminActiveFacilitiesPage(
 export async function readAdminActiveFacilityById(
   supabase: FacilityClient,
   facilityId: string,
-): Promise<{ row: AdminFacilityRow | null; error: unknown }> {
+): Promise<{ row: { facility: FacilityRow; companyName: string | null } | null; error: unknown }> {
   const { data, error } = await supabase
     .from("facilities")
-    .select(ADMIN_LIST_SELECT)
+    .select(ADMIN_PREVIEW_SELECT)
     .eq("id", facilityId)
     .is("archived_at", null)
     .maybeSingle();
@@ -155,7 +220,7 @@ export async function readAdminActiveFacilityById(
     return { row: null, error };
   }
 
-  return { row: mapAdminFacilityRow(data as FacilityWithTrainerCompany), error: null };
+  return { row: mapAdminPreviewRow(data as FacilityPreviewRowRaw), error: null };
 }
 
 export function mapFacilityRowToFormState(row: FacilityRow) {

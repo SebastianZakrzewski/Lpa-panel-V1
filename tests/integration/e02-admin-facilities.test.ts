@@ -20,6 +20,14 @@ const hasLocalSupabase = Boolean(
   url?.includes("127.0.0.1") && serviceKey && anon,
 );
 
+const FORBIDDEN_LIST_KEYS = [
+  "phone",
+  "email",
+  "notes",
+  "contact_person",
+  "owner_trainer_id",
+] as const;
+
 async function signInAsAdmin() {
   const admin = createClient(url!, serviceKey!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -75,7 +83,7 @@ async function signInAsTrainer() {
     password,
   });
   expect(signInError).toBeNull();
-  return { userClient, userId };
+  return { userClient, userId, admin };
 }
 
 describe("integration / E02 admin facilities under user JWT", () => {
@@ -98,14 +106,36 @@ describe("integration / E02 admin facilities under user JWT", () => {
   );
 
   it.skipIf(!hasLocalSupabase)(
-    "trainer JWT does not return other trainers facilities in admin-shaped list (E02-REQ-124, INV-3)",
+    "admin list payload omits contact and PII fields (AD-41, E02-REQ-111)",
+    async () => {
+      const { userClient } = await signInAsAdmin();
+      const { rows } = await listAdminActiveFacilitiesPage(userClient, 0, 3);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        const keys = Object.keys(row.facility);
+        for (const forbidden of FORBIDDEN_LIST_KEYS) {
+          expect(keys).not.toContain(forbidden);
+        }
+      }
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "trainer JWT sees only own active rows in unfiltered count (E02-REQ-124, INV-3)",
     async () => {
       const trainer = await signInAsTrainer();
-      const { rows, error } = await listAdminActiveFacilitiesPage(trainer.userClient, 0);
-      expect(error).toBeNull();
-      expect(rows.every((row) => row.facility.owner_trainer_id === trainer.userId)).toBe(
-        true,
+      const { count: visibleActive, error: countError } = await countActiveFacilities(
+        trainer.userClient,
       );
+      expect(countError).toBeNull();
+
+      const { count: ownActive, error: ownError } = await trainer.userClient
+        .from("facilities")
+        .select("id", { count: "exact", head: true })
+        .eq("owner_trainer_id", trainer.userId)
+        .is("archived_at", null);
+      expect(ownError).toBeNull();
+      expect(visibleActive).toBe(ownActive);
     },
   );
 
@@ -125,6 +155,46 @@ describe("integration / E02 admin facilities under user JWT", () => {
         return a.id < b.id ? 1 : -1;
       });
       expect(stamps).toEqual(sorted);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "breaks ties with id DESC when created_at matches (E02-REQ-100)",
+    async () => {
+      const trainer = await signInAsTrainer();
+      const { userClient: adminClient } = await signInAsAdmin();
+      const tieTs = "2019-06-15T12:00:00.000Z";
+      const idA = "a1111111-1111-4111-8111-111111111111";
+      const idB = "b2222222-2222-4222-8222-222222222222";
+
+      const { error: insertError } = await trainer.admin.schema("lpa").from("facilities").insert([
+        {
+          id: idA,
+          owner_trainer_id: trainer.userId,
+          kind: "school",
+          name: "Tiebreak A",
+          city: "Miasto",
+          created_at: tieTs,
+        },
+        {
+          id: idB,
+          owner_trainer_id: trainer.userId,
+          kind: "school",
+          name: "Tiebreak B",
+          city: "Miasto",
+          created_at: tieTs,
+        },
+      ]);
+      expect(insertError).toBeNull();
+
+      const { rows } = await listAdminActiveFacilitiesPage(adminClient, 0, 100);
+      const tied = rows.filter((row) => row.facility.created_at === tieTs);
+      const names = tied.map((row) => row.facility.name);
+      const bIndex = names.indexOf("Tiebreak B");
+      const aIndex = names.indexOf("Tiebreak A");
+      expect(bIndex).toBeGreaterThanOrEqual(0);
+      expect(aIndex).toBeGreaterThanOrEqual(0);
+      expect(bIndex).toBeLessThan(aIndex);
     },
   );
 

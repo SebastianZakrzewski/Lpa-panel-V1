@@ -16,21 +16,13 @@ function row(overrides: Partial<AdminFacilityRow["facility"]> = {}): AdminFacili
     facility: {
       id: "f0000001-0001-4001-8001-000000000001",
       name: "Placówka przykładowa A",
-      kind: "school",
       city: "Miasto przykładowe",
       address: null,
-      postal_code: null,
-      phone: "sekret@example.com",
-      email: "hidden@example.com",
-      notes: "hidden note",
-      contact_person: null,
-      owner_trainer_id: "a0000001-0001-4001-8001-000000000001",
-      archived_at: null,
       created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      companyName: "Firma przykładowa A",
+      isIncomplete: true,
       ...overrides,
     },
-    companyName: "Firma przykładowa A",
   };
 }
 

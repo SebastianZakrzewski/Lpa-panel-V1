@@ -6,7 +6,7 @@ const DESKTOP = { width: 1280, height: 800 };
 const NARROW = { width: 800, height: 800 };
 
 async function createAdminSession(page: import("@playwright/test").Page) {
-  test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires service role for admin user");
+  test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-203: requires service role for admin user");
 
   const { createClient } = await import("@supabase/supabase-js");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -79,10 +79,11 @@ test.describe("E02 admin facilities @desktop", () => {
   }) => {
     await createAdminSession(page);
     await page.goto("/admin/facilities");
+    await page.evaluate(() => window.scrollTo(0, 120));
+    const scrollY = await page.evaluate(() => window.scrollY);
     const row = page.getByRole("button", { name: /Placówka przykładowa A/ });
     await row.click();
     await expect(page.getByLabel("Podgląd placówki")).toBeVisible();
-    const scrollY = await page.evaluate(() => window.scrollY);
     await page.keyboard.press("Escape");
     await expect(page.getByLabel("Podgląd placówki")).not.toBeVisible();
     await expect(row).toBeFocused();

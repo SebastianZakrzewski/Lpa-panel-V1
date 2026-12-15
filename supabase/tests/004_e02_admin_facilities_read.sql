@@ -4,8 +4,11 @@ SELECT plan(3);
 CREATE TEMP TABLE e02_admin_read_probe (
   trainer_a uuid NOT NULL,
   trainer_b uuid NOT NULL,
-  admin_user uuid NOT NULL
+  admin_user uuid NOT NULL,
+  baseline_active int NOT NULL
 );
+
+GRANT SELECT ON e02_admin_read_probe TO authenticated;
 
 SELECT lives_ok($$
   DO $do$
@@ -13,7 +16,10 @@ SELECT lives_ok($$
     uid_a uuid := gen_random_uuid();
     uid_b uuid := gen_random_uuid();
     uid_admin uuid := gen_random_uuid();
+    baseline int;
   BEGIN
+  SELECT count(*)::int INTO baseline FROM lpa.facilities WHERE archived_at IS NULL;
+
     INSERT INTO auth.users (
       id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
       raw_app_meta_data, raw_user_meta_data, created_at, updated_at
@@ -40,8 +46,8 @@ SELECT lives_ok($$
       (uid_b, 'school', 'Placówka pg B', 'Miasto B');
 
     DELETE FROM e02_admin_read_probe;
-    INSERT INTO e02_admin_read_probe (trainer_a, trainer_b, admin_user)
-    VALUES (uid_a, uid_b, uid_admin);
+    INSERT INTO e02_admin_read_probe (trainer_a, trainer_b, admin_user, baseline_active)
+    VALUES (uid_a, uid_b, uid_admin, baseline);
   END
   $do$;
 $$, 'admin facilities read fixtures');
@@ -58,7 +64,7 @@ SELECT set_config(
 
 SELECT is(
   (SELECT count(*)::int FROM lpa.facilities WHERE archived_at IS NULL),
-  2,
+  (SELECT baseline_active + 2 FROM e02_admin_read_probe),
   'admin JWT reads every active facility row (E02-REQ-123)'
 );
 
@@ -72,14 +78,14 @@ SELECT set_config(
 );
 
 SELECT is(
+  (SELECT count(*)::int FROM lpa.facilities WHERE archived_at IS NULL),
   (
     SELECT count(*)::int
     FROM lpa.facilities
     WHERE archived_at IS NULL
       AND owner_trainer_id = (SELECT trainer_a FROM e02_admin_read_probe)
   ),
-  1,
-  'trainer JWT sees only own active facilities, not the global admin list (E02-REQ-124, INV-3)'
+  'trainer JWT active row count equals own rows only, not global admin list (E02-REQ-124, INV-3)'
 );
 
 RESET role;

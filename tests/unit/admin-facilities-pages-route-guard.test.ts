@@ -46,7 +46,7 @@ describe("unit / admin facilities page route guard (E02-REQ-124)", () => {
     );
     vi.mocked(guardAdminFacilitiesPage).mockRejectedValue(new Error("notFound"));
 
-    const AdminFacilitiesPage = (await import("@/app/(admin)/facilities/page")).default;
+    const AdminFacilitiesPage = (await import("@/app/(admin)/admin/facilities/page")).default;
     await expect(
       AdminFacilitiesPage({ searchParams: Promise.resolve({}) }),
     ).rejects.toThrow("notFound");

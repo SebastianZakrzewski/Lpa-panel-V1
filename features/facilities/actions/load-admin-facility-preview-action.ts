@@ -13,17 +13,21 @@ export type AdminFacilityPreviewResult =
       form: FacilityFormState;
       companyName: string | null;
     }
-  | { ok: false; reason: "forbidden" | "not-found" | "read-failed" };
+  | { ok: false; reason: "read-failed" };
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function loadAdminFacilityPreviewAction(
   facilityId: string,
 ): Promise<AdminFacilityPreviewResult> {
+  if (!UUID_RE.test(facilityId)) {
+    notFound();
+  }
+
   const auth = await requireAdminFacilitiesAccess();
   if (!auth.ok) {
-    if (auth.reason === "anonymous") {
-      notFound();
-    }
-    return { ok: false, reason: "forbidden" };
+    notFound();
   }
 
   const supabase = await createServerSupabaseClient();
@@ -32,7 +36,7 @@ export async function loadAdminFacilityPreviewAction(
     return { ok: false, reason: "read-failed" };
   }
   if (!row) {
-    return { ok: false, reason: "not-found" };
+    notFound();
   }
 
   return {

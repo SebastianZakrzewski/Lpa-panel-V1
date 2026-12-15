@@ -10,16 +10,13 @@ import {
   formatAdminPagerLabel,
 } from "@/features/facilities/domain/admin-facilities-paging";
 import { formatOwnerCompanyName } from "@/features/facilities/domain/format-company-name";
-import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
   EMPTY_ADMIN_FACILITY_LIST_MESSAGE,
+  FACILITY_READ_FAILED,
   INCOMPLETE_CHIP_LABEL,
   STREET_FALLBACK,
 } from "@/features/facilities/domain/facility-messages";
-import {
-  mapFacilityRowToFormState,
-  type AdminFacilityRow,
-} from "@/features/facilities/repositories/facilities-repository";
+import type { AdminFacilityRow } from "@/features/facilities/repositories/facilities-repository";
 import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
 import { Button } from "@/components/base/buttons/button";
 
@@ -46,9 +43,11 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
   const totalPages = Math.max(1, Math.ceil(totalCount / ADMIN_FACILITY_PAGE_SIZE));
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
   const [isDesktop, setIsDesktop] = useState(true);
-  const rowFocusRefs = useRef(new Map<string, HTMLButtonElement>());
+  const tableRowFocusRefs = useRef(new Map<string, HTMLButtonElement>());
+  const cardRowFocusRefs = useRef(new Map<string, HTMLButtonElement>());
   const lastOpenedFacilityId = useRef<string | null>(null);
   const scrollPositionRef = useRef(0);
+  const pendingPreviewId = useRef<string | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${DESKTOP_PREVIEW_MIN}px)`);
@@ -60,10 +59,13 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
 
   const closePreview = useCallback(() => {
     const facilityId = lastOpenedFacilityId.current;
+    pendingPreviewId.current = null;
     setPreview({ status: "idle" });
     window.scrollTo({ top: scrollPositionRef.current });
     if (facilityId) {
-      const trigger = rowFocusRefs.current.get(facilityId);
+      const desktop = window.matchMedia(`(min-width: ${DESKTOP_PREVIEW_MIN}px)`).matches;
+      const focusMap = desktop ? tableRowFocusRefs : cardRowFocusRefs;
+      const trigger = focusMap.current.get(facilityId);
       trigger?.focus();
     }
   }, []);
@@ -71,8 +73,12 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
   const openPreview = useCallback(async (facilityId: string) => {
     scrollPositionRef.current = window.scrollY;
     lastOpenedFacilityId.current = facilityId;
+    pendingPreviewId.current = facilityId;
     setPreview({ status: "loading", facilityId });
     const result = await loadAdminFacilityPreviewAction(facilityId);
+    if (pendingPreviewId.current !== facilityId) {
+      return;
+    }
     if (result.ok) {
       setPreview({
         status: "ready",
@@ -146,7 +152,7 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
       <p className="text-sm text-tertiary">Ładowanie podglądu…</p>
     ) : preview.status === "error" ? (
       <p role="alert" className="text-sm text-error-primary">
-        Nie udało się wczytać danych.
+        {FACILITY_READ_FAILED}
       </p>
     ) : null;
 
@@ -177,9 +183,9 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
                     onOpen={() => openPreview(row.facility.id)}
                     setRef={(element) => {
                       if (element) {
-                        rowFocusRefs.current.set(row.facility.id, element);
+                        tableRowFocusRefs.current.set(row.facility.id, element);
                       } else {
-                        rowFocusRefs.current.delete(row.facility.id);
+                        tableRowFocusRefs.current.delete(row.facility.id);
                       }
                     }}
                   />
@@ -196,9 +202,9 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
                 onOpen={() => openPreview(row.facility.id)}
                 setRef={(element) => {
                   if (element) {
-                    rowFocusRefs.current.set(row.facility.id, element);
+                    cardRowFocusRefs.current.set(row.facility.id, element);
                   } else {
-                    rowFocusRefs.current.delete(row.facility.id);
+                    cardRowFocusRefs.current.delete(row.facility.id);
                   }
                 }}
               />
@@ -242,11 +248,9 @@ type RowProps = {
 };
 
 function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
-  const form = mapFacilityRowToFormState(row.facility);
-  const assessed = assessFacility(form);
-  const incomplete = assessed.ok && !assessed.isComplete;
-  const streetLine = form.street.trim() ? form.street : STREET_FALLBACK;
-  const companyLine = formatOwnerCompanyName(row.companyName);
+  const { facility } = row;
+  const streetLine = facility.address?.trim() ? facility.address : STREET_FALLBACK;
+  const companyLine = formatOwnerCompanyName(facility.companyName);
 
   return (
     <tr className={`border-b border-secondary ${isSelected ? "bg-secondary" : ""}`}>
@@ -257,14 +261,14 @@ function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
           className="block w-full text-left font-semibold text-primary"
           onClick={onOpen}
         >
-          {row.facility.name}
+          {facility.name}
           <div className="text-sm font-normal text-tertiary">{streetLine}</div>
         </button>
       </td>
-      <td className="px-3 py-2 align-middle">{row.facility.city ?? ""}</td>
+      <td className="px-3 py-2 align-middle">{facility.city ?? ""}</td>
       <td className="px-3 py-2 align-middle">{companyLine}</td>
       <td className="px-3 py-2 align-middle">
-        {incomplete && (
+        {facility.isIncomplete && (
           <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
             {INCOMPLETE_CHIP_LABEL}
           </span>
@@ -275,11 +279,9 @@ function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
 }
 
 function AdminCardRow({ row, onOpen, setRef }: RowProps) {
-  const form = mapFacilityRowToFormState(row.facility);
-  const assessed = assessFacility(form);
-  const incomplete = assessed.ok && !assessed.isComplete;
-  const streetLine = form.street.trim() ? form.street : STREET_FALLBACK;
-  const companyLine = formatOwnerCompanyName(row.companyName);
+  const { facility } = row;
+  const streetLine = facility.address?.trim() ? facility.address : STREET_FALLBACK;
+  const companyLine = formatOwnerCompanyName(facility.companyName);
 
   return (
     <li>
@@ -290,14 +292,14 @@ function AdminCardRow({ row, onOpen, setRef }: RowProps) {
         onClick={onOpen}
       >
         <div className="font-semibold">
-          {row.facility.name}{" "}
-          {incomplete && (
+          {facility.name}{" "}
+          {facility.isIncomplete && (
             <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
               {INCOMPLETE_CHIP_LABEL}
             </span>
           )}
         </div>
-        <div>{row.facility.city ?? ""}</div>
+        <div>{facility.city ?? ""}</div>
         <div className="text-sm text-tertiary">{streetLine}</div>
         <div className="text-sm">{companyLine}</div>
       </button>
