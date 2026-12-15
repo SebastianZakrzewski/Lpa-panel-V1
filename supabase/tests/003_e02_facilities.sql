@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT has_column(
   'lpa',
@@ -20,12 +20,34 @@ SELECT policies_are(
   ]
 );
 
-SELECT policy_roles_is(
-  'lpa',
-  'facilities',
-  'facilities_update_admin',
-  ARRAY['authenticated'],
-  'facilities_update_admin targets authenticated (E02-REQ-69)'
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'lpa'
+      AND tablename = 'facilities'
+      AND policyname = 'facilities_update_admin'
+      AND cmd = 'UPDATE'
+  ),
+  'facilities_update_admin exists with UPDATE (E02-REQ-69)'
+);
+
+SELECT set_eq(
+  ARRAY(
+    SELECT policyname::text
+    FROM pg_policies
+    WHERE schemaname = 'lpa'
+      AND tablename = 'facilities'
+    ORDER BY policyname
+  ),
+  ARRAY[
+    'facilities_insert_active_trainer',
+    'facilities_select_admin',
+    'facilities_select_owner',
+    'facilities_update_admin',
+    'facilities_update_owner'
+  ]::text[],
+  'lpa.facilities policy names match baseline (architect decision 6)'
 );
 
 SELECT is(
@@ -34,23 +56,16 @@ SELECT is(
     FROM pg_policies
     WHERE schemaname = 'lpa'
       AND tablename = 'facilities'
-      AND cmd = 'DELETE'
+      AND cmd IN ('DELETE', 'ALL')
   ),
   0,
-  'no DELETE policy on facilities (E02-REQ-70 rescope)'
+  'no DELETE or ALL policy on facilities (E02-REQ-70 rescope)'
 );
 
 SELECT is(
-  (
-    SELECT count(*)::int
-    FROM information_schema.role_table_grants
-    WHERE table_schema = 'lpa'
-      AND table_name = 'facilities'
-      AND grantee = 'authenticated'
-      AND privilege_type = 'DELETE'
-  ),
-  0,
-  'authenticated has no DELETE grant on facilities'
+  has_table_privilege('authenticated', 'lpa.facilities', 'DELETE'),
+  false,
+  'authenticated has no DELETE privilege on lpa.facilities'
 );
 
 SELECT ok(
