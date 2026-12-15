@@ -78,7 +78,7 @@ test.describe("login, recovery, and role switcher", () => {
   test("mobile login shows the same credentials error for wrong password and unconfirmed email", async ({
     page,
   }, testInfo) => {
-    test.skip(testInfo.project.name !== "trainer-mobile", "mobile login specs");
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile login specs");
 
     const email = `trener-${Date.now()}@example.com`;
     const password = "haslo1234";
@@ -108,7 +108,7 @@ test.describe("login, recovery, and role switcher", () => {
   });
 
   test("mobile login opens /months for a confirmed trainer", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "trainer-mobile", "mobile login specs");
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile login specs");
     const email = `ok-${Date.now()}@example.com`;
     const password = "haslo1234";
     await createConfirmedTrainer(email, password);
@@ -121,7 +121,7 @@ test.describe("login, recovery, and role switcher", () => {
   });
 
   test("recovery request and reset password flow", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "trainer-mobile", "mobile recovery specs");
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile recovery specs");
     const email = `recover-${Date.now()}@example.com`;
     const oldPassword = "haslo1234";
     const newPassword = "nowehaslo9";
@@ -183,7 +183,7 @@ test.describe("login, recovery, and role switcher", () => {
   });
 
   test("expired recovery opens dead-link screen", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "trainer-mobile", "mobile recovery specs");
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile recovery specs");
     await page.goto("/reset-password?reason=otp_expired");
     await expect(page.getByRole("alert")).toContainText("Ten link nie działa");
     await page.getByRole("button", { name: "Wyślij nowy link" }).click();
@@ -191,7 +191,7 @@ test.describe("login, recovery, and role switcher", () => {
   });
 
   test("dual-role switcher on desktop", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "admin-desktop", "desktop switcher specs");
+    test.skip(testInfo.project.name !== "admin-desktop", "SEL-201: desktop switcher specs");
     const email = `dual-${Date.now()}@example.com`;
     const password = "haslo1234";
     await createDualRoleUser(email, password);
@@ -216,7 +216,7 @@ test.describe("login, recovery, and role switcher", () => {
   });
 
   test("single-role trainer hides switcher below 640px", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "trainer-mobile", "mobile switcher specs");
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile switcher specs");
     const email = `single-${Date.now()}@example.com`;
     const password = "haslo1234";
     await createConfirmedTrainer(email, password);
