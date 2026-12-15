@@ -87,6 +87,7 @@ test.describe("E02 trainer facilities @mobile", () => {
 
   test("trainer B sees Nie znaleziono for trainer A facility id (E02-REQ-07)", async ({
     page,
+    browser,
   }) => {
     const password = "haslo1234";
     const emailA = `trainer-a-${crypto.randomUUID()}@example.com`;
@@ -101,21 +102,25 @@ test.describe("E02 trainer facilities @mobile", () => {
     await page.locator('input[name="name"]').fill("Placówka A");
     await page.locator('select[name="kind"]').selectOption("school");
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
+    await page.waitForURL(/\/facilities\/[0-9a-f-]+/, { timeout: 30_000 });
+    const facilityId = page.url().split("/").pop()!;
     await expect(page.getByText("Placówka zapisana.")).toBeVisible({
       timeout: 30_000,
     });
-    await page.waitForURL(/\/facilities\/[0-9a-f-]+/, { timeout: 30_000 });
-    const facilityId = page.url().split("/").pop()!;
 
-    await page.context().clearCookies();
+    const trainerBContext = await browser.newContext({ viewport: MOBILE });
+    const pageB = await trainerBContext.newPage();
+    try {
+      await submitSignup(pageB, emailB, password);
+      confirmHref = await latestConfirmationLink(emailB);
+      await pageB.goto(confirmHref);
+      await pageB.waitForURL(/\/company/, { timeout: 30_000 });
 
-    await submitSignup(page, emailB, password);
-    confirmHref = await latestConfirmationLink(emailB);
-    await page.goto(confirmHref);
-    await page.waitForURL(/\/company/, { timeout: 30_000 });
-
-    await page.goto(`/facilities/${facilityId}`);
-    await expect(page.getByText("Nie znaleziono.")).toBeVisible();
-    await expect(page.getByText("Placówka A")).not.toBeVisible();
+      await pageB.goto(`/facilities/${facilityId}`);
+      await expect(pageB.getByText("Nie znaleziono.")).toBeVisible();
+      await expect(pageB.getByText("Placówka A")).not.toBeVisible();
+    } finally {
+      await trainerBContext.close();
+    }
   });
 });
