@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(15);
+SELECT plan(17);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lpa_backup_dump'),
@@ -7,88 +7,169 @@ SELECT ok(
 );
 
 SELECT ok(
-  (SELECT rolsuper FROM pg_roles WHERE rolname = 'lpa_backup_dump') IS FALSE,
-  'lpa_backup_dump is not superuser'
+  (
+    SELECT rolcanlogin
+      AND rolbypassrls
+      AND NOT rolsuper
+      AND NOT rolcreatedb
+      AND NOT rolcreaterole
+      AND NOT rolinherit
+    FROM pg_roles
+    WHERE rolname = 'lpa_backup_dump'
+  ),
+  'lpa_backup_dump role flags (login, BYPASSRLS, not super/db/role/inherit)'
 );
 
 SELECT ok(
-  (SELECT rolbypassrls FROM pg_roles WHERE rolname = 'lpa_backup_dump') IS TRUE,
-  'lpa_backup_dump has BYPASSRLS'
+  COALESCE(
+    (
+      SELECT bool_and(has_table_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'SELECT'))
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'lpa'
+        AND c.relkind = 'r'
+    ),
+    true
+  ),
+  'every lpa table: lpa_backup_dump has SELECT'
+);
+
+SELECT ok(
+  COALESCE(
+    (
+      SELECT count(*)::int
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'lpa'
+        AND c.relkind = 'r'
+        AND (
+          has_table_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'INSERT')
+          OR has_table_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'UPDATE')
+          OR has_table_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'DELETE')
+          OR has_table_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'TRUNCATE')
+          OR has_table_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'REFERENCES')
+          OR has_table_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'TRIGGER')
+        )
+    ),
+    0
+  ) = 0,
+  'every lpa table: no INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER for lpa_backup_dump'
+);
+
+SELECT ok(
+  COALESCE(
+    (
+      SELECT bool_and(has_sequence_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'SELECT'))
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'lpa'
+        AND c.relkind = 'S'
+    ),
+    true
+  ),
+  'every lpa sequence: lpa_backup_dump has SELECT'
+);
+
+SELECT ok(
+  COALESCE(
+    (
+      SELECT count(*)::int
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'lpa'
+        AND c.relkind = 'S'
+        AND has_sequence_privilege('lpa_backup_dump', format('%I.%I', n.nspname, c.relname), 'UPDATE')
+    ),
+    0
+  ) = 0,
+  'every lpa sequence: no UPDATE for lpa_backup_dump'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_default_acl d
+    JOIN pg_namespace n ON n.oid = d.defaclnamespace,
+    LATERAL aclexplode(d.defaclacl) AS a
+    WHERE n.nspname = 'lpa'
+      AND d.defaclobjtype = 'r'
+      AND a.grantee = 'lpa_backup_dump'::regrole
+      AND a.privilege_type = 'SELECT'
+  )
+  AND EXISTS (
+    SELECT 1
+    FROM pg_default_acl d
+    JOIN pg_namespace n ON n.oid = d.defaclnamespace,
+    LATERAL aclexplode(d.defaclacl) AS a
+    WHERE n.nspname = 'lpa'
+      AND d.defaclobjtype = 'S'
+      AND a.grantee = 'lpa_backup_dump'::regrole
+      AND a.privilege_type = 'SELECT'
+  ),
+  'pg_default_acl grants lpa_backup_dump SELECT on lpa tables and sequences'
 );
 
 SELECT ok(
   has_schema_privilege('lpa_backup_dump', 'lpa', 'USAGE')
     AND NOT has_schema_privilege('lpa_backup_dump', 'auth', 'USAGE')
-    AND NOT has_schema_privilege('lpa_backup_dump', 'storage', 'USAGE'),
-  'lpa_backup_dump USAGE on lpa only'
-);
-
-SELECT ok(
-  has_table_privilege('lpa_backup_dump', 'lpa.trainers', 'SELECT')
-    AND NOT has_table_privilege('lpa_backup_dump', 'lpa.trainers', 'INSERT')
-    AND NOT has_table_privilege('lpa_backup_dump', 'lpa.trainers', 'UPDATE')
-    AND NOT has_table_privilege('lpa_backup_dump', 'lpa.trainers', 'DELETE')
-    AND NOT has_table_privilege('lpa_backup_dump', 'lpa.trainers', 'TRUNCATE'),
-  'lpa_backup_dump SELECT only on lpa.trainers'
+    AND NOT has_schema_privilege('lpa_backup_dump', 'storage', 'USAGE')
+    AND NOT has_schema_privilege('lpa_backup_dump', 'lpa', 'CREATE'),
+  'USAGE on lpa only; no USAGE on auth/storage; no CREATE on lpa'
 );
 
 SELECT ok(
   (
     SELECT count(*)::int
-    FROM pg_policies
-    WHERE schemaname = 'storage'
-      AND tablename = 'objects'
-      AND policyname = 'lpa_workshop_files_select_backup'
+    FROM pg_policy p
+    JOIN pg_class c ON c.oid = p.polrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'storage'
+      AND c.relname = 'objects'
+      AND p.polname = 'lpa_workshop_files_select_backup'
   ) = 1,
-  'exactly one backup storage policy'
+  'exactly one backup storage policy by name'
 );
 
 SELECT ok(
   (
-    SELECT qual
-    FROM pg_policies
-    WHERE schemaname = 'storage'
-      AND tablename = 'objects'
-      AND policyname = 'lpa_workshop_files_select_backup'
-  ) LIKE '%lpa-workshop-files%'
-    AND (
-      SELECT qual
-      FROM pg_policies
-      WHERE schemaname = 'storage'
-        AND tablename = 'objects'
-        AND policyname = 'lpa_workshop_files_select_backup'
-    ) LIKE '%app_metadata%'
-    AND (
-      SELECT qual
-      FROM pg_policies
-      WHERE schemaname = 'storage'
-        AND tablename = 'objects'
-        AND policyname = 'lpa_workshop_files_select_backup'
-    ) LIKE '%lpa_backup%',
-  'backup policy uses bucket literal and lpa_backup app_metadata claim'
+    SELECT pg_get_expr(p.polqual, p.polrelid)
+    FROM pg_policy p
+    JOIN pg_class c ON c.oid = p.polrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'storage'
+      AND c.relname = 'objects'
+      AND p.polname = 'lpa_workshop_files_select_backup'
+  ) = '((bucket_id = ''lpa-workshop-files''::text) AND (((auth.jwt() -> ''app_metadata''::text) ->> ''lpa_backup''::text) = ''true''::text))',
+  'backup policy USING expression matches migration (pg_get_expr)'
 );
 
 SELECT ok(
   (
-    SELECT count(*)::int
-    FROM pg_policies
-    WHERE schemaname = 'storage'
-      AND tablename = 'objects'
-      AND qual LIKE '%lpa_backup%'
-  ) = 1,
-  'no extra storage policies reference lpa_backup'
-);
-
-SELECT ok(
-  NOT EXISTS (
-    SELECT 1
-    FROM pg_policies
-    WHERE schemaname = 'storage'
-      AND tablename = 'objects'
-      AND qual LIKE '%lpa_backup%'
-      AND cmd <> 'SELECT'
+    SELECT p.polcmd = 'r'::"char"
+      AND p.polroles = ARRAY[(SELECT oid FROM pg_roles WHERE rolname = 'authenticated')]::oid[]
+    FROM pg_policy p
+    JOIN pg_class c ON c.oid = p.polrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'storage'
+      AND c.relname = 'objects'
+      AND p.polname = 'lpa_workshop_files_select_backup'
   ),
-  'backup principal has SELECT storage policy only'
+  'backup policy is SELECT for authenticated only'
+);
+
+SELECT ok(
+  (
+    SELECT count(*)::int
+    FROM pg_policy p
+    JOIN pg_class c ON c.oid = p.polrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'storage'
+      AND c.relname = 'objects'
+      AND p.polname <> 'lpa_workshop_files_select_backup'
+      AND pg_get_expr(p.polqual, p.polrelid) =
+        '((bucket_id = ''lpa-workshop-files''::text) AND (((auth.jwt() -> ''app_metadata''::text) ->> ''lpa_backup''::text) = ''true''::text))'
+  ) = 0,
+  'no other storage.objects policies share the backup USING expression'
 );
 
 SELECT lives_ok($tap$
@@ -179,13 +260,6 @@ EXCEPTION
 END
 $do$;
 $tap$, 'backup claim cannot INSERT into another trainer prefix');
-
-SELECT ok(
-  NOT has_table_privilege('lpa_backup_dump', 'lpa.monthly_reports', 'INSERT')
-    AND NOT has_table_privilege('lpa_backup_dump', 'lpa.monthly_reports', 'UPDATE')
-    AND NOT has_table_privilege('lpa_backup_dump', 'lpa.monthly_reports', 'DELETE'),
-  'lpa_backup_dump cannot write lpa.monthly_reports'
-);
 
 SELECT ok(
   (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects') >= 4,

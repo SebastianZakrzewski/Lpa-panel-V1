@@ -1,6 +1,6 @@
 # E05.2 (SEL-209) — design note: Kopia nocna i wartownik
 
-Status: **Phase 2 implemented** on branch `cursor/story-kopia-nocna-i-wartownik` pending review. Architect approved design **with changes** (2026-12-15). This note does not claim merge or production sign-off.
+Status: **Phase 2 implemented** on branch `cursor/story-kopia-nocna-i-wartownik` pending review. Architect design deltas (2026-12-15) incorporated; see [`autonomous-decisions.md`](autonomous-decisions.md).
 
 Story: `_bmad-output/initiative-panel-lpa-v1/tickets/epic-powiadomienia/tickets/story-kopia-nocna-i-wartownik.md`  
 Epic architecture: `_bmad-output/initiative-panel-lpa-v1/tickets/epic-powiadomienia/arch-epic-powiadomienia/arch-epic-powiadomienia.md`  
@@ -10,7 +10,7 @@ Base branch: `integration/panel-v1`
 
 GitHub Actions (`nightly-backup.yml`) runs nightly in environment `panel-production-backup`, dumps schema `lpa` via role `lpa_backup_dump`, copies `lpa-workshop-files` using the backup Auth user (Storage JWT with `app_metadata.lpa_backup = true`), encrypts with age to `ops/backup/backup-recipient.pub`, uploads to EU R2, verifies `head-object` size &gt; 0, then pings n8n with `nightly-backup` only. n8n export in `ops/n8n/lpa-watcher-workflow.json` watches `reminder-cron` and `nightly-backup` (2 h / 26 h stale, weekly alive).
 
-## Architect approval deltas (binding)
+## Architect design deltas (2026-12-15)
 
 | Change | Implementation |
 | --- | --- |

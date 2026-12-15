@@ -18,6 +18,11 @@ cleanup() {
 trap cleanup EXIT
 
 STAGING="$(mktemp -d)"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  {
+    printf 'staging_dir=%s\n' "$STAGING"
+  } >>"$GITHUB_OUTPUT"
+fi
 PUBKEY="${NIGHTLY_BACKUP_PUBKEY_PATH:-$ROOT/ops/backup/backup-recipient.pub}"
 ARCHIVE_KEY="${NIGHTLY_BACKUP_OBJECT_KEY:-lpa-panel/$(date -u +%Y-%m-%d)/archive.age}"
 

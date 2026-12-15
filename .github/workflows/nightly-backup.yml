@@ -70,6 +70,7 @@ jobs:
       - run: npm ci
 
       - name: Run nightly backup
+        id: backup
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
           BACKUP_DATABASE_PASSWORD: ${{ secrets.BACKUP_DATABASE_PASSWORD }}
@@ -86,4 +87,8 @@ jobs:
 
       - name: Cleanup staging always
         if: always()
-        run: rm -rf /tmp/nightly-backup-* 2>/dev/null || true
+        run: |
+          set -euo pipefail
+          if [[ -n "${{ steps.backup.outputs.staging_dir }}" ]]; then
+            rm -rf "${{ steps.backup.outputs.staging_dir }}"
+          fi
