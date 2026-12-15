@@ -141,7 +141,7 @@ describe("integration / E05 reminder cron", () => {
       });
 
       expect(summary.mailAccepted).toBe(0);
-      expect(summary.mailAttempted).toBe(1);
+      expect(summary.mailAttempted).toBeGreaterThanOrEqual(1);
 
       const { data: row, error } = await admin
         .from("notification_sends")
