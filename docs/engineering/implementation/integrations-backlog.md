@@ -41,6 +41,14 @@ Services the owner still wires at the end, once a story has added the adapter: R
 
 Local stand-ins the adapters use until that wiring: email to a console or local mailbox (Supabase Inbucket), Turnstile test keys or a verify-always fake, a Sentry no-op, and a backup job that writes to a local directory.
 
+## Owner actions (pre go-live)
+
+| Action | Notes |
+| --- | --- |
+| Upgrade zod past 4.6.6 and re-evaluate exceljs 4.4.0 transitive deps (unzipper, fstream, uuid, glob) before go-live | From E06.2 audit follow-up; guard test blocks read APIs in app code |
+| E06.2 export overlap guard is per-instance only (no cross-instance lock) | Multiple concurrent exports on one instance serialize; other instances do not share the lock |
+| Apply migration `20251215140300` at cutover | E06.2 admin export storage overlap / export support migration on production |
+
 ## Tech debt (not blocking)
 
 | Item | Owner | Notes |
