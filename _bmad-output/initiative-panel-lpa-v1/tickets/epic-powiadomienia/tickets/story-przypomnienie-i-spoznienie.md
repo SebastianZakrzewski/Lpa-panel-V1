@@ -123,6 +123,8 @@ Verify: On a mobile viewport a confirmed trainer opens the month from the mail, 
 
 ## Notes
 
+- Decision: 2026-12-15 — Phase 1 design note added at `docs/engineering/implementation/e05-1-przypomnienie-design.md` on branch `cursor/story-przypomnienie-i-spoznienie`. Phase 2 implemented per approved design in PR #30. No merge sign-off claimed.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: E05.1 design approved with changes (G10 explicit REVOKE + CHECK; shared isSafeRelativeReturnPath; VERCEL_ENV gate + timingSafeEqual; vercel.json crons in repo; bounded orphan sweep; Resend 24h idempotency residual risk accepted; LPA_TECHNICAL_EMAILS) — architect design sign-off point
 - Decision: 2026-12-14 05:40 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text. The plan stays `draft`. Depends on E04 story 1, E01 story 1, and E03 story 1.
 - Decision: 2026-12-14 05:49 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started. It still waits on E04 story 1, E01 story 1, and E03 story 1.
 - Decision: 2026-12-14 05:40 Europe/Warsaw — MSG-02 does not backfill months already past day 6. AD-17 in the spine is not edited.

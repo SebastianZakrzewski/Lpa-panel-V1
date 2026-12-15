@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { isSafeRelativeReturnPath } from "@/lib/auth/is-safe-relative-return-path";
+
 import { resolveRoleHomePath } from "@/features/account/domain/role-home";
 import { copyResponseCookies } from "@/lib/supabase/copy-response-cookies";
 import { createMiddlewareSupabaseClient } from "@/lib/supabase/middleware-client";
@@ -53,14 +55,22 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (
-    !user &&
-    (path.startsWith("/company") ||
-      path.startsWith("/months") ||
-      path.startsWith("/facilities") ||
-      path.startsWith("/admin"))
-  ) {
-    return redirectWithSession(request, response, "/login");
+  const protectedPagePrefixes = ["/company", "/months", "/facilities", "/admin"] as const;
+  const isProtectedPage =
+    !path.startsWith("/api/") &&
+    protectedPagePrefixes.some((prefix) => path.startsWith(prefix));
+
+  if (!user && isProtectedPage) {
+    const returnPath = `${path}${request.nextUrl.search}`;
+    const loginUrl = new URL("/login", request.url);
+    if (isSafeRelativeReturnPath(returnPath)) {
+      loginUrl.searchParams.set("returnPath", returnPath);
+    }
+    return redirectWithSession(
+      request,
+      response,
+      `${loginUrl.pathname}${loginUrl.search}`,
+    );
   }
 
   return response;

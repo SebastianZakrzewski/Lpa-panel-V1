@@ -4,7 +4,6 @@
  */
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
-
 export type Database = {
   
   "lpa": {
@@ -201,6 +200,32 @@ isOneToOne: false
       referencedColumns: ["trainer_id"]
     },{
       foreignKeyName: "monthly_reports_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "trainers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_sends": {
+                  Row: {
+                    "id": string,"kind": string,"period_month": string,"sent_at": string | null,"trainer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"kind": string,"period_month": string,"sent_at"?: string | null,"trainer_id": string
+                  }
+                  Update: {
+                    "id"?: string,"kind"?: string,"period_month"?: string,"sent_at"?: string | null,"trainer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_sends_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "missing_reports"
+      referencedColumns: ["trainer_id"]
+    },{
+      foreignKeyName: "notification_sends_trainer_id_fkey"
       columns: ["trainer_id"]
 isOneToOne: false
       referencedRelation: "trainers"
@@ -404,13 +429,28 @@ isOneToOne: false
           }
           Functions: {
             "choose_zero_monthly_report":
-{ Args: { p_month: string }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*"; to: "monthly_reports"; isOneToOne: true; isSetofReturn: false }
-                           },
+{ Args: { "p_month": string }; Returns: {
+              "created_at": string,
+"id": string,
+"kind": string,
+"month": string,
+"status": string,
+"submitted_at": string | null,
+"trainer_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "monthly_reports"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "facility_is_complete":
-{ Args: { p_facility_id: string }; Returns: boolean
+{ Args: { "p_facility_id": string }; Returns: boolean
                            },
 "fold_decimal_digits_to_ascii":
-{ Args: { p_text: string }; Returns: string
+{ Args: { "p_text": string }; Returns: string
                            },
 "in_submit_ctx":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -422,23 +462,68 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "licence_amount":
-{ Args: { p_workshop_id: string }; Returns: number
+{ Args: { "p_workshop_id": string }; Returns: number
                            },
 "licence_amount_internals":
-{ Args: { p_workshop_id: string }; Returns: Record<string, unknown>
+{ Args: { "p_workshop_id": string }; Returns: Record<string, unknown>
                            },
 "profile_text_rejects_pesel":
-{ Args: { value: string }; Returns: boolean
+{ Args: { "value": string }; Returns: boolean
                            },
 "replace_workshop_document":
-{ Args: { p_mime_type: string,p_object_key: string,p_original_name: string,p_size_bytes: number,p_workshop_id: string }; Returns: { created_at: string, created_by: string, id: string, mime_type: string, object_key: string, original_name: string, size_bytes: number, trainer_id: string, workshop_id: string }; SetofOptions: { from: "*"; to: "workshop_documents"; isOneToOne: true; isSetofReturn: false }
-                           },
+{ Args: { "p_mime_type": string,"p_object_key": string,"p_original_name": string,"p_size_bytes": number,"p_workshop_id": string }; Returns: {
+              "created_at": string,
+"created_by": string,
+"id": string,
+"mime_type": string,
+"object_key": string,
+"original_name": string,
+"size_bytes": number,
+"trainer_id": string,
+"workshop_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "workshop_documents"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "submit_monthly_report":
-{ Args: { p_report_id: string,p_version: number }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*"; to: "monthly_reports"; isOneToOne: true; isSetofReturn: false }
-                           },
+{ Args: { "p_report_id": string,"p_version": number }; Returns: {
+              "created_at": string,
+"id": string,
+"kind": string,
+"month": string,
+"status": string,
+"submitted_at": string | null,
+"trainer_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "monthly_reports"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "switch_monthly_report_to_workshops":
-{ Args: { p_report_id: string }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*"; to: "monthly_reports"; isOneToOne: true; isSetofReturn: false }
-                           }
+{ Args: { "p_report_id": string }; Returns: {
+              "created_at": string,
+"id": string,
+"kind": string,
+"month": string,
+"status": string,
+"submitted_at": string | null,
+"trainer_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "monthly_reports"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "activation_status": "pending"|"active"|"inactive","app_role": "trainer"|"admin","workshop_organizer": "own"|"foundation"
@@ -448,11 +533,8 @@ isOneToOne: false
           }
         }
 }
-
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
-
 type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "lpa">]
-
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
@@ -477,7 +559,6 @@ export type Tables<
     ? R
     : never
   : never
-
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
@@ -500,7 +581,6 @@ export type TablesInsert<
     ? I
     : never
   : never
-
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
@@ -523,7 +603,6 @@ export type TablesUpdate<
     ? U
     : never
   : never
-
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
@@ -538,7 +617,6 @@ export type Enums<
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
   ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
   : never
-
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
@@ -553,7 +631,6 @@ export type CompositeTypes<
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
   ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
   : never
-
 export const Constants = {
   "lpa": {
           Enums: {
