@@ -8,7 +8,7 @@ describe("E01-REQ-87 — roles from lpa.user_roles", () => {
     expect(loader).toContain("fetchUserRoles");
     for (const path of ["app/(trainer)/layout.tsx", "app/(admin)/layout.tsx"]) {
       const source = readFileSync(path, "utf8");
-      expect(source).toContain("requireSessionUser");
+      expect(source).toMatch(/await\s+requireSessionUser\s*\(/);
     }
   });
 });

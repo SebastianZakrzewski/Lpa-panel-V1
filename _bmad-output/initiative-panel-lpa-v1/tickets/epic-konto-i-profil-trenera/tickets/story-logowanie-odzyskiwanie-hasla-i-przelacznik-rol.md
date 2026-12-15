@@ -81,6 +81,7 @@ A trainer who already confirmed in the registration story signs in, recovers a p
 | E01-REQ-87, E01-REQ-88, E01-REQ-89 | Layouts and login | Roles from `lpa.user_roles`; no last-used-role cookie; session unchanged after switcher | Vitest unit/source + Playwright cookies |
 | E01-REQ-90 | Failed destination navigation | Not automated: switcher uses full-page links; a failed destination leaves the prior shell until navigation completes (no optimistic shell swap) | Documented |
 | E01-REQ-91, E01-REQ-92, E01-REQ-94 | No session; baseline `trainers` policies unchanged; no E01 admin write path | Trainer data refused; `/admin` → `/login`; no admin update path in E01 | pgTAP, proxy unit, source guard |
+| E01-REQ-79 | No E01.2 migration | Moot: no migration in E01.2 touches password hashes | — |
 
 Verify: A seeded confirmed trainer signs in, resets the password through the 1-hour link, and a dual-role account opens „Mój raport” then „Administracja”.
 

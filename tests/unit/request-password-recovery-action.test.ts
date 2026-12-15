@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const resetPasswordForEmail = vi.fn();
+const captureExceptionNoop = vi.fn();
 
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabaseClient: vi.fn(async () => ({
     auth: { resetPasswordForEmail },
   })),
+}));
+
+vi.mock("@/lib/sentry/client", () => ({
+  captureExceptionNoop,
 }));
 
 describe("requestPasswordRecoveryAction", () => {
@@ -23,5 +28,13 @@ describe("requestPasswordRecoveryAction", () => {
       ok: true,
       message: "Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.",
     });
+    expect(captureExceptionNoop).toHaveBeenCalledTimes(1);
+    expect(captureExceptionNoop).toHaveBeenCalledWith({
+      area: "password-recovery-request",
+      code: "over",
+    });
+    const payload = captureExceptionNoop.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty("message");
+    expect(JSON.stringify(payload)).not.toMatch(/trainer@example\.com/);
   });
 });

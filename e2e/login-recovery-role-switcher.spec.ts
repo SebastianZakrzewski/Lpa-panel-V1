@@ -30,7 +30,7 @@ async function recoveryMailCount(email: string): Promise<number> {
   const query = encodeURIComponent(`to:${email}`);
   const searchRes = await fetch(`${MAILPIT_URL}/api/v1/search?query=${query}`);
   if (!searchRes.ok) {
-    return 0;
+    throw new Error(`Mailpit search failed: ${searchRes.status}`);
   }
   const search = (await searchRes.json()) as MailpitSearchResponse;
   return search.messages_count;
@@ -108,6 +108,16 @@ async function createDualRoleUser(email: string, password: string) {
   return userId;
 }
 
+const CREDENTIALS_ERROR = "E-mail lub hasło jest niepoprawne." as const;
+
+function loginFormAlert(page: Page) {
+  return page.getByRole("alert").filter({ hasText: CREDENTIALS_ERROR });
+}
+
+function supabaseAuthCookieValue(cookies: { name: string; value: string }[]): string | undefined {
+  return cookies.find((cookie) => cookie.name.includes("auth-token"))?.value;
+}
+
 function lastUsedRoleCookieNames(cookies: { name: string }[]): string[] {
   return cookies
     .map((cookie) => cookie.name)
@@ -133,7 +143,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill("zle-haslo1");
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page.getByText("E-mail lub hasło jest niepoprawne.")).toBeVisible();
+    await expect(loginFormAlert(page)).toHaveText(CREDENTIALS_ERROR);
 
     const unconfirmed = `niepotw-${Date.now()}@example.com`;
     const { url, serviceKey } = resolveLocalSupabaseAdmin();
@@ -147,7 +157,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(unconfirmed);
     await page.locator('input[name="password"]').fill(password);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page.getByText("E-mail lub hasło jest niepoprawne.")).toBeVisible();
+    await expect(loginFormAlert(page)).toHaveText(CREDENTIALS_ERROR);
     await expect(page.getByText("niepotwierdzon", { exact: false })).toHaveCount(0);
   });
 
@@ -225,7 +235,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(oldPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page.getByText("E-mail lub hasło jest niepoprawne.")).toBeVisible();
+    await expect(loginFormAlert(page)).toHaveText(CREDENTIALS_ERROR);
 
     await page.locator('input[name="password"]').fill(newPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
@@ -282,12 +292,16 @@ test.describe("login, recovery, and role switcher", () => {
       "page",
     );
 
+    const authCookieBeforeSwitch = supabaseAuthCookieValue(await page.context().cookies());
+    expect(authCookieBeforeSwitch).toBeTruthy();
+
     await page.getByRole("link", { name: "Administracja" }).click();
     await expect(page).toHaveURL(/\/admin/);
     await expect(page.getByRole("link", { name: "Administracja" })).toHaveAttribute(
       "aria-current",
       "page",
     );
+    expect(supabaseAuthCookieValue(await page.context().cookies())).toBe(authCookieBeforeSwitch);
     await expectNoLastUsedRoleCookie(page);
 
     const railNav = page.locator("aside").getByRole("navigation", { name: "Przełącznik ról" });
@@ -340,6 +354,9 @@ test.describe("login, recovery, and role switcher", () => {
     await expect(
       page.locator("header").getByRole("navigation", { name: "Przełącznik ról" }),
     ).toBeVisible();
+    await expect(
+      page.locator("aside").getByRole("navigation", { name: "Przełącznik ról" }),
+    ).toHaveCount(0);
   });
 
   test("single-role trainer hides switcher below 640px", async ({ page }, testInfo) => {
