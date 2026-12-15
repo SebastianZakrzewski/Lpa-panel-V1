@@ -48,7 +48,7 @@ Shared test infrastructure so integration and Playwright specs create LPA traine
 | E02-REQ-147–E02-REQ-149 | Docs and helper header | Standard documents guard and isolation rules | Review |
 | E02-REQ-150 | Trainer JWT after fixture + newest | Trainer sees the facility row | Vitest integration |
 
-Verify: Unit tests cover the guard matrix; integration proves fixtures and `created_at` isolation; secret-scan stays green; no changes under `app/`, `features/`, `lib/`, or `supabase/`.
+Verify: Unit tests cover the guard matrix; integration proves fixtures and `created_at` isolation; secret-scan stays green; no changes under `app/`, `features/`, or `supabase/` (approved shared `stripEnvQuotes` export in `lib/guard/resolve-supabase-url.ts` for DB_URL quoting).
 
 ## References
 
@@ -56,5 +56,6 @@ Verify: Unit tests cover the guard matrix; integration proves fixtures and `crea
 
 ## Notes
 
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: option (a) final targeted push (execPsql via stdin -f - with ON_ERROR_STOP, real-psql local proof) — psql -c does not interpolate variables; one guarded path kept.
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: option (a) one final targeted push (quoted DB_URL, multi-@ rejection, -X argv test) — root cause is CI env quoting; guard core already verified.
 - Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: new test-infrastructure story E02.T (AD-44) merged before PR #23 resumes — e2e fixtures silently failed and the loopback guard was bypassable via libpq query params/env; fixing it once in shared helpers beats per-story copies.

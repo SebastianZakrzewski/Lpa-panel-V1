@@ -12,14 +12,13 @@ import {
 
 function readMinSeedFacilityCreatedAt(): string {
   const dbUrl = resolveLocalDatabaseUrl();
-  const out = execPsql(dbUrl, [
-    "-v",
-    "ON_ERROR_STOP=1",
-    "-t",
-    "-A",
-    "-c",
-    "SELECT min(created_at)::text FROM lpa.facilities;",
-  ]);
+  const out = execPsql(
+    dbUrl,
+    `\\pset tuples_only on
+\\pset format unaligned
+SELECT min(created_at)::text FROM lpa.facilities;
+`,
+  );
   const value = out.trim();
   if (!value || value === "NULL") {
     throw new Error("expected seeded facilities with created_at");

@@ -8,6 +8,7 @@ vi.mock("node:child_process", () => ({
 
 import {
   LocalDbGuardError,
+  assertIso8601Timestamp,
   assertLocalDatabaseUrl,
   assertUuid,
   buildSanitizedPgEnv,
@@ -28,6 +29,14 @@ describe("local-db-guard", () => {
     expect(
       assertLocalDatabaseUrl("postgresql://127.0.0.1:5432/db?sslmode=disable"),
     ).toBe("postgresql://127.0.0.1:5432/db?sslmode=disable");
+  });
+
+  it("accepts a single @ with local credentials unchanged", () => {
+    expect(
+      assertLocalDatabaseUrl(
+        "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+      ),
+    ).toBe("postgresql://postgres:postgres@127.0.0.1:54322/postgres");
   });
 
   it("refuses non-loopback hosts", () => {
@@ -132,9 +141,17 @@ describe("local-db-guard", () => {
     );
   });
 
+  it("accepts ISO 8601 UTC timestamps from toISOString", () => {
+    const ts = "2026-12-15T08:00:00.000Z";
+    expect(assertIso8601Timestamp(ts)).toBe(ts);
+    expect(() => assertIso8601Timestamp("2026-12-15 08:00:00")).toThrow(
+      LocalDbGuardError,
+    );
+  });
+
   it("refuses carriage return in database url", () => {
     expect(() =>
-      assertLocalDatabaseUrl("postgresql://127.0.0.1\r#@example.invalid/db"),
+      assertLocalDatabaseUrl("postgresql://127.0.0.1\r/db"),
     ).toThrow(LocalDbGuardError);
   });
 
@@ -157,15 +174,44 @@ describe("local-db-guard", () => {
       execFileSyncMock.mockClear();
     });
 
-    it("invokes psql via execFileSync with -X and the guarded url as argv entries", () => {
+    it("invokes psql via execFileSync with stdin sql and guarded url last", () => {
       const dbUrl = "postgresql://127.0.0.1:5432/postgres";
-      execPsql(dbUrl, ["-At", "-c", "select 1"]);
+      const sql = "SELECT 1;";
+      execPsql(dbUrl, sql, { id: "a0000001-0001-4001-8001-000000000001" });
       expect(execFileSyncMock).toHaveBeenCalledTimes(1);
       expect(execFileSyncMock).toHaveBeenCalledWith(
         "psql",
-        ["-X", "-At", "-c", "select 1", dbUrl],
-        expect.objectContaining({ encoding: "utf8" }),
+        [
+          "-X",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-v",
+          "id=a0000001-0001-4001-8001-000000000001",
+          "-f",
+          "-",
+          dbUrl,
+        ],
+        expect.objectContaining({ encoding: "utf8", input: sql }),
       );
+      const lastCall = execFileSyncMock.mock.calls.at(-1) as
+        | [string, string[], Record<string, unknown>]
+        | undefined;
+      expect(lastCall?.[2]).toBeDefined();
+      expect("shell" in (lastCall?.[2] ?? {})).toBe(false);
+    });
+
+    it("rejects invalid psql variable names", () => {
+      const dbUrl = "postgresql://127.0.0.1:5432/postgres";
+      expect(() =>
+        execPsql(dbUrl, "select 1;", { "bad-name": "x" }),
+      ).toThrow(LocalDbGuardError);
+    });
+
+    it("rejects psql variable values containing newlines", () => {
+      const dbUrl = "postgresql://127.0.0.1:5432/postgres";
+      expect(() =>
+        execPsql(dbUrl, "select 1;", { ids: "a\nb" }),
+      ).toThrow(LocalDbGuardError);
     });
   });
 });

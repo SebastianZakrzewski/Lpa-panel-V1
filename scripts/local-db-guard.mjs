@@ -172,14 +172,62 @@ export function assertUuid(value) {
   return value.toLowerCase();
 }
 
+const ISO_8601_UTC_RE =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+const PSQL_VAR_NAME_RE = /^[a-z_][a-z0-9_]*$/;
+
+/**
+ * @param {string} value `Date#toISOString()` shape only
+ */
+export function assertIso8601Timestamp(value) {
+  if (typeof value !== "string" || !ISO_8601_UTC_RE.test(value)) {
+    throw new LocalDbGuardError(
+      "timestamp must be ISO 8601 UTC (toISOString)",
+    );
+  }
+  return value;
+}
+
+/**
+ * @param {string} name
+ * @param {string} value
+ */
+function assertPsqlVariable(name, value) {
+  if (!PSQL_VAR_NAME_RE.test(name)) {
+    throw new LocalDbGuardError(`invalid psql variable name: ${name}`);
+  }
+  if (typeof value !== "string") {
+    throw new LocalDbGuardError(`psql variable ${name} must be a string`);
+  }
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code === 0 || code <= 0x1f || code === 0x7f) {
+      throw new LocalDbGuardError(
+        `psql variable ${name} contains forbidden control characters`,
+      );
+    }
+  }
+}
+
 /**
  * @param {string} dbUrl
- * @param {string[]} psqlArgs arguments before the connection URL (URL is always last argv entry)
+ * @param {string} sql read from stdin so psql interpolates :'var'
+ * @param {Record<string, string>} [vars]
  * @param {{ env?: NodeJS.ProcessEnv, encoding?: BufferEncoding }} [options]
  */
-export function execPsql(dbUrl, psqlArgs, options = {}) {
+export function execPsql(dbUrl, sql, vars = {}, options = {}) {
   assertLocalDatabaseUrl(dbUrl);
+  if (typeof sql !== "string") {
+    throw new LocalDbGuardError("sql must be a string");
+  }
+  const varArgv = [];
+  for (const [name, value] of Object.entries(vars)) {
+    assertPsqlVariable(name, value);
+    varArgv.push("-v", `${name}=${value}`);
+  }
   const env = buildSanitizedPgEnv(options.env ?? process.env);
   const encoding = options.encoding ?? "utf8";
-  return execFileSync("psql", ["-X", ...psqlArgs, dbUrl], { encoding, env });
+  const argv = ["-X", "-v", "ON_ERROR_STOP=1", ...varArgv, "-f", "-", dbUrl];
+  return execFileSync("psql", argv, { encoding, env, input: sql });
 }

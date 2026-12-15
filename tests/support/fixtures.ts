@@ -15,6 +15,7 @@ import {
   stripEnvQuotes,
 } from "@/lib/guard/resolve-supabase-url";
 import {
+  assertIso8601Timestamp,
   assertLocalDatabaseUrl,
   assertUuid,
   execPsql,
@@ -182,18 +183,10 @@ export function setFacilityCreatedAt(
     timestamp = mode;
   }
 
+  const ts = assertIso8601Timestamp(timestamp.toISOString());
   const sql =
     "UPDATE lpa.facilities SET created_at = :'ts'::timestamptz WHERE id = :'id'::uuid;";
-  execPsql(dbUrl, [
-    "-v",
-    "ON_ERROR_STOP=1",
-    "-v",
-    `id=${id}`,
-    "-v",
-    `ts=${timestamp.toISOString()}`,
-    "-c",
-    sql,
-  ]);
+  execPsql(dbUrl, sql, { id, ts });
 }
 
 export async function cleanupTrainerAndFacilities(input: {
@@ -209,14 +202,7 @@ export async function cleanupTrainerAndFacilities(input: {
     const sql =
       "DELETE FROM lpa.facilities WHERE id = ANY(string_to_array(:'ids', ',')::uuid[]);";
     try {
-      execPsql(dbUrl, [
-        "-v",
-        "ON_ERROR_STOP=1",
-        "-v",
-        `ids=${ids.join(",")}`,
-        "-c",
-        sql,
-      ]);
+      execPsql(dbUrl, sql, { ids: ids.join(",") });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       throw new Error(`cleanup facilities: ${message}`);
