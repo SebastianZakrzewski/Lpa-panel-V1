@@ -425,10 +425,10 @@ isOneToOne: false
 { Args: { value: string }; Returns: boolean
                            },
 "replace_workshop_document":
-{ Args: { p_mime_type: string,p_object_key: string,p_original_name: string,p_size_bytes: number,p_workshop_id: string }; Returns: { created_at: string, created_by: string, id: string, mime_type: string, object_key: string, original_name: string, size_bytes: number, trainer_id: string, workshop_id: string }; SetofOptions: { from: "*" to: "workshop_documents" isOneToOne: true isSetofReturn: false }
+{ Args: { p_mime_type: string,p_object_key: string,p_original_name: string,p_size_bytes: number,p_workshop_id: string }; Returns: { created_at: string, created_by: string, id: string, mime_type: string, object_key: string, original_name: string, size_bytes: number, trainer_id: string, workshop_id: string }; SetofOptions: { from: "*"; to: "workshop_documents"; isOneToOne: true; isSetofReturn: false }
                            },
 "submit_monthly_report":
-{ Args: { p_report_id: string,p_version: number }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*" to: "monthly_reports" isOneToOne: true isSetofReturn: false }
+{ Args: { p_report_id: string,p_version: number }; Returns: { created_at: string, id: string, kind: string, month: string, status: string, submitted_at: string | null, trainer_id: string, updated_at: string, version: number }; SetofOptions: { from: "*"; to: "monthly_reports"; isOneToOne: true; isSetofReturn: false }
                            }
           }
           Enums: {

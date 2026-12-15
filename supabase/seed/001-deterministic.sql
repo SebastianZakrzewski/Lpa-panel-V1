@@ -32,6 +32,13 @@ BEGIN
     company_name = EXCLUDED.company_name,
     activation_status = EXCLUDED.activation_status;
 
+  INSERT INTO lpa.app_config (id, launch_at, reporting_deadline_day, reporting_start_month)
+  VALUES (true, timestamptz '2025-01-01 00:00:00+00', 5, '2026-01-01')
+  ON CONFLICT (id) DO UPDATE SET
+    launch_at = EXCLUDED.launch_at,
+    reporting_deadline_day = EXCLUDED.reporting_deadline_day,
+    reporting_start_month = EXCLUDED.reporting_start_month;
+
   INSERT INTO lpa.facilities (
     id, owner_trainer_id, kind, name, city, postal_code, address, phone, email, created_at
   )

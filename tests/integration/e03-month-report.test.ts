@@ -79,7 +79,7 @@ describe("integration / E03 month report", () => {
       expect(report).toBeTruthy();
 
       const workshopId = crypto.randomUUID();
-      await insertWorkshop(trainer.client, {
+      const { error: insertWorkshopError } = await insertWorkshop(trainer.client, {
         id: workshopId,
         trainer_id: trainer.userId,
         facility_id: row!.id,
@@ -90,6 +90,7 @@ describe("integration / E03 month report", () => {
         delivery_end_date: "2026-06-12",
         state: "draft",
       });
+      expect(insertWorkshopError).toBeNull();
 
       const { data: submitted, error } = await callSubmitMonthlyReport(
         trainer.client,
