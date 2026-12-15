@@ -32,6 +32,20 @@ BEGIN
     company_name = EXCLUDED.company_name,
     activation_status = EXCLUDED.activation_status;
 
+  -- launch_at in the past and reporting_start_month at current month so CI/e2e workshop
+  -- delivery dates relative to now() stay non-historical for workshops_apply_historical.
+  INSERT INTO lpa.app_config (id, launch_at, reporting_deadline_day, reporting_start_month)
+  VALUES (
+    true,
+    timestamptz '2025-01-01 00:00:00+00',
+    5,
+    date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date
+  )
+  ON CONFLICT (id) DO UPDATE SET
+    launch_at = EXCLUDED.launch_at,
+    reporting_deadline_day = EXCLUDED.reporting_deadline_day,
+    reporting_start_month = EXCLUDED.reporting_start_month;
+
   INSERT INTO lpa.facilities (
     id, owner_trainer_id, kind, name, city, postal_code, address, phone, email, created_at
   )

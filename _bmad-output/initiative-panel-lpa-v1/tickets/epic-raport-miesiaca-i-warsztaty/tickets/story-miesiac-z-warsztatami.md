@@ -196,3 +196,19 @@ Verify: On a mobile viewport a confirmed trainer saves a workshop draft, uploads
 - Open question: Whether the old app reads `agreement_rates`. This story does not query that table and does not ship G4.
 - Assumption: A null licence amount shows „Kwota niedostępna” and does not block submit. The screen format uses locale pl-PL and currency PLN with two fraction digits. This file holds no sample amount.
 - High-risk check: a second submit does not recompute the frozen amount, and unit tests contain no rate.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R1 — keep baseline `open`/`submitted` status vocabulary; panel maps arch “draft” to `open`.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R2 — keep baseline workshop `state` check; no new constraint.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R3 — no new `kind` check; app writes `workshops` or `zero` only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R4 — G6 already present as `monthly_reports_trainer_month_unique`; pgTAP asserts only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R5 — no G7 unique; advisory lock + one-doc trigger + `lpa.replace_workshop_document` SECURITY INVOKER.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R6 — `licence_amount` uses `agreement_rates.valid @> delivery_date`, not `valid_from` (deviation from arch text).
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R7 — G8 `own_pricing`; panel does not read/write `own_compensation` or `foundation_hours`; KF lessons in `teaching_periods`.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: R8 — keep `workshops_guard_report_month` trigger plus action date-in-month checks on draft save.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (1) S2 order — auth ownership check, `FOR UPDATE`, AD-50 idempotent return before version check, version check, gates and freeze; a submitted row returns before the version check.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (2) B7 — seed one `lpa.app_config` row in `supabase/seed/001-deterministic.sql` with placeholder dates and no amounts; production row verified read-only by owner (see integrations backlog).
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (3) B6 — byte sniff in attach action before insert; storage trigger stays fail-closed on claimed mime and trusted size only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: (4) Single fix round covers B1–B10 and all non-blocking items; REQ/INV matrix is merge gate.
+- Note: baseline `sync_workshop_confirmation_on_documents` still updates `confirmation_status` on document insert; E03-REQ-54 applies to panel actions only.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: PR #25 auto-fix — trigger compares `date_trunc` of `delivery_date` (generated `report_month` is NULL in BEFORE triggers); in-place edit of `20251215120000_e03_workshops_submit.sql` — migration not applied outside CI/local and no live DB.
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: second targeted fix (option A) instead of REPLAN — test-only blockers on `cde6c41`; INV-6 scoped to the panel in E03.1; **known gap:** DB-level INV-6 enforcement for admins not added (admin early return in `monthly_reports_guard_trainer` kept; depends on AD-53, owner list).
+- Decision: 2026-12-15 Winston under owner autonomy 2026-12-15: FINAL micro-push — pgTAP `e03_ctx` ids (no `auth.users` under `authenticated`), e2e workshop list `aria-label`, prepush stubs not more permissive than Supabase; migration at `03d87f2` accepted unchanged (R5 replace lock; submit_ctx ordering).

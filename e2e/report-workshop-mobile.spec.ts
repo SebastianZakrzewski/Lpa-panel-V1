@@ -1,0 +1,76 @@
+import { expect, test } from "@playwright/test";
+import path from "node:path";
+
+import {
+  cleanupTrainerAndFacilities,
+  createFacilityFixture,
+  createTrainerFixture,
+  TRAINER_PASSWORD,
+} from "../tests/support/fixtures";
+
+test.describe("E03 month report mobile journey", () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "mobile SCR-07 journey");
+  });
+
+  test("draft twice, upload, gaps, submit, read-only", async ({ page }) => {
+    const trainer = await createTrainerFixture();
+    const facilityName = `Placówka E03 ${crypto.randomUUID().slice(0, 8)}`;
+    const facilityId = await createFacilityFixture(trainer, { name: facilityName });
+
+    let failure: unknown;
+    try {
+      await page.goto("/login");
+      await page.locator('input[name="email"]').fill(trainer.email);
+      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+      await page.getByRole("button", { name: "Zaloguj" }).click();
+      await page.waitForURL(/\/months/);
+
+      const month = "2026-07";
+      await page.goto(`/months?month=${month}`);
+
+      const saveButton = page.getByRole("button", { name: "Zapisz szkic" });
+      await saveButton.click();
+      await saveButton.click();
+
+      const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
+      await expect(workshopList).toHaveCount(1);
+
+      const gapList = page.getByLabel("Lista braków");
+      await expect(gapList.getByText(facilityName)).toBeVisible();
+      await expect(gapList.getByText("plik")).toBeVisible();
+
+      const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
+      await page.locator('input[type="file"]').setInputFiles(fixturePdf);
+      await page.getByRole("button", { name: "Wybierz plik" }).click();
+      await expect(gapList.getByText("plik")).toBeHidden({ timeout: 60_000 });
+
+      const submit = page.getByRole("button", { name: "Złóż raport" });
+      await expect(submit).toBeEnabled({ timeout: 30_000 });
+      await submit.click();
+
+      await expect(
+        page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Zapisz szkic" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Złóż raport" })).toHaveCount(0);
+    } catch (err) {
+      failure = err;
+    } finally {
+      try {
+        await cleanupTrainerAndFacilities({
+          userIds: [trainer.userId],
+          facilityIds: [facilityId],
+        });
+      } catch (cleanupErr) {
+        console.error("E03 mobile cleanup failed:", cleanupErr);
+        if (!failure) {
+          throw cleanupErr;
+        }
+      }
+    }
+    if (failure) {
+      throw failure;
+    }
+  });
+});

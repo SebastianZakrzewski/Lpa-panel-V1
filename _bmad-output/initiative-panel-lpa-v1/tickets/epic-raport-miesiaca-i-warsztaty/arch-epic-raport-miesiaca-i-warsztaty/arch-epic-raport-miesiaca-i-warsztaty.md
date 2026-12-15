@@ -205,6 +205,7 @@ OKR-1, OKR-2, and OKR-3 have no numeric band. None of these rules invents one. E
 - **Prevents:** a second freeze, and a later rate row replacing the stored integer
 - **Rule:** When `monthly_reports.status` is already `submitted`, `lpa.submit_monthly_report` returns success and that submitted row, and writes nothing. It does not recompute `frozen_amount_grosz` or `agreement_rate_id`. The screen renders read-only from that row.
 - **Why:** D5 freezes the amount at the first successful submit. A double tap must not run the freeze again.
+- **Note (2026-12-15 Winston):** That idempotent return runs immediately after the ownership `FOR UPDATE` row is loaded and before the optimistic version check, so a retry that still holds the pre-submit version succeeds instead of raising `stale_version`.
 
 ### AD-51 — Optimistic version
 

@@ -16,7 +16,8 @@ Checklist distilled from defects found during E01–E02. Pair with [`quality-gat
 
 - **Shared helpers:** Use [`tests/support/fixtures.ts`](../../../tests/support/fixtures.ts) (`createTrainerFixture`, `createFacilityFixture`, `setFacilityCreatedAt`, `cleanupTrainerAndFacilities`, `createServiceRoleAdmin`). Direct Postgres access must go through [`scripts/local-db-guard.mjs`](../../../scripts/local-db-guard.mjs) (`assertLocalDatabaseUrl`, `execPsql`).
 - **List/page isolation (AD-44):** Scope assertions that repeat deterministic seed text to a labelled region (`getByLabel`) or a row locator; control sort order with `setFacilityCreatedAt`.
-- **e2e cleanup order:** Delete children before parents: workshop documents → workshops → reports → facilities → auth users. Use `try/finally` for cleanup but do not let `finally` swallow the primary assertion error (rethrow after cleanup).
+- **e2e cleanup order:** Delete children before parents: `report_revisions` → workshop documents → workshops → monthly reports → facilities → auth users. Use `try/finally` for cleanup but do not let `finally` swallow the primary assertion error (rethrow after cleanup).
+- Baseline delete trigger `sync_workshop_confirmation_on_documents` updates the parent workshop; cleanup of submitted workshops must run with admin claims.
 - **Signed upload URLs:** Use a **60 s** expiry in production code and in tests that assert TTL behaviour; do not hard-code longer windows.
 
 ## Application and CI hygiene
@@ -27,4 +28,4 @@ Checklist distilled from defects found during E01–E02. Pair with [`quality-gat
 
 ## Pre-push database gate
 
-The throwaway `postgres:16` flow is documented in [`implementation-workflow.md`](implementation-workflow.md). It applies [`scripts/prepush-postgres-stubs.sql`](../../../scripts/prepush-postgres-stubs.sql) before LPA migrations; it is not a substitute for CI `migrations` or `types-drift` jobs that need full `supabase start`.
+The throwaway `postgres:17` flow is documented in [`implementation-workflow.md`](implementation-workflow.md). It applies [`scripts/prepush-postgres-stubs.sql`](../../../scripts/prepush-postgres-stubs.sql) before LPA migrations; it is not a substitute for CI `migrations` or `types-drift` jobs that need full `supabase start`.
