@@ -105,3 +105,4 @@ Verify: On a mobile viewport a 2026 registration sees Zaległy before the regist
 - Decision: 2026-12-14 05:17 Europe/Warsaw — The month route is E03. This story fills the chip E03 reserved. It does not submit.
 - Assumption: October 2026 stands for the daylight-saving month. The 5 October and 6 October pair uses civil dates, including the fall-back on 25 October 2026. The March pair covers the spring-forward month.
 - Risk: medium. A wrong window hides a 2026 month or shows a future month. The unit table is the check.
+- Decision: 2026-12-15 — Implementation uses one `classifyMonths` in `features/report/domain/` with Warsaw civil dates via `@internationalized/date`; month list and report screen call `classifyTrainerMonths` / `classifyTrainerMonth` server helpers. No migration. Backlog months remain openable on SCR-07; E03 submit RPCs still reject actions before `GREATEST(first_reporting_month, reporting_start_month)` — unchanged.

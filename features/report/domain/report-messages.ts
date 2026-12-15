@@ -21,3 +21,12 @@ export const CHILDREN_LABEL =
 export const ZERO_MONTHLY_ACTION_LABEL = "Brak warsztatów w tym miesiącu";
 export const ADD_WORKSHOP_LABEL = "Dodaj warsztat";
 export const ZERO_REPORT_CHIP = "Zerowy";
+export const WORKSHOPS_REPORT_CHIP = "Z warsztatami";
+export const STAGE_MISSING_CHIP = "Brak";
+export const STAGE_OPEN_CHIP = "Szkic";
+export const STAGE_SUBMITTED_CHIP = "Złożony";
+export const EMPTY_OBLIGATION_MONTHS = "Brak miesięcy obowiązku.";
+
+export const TIMING_ON_TIME_LABEL = "W terminie";
+export const TIMING_LATE_LABEL = "Spóźniony";
+export const TIMING_BACKLOG_LABEL = "Zaległy";

@@ -164,22 +164,39 @@ export function setTrainerFirstReportingMonth(
   userId: string,
   month: string = E2E_FIRST_REPORTING_MONTH,
 ): void {
-  const id = assertUuid(userId);
+  setTrainerReportingMonthOnly(userId, month);
   const dbUrl = resolveLocalDatabaseUrl();
   assertLocalDatabaseUrl(dbUrl);
   execPsql(
     dbUrl,
     `
-      ALTER TABLE lpa.trainers DISABLE TRIGGER trainers_guard_profile_only;
-      UPDATE lpa.trainers
-      SET first_reporting_month = :'month'::date
-      WHERE id = :'id'::uuid;
-      ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
       UPDATE lpa.app_config
       SET reporting_start_month = :'month'::date
       WHERE id = true;
     `,
-    { id, month },
+    { month },
+  );
+}
+
+/** E04 obligation-window cases: adjust trainer month without changing seed app_config. */
+export function setTrainerReportingMonthOnly(
+  userId: string,
+  month: string | null,
+): void {
+  const id = assertUuid(userId);
+  const dbUrl = resolveLocalDatabaseUrl();
+  assertLocalDatabaseUrl(dbUrl);
+  const monthClause = month ? ":'month'::date" : "NULL";
+  execPsql(
+    dbUrl,
+    `
+      ALTER TABLE lpa.trainers DISABLE TRIGGER trainers_guard_profile_only;
+      UPDATE lpa.trainers
+      SET first_reporting_month = ${monthClause}
+      WHERE id = :'id'::uuid;
+      ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
+    `,
+    month ? { id, month } : { id },
   );
 }
 
