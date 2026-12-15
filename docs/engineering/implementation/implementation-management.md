@@ -11,7 +11,10 @@ The owner mandate for E01–E06 (stories SEL-200 through SEL-211) is one autonom
 - **Base branch.** Story pull requests target `integration/panel-v1`. They do not target `main`. One story, one branch `cursor/<story-slug>`, one pull request.
 - **Merge by Delivery.** LPA Delivery squash-merges a story pull request into `integration/panel-v1` when every condition below holds. The commit title includes `(#N)` for that pull request. Coding agents and review agents do not merge, and they do not push to `main` or to `integration/panel-v1`.
   1. All 11 required checks are green on the pull request head. The check names are the jobs in [`.github/workflows/quality-gates.yml`](../../../.github/workflows/quality-gates.yml). A missing job is not green.
-  2. The independent `bmad-code-review` session (model `grok-4.7` with model_params `{"fast": "false", "reasoning_effort": "medium"}`, review `thorough`) reports no blocking findings, and the public-repo leak check passed.
+  2. Tiered independent review on **grok-4.7** with model_params `{"fast": "false", "reasoning_effort": "medium"}` (reasoning medium, not high; never fast mode or Composer), with no blocking findings, and the public-repo leak check passed:
+     - **`risk: high`:** separate `bmad-code-review` session, review `thorough`, full pull request diff (first round) or full diff since story start when appropriate.
+     - **`risk: medium` / `low`:** CI 11/11 green, plus a separate `bmad-code-review` session on the **diff only** (first round: full PR diff; follow-up rounds: diff since the previous reviewed head only). Review depth follows the diff-only brief in [`brief-template.md`](../process/brief-template.md), not `thorough` over unchanged files.
+     - **Follow-up review rounds** (any risk): diff since the previous reviewed head only. Maximum two review rounds per pull request, then REPLAN. See [`implementation-workflow.md`](../process/implementation-workflow.md).
   3. Tests cover the story's acceptance criteria and its `INV-*` checks.
   4. For a `risk: high` story, or any conflict with an `AD-*` or `INV-*` decision, Winston (the LPA Software Engineer bot) has signed off in a separate session. A pre-start sign-off still covers the merge when the diff adds no new `AD-*` or `INV-*` conflict. A conflict found later needs a new sign-off before the merge.
 - **`hitl: true`.** The owner pre-approved every `hitl: true` story for this run. Delivery starts those stories without asking.
@@ -31,7 +34,7 @@ The owner mandate for E01–E06 (stories SEL-200 through SEL-211) is one autonom
 3. A story with `risk: high`, a REPLAN, or a conflict with an `AD-*` or `INV-*` decision goes to Winston first. See Roles. Winston's sign-off is also a merge condition for those stories. See Autonomous mode.
 4. Delivery starts the story. For this run, `hitl: true` is already approved. See Approvals.
 5. A coding agent follows `bmad-build` on one branch `cursor/<story-slug>` and opens one pull request into `integration/panel-v1`.
-6. A different agent follows `bmad-code-review` in a separate session.
+6. A different agent follows tiered `bmad-code-review` in a separate session (`risk: high` → full/`thorough`; `risk: medium` or `low` → diff-only after CI 11/11).
 7. Delivery monitors CI and blocks. See Escalation. A blocked story does not stop the other stories.
 8. When the merge conditions in Autonomous mode hold, Delivery squash-merges into `integration/panel-v1`, sets the story `done`, and mirrors Linear. Sofia sets `dropped` only when the owner says so.
 9. When all 12 stories are on `integration/panel-v1`, Delivery opens the one pull request into `main`. The owner merges that pull request and reviews the run once.
@@ -45,7 +48,7 @@ The owner mandate for E01–E06 (stories SEL-200 through SEL-211) is one autonom
 | Implementation management | LPA Delivery (Sofia + `lpa-delivery`) | Picks the next story (`tickets.py next` / `status`), starts allowed work including pre-approved `hitl: true` stories, monitors, enforces gates, squash-merges a story pull request into `integration/panel-v1` when Autonomous mode allows it, sets `done` after that merge, mirrors Linear one way, escalates, continues other stories after a block, opens the final pull request into `main` | Write code, merge into `main`, push to `main`, change an architecture decision, load another agent inside this chat, set `dropped` |
 | Architecture oversight | Winston, through the LPA Software Engineer bot (principal engineer), in a separate session | Reviews a REPLAN that moves a technical seam, any conflict with an `AD-*` or `INV-*` decision, and every story with `risk: high`. Signs off before Delivery merges those stories | Write the story's code, merge, or change an `AD-*` decision without the owner |
 | Coding | A cloud coding agent running `bmad-build` | One story, one branch `cursor/<story-slug>`, one pull request into `integration/panel-v1`. Model `composer-2.5` with fast mode off (model_params `fast: "false"`). Context from the story's `context:` list. Local or fake adapters only, with a row in the integrations backlog | Read Linear for requirements, merge, push to `main` or to `integration/panel-v1`, touch a live database, call a real external service, see the reviewer's chat |
-| Independent review | A separate session running `bmad-code-review` (thorough), model `grok-4.7` with model_params `{"fast": "false", "reasoning_effort": "medium"}` | Reviews the diff without the coder's chat. Adds the public-repo leak check and the story's `INV-*` checks. Reports blocking findings | Share the coder's conversation, merge, push to `main` or to `integration/panel-v1`, treat a leak as optional |
+| Independent review | A separate session running `bmad-code-review` on **grok-4.7** with model_params `{"fast": "false", "reasoning_effort": "medium"}` | **`risk: high`:** review `thorough`, full PR scope. **`risk: medium` / `low`:** diff-only after CI 11/11. Follow-ups: diff since last reviewed head. Leak check and story `INV-*` checks. No blocking findings | Share the coder's conversation, merge, push to `main` or to `integration/panel-v1`, treat a leak as optional |
 | Project owner | The owner | Pre-approved this autonomous run, including every `hitl: true` story. Reviews once, on the final pull request. Merges only `integration/panel-v1` into `main`. Approves a live database write, a production deploy, a new paid service, and every new or changed `AD-*` decision. Wires the integrations backlog at the end | Per-story start approval or per-story merge during this run |
 
 Sofia's standing rules stay in force for the delivery chat: she never loads `bmad-agent-pm`, `bmad-agent-ux-designer`, or `bmad-agent-architect` inside her own chat, and she never pushes to `main`. Story `done` and epic `status: done` during this run follow Autonomous mode so the next epic gate can open. `dropped` still waits for the owner's word.
@@ -97,6 +100,7 @@ The diagnosis names the failing check, the story ref, the pull request, what the
 
 ## Where the rest lives
 
+- Pre-push gate, tiered review, story sizing, and brief shape: [`../process/implementation-workflow.md`](../process/implementation-workflow.md).
 - Quality gates, and how CI checks map onto them: [`quality-gates.md`](quality-gates.md). The gate list itself is the architecture spine, not this folder.
 - External seams the owner wires at the end: [`integrations-backlog.md`](integrations-backlog.md).
 - What each role loads: [`context-packs.md`](context-packs.md).

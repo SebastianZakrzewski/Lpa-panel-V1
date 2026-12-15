@@ -33,5 +33,7 @@ Coding and review sessions load this file so they halt on a failed required gate
 
 ## Learnings (engineering standards)
 
+- **Pre-push gate:** [`implementation-workflow.md`](../process/implementation-workflow.md) and `scripts/prepush-gate.sh` — typecheck, lint, unit, throwaway `postgres:16`, pgTAP; not a substitute for full CI.
 - Direct DB connections from tests/scripts go only through the local-DB guard: loopback host allowlist, no query params except `sslmode`, sanitized PG\* env, argv/psql-variables only — E02.T / AD-44.
 - Facility list and page tests scope assertions on text the deterministic seed can repeat to a labelled region or row locator; control sort order with `setFacilityCreatedAt` from `tests/support/fixtures.ts` — E02.T / AD-44.
+- More defects and test patterns: [`db-and-test-pitfalls.md`](../process/db-and-test-pitfalls.md).

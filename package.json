@@ -17,6 +17,7 @@
     "test:migrations": "tsx scripts/test-migrations.ts",
     "test:e2e": "playwright test",
     "test:types-drift": "node scripts/check-types-drift.mjs",
+    "prepush-gate": "bash scripts/prepush-gate.sh",
     "secret-scan": "node scripts/public-repo-leak-check.mjs",
     "generate:unicode-nd": "node scripts/generate-unicode-nd-zeros.mjs",
     "specs": "uv run _bmad/method/scripts/spec_lint.py _bmad-output && uv run _bmad/method/scripts/tickets.py trace _bmad-output/initiative-panel-lpa-v1"
