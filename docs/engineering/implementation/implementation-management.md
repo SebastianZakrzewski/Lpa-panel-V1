@@ -97,6 +97,7 @@ The diagnosis names the failing check, the story ref, the pull request, what the
 
 ## Where the rest lives
 
+- Pre-push gate, tiered review, story sizing, and brief shape: [`../process/implementation-workflow.md`](../process/implementation-workflow.md).
 - Quality gates, and how CI checks map onto them: [`quality-gates.md`](quality-gates.md). The gate list itself is the architecture spine, not this folder.
 - External seams the owner wires at the end: [`integrations-backlog.md`](integrations-backlog.md).
 - What each role loads: [`context-packs.md`](context-packs.md).

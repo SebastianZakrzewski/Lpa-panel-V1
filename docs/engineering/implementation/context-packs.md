@@ -6,6 +6,7 @@ Shared facts for every implementation role:
 
 - [`implementation-management.md`](implementation-management.md)
 - [`quality-gates.md`](quality-gates.md)
+- Process standards: [`implementation-workflow.md`](../process/implementation-workflow.md), [`db-and-test-pitfalls.md`](../process/db-and-test-pitfalls.md), [`brief-template.md`](../process/brief-template.md)
 - [`AGENTS.md`](../../../AGENTS.md) engineering rules, which point at the architecture spine's implementation patterns and testing standard
 
 ## Manager (LPA Delivery)
