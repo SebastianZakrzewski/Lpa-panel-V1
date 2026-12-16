@@ -26,7 +26,7 @@ async function expectVisibleFocusOutline(page: import("@playwright/test").Page) 
 
 test.describe("E08-12 design application", () => {
   test("disabled + Dodaj warsztat pill matches SCR-22 Dalej (E08-12-REQ-02)", async ({ page }) => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12-REQ-01: requires service role for local Supabase");
 
     const trainer = await seedTrainerWithNoOpenMonths();
     try {
@@ -58,7 +58,7 @@ test.describe("E08-12 design application", () => {
   });
 
   test("facility workshops disabled add uses the same pill (E08-12-REQ-02)", async ({ page }) => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12-REQ-01: requires service role for local Supabase");
 
     const trainer = await seedTrainerWithNoOpenMonths();
     const facilityId = await createFacilityFixture(trainer, {
@@ -82,7 +82,7 @@ test.describe("E08-12 design application", () => {
   });
 
   test("keyboard focus stays visible on hub and month picker (E08-12-REQ-04)", async ({ page }) => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12-REQ-01: requires service role for local Supabase");
 
     const trainer = await seedTrainerWithNoOpenMonths();
     try {

@@ -144,14 +144,14 @@ test.describe("E08-12 verification screenshots", () => {
   test.setTimeout(180_000);
 
   test.beforeAll(async () => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12: requires service role for local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12-REQ-01: requires service role for local Supabase");
     await ensureE0812Admin();
     screenshotContext = await ensureE0812ScreenshotContext();
   });
 
   for (const screen of SCREENS) {
     test(`capture ${screen.slug}`, async ({ browser }) => {
-      test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12: requires service role for local Supabase");
+      test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12-REQ-01: requires service role for local Supabase");
 
       for (const width of WIDTHS) {
         const outDir = path.join(process.cwd(), E08_12_VERIFICATION_ROOT, screen.slug);
