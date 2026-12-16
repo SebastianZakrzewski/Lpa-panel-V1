@@ -49,6 +49,7 @@ type Props = {
   facilities: FacilityOption[];
   fundingSources: FundingOption[];
   autoOpenNewWorkshop?: boolean;
+  preselectedFacilityId?: string;
 };
 
 export function MonthReportEditor({
@@ -56,6 +57,7 @@ export function MonthReportEditor({
   facilities,
   fundingSources,
   autoOpenNewWorkshop = false,
+  preselectedFacilityId,
 }: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -66,7 +68,10 @@ export function MonthReportEditor({
   const [clientReportId, setClientReportId] = useState(data.reportId);
   const [clientReportVersion, setClientReportVersion] = useState(data.reportVersion);
   const [clientReportKind, setClientReportKind] = useState(data.reportKind);
-  const defaultFacility = facilities[0]?.id ?? "";
+  const defaultFacility =
+    preselectedFacilityId && facilities.some((facility) => facility.id === preselectedFacilityId)
+      ? preselectedFacilityId
+      : (facilities[0]?.id ?? "");
 
   const [activeWorkshopId, setActiveWorkshopId] = useState<string | undefined>(undefined);
   const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(undefined);
@@ -118,6 +123,7 @@ export function MonthReportEditor({
     data.reportKind,
     data.submittedMessage,
     defaultFacility,
+    preselectedFacilityId,
   ]);
 
   const gapList = useMemo(

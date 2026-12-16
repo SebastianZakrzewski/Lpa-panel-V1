@@ -14,9 +14,15 @@ type Props = {
   year: number;
   openMonths: readonly string[];
   reportByMonth: ReadonlyMap<string, { status?: string; kind?: string | null }>;
+  facilityId?: string;
 };
 
-export function AddWorkshopHeaderButton({ year, openMonths, reportByMonth }: Props) {
+export function AddWorkshopHeaderButton({
+  year,
+  openMonths,
+  reportByMonth,
+  facilityId,
+}: Props) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerMonths = buildPickerMonthsForYear(year, openMonths, reportByMonth);
   const defaultOpen = openMonths[0] ?? null;
@@ -34,7 +40,12 @@ export function AddWorkshopHeaderButton({ year, openMonths, reportByMonth }: Pro
 
   if (openMonths.length === 1 && defaultOpen) {
     return (
-      <Button href={buildMonthEditorHref(defaultOpen.slice(0, 7), { newWorkshop: true })}>
+      <Button
+        href={buildMonthEditorHref(defaultOpen.slice(0, 7), {
+          newWorkshop: true,
+          facilityId,
+        })}
+      >
         {`+ ${ADD_WORKSHOP_LABEL}`}
       </Button>
     );
@@ -51,6 +62,7 @@ export function AddWorkshopHeaderButton({ year, openMonths, reportByMonth }: Pro
         year={year}
         months={pickerMonths}
         initialMonthIso={defaultOpen}
+        facilityId={facilityId}
       />
     </>
   );

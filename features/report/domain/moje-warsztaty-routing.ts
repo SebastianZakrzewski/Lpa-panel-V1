@@ -50,11 +50,14 @@ export function buildMojeWarsztatyHubHref(input: {
 
 export function buildMonthEditorHref(
   monthYm: string,
-  options?: { newWorkshop?: boolean },
+  options?: { newWorkshop?: boolean; facilityId?: string },
 ): string {
   const params = new URLSearchParams({ month: monthYm });
   if (options?.newWorkshop) {
     params.set("newWorkshop", "1");
+  }
+  if (options?.facilityId) {
+    params.set("facility", options.facilityId);
   }
   return `/months?${params.toString()}`;
 }

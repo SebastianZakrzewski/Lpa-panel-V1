@@ -56,6 +56,8 @@ export type FacilityFixtureOverrides = {
   city?: string | null;
   postalCode?: string | null;
   phone?: string | null;
+  /** When false, skip markFacilitySqlSubmitReady (v2 complete five-field row). */
+  markSubmitReady?: boolean;
 };
 
 function requireLocalSupabaseConfig() {
@@ -136,7 +138,7 @@ export async function createTrainerFixture(): Promise<TrainerFixture> {
 
 export async function createFacilityFixture(
   trainer: TrainerFixture,
-  overrides: FacilityFixtureOverrides = {},
+  overrides: FacilityFixtureOverrides & { markSubmitReady?: boolean } = {},
 ): Promise<string> {
   const token = crypto.randomUUID().slice(0, 8);
   const name = overrides.name ?? `Placówka test ${token}`;
@@ -157,7 +159,9 @@ export async function createFacilityFixture(
   if (error) {
     throw new Error(`createFacilityFixture: ${error.message}`);
   }
-  markFacilitySqlSubmitReady(data.id);
+  if (overrides.markSubmitReady !== false) {
+    markFacilitySqlSubmitReady(data.id);
+  }
   return data.id;
 }
 

@@ -55,6 +55,7 @@ describe("unit / facilities pages route guard (E02-REQ-01, E02-REQ-07)", () => {
         params: Promise.resolve({
           id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         }),
+        searchParams: Promise.resolve({}),
       }),
     ).rejects.toThrow("notFound");
     expect(readOwnFacilityById).not.toHaveBeenCalled();

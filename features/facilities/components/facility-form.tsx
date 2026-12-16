@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useCompanyLeave } from "@/features/account/components/company-leave-context";
 import { saveFacilityAction } from "@/features/facilities/actions/save-facility-action";
@@ -48,6 +48,7 @@ type FacilityFormProps = {
   kinds: FacilityKindOption[];
   voivodeships: VoivodeshipOption[];
   counties: CountyOption[];
+  workshopsSlot?: ReactNode;
 };
 
 export function FacilityForm({
@@ -56,6 +57,7 @@ export function FacilityForm({
   kinds,
   voivodeships,
   counties,
+  workshopsSlot,
 }: FacilityFormProps) {
   const router = useRouter();
   const {
@@ -309,6 +311,8 @@ export function FacilityForm({
           {gapMessage}
         </p>
       )}
+
+      {workshopsSlot}
 
       <h2 className="text-lg font-bold text-primary">Dane placówki</h2>
 

@@ -8,14 +8,18 @@ import {
 } from "@/features/facilities/repositories/facilities-repository";
 import { loadFacilityDictionaries } from "@/features/facilities/server/load-facility-dictionaries";
 import { guardTrainerFacilitiesPage } from "@/features/facilities/server/require-trainer-facilities-access";
+import { FacilityWorkshopsSection } from "@/features/report/components/facility-workshops-section";
+import { loadFacilityWorkshopsSection } from "@/features/report/server/load-facility-workshops-section";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ year?: string }>;
 };
 
-export default async function FacilityDetailPage({ params }: PageProps) {
+export default async function FacilityDetailPage({ params, searchParams }: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
   const session = await guardTrainerFacilitiesPage();
   const supabase = await createServerSupabaseClient();
 
@@ -30,12 +34,27 @@ export default async function FacilityDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const workshopsData = await loadFacilityWorkshopsSection(
+    session.userId,
+    {
+      id: row.id,
+      name: row.name ?? "",
+      kind: row.kind ?? "",
+      city: row.city ?? "",
+      postalCode: row.postal_code ?? "",
+      voivodeshipCode: row.voivodeship_code ?? "",
+      archivedAt: row.archived_at,
+    },
+    query,
+  );
+
   return (
     <FacilityForm
       initial={mapFacilityRowToFormState(row)}
       kinds={dictionaries.kinds}
       voivodeships={dictionaries.voivodeships}
       counties={dictionaries.counties}
+      workshopsSlot={<FacilityWorkshopsSection data={workshopsData} />}
     />
   );
 }

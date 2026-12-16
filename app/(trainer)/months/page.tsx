@@ -94,6 +94,12 @@ export default async function MonthsPage({
       <MonthReportEditor
         data={data}
         autoOpenNewWorkshop={parseNewWorkshopParam(params.newWorkshop)}
+        preselectedFacilityId={
+          params.facility &&
+          (facilities ?? []).some((facility) => facility.id === params.facility)
+            ? params.facility
+            : undefined
+        }
         facilities={(facilities ?? []).map((f) => ({
           id: f.id,
           name: f.name,

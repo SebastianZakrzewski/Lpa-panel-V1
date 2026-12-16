@@ -31,6 +31,7 @@ type Props = {
   year: number;
   months: readonly PickerMonth[];
   initialMonthIso: string | null;
+  facilityId?: string;
 };
 
 function shortMonthLabel(monthIso: string): string {
@@ -78,6 +79,7 @@ export function MonthPickerDialog({
   year,
   months,
   initialMonthIso,
+  facilityId,
 }: Props) {
   const defaultSelection = useMemo(() => {
     if (initialMonthIso && months.some((m) => m.monthIso === initialMonthIso && m.selectable)) {
@@ -89,7 +91,12 @@ export function MonthPickerDialog({
   const [selected, setSelected] = useState<string | null>(defaultSelection);
 
   const continueHref =
-    selected !== null ? buildMonthEditorHref(selected.slice(0, 7), { newWorkshop: true }) : "#";
+    selected !== null
+      ? buildMonthEditorHref(selected.slice(0, 7), {
+          newWorkshop: true,
+          facilityId,
+        })
+      : "#";
 
   return (
     <ModalOverlay
