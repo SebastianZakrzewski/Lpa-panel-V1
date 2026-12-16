@@ -1,6 +1,10 @@
 export const NAME_REQUIRED_MESSAGE = "Podaj nazwę." as const;
 export const POSTAL_CODE_MESSAGE = "Kod pocztowy ma postać 00-000." as const;
 export const EMAIL_SHAPE_MESSAGE = "Podaj poprawny e-mail." as const;
+export const RSPO_MAX_LENGTH_MESSAGE = "Numer RSPO może mieć najwyżej 32 znaki." as const;
+export const WEBSITE_MAX_LENGTH_MESSAGE = "Adres strony może mieć najwyżej 500 znaków." as const;
+export const CONTACT_POSITION_MAX_LENGTH_MESSAGE =
+  "Stanowisko może mieć najwyżej 200 znaków." as const;
 export const FACILITY_SAVE_FAILED = "Nie udało się zapisać." as const;
 export const FACILITY_READ_FAILED = "Nie udało się wczytać danych." as const;
 export const FACILITY_OFFLINE_MESSAGE = "Brak połączenia. Zapis nie doszedł." as const;

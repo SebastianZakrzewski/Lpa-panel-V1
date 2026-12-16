@@ -9,7 +9,13 @@ import {
   assessFacility,
   assessFacilityCompleteness,
 } from "@/features/facilities/domain/facility-profile";
-import { EMAIL_SHAPE_MESSAGE, POSTAL_CODE_MESSAGE } from "@/features/facilities/domain/facility-messages";
+import {
+  CONTACT_POSITION_MAX_LENGTH_MESSAGE,
+  EMAIL_SHAPE_MESSAGE,
+  POSTAL_CODE_MESSAGE,
+  RSPO_MAX_LENGTH_MESSAGE,
+  WEBSITE_MAX_LENGTH_MESSAGE,
+} from "@/features/facilities/domain/facility-messages";
 
 describe("unit / facility profile assessment", () => {
   it.each(FACILITY_COMPLETENESS_CASE_TABLE)(
@@ -82,6 +88,38 @@ describe("unit / facility profile assessment", () => {
       voivodeshipCode: "mazowieckie",
     });
     expect(completeness.isComplete).toBe(true);
+  });
+
+  it("rejects E08-02 CHECK-bound field lengths with dedicated messages", () => {
+    const rspo = assessFacility({
+      name: "Placówka",
+      kind: "primary_school",
+      rspo: "x".repeat(33),
+    });
+    expect(rspo.ok).toBe(false);
+    if (!rspo.ok) {
+      expect(rspo.fieldErrors.rspo).toBe(RSPO_MAX_LENGTH_MESSAGE);
+    }
+
+    const website = assessFacility({
+      name: "Placówka",
+      kind: "primary_school",
+      website: "w".repeat(501),
+    });
+    expect(website.ok).toBe(false);
+    if (!website.ok) {
+      expect(website.fieldErrors.website).toBe(WEBSITE_MAX_LENGTH_MESSAGE);
+    }
+
+    const position = assessFacility({
+      name: "Placówka",
+      kind: "primary_school",
+      contactPosition: "p".repeat(201),
+    });
+    expect(position.ok).toBe(false);
+    if (!position.ok) {
+      expect(position.fieldErrors.contactPosition).toBe(CONTACT_POSITION_MAX_LENGTH_MESSAGE);
+    }
   });
 
   it("maps shape messages (E02-REQ-17, E02-REQ-19)", () => {

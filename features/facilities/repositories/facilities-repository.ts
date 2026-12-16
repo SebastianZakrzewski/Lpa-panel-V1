@@ -30,7 +30,7 @@ export type AdminFacilityRow = {
 type FacilityClient = SupabaseClient<Database, "lpa">;
 
 const ADMIN_LIST_SELECT =
-  "id, name, city, address, kind, postal_code, voivodeship_code, phone, email, contact_person, notes, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
+  "id, name, city, address, kind, postal_code, voivodeship_code, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
 
 const ADMIN_PREVIEW_SELECT =
   "id, name, city, address, kind, postal_code, phone, email, contact_person, contact_position, notes, voivodeship_code, county_code, rspo, website, created_at, owner_trainer_id, archived_at, updated_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
@@ -43,10 +43,6 @@ type FacilityListRowRaw = {
   kind: string;
   postal_code: string | null;
   voivodeship_code: string | null;
-  phone: string | null;
-  email: string | null;
-  contact_person: string | null;
-  notes: string | null;
   created_at: string;
   trainers: { company_name: string | null } | null;
 };

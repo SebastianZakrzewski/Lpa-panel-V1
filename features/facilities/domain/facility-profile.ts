@@ -9,10 +9,17 @@ import {
 } from "./facility-kind";
 import { isFacilityLaunchComplete } from "./facility-launch-completeness";
 import {
+  CONTACT_POSITION_MAX_LENGTH_MESSAGE,
   EMAIL_SHAPE_MESSAGE,
   NAME_REQUIRED_MESSAGE,
   POSTAL_CODE_MESSAGE,
+  RSPO_MAX_LENGTH_MESSAGE,
+  WEBSITE_MAX_LENGTH_MESSAGE,
 } from "./facility-messages";
+
+const RSPO_MAX_LENGTH = 32;
+const WEBSITE_MAX_LENGTH = 500;
+const CONTACT_POSITION_MAX_LENGTH = 200;
 
 export type FacilityProfileInput = {
   name?: string;
@@ -222,6 +229,16 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
     fieldErrors.note = DIGIT_SEQUENCE_FIELD_MESSAGE;
   }
 
+  if (rspo && rspo.length > RSPO_MAX_LENGTH) {
+    fieldErrors.rspo = RSPO_MAX_LENGTH_MESSAGE;
+  }
+  if (website && website.length > WEBSITE_MAX_LENGTH) {
+    fieldErrors.website = WEBSITE_MAX_LENGTH_MESSAGE;
+  }
+  if (contactPosition && contactPosition.length > CONTACT_POSITION_MAX_LENGTH) {
+    fieldErrors.contactPosition = CONTACT_POSITION_MAX_LENGTH_MESSAGE;
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return { ok: false, fieldErrors };
   }
@@ -258,6 +275,13 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
 }
 
 export function assertKindPresentForInsert(
+  kind: string | null,
+): { ok: true } | { ok: false; fieldErrors: Record<string, string> } {
+  return assertActiveLaunchKindRequired(kind);
+}
+
+/** Insert and update: kind column is NOT NULL and must be an active launch code. */
+export function assertActiveLaunchKindRequired(
   kind: string | null,
 ): { ok: true } | { ok: false; fieldErrors: Record<string, string> } {
   if (!isActiveLaunchFacilityKindCode(kind)) {

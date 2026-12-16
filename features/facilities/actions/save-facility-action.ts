@@ -4,7 +4,7 @@ import type { ActionResult } from "@/features/account/domain/action-result";
 import { hasTrainerAccess } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import {
-  assertKindPresentForInsert,
+  assertActiveLaunchKindRequired,
   assertNamePresentForSave,
   assessFacility,
   type FacilityGapLabel,
@@ -58,7 +58,7 @@ export async function saveFacilityAction(
 
   const isInsert = !parsed.data.id;
 
-  const kindCheck = assertKindPresentForInsert(assessment.fields.kind);
+  const kindCheck = assertActiveLaunchKindRequired(assessment.fields.kind);
   if (!kindCheck.ok) {
     return { ok: false, fieldErrors: kindCheck.fieldErrors };
   }

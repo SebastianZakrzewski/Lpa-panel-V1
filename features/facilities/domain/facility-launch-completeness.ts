@@ -1,6 +1,6 @@
 /**
- * Mirrors lpa.facility_is_complete (AD-95): launch five-field rule for submit gaps.
- * Legacy UI chip / assessFacility (v1 contact rule) stays separate until story 5.
+ * Mirrors lpa.facility_is_complete (AD-95): launch five-field rule shared by
+ * assessFacility completeness, trainer/admin „Niekompletna” chips, and submit gaps.
  */
 
 /** Ten active codes from E08-02 launch dictionary seed. */

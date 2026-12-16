@@ -45,6 +45,31 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await expect(page.getByText("Alfa placówka")).toBeVisible();
   });
 
+  test("keyboard focus through facility list filters @1280", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await loginTrainer(page);
+    await page.goto("/facilities/new");
+    await page.locator('input[name="name"]').fill("Filter focus placówka");
+    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await page.getByRole("button", { name: "Zapisz placówkę" }).click();
+    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
+
+    await page.goto("/facilities");
+    const search = page.locator('input[name="q"]');
+    await search.focus();
+    await expect(search).toBeFocused();
+    await page.keyboard.press("Tab");
+    const voivodeship = page.locator('select[name="voivodeship"]');
+    await expect(voivodeship).toBeFocused();
+    await search.fill("Filter");
+    const clearFilter = page
+      .locator(".flex.flex-wrap.items-end")
+      .getByRole("button", { name: "Wyczyść filtr" });
+    await expect(clearFilter).toBeVisible();
+    await clearFilter.focus();
+    await expect(clearFilter).toBeFocused();
+  });
+
   test("keyboard reaches filters and save on facility form", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await loginTrainer(page);
