@@ -3,7 +3,7 @@ title: "System UX — Panel LPA v1"
 template: ux-system
 status: accepted
 created: 2026-12-13
-updated: 2026-12-14
+updated: 2026-12-16
 accepted: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
@@ -66,7 +66,7 @@ Osadzenie panelu i wybór stosu zostają u Winstona. Wymagania techniczne Untitl
 
 ## Information architecture
 
-Mapa powierzchni jest w [`EXPERIENCE.md` — Information architecture](EXPERIENCE.md#information-architecture). Szyna trenera: Miesiące, Placówki, Profil firmy. Na telefonie te cele są w dolnej belce. Szyna administratora: Przegląd, Macierz, Trenerzy, Placówki. Eksport .xlsx jest na przeglądzie i na macierzy i obejmuje cały miesiąc.
+Mapa powierzchni jest w [`EXPERIENCE.md` — Information architecture](EXPERIENCE.md#information-architecture). Szyna trenera (propozycja spike): Pulpit, Raporty (`/reports`), Moje warsztaty (`/months`), Placówki, Profil. Na telefonie te cele są w dolnej belce. Szyna administratora: Przegląd, Macierz, Trenerzy, Placówki. Eksport .xlsx jest na przeglądzie i na macierzy i obejmuje cały miesiąc. Wizualna referencja: gałąź `cursor/visual-ui`; szczegóły w [`visual-ui-spike-review.md`](../../../docs/engineering/implementation/visual-ui-spike-review.md).
 
 Każda potrzeba systemu z PRD ma powierzchnię: konto (SCR-01, SCR-02, SCR-04, SCR-11–SCR-13), placówki (SCR-05, SCR-06, SCR-10), raport (SCR-03, SCR-07, SCR-09), terminy (chipy na SCR-03, SCR-08, SCR-14, SCR-15), licencja (wiersz na SCR-07 i karta na SCR-14), e-mail (MSG-01, MSG-02, MSG-03), eksport (SCR-14 i SCR-08).
 

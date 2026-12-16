@@ -169,7 +169,7 @@ Makieta odniesienia: `mockups/szyna-navigation-base.html` (SCR-RAIL-01). Pozosta
 | Stan bieżący | tło `neutral-200` (`#E8EAED`, token `bg-quaternary`) | Wypełnienie aktywnej pozycji |
 | Wskaźnik bieżący | `box-shadow: inset 2px 0 0` `brand-500` | Widoczny przy ≥1024 px; zamyka lukę E07.1c #2 |
 | Stan hover | `bg-primary` (`white`) na szynie | Krótki transition jak w Untitled |
-| Trener &lt; 640 px | dolna belka z EXPERIENCE | Cztery cele (Pulpit, Moje warsztaty, Placówki, Profil), pełne etykiety; ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
+| Trener &lt; 640 px | dolna belka z EXPERIENCE | Pięć celów po akceptacji spike (Pulpit, Raporty, Moje warsztaty, Placówki, Profil), pełne etykiety; ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
 | Administrator | zwijanie szyny bez zmian zachowania | Chrom pozycji jak trener; SCR-18 na dole szyny / w nagłówku |
 
 Odświeżenie plików z CLI: tylko na polecenie właściciela, pakiet `sidebar-navigation-base`, katalog docelowy `lib/ui/components`, bez komponentów PRO i bez dokładania marketingowych zależności spoza istniejącego zestawu FREE. Wspólne pliki (`button`, `avatar`) wymagają przeglądu diffu przed merge.
