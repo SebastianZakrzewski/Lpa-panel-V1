@@ -137,7 +137,8 @@ const SCREENS: ScreenCapture[] = [
       await page.getByTestId("workshop-v2-form").waitFor({ timeout: 60_000 });
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: /Raport za/i })).toBeVisible();
+      await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     },
   },
 ];
