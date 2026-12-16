@@ -246,6 +246,7 @@ BEGIN
 END;
 $function$;
 
+REVOKE ALL ON FUNCTION lpa.submit_monthly_report(uuid, integer) FROM authenticated;
 REVOKE ALL ON FUNCTION lpa.submit_monthly_report(uuid, integer, boolean) FROM PUBLIC;
 REVOKE ALL ON FUNCTION lpa.submit_monthly_report(uuid, integer, boolean) FROM anon;
 GRANT EXECUTE ON FUNCTION lpa.submit_monthly_report(uuid, integer, boolean) TO authenticated;

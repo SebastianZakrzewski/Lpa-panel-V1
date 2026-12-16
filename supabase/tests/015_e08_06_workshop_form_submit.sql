@@ -107,7 +107,6 @@ SELECT lives_ok(
 SELECT ok(
   (SELECT declaration_by IS NOT NULL AND declaration_at IS NOT NULL
    FROM lpa.monthly_reports WHERE id = (SELECT report_id FROM e08_06_ctx)),
-  true,
   'submit stores declaration pair (E08-06-REQ-09)'
 );
 
@@ -122,7 +121,6 @@ SELECT ok(
     ORDER BY revision DESC
     LIMIT 1
   ),
-  true,
   'revision snapshot includes declaration and v2 workshop fields (E08-06-REQ-13)'
 );
 
@@ -145,7 +143,6 @@ SELECT ok(
       AND p.proname = 'submit_monthly_report'
       AND pg_get_function_identity_arguments(p.oid) = 'p_report_id uuid, p_version integer, p_declared boolean'
   ),
-  true,
   'three-argument submit has no default on p_declared (E08-06-REQ-13)'
 );
 
@@ -160,7 +157,6 @@ SELECT ok(
       AND c.conname = 'workshops_co_trainer_text_check'
       AND pg_get_constraintdef(c.oid) LIKE '%btrim%'
   ),
-  true,
   'co_trainer_text check rejects whitespace-only (E08-06 carry-over)'
 );
 

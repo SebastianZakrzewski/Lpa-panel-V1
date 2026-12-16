@@ -3,14 +3,24 @@ import { z } from "zod";
 export const workshopModelSchema = z.enum(["kf", "own_unpaid", "own_paid"]);
 
 const optionalDateField = z
-  .string()
-  .transform((value) => (value.trim() === "" ? null : value.slice(0, 10)))
+  .union([z.string(), z.undefined()])
+  .transform((value) => {
+    if (value === undefined) {
+      return null;
+    }
+    return value.trim() === "" ? null : value.slice(0, 10);
+  })
   .nullable();
 
-const optionalInt = z.number().int().nullable();
+const optionalInt = z.union([z.number().int(), z.null(), z.undefined()]).transform((value) => {
+  return value === undefined ? null : value;
+});
 const optionalText = z
-  .string()
+  .union([z.string(), z.undefined()])
   .transform((value) => {
+    if (value === undefined) {
+      return null;
+    }
     const trimmed = value.trim();
     return trimmed === "" ? null : trimmed;
   })

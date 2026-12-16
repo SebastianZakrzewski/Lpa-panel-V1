@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
@@ -10,8 +10,6 @@ import {
   callSubmitMonthlyReport,
   insertWorkshop,
 } from "@/features/report/repositories/workshops-repository";
-import { saveWorkshopDraftAction } from "@/features/report/actions/save-workshop-draft-action";
-
 import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
@@ -21,11 +19,23 @@ import {
 
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
 
+async function importActionWithClient<T>(userClient: T) {
+  vi.resetModules();
+  vi.doMock("@/lib/supabase/server", () => ({
+    createServerSupabaseClient: vi.fn(async () => userClient),
+  }));
+  return userClient;
+}
+
 describe("integration / E08-06 workshop form and submit", () => {
   it.skipIf(!hasLocalSupabase)(
     "draft saves with null dates and v2 fields empty (E08-06-REQ-02)",
     async () => {
       const trainer = await createTrainerFixture();
+      await importActionWithClient(trainer.client);
+      const { saveWorkshopDraftAction } = await import(
+        "@/features/report/actions/save-workshop-draft-action"
+      );
       const assessed = assessFacility({
         name: "Placówka szkic",
         kind: "school",
@@ -79,6 +89,7 @@ describe("integration / E08-06 workshop form and submit", () => {
       const twoArg = await callSubmitMonthlyReport(trainer.client, row!.id, row!.version, false);
       expect(twoArg.error).toBeTruthy();
 
+      // @ts-expect-error — exercise retired two-parameter RPC overload at runtime
       const legacy = await trainer.client.rpc("submit_monthly_report", {
         p_report_id: row!.id,
         p_version: row!.version,
