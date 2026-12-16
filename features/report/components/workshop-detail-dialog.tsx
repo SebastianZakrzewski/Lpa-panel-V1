@@ -3,7 +3,10 @@
 import Link from "next/link";
 
 import { WorkshopListStatusChip } from "@/features/report/components/moje-warsztaty-chips";
-import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-routing";
+import {
+  buildMonthEditorHref,
+  buildRaportyHubHref,
+} from "@/features/report/domain/moje-warsztaty-routing";
 import {
   EDIT_WORKSHOP_LABEL,
   MOJE_WARSZTATY_DETAIL_CONFIRMATION,
@@ -89,7 +92,10 @@ export function WorkshopDetailDialog({ detail, onOpenChange }: Props) {
                   {EDIT_WORKSHOP_LABEL}
                 </Link>
                 <Link
-                  href={buildMonthEditorHref(detail.reportMonthYm)}
+                  href={buildRaportyHubHref({
+                    year: Number.parseInt(detail.reportMonthYm.slice(0, 4), 10),
+                    monthTile: `${detail.reportMonthYm}-01`,
+                  })}
                   className={cx(
                     primaryActionPillClassName,
                     focusRingClassName,

@@ -47,9 +47,12 @@ export default async function ReportsPage({
 
   if (!isMonthEditorRoute(params)) {
     const hub = await loadRaportyHub(session.userId, params);
+    const reportByMonth = new Map(
+      hub.reportRows.map((row) => [row.month, { status: row.status, kind: row.kind }] as const),
+    );
     return (
       <div className="mx-auto w-full max-w-6xl">
-        <RaportyHub data={hub} />
+        <RaportyHub data={hub} reportByMonth={reportByMonth} />
       </div>
     );
   }

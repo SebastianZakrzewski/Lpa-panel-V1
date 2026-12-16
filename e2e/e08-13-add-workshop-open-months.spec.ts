@@ -1,0 +1,74 @@
+import { expect, test } from "@playwright/test";
+
+import {
+  cleanupTrainerAndFacilities,
+  createTrainerFixture,
+  setTrainerFirstReportingMonth,
+  TRAINER_PASSWORD,
+} from "../tests/support/fixtures";
+import { seedTrainerWithNoOpenMonths } from "./helpers/e08-12-screenshot-setup";
+
+async function loginTrainer(page: import("@playwright/test").Page, email: string) {
+  await page.goto("/login");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+  await page.getByRole("button", { name: "Zaloguj" }).click();
+  await page.waitForURL(/\/pulpit/);
+}
+
+test.describe("E08-13 add workshop open months (SCR-22)", () => {
+  test("0 open months: disabled pill on Moje warsztaty and Raporty", async ({ page }) => {
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-13-REQ-01: requires service role for local Supabase");
+
+    const trainer = await seedTrainerWithNoOpenMonths();
+    try {
+      await loginTrainer(page, trainer.email);
+      await page.goto("/months?year=2026");
+      await expect(page.getByTestId("add-workshop-disabled-pill")).toBeVisible();
+
+      await page.goto("/reports?year=2026");
+      await expect(page.getByTestId("add-workshop-disabled-pill")).toBeVisible();
+    } finally {
+      await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+    }
+  });
+
+  test("1 open month: direct add link without month picker", async ({ page }) => {
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-13-REQ-01: requires service role for local Supabase");
+
+    const trainer = await createTrainerFixture();
+    setTrainerFirstReportingMonth(trainer.userId, "2026-12-01");
+    try {
+      await loginTrainer(page, trainer.email);
+      await page.goto("/months?year=2026");
+      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
+      const add = page.getByRole("link", { name: /Dodaj warsztat/i }).first();
+      await expect(add).toBeVisible();
+      await expect(add).toHaveAttribute("href", /\/reports\?month=2026-12/);
+
+      await page.goto("/reports?year=2026");
+      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
+    } finally {
+      await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+    }
+  });
+
+  test("2+ open months: SCR-22 month picker dialog", async ({ page }) => {
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-13-REQ-01: requires service role for local Supabase");
+
+    const trainer = await createTrainerFixture();
+    setTrainerFirstReportingMonth(trainer.userId, "2026-10-01");
+    try {
+      await loginTrainer(page, trainer.email);
+      await page.goto("/months?year=2026");
+      await page.getByTestId("add-workshop-open-picker").click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+
+      await page.goto("/reports?year=2026");
+      await page.getByTestId("add-workshop-open-picker").click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+    } finally {
+      await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+    }
+  });
+});

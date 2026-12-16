@@ -1,8 +1,10 @@
+import { CalendarDate } from "@internationalized/date";
 import { describe, expect, it } from "vitest";
 
 import {
   expandWorkshopDeliveryDates,
   highlightedDatesForWorkshops,
+  workshopIdsOnCalendarDate,
 } from "@/features/report/domain/moje-warsztaty-calendar";
 import { mapWorkshopDetail } from "@/features/report/domain/moje-warsztaty-workshop-detail";
 import {
@@ -10,6 +12,7 @@ import {
   buildMonthEditorHref,
   buildMojeWarsztatyHubHref,
   buildRaportyHubHref,
+  legacyMonthsPathSearchToReports,
   parseMojeWarsztatyTab,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import { openReportForMonthButtonLabel } from "@/features/report/domain/report-messages";
@@ -34,12 +37,39 @@ describe("E08-07 Moje warsztaty domain", () => {
     ["2026-05-01", { status: undefined }],
   ]);
 
-  it("workshops hub lists only (calendar tab disabled for now)", () => {
+  it("workshops hub keeps list tab; calendar is stacked on the same page", () => {
     expect(parseMojeWarsztatyTab(undefined, "workshops")).toBe("list");
     expect(parseMojeWarsztatyTab("calendar", "workshops")).toBe("list");
     expect(buildMojeWarsztatyHubHref({ year: 2026, tab: "list", workshopId: "abc" })).toBe(
       "/months?year=2026&workshop=abc",
     );
+  });
+
+  it("legacy /months query maps to /reports without list tab (E08-13)", () => {
+    expect(legacyMonthsPathSearchToReports("")).toBeNull();
+    expect(legacyMonthsPathSearchToReports("?tab=list")).toBeNull();
+    expect(legacyMonthsPathSearchToReports("?month=2026-04")).toBe("/reports?month=2026-04");
+    expect(legacyMonthsPathSearchToReports("?month=2026-04&newWorkshop=1")).toBe(
+      "/reports?month=2026-04&newWorkshop=1",
+    );
+    expect(legacyMonthsPathSearchToReports("?tab=month&year=2026&month=2026-04")).toBe(
+      "/reports?year=2026&tile=2026-04",
+    );
+    expect(legacyMonthsPathSearchToReports("?year=2026&month=2026-04")).toBe(
+      "/reports?year=2026&tile=2026-04",
+    );
+  });
+
+  it("returns every workshop id on a shared calendar day", () => {
+    const day = new CalendarDate(2026, 5, 10);
+    const ids = workshopIdsOnCalendarDate(
+      [
+        { id: "a", deliveryDate: "2026-05-10", deliveryEndDate: null },
+        { id: "b", deliveryDate: "2026-05-10", deliveryEndDate: null },
+      ],
+      day,
+    );
+    expect(ids).toEqual(["a", "b"]);
   });
 
   it("calendar highlights each delivery day in a range", () => {

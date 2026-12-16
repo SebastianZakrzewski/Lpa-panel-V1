@@ -156,6 +156,23 @@ export function normalizeOptionalDate(value: string | null | undefined): string 
 }
 
 /** Report month follows delivery start when set; otherwise the editor shell month from the URL. */
+export const REPORT_MONTH_MISMATCH_MESSAGE =
+  "Data musi mieścić się w miesiącu raportu." as const;
+
+/** Rejects client payload month that does not match the persisted workshop row (INV-11). */
+export function validateStoredReportMonthOnUpdate(
+  clientReportMonth: string,
+  storedReportMonth: string,
+): { ok: true } | { ok: false; fieldErrors: Record<string, string> } {
+  if (clientReportMonth !== storedReportMonth) {
+    return {
+      ok: false,
+      fieldErrors: { deliveryDate: REPORT_MONTH_MISMATCH_MESSAGE },
+    };
+  }
+  return { ok: true };
+}
+
 export function resolveWorkshopReportMonth(
   deliveryDate: string | null | undefined,
   fallbackReportMonth: string,

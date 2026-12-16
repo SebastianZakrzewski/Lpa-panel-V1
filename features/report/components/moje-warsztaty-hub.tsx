@@ -139,6 +139,7 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
             year={data.year}
             calendarMonthYm={data.calendarMonthYm}
             sources={data.calendarSources}
+            listRows={data.listRows}
             onSelectWorkshop={openWorkshopDetail}
           />
         </div>

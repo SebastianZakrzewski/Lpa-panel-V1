@@ -6,6 +6,19 @@ type Client = SupabaseClient<Database, "lpa">;
 
 export type WorkshopRow = Database["lpa"]["Tables"]["workshops"]["Row"];
 
+export async function fetchWorkshopForTrainer(
+  client: Client,
+  trainerId: string,
+  workshopId: string,
+) {
+  return client
+    .from("workshops")
+    .select("id, report_month, version, trainer_id")
+    .eq("trainer_id", trainerId)
+    .eq("id", workshopId)
+    .maybeSingle();
+}
+
 export async function listWorkshopsForTrainerMonth(
   client: Client,
   trainerId: string,

@@ -51,9 +51,10 @@ export const MOJE_WARSZTATY_DETAIL_PARTICIPANTS = "Uczestnicy";
 export const MOJE_WARSZTATY_DETAIL_CONFIRMATION = "Potwierdzenie";
 export const MOJE_WARSZTATY_DETAIL_STATUS = "Stan wpisu";
 export const MOJE_WARSZTATY_CALENDAR_INTRO =
-  "Zaznaczone dni to terminy planowanych lub przeprowadzonych warsztatów. Kliknij dzień z terminem, aby zobaczyć szczegóły.";
+  "Zaznaczone dni to terminy planowanych lub przeprowadzonych warsztatów. Kliknij dzień z terminem, aby zobaczyć szczegóły; gdy w jednym dniu jest więcej warsztatów, wybierz wiersz z listy.";
 export const MOJE_WARSZTATY_CALENDAR_NO_DATES =
   "Brak wpisanych terminów w wybranym roku. Uzupełnij daty w raporcie miesiąca.";
+export const MOJE_WARSZTATY_CALENDAR_DAY_PICK_TITLE = "Warsztaty w tym dniu";
 export const MOJE_WARSZTATY_FILTERS_HEADING = "Filtry";
 export const MOJE_WARSZTATY_DEFER_MONTHLY_SUBMIT_NOTICE =
   "Zapisz szkic warsztatu i wróć do listy. Złożenie raportu za miesiąc zrobisz później w Raportach.";

@@ -10,6 +10,7 @@ import {
   normalizeCoTrainerText,
   normalizeOptionalText,
   resolveWorkshopReportMonth,
+  validateStoredReportMonthOnUpdate,
   validateWorkshopDraftDates,
 } from "@/features/report/domain/workshop-report";
 import {
@@ -26,6 +27,7 @@ import {
 import {
   deleteWorkshopDocument,
   fetchWorkshopDocument,
+  fetchWorkshopForTrainer,
   deleteWorkshopAndDocument,
   insertWorkshop,
   updateWorkshopIfVersion,
@@ -93,9 +95,26 @@ export async function saveWorkshopDraftAction(
   }
 
   const input = parsed.data;
-  const reportMonth = input.workshopId
-    ? input.reportMonth
-    : resolveWorkshopReportMonth(input.deliveryDate, input.reportMonth);
+
+  let reportMonth: string;
+  if (input.workshopId && input.version) {
+    const { data: existing, error: existingError } = await fetchWorkshopForTrainer(
+      supabase,
+      user.id,
+      input.workshopId,
+    );
+    if (existingError || !existing) {
+      return { ok: false, formError: NOT_FOUND_MESSAGE };
+    }
+    reportMonth = existing.report_month;
+    const monthMatch = validateStoredReportMonthOnUpdate(input.reportMonth, reportMonth);
+    if (!monthMatch.ok) {
+      return { ok: false, fieldErrors: monthMatch.fieldErrors };
+    }
+  } else {
+    reportMonth = resolveWorkshopReportMonth(input.deliveryDate, input.reportMonth);
+  }
+
   const validation = validateWorkshopDraftDates({
     deliveryDate: input.deliveryDate,
     deliveryEndDate: input.deliveryEndDate,

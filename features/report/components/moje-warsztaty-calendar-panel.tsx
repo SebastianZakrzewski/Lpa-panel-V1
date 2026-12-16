@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { CalendarDate } from "@internationalized/date";
 
+import { CalendarDayWorkshopsDialog } from "@/features/report/components/calendar-day-workshops-dialog";
 import {
   highlightedDatesForWorkshops,
   workshopIdsOnCalendarDate,
   type WorkshopCalendarSource,
 } from "@/features/report/domain/moje-warsztaty-calendar";
+import type { TrainerWorkshopListRowView } from "@/features/report/domain/moje-warsztaty-workshop-list";
 import {
   MOJE_WARSZTATY_CALENDAR_INTRO,
   MOJE_WARSZTATY_CALENDAR_NO_DATES,
@@ -19,15 +21,28 @@ type Props = {
   year: number;
   calendarMonthYm: string;
   sources: readonly WorkshopCalendarSource[];
+  listRows: readonly TrainerWorkshopListRowView[];
   onSelectWorkshop: (workshopId: string) => void;
 };
+
+function formatCalendarDayLabel(date: CalendarDate): string {
+  const iso = date.toString();
+  const [y, m, d] = iso.split("-");
+  return `${d}.${m}.${y}`;
+}
 
 export function MojeWarsztatyCalendarPanel({
   year,
   calendarMonthYm,
   sources,
+  listRows,
   onSelectWorkshop,
 }: Props) {
+  const [dayPick, setDayPick] = useState<{
+    dateLabel: string;
+    workshopIds: string[];
+  } | null>(null);
+
   const highlightedDates = useMemo(
     () => highlightedDatesForWorkshops(sources),
     [sources],
@@ -54,21 +69,41 @@ export function MojeWarsztatyCalendarPanel({
       <div className="flex justify-start overflow-x-auto pb-1">
         <div className="rounded-lg border border-secondary bg-secondary/40 p-4">
           <Calendar
-          aria-label={`Kalendarz warsztatów ${year}`}
-          defaultFocusedValue={defaultFocusedValue}
-          highlightedDates={highlightedDates}
-          onChange={(value) => {
-            if (!value || Array.isArray(value)) {
-              return;
-            }
-            const ids = workshopIdsOnCalendarDate(sources, value as CalendarDate);
-            if (ids[0]) {
-              onSelectWorkshop(ids[0]);
-            }
-          }}
+            aria-label={`Kalendarz warsztatów ${year}`}
+            defaultFocusedValue={defaultFocusedValue}
+            highlightedDates={highlightedDates}
+            onChange={(value) => {
+              if (!value || Array.isArray(value)) {
+                return;
+              }
+              const calendarDate = value as CalendarDate;
+              const ids = workshopIdsOnCalendarDate(sources, calendarDate);
+              if (ids.length === 0) {
+                return;
+              }
+              if (ids.length === 1) {
+                onSelectWorkshop(ids[0]!);
+                return;
+              }
+              setDayPick({
+                dateLabel: formatCalendarDayLabel(calendarDate),
+                workshopIds: ids,
+              });
+            }}
           />
         </div>
       </div>
+      <CalendarDayWorkshopsDialog
+        dateLabel={dayPick?.dateLabel ?? null}
+        workshopIds={dayPick?.workshopIds ?? []}
+        listRows={listRows}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDayPick(null);
+          }
+        }}
+        onSelectWorkshop={onSelectWorkshop}
+      />
     </div>
   );
 }

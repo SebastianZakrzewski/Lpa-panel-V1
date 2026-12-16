@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
+import { AddWorkshopHeaderButton } from "@/features/report/components/add-workshop-header-button";
 import {
   MonthTileChip,
 } from "@/features/report/components/moje-warsztaty-chips";
@@ -32,6 +33,7 @@ import { cx } from "@/utils/cx";
 
 type Props = {
   data: MojeWarsztatyHubData;
+  reportByMonth: Map<string, { status?: string; kind?: string | null }>;
 };
 
 function hubHref(
@@ -45,7 +47,7 @@ function hubHref(
   });
 }
 
-export function RaportyHub({ data }: Props) {
+export function RaportyHub({ data, reportByMonth }: Props) {
   const router = useRouter();
   const panel = data.selectedPanel;
 
@@ -60,25 +62,32 @@ export function RaportyHub({ data }: Props) {
           <h1 className="text-display-xs font-semibold text-primary">{RAPORTY_PAGE_TITLE}</h1>
           <p className="mt-1 text-md text-secondary">{RAPORTY_PAGE_SUBTITLE}</p>
         </div>
-        <label className="grid gap-1 text-sm font-semibold">
-          {RAPORTY_YEAR_LABEL}
-          <select
-            className={cx(
-              focusRingClassName,
-              "min-h-11 rounded-lg border border-primary bg-primary px-3 text-md",
-            )}
-            value={data.year}
-            onChange={(event) => {
-              pushHref(hubHref(data, { year: Number.parseInt(event.target.value, 10) }));
-            }}
-          >
-            {data.yearOptions.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:justify-end">
+          <label className="grid min-w-[7rem] gap-1 text-sm font-semibold">
+            {RAPORTY_YEAR_LABEL}
+            <select
+              className={cx(
+                focusRingClassName,
+                "min-h-11 rounded-lg border border-primary bg-primary px-3 text-md",
+              )}
+              value={data.year}
+              onChange={(event) => {
+                pushHref(hubHref(data, { year: Number.parseInt(event.target.value, 10) }));
+              }}
+            >
+              {data.yearOptions.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </label>
+          <AddWorkshopHeaderButton
+            year={data.year}
+            openMonths={data.openMonthsForPicker}
+            reportByMonth={reportByMonth}
+          />
+        </div>
       </header>
 
       <div
@@ -99,6 +108,7 @@ export function RaportyHub({ data }: Props) {
               type="button"
               disabled={!clickable}
               aria-pressed={selected}
+              aria-current={selected && clickable ? "true" : undefined}
               className={cx(
                 focusRingClassName,
                 "flex min-h-24 flex-col items-start gap-1.5 rounded-lg border p-3 text-left text-sm",
