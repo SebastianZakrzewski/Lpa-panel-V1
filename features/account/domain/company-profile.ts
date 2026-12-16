@@ -4,16 +4,22 @@ import {
 } from "./pesel-digit-sequence";
 import { validateCompanyTaxId } from "./company-tax-id";
 
+export const COMPANY_PHONE_MAX_LENGTH = 32;
+
+export const COMPANY_PHONE_LENGTH_MESSAGE = `Telefon ma maksymalnie ${COMPANY_PHONE_MAX_LENGTH} znaków.`;
+
 export type CompanyProfileInput = {
   companyName?: string;
   companyTaxId?: string;
   companyAddress?: string;
+  companyPhone?: string;
 };
 
 export type CompanyProfilePatch = {
   companyName: string | null;
   companyTaxId: string | null;
   companyAddress: string | null;
+  companyPhone: string | null;
 };
 
 export type CompanyProfileValidation =
@@ -45,6 +51,11 @@ export function validateCompanyProfileInput(
     fieldErrors.companyAddress = DIGIT_SEQUENCE_FIELD_MESSAGE;
   }
 
+  const companyPhone = normalizeOptionalText(input.companyPhone);
+  if (companyPhone && companyPhone.length > COMPANY_PHONE_MAX_LENGTH) {
+    fieldErrors.companyPhone = COMPANY_PHONE_LENGTH_MESSAGE;
+  }
+
   if (Object.keys(fieldErrors).length > 0 || !taxResult.ok) {
     return { ok: false, fieldErrors };
   }
@@ -55,6 +66,7 @@ export function validateCompanyProfileInput(
       companyName,
       companyTaxId: taxResult.normalized,
       companyAddress,
+      companyPhone,
     },
   };
 }

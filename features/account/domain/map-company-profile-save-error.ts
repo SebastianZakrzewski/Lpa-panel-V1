@@ -1,5 +1,8 @@
 import type { FieldErrors } from "@/features/account/domain/action-result";
 import { DIGIT_SEQUENCE_FIELD_MESSAGE } from "@/features/account/domain/pesel-digit-sequence";
+import {
+  COMPANY_PHONE_LENGTH_MESSAGE,
+} from "@/features/account/domain/company-profile";
 import { NIP_LENGTH_MESSAGE } from "@/features/account/domain/company-tax-id";
 
 type PersistenceErrorShape = {
@@ -35,6 +38,9 @@ export function mapCompanyProfileSaveError(error: unknown): FieldErrors | null {
   }
   if (message.includes("trainers_company_tax_id_ten_digits")) {
     return { companyTaxId: NIP_LENGTH_MESSAGE };
+  }
+  if (message.includes("trainers_company_phone_length")) {
+    return { companyPhone: COMPANY_PHONE_LENGTH_MESSAGE };
   }
 
   return null;

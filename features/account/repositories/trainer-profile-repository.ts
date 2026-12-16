@@ -6,6 +6,7 @@ export type TrainerCompanyRow = {
   companyName: string | null;
   companyTaxId: string | null;
   companyAddress: string | null;
+  companyPhone: string | null;
 };
 
 type LpaClient = SupabaseClient<Database, "lpa">;
@@ -16,7 +17,7 @@ export async function readOwnTrainerCompany(
 ): Promise<TrainerCompanyRow | null> {
   const { data, error } = await client
     .from("trainers")
-    .select("company_name, company_tax_id, company_address")
+    .select("company_name, company_tax_id, company_address, company_phone")
     .eq("id", userId)
     .maybeSingle();
 
@@ -30,6 +31,7 @@ export async function readOwnTrainerCompany(
     companyName: data.company_name,
     companyTaxId: data.company_tax_id,
     companyAddress: data.company_address,
+    companyPhone: data.company_phone,
   };
 }
 
@@ -40,6 +42,7 @@ export async function writeOwnTrainerCompany(
     companyName?: string | null;
     companyTaxId?: string | null;
     companyAddress?: string | null;
+    companyPhone?: string | null;
   },
 ): Promise<void> {
   const { data, error } = await client
@@ -48,6 +51,7 @@ export async function writeOwnTrainerCompany(
       company_name: patch.companyName ?? null,
       company_tax_id: patch.companyTaxId ?? null,
       company_address: patch.companyAddress ?? null,
+      company_phone: patch.companyPhone ?? null,
     })
     .eq("id", userId)
     .select("id")

@@ -26,6 +26,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const [companyName, setCompanyName] = useState(initial.companyName ?? "");
   const [companyTaxId, setCompanyTaxId] = useState(initial.companyTaxId ?? "");
   const [companyAddress, setCompanyAddress] = useState(initial.companyAddress ?? "");
+  const [companyPhone, setCompanyPhone] = useState(initial.companyPhone ?? "");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -34,7 +35,8 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   const isDirty =
     companyName !== (saved.companyName ?? "") ||
     companyTaxId !== (saved.companyTaxId ?? "") ||
-    companyAddress !== (saved.companyAddress ?? "");
+    companyAddress !== (saved.companyAddress ?? "") ||
+    companyPhone !== (saved.companyPhone ?? "");
 
   useEffect(() => {
     resetLeaveSuppress();
@@ -68,6 +70,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
       companyName: String(formData.get("companyName") ?? companyName),
       companyTaxId: String(formData.get("companyTaxId") ?? companyTaxId),
       companyAddress: String(formData.get("companyAddress") ?? companyAddress),
+      companyPhone: String(formData.get("companyPhone") ?? companyPhone),
     };
 
     try {
@@ -98,6 +101,7 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
         companyName: companyName || null,
         companyTaxId: companyTaxId || null,
         companyAddress: companyAddress || null,
+        companyPhone: companyPhone || null,
       });
       beginConfirmedNavigation();
       setLeaveDirty(false);
@@ -142,6 +146,14 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
         onChange={setCompanyAddress}
         isInvalid={Boolean(fieldErrors.companyAddress)}
         hint={fieldErrors.companyAddress}
+      />
+      <Input
+        label="Telefon kontaktowy"
+        name="companyPhone"
+        value={companyPhone}
+        onChange={setCompanyPhone}
+        isInvalid={Boolean(fieldErrors.companyPhone)}
+        hint={fieldErrors.companyPhone}
       />
       <Button type="submit" isDisabled={pending}>
         Zapisz

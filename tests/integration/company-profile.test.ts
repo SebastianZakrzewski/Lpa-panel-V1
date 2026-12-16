@@ -8,6 +8,7 @@ import {
 } from "@/features/account/repositories/trainer-profile-repository";
 
 import {
+  createServiceRoleAdmin,
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
 } from "../support/fixtures";
@@ -67,6 +68,61 @@ describe("integration / company profile under user JWT", () => {
       await writeOwnTrainerCompany(userClient, userId, cleared.patch);
       const afterClear = await readOwnTrainerCompany(userClient, userId);
       expect(afterClear?.companyTaxId).toBeNull();
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "persists null then filled company phone without changing billing (E08-04-REQ-01, E08-04-REQ-03)",
+    async () => {
+      const admin = createServiceRoleAdmin();
+      const { userClient, userId } = await createTrainerClient();
+      const billingSnapshot = { marker: "e08-04-unchanged", version: 1 };
+
+      const { error: billingSetError } = await admin
+        .schema("lpa")
+        .from("trainers")
+        .update({ billing: billingSnapshot })
+        .eq("id", userId);
+      expect(billingSetError).toBeNull();
+
+      const emptyPhone = validateCompanyProfileInput({
+        companyName: "Example sp. z o.o.",
+        companyTaxId: "",
+        companyAddress: "",
+        companyPhone: "",
+      });
+      expect(emptyPhone.ok).toBe(true);
+      if (!emptyPhone.ok) {
+        return;
+      }
+
+      await writeOwnTrainerCompany(userClient, userId, emptyPhone.patch);
+      let stored = await readOwnTrainerCompany(userClient, userId);
+      expect(stored?.companyPhone).toBeNull();
+
+      const withPhone = validateCompanyProfileInput({
+        companyName: "Example sp. z o.o.",
+        companyTaxId: "",
+        companyAddress: "",
+        companyPhone: "+48 123 456 789",
+      });
+      expect(withPhone.ok).toBe(true);
+      if (!withPhone.ok) {
+        return;
+      }
+
+      await writeOwnTrainerCompany(userClient, userId, withPhone.patch);
+      stored = await readOwnTrainerCompany(userClient, userId);
+      expect(stored?.companyPhone).toBe("+48 123 456 789");
+
+      const { data: billingRow, error: billingReadError } = await admin
+        .schema("lpa")
+        .from("trainers")
+        .select("billing")
+        .eq("id", userId)
+        .single();
+      expect(billingReadError).toBeNull();
+      expect(billingRow?.billing).toEqual(billingSnapshot);
     },
   );
 
