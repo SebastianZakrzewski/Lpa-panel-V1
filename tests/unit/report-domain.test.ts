@@ -19,6 +19,7 @@ import {
   modelRequiresFile,
   normalizeCoTrainerText,
   parseWorkshopModel,
+  resolveWorkshopReportMonth,
   validateWorkshopDraftDates,
   validateWorkshopFields,
 } from "@/features/report/domain/workshop-report";
@@ -65,15 +66,20 @@ describe("report domain / workshop models", () => {
 });
 
 describe("report domain / draft date validation", () => {
-  it("rejects dates outside report month (E03-REQ-25, E08-06-REQ-03)", () => {
+  it("resolveWorkshopReportMonth uses delivery month when set", () => {
+    expect(resolveWorkshopReportMonth("2026-04-15", "2026-03-01")).toBe("2026-04-01");
+    expect(resolveWorkshopReportMonth("", "2026-03-01")).toBe("2026-03-01");
+  });
+
+  it("allows draft dates outside shell report month; month follows delivery (E08-06-REQ-02)", () => {
     expect(isDateInReportMonth("2026-03-15", "2026-03-01")).toBe(true);
     expect(isDateInReportMonth("2026-04-01", "2026-03-01")).toBe(false);
-    const invalid = validateWorkshopDraftDates({
+    const ok = validateWorkshopDraftDates({
       deliveryDate: "2026-04-15",
       deliveryEndDate: "2026-04-15",
       reportMonth: "2026-03-01",
     });
-    expect(invalid.ok).toBe(false);
+    expect(ok.ok).toBe(true);
   });
 
   it("allows empty v2 draft dates (E08-06-REQ-02)", () => {

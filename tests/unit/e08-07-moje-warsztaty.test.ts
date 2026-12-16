@@ -34,11 +34,11 @@ describe("E08-07 Moje warsztaty domain", () => {
     ["2026-05-01", { status: undefined }],
   ]);
 
-  it("workshops hub tabs include list and calendar", () => {
+  it("workshops hub lists only (calendar tab disabled for now)", () => {
     expect(parseMojeWarsztatyTab(undefined, "workshops")).toBe("list");
-    expect(parseMojeWarsztatyTab("calendar", "workshops")).toBe("calendar");
-    expect(buildMojeWarsztatyHubHref({ year: 2026, tab: "calendar", workshopId: "abc" })).toBe(
-      "/months?year=2026&tab=calendar&workshop=abc",
+    expect(parseMojeWarsztatyTab("calendar", "workshops")).toBe("list");
+    expect(buildMojeWarsztatyHubHref({ year: 2026, tab: "list", workshopId: "abc" })).toBe(
+      "/months?year=2026&workshop=abc",
     );
   });
 

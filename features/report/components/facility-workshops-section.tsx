@@ -74,11 +74,8 @@ export function FacilityWorkshopsSection({ data }: Props) {
       </div>
       <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:flex-wrap sm:items-start">
         <AddWorkshopHeaderButton
-          year={data.year}
           openMonths={data.openMonthsForPicker}
-          reportByMonth={data.reportByMonth}
           facilityId={data.facilityId}
-          requireMonthPicker
           returnTo="months"
         />
         <Button href={listHref} color="secondary" className="w-full sm:w-auto sm:shrink-0">

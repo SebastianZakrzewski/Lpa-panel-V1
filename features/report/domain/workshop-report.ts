@@ -155,6 +155,18 @@ export function normalizeOptionalDate(value: string | null | undefined): string 
   return trimmed.slice(0, 10);
 }
 
+/** Report month follows delivery start when set; otherwise the editor shell month from the URL. */
+export function resolveWorkshopReportMonth(
+  deliveryDate: string | null | undefined,
+  fallbackReportMonth: string,
+): string {
+  const normalized = normalizeOptionalDate(deliveryDate);
+  if (!normalized) {
+    return fallbackReportMonth;
+  }
+  return `${normalized.slice(0, 7)}-01`;
+}
+
 export type FacilityCompletenessInput = FacilityLaunchCompletenessInput;
 
 export function isFacilityCompleteForSubmit(input: FacilityCompletenessInput): boolean {
@@ -300,13 +312,6 @@ export function validateWorkshopDraftDates(input: {
   const fieldErrors: Record<string, string> = {};
   const deliveryDate = normalizeOptionalDate(input.deliveryDate);
   const deliveryEndDate = normalizeOptionalDate(input.deliveryEndDate);
-
-  if (deliveryDate !== null && !isDateInReportMonth(deliveryDate, input.reportMonth)) {
-    fieldErrors.deliveryDate = "Data musi mieścić się w miesiącu raportu.";
-  }
-  if (deliveryEndDate !== null && !isDateInReportMonth(deliveryEndDate, input.reportMonth)) {
-    fieldErrors.deliveryEndDate = "Data musi mieścić się w miesiącu raportu.";
-  }
 
   if (
     deliveryDate !== null &&

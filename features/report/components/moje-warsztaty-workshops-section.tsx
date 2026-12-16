@@ -1,15 +1,12 @@
 "use client";
 
-import { MojeWarsztatyCalendarPanel } from "@/features/report/components/moje-warsztaty-calendar-panel";
 import { WorkshopListStatusChip } from "@/features/report/components/moje-warsztaty-chips";
-import type { WorkshopCalendarSource } from "@/features/report/domain/moje-warsztaty-calendar";
 import {
   MOJE_WARSZTATY_EMPTY_YEAR,
   MOJE_WARSZTATY_FACILITY_FILTER_LABEL,
   MOJE_WARSZTATY_LIST_MODEL_HEADER,
   MOJE_WARSZTATY_LIST_STATUS_HEADER,
   MOJE_WARSZTATY_LIST_TERMIN_HEADER,
-  MOJE_WARSZTATY_TAB_CALENDAR,
   MOJE_WARSZTATY_TAB_LIST,
 } from "@/features/report/domain/report-messages";
 import type { TrainerWorkshopListRowView } from "@/features/report/domain/moje-warsztaty-workshop-list";
@@ -18,39 +15,16 @@ import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type Props = {
-  view: "list" | "calendar";
   listRows: TrainerWorkshopListRowView[];
-  calendarMonthYm: string;
-  calendarSources: WorkshopCalendarSource[];
-  year: number;
   onOpenWorkshop: (workshopId: string) => void;
 };
 
-export function MojeWarsztatyWorkshopsSection({
-  view,
-  listRows,
-  calendarMonthYm,
-  calendarSources,
-  year,
-  onOpenWorkshop,
-}: Props) {
-  const sectionTitle = view === "calendar" ? MOJE_WARSZTATY_TAB_CALENDAR : MOJE_WARSZTATY_TAB_LIST;
-  const countBadge = view === "list" ? listRows.length : undefined;
-
+export function MojeWarsztatyWorkshopsSection({ listRows, onOpenWorkshop }: Props) {
   return (
     <TableCard.Root className="ring-1 ring-secondary">
-      <TableCard.Header title={sectionTitle} badge={countBadge} />
+      <TableCard.Header title={MOJE_WARSZTATY_TAB_LIST} badge={listRows.length} />
       <div className="px-4 py-4 sm:px-6 sm:py-5">
-        {view === "list" ? (
-          <WorkshopListPanel rows={listRows} onOpenWorkshop={onOpenWorkshop} />
-        ) : (
-          <MojeWarsztatyCalendarPanel
-            year={year}
-            calendarMonthYm={calendarMonthYm}
-            sources={calendarSources}
-            onSelectWorkshop={onOpenWorkshop}
-          />
-        )}
+        <WorkshopListPanel rows={listRows} onOpenWorkshop={onOpenWorkshop} />
       </div>
     </TableCard.Root>
   );

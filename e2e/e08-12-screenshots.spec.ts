@@ -122,15 +122,15 @@ const SCREENS: ScreenCapture[] = [
     },
   },
   {
-    slug: "wybor-miesiaca-dialog",
+    slug: "nowy-warsztat-z-naglowka",
     render: async (page) => {
       await loginE0812Trainer(page);
       await page.goto("/months?year=2026");
-      await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.getByRole("link", { name: /Dodaj warsztat/i }).click();
+      await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: "Za który miesiąc?" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /Raport za/i })).toBeVisible();
     },
   },
 ];

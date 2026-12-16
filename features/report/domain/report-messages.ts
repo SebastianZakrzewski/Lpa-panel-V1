@@ -37,7 +37,7 @@ export const RAPORTY_YEAR_LABEL = "Rok";
 
 export const MOJE_WARSZTATY_PAGE_TITLE = "Moje warsztaty";
 export const MOJE_WARSZTATY_PAGE_SUBTITLE =
-  "Lista warsztatów, kalendarz terminów i szczegóły wpisów w wybranym roku.";
+  "Lista warsztatów i szczegóły wpisów w wybranym roku.";
 export const MOJE_WARSZTATY_TAB_MONTH = "Widok miesięczny";
 export const MOJE_WARSZTATY_TAB_LIST = "Lista warsztatów";
 export const MOJE_WARSZTATY_TAB_CALENDAR = "Kalendarz";
@@ -65,6 +65,15 @@ export function openReportForMonthButtonLabel(monthIso: string): string {
 }
 
 export const PULPIT_PAGE_TITLE = "Pulpit";
+export const PULPIT_GREETING_PREFIX = "Dzień dobry";
+export const PULPIT_MONTHLY_REPORT_LABEL = "Raport miesięczny";
+export const PULPIT_YEAR_SUMMARY_HEADING = "Podsumowanie roku";
+export const PULPIT_WORKSHOPS_SIDEBAR_TITLE = "Moje warsztaty";
+export const PULPIT_WORKSHOPS_SEE_ALL = "Wszystkie";
+export const PULPIT_WORKSHOPS_TODAY = "Dzisiaj";
+export const PULPIT_WORKSHOPS_EMPTY = "Brak warsztatów w wybranym roku.";
+export const PULPIT_FACILITY_GAP_HINT = "Uzupełnij wymagane dane placówki.";
+export const PULPIT_OPEN_REPORT_ARROW_LABEL = "Otwórz raport →";
 export const PULPIT_REPORT_HEADING_PREFIX = "Raport za";
 export const PULPIT_STATUS_MISSING = "Brak raportu";
 export const PULPIT_START_REPORT_LABEL = "Rozpocznij raport";
@@ -72,6 +81,7 @@ export const PULPIT_OPEN_REPORT_LABEL = "Otwórz raport";
 export const PULPIT_OPEN_LABEL = "Otwórz";
 export const PULPIT_GAPS_HEADING = "Do uzupełnienia";
 export const PULPIT_GAPS_EMPTY = "Brak pozycji do uzupełnienia.";
+export const PULPIT_EARLIER_MONTHS_LABEL = "Wcześniejsze miesiące bez raportu";
 export const PULPIT_MISSING_MONTH_PREFIX = "Brak raportu za";
 export const PULPIT_DRAFT_MONTH_PREFIX = "Szkic za";
 export const PULPIT_FIELD_GAPS_PREFIX = "Brakuje:";

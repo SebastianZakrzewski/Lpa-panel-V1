@@ -21,6 +21,9 @@ export const FACILITY_SEARCH_LABEL = "Szukaj" as const;
 export const FACILITY_SEARCH_PLACEHOLDER = "Nazwa lub miejscowość" as const;
 export const FACILITY_VOIVODESHIP_FILTER_LABEL = "Województwo" as const;
 export const FACILITY_VOIVODESHIP_ALL = "Wszystkie" as const;
+export const FACILITY_LAUNCH_COMPLETENESS_HINT =
+  "Do złożenia raportu wymagane są: nazwa, rodzaj, miejscowość, kod pocztowy i województwo." as const;
+
 export const FACILITY_VOIVODESHIP_PLACEHOLDER = "Wybierz województwo" as const;
 export const FACILITY_COUNTY_PLACEHOLDER_NO_VOIVODESHIP =
   "Najpierw wybierz województwo" as const;

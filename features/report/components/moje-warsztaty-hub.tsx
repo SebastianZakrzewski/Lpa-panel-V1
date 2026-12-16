@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { AddWorkshopHeaderButton } from "@/features/report/components/add-workshop-header-button";
@@ -13,8 +12,6 @@ import {
   MOJE_WARSZTATY_FILTERS_HEADING,
   MOJE_WARSZTATY_PAGE_SUBTITLE,
   MOJE_WARSZTATY_PAGE_TITLE,
-  MOJE_WARSZTATY_TAB_CALENDAR,
-  MOJE_WARSZTATY_TAB_LIST,
   MOJE_WARSZTATY_YEAR_LABEL,
 } from "@/features/report/domain/report-messages";
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
@@ -36,52 +33,21 @@ function hubHref(
   patch: {
     year?: number;
     facilityId?: string | null;
-    tab?: "list" | "calendar";
     workshopId?: string | null;
-    calendarMonth?: string | null;
   },
 ): string {
   return buildMojeWarsztatyHubHref({
     year: patch.year ?? data.year,
     facilityId:
       patch.facilityId !== undefined ? patch.facilityId : data.facilityFilter,
-    tab: patch.tab ?? (data.tab === "calendar" ? "calendar" : "list"),
+    tab: "list",
     workshopId:
       patch.workshopId !== undefined ? patch.workshopId : data.selectedWorkshop?.id ?? null,
-    calendarMonth: patch.calendarMonth ?? data.calendarMonthYm,
   });
-}
-
-function HubTab({
-  href,
-  label,
-  selected,
-}: {
-  href: string;
-  label: string;
-  selected: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      role="tab"
-      aria-selected={selected}
-      className={cx(
-        focusRingClassName,
-        "flex min-h-11 flex-1 items-center justify-center px-3 py-2 text-sm font-semibold no-underline sm:flex-none sm:px-4",
-        selected
-          ? "bg-secondary text-primary shadow-[inset_0_-2px_0_var(--color-brand-500)]"
-          : "text-primary",
-      )}
-    >
-      {label}
-    </Link>
-  );
 }
 
 export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
   const router = useRouter();
-  const listView = data.tab !== "calendar";
 
   function pushHref(href: string) {
     router.push(href);
@@ -109,25 +75,6 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
         <h2 id="moje-warsztaty-controls" className="sr-only">
           {MOJE_WARSZTATY_FILTERS_HEADING}
         </h2>
-
-        <div className="border-b border-secondary px-4 py-4 sm:px-6">
-          <div
-            className="flex w-full overflow-hidden rounded-full border border-primary sm:inline-flex sm:w-auto"
-            role="tablist"
-            aria-label="Widok warsztatów"
-          >
-            <HubTab
-              href={hubHref(data, { tab: "list", workshopId: null })}
-              label={MOJE_WARSZTATY_TAB_LIST}
-              selected={listView}
-            />
-            <HubTab
-              href={hubHref(data, { tab: "calendar", workshopId: null })}
-              label={MOJE_WARSZTATY_TAB_CALENDAR}
-              selected={!listView}
-            />
-          </div>
-        </div>
 
         <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[7rem_minmax(0,1fr)_auto] lg:items-end lg:gap-4">
           <label className="grid gap-1 text-sm font-semibold">
@@ -173,10 +120,7 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
 
           <div className="sm:col-span-2 lg:col-span-1 lg:justify-self-end">
             <AddWorkshopHeaderButton
-              year={data.year}
               openMonths={data.openMonthsForPicker}
-              reportByMonth={reportByMonth}
-              requireMonthPicker
               returnTo="months"
             />
           </div>
@@ -184,11 +128,7 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
       </section>
 
       <MojeWarsztatyWorkshopsSection
-        view={listView ? "list" : "calendar"}
         listRows={data.listRows}
-        calendarMonthYm={data.calendarMonthYm}
-        calendarSources={data.calendarSources}
-        year={data.year}
         onOpenWorkshop={openWorkshopDetail}
       />
 

@@ -19,6 +19,7 @@ import {
   type WorkshopDraftState,
 } from "@/features/report/components/workshop-v2-form";
 import {
+  buildMonthEditorHref,
   buildMojeWarsztatyHubHref,
   type MonthEditorReturnTo,
 } from "@/features/report/domain/moje-warsztaty-routing";
@@ -294,7 +295,26 @@ export function MonthReportEditor({
       return;
     }
     applySaveResult(result);
-    finishWorkshopDraftFromMonthsEntry(result.workshopId);
+    afterWorkshopSaveNavigation(result);
+  }
+
+  function afterWorkshopSaveNavigation(
+    result: Extract<Awaited<ReturnType<typeof saveWorkshopDraftAction>>, { ok: true }>,
+  ) {
+    if (returnTo === "months") {
+      finishWorkshopDraftFromMonthsEntry(result.workshopId);
+      return;
+    }
+    if (result.reportMonth !== data.month) {
+      router.replace(
+        buildMonthEditorHref(result.reportMonth.slice(0, 7), {
+          returnTo: returnTo ?? undefined,
+          facilityId: preselectedFacilityId,
+        }),
+      );
+      return;
+    }
+    router.refresh();
   }
 
   async function handleFileUpload() {
@@ -358,7 +378,7 @@ export function MonthReportEditor({
       );
       return;
     }
-    finishWorkshopDraftFromMonthsEntry(saveFirst.workshopId);
+    afterWorkshopSaveNavigation(saveFirst);
   }
 
   async function handleChooseZero() {

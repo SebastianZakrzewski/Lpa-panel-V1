@@ -14,7 +14,7 @@ export function parseMojeWarsztatyTab(
   surface: "reports" | "workshops" = "reports",
 ): MojeWarsztatyTab {
   if (surface === "workshops") {
-    return raw === "calendar" ? "calendar" : "list";
+    return "list";
   }
   return raw === "list" ? "list" : "month";
 }
