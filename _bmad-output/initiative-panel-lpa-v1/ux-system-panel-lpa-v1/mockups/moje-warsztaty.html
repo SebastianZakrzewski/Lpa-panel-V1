@@ -101,10 +101,10 @@
               <div class="toolbar">
                 <div class="tabs" role="tablist" aria-label="Widok">
                   <span aria-current="true">Widok miesięczny</span>
-                  <a href="#lista">Lista realizacji</a>
+                  <a href="#lista-placowka-a">Lista realizacji</a>
                 </div>
                 <label class="mini">Rok<select><option>2026</option></select></label>
-                <a class="primary" href="raport-szkic-v2.html">+ Dodaj warsztat</a>
+                <a class="primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
               </div>
             </div>
 
@@ -173,8 +173,9 @@
       </div>
     </section>
 
-    <section id="lista">
-      <h2>Lista realizacji — zakładka</h2>
+    <section id="lista-placowka-a">
+      <h2>Lista realizacji — zakładka (np. filtr z placówki)</h2>
+      <p class="note">Link „Zobacz wszystkie” z placówki otwiera tę zakładkę z ustawionym filtrem placówki (FR-113).</p>
       <div class="frame desk">
         <div class="app">
           <nav class="side" aria-label="Trener">
@@ -196,11 +197,11 @@
                   <span aria-current="true">Lista realizacji</span>
                 </div>
                 <label class="mini">Rok<select><option>2026</option></select></label>
-                <a class="primary" href="raport-szkic-v2.html">+ Dodaj warsztat</a>
+                <a class="primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
               </div>
             </div>
             <div class="filters">
-              <label>Placówka<select><option>Wszystkie placówki</option><option>Placówka przykładowa A</option></select></label>
+              <label>Placówka<select><option>Placówka przykładowa A</option><option>Wszystkie placówki</option></select></label>
             </div>
             <table>
               <thead><tr><th>Miesiąc raportu</th><th>Placówka</th><th>Data od</th><th>Data do</th><th>Status</th></tr></thead>
@@ -238,7 +239,7 @@
           </div>
           <div class="toolbar" style="margin-bottom:16px;">
             <label class="mini">Rok<select style="width:100%;"><option>2026</option></select></label>
-            <a class="primary" href="raport-szkic-v2.html" style="width:100%;justify-content:center;margin-top:8px;">+ Dodaj warsztat</a>
+            <a class="primary" href="wybor-miesiaca-dialog.html" style="width:100%;justify-content:center;margin-top:8px;">+ Dodaj warsztat</a>
           </div>
           <div class="months">
             <button type="button" class="month-tile is-selected"><strong>Styczeń</strong><span class="chip draft">Szkic</span></button>

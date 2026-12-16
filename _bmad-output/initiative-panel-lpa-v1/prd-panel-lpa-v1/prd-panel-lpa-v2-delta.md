@@ -146,6 +146,16 @@ Each cell is one EARS sentence. Tests are in [Acceptance criteria](#acceptance-c
 | FR-109 | The panel shall list each missing required v2 field on the draft. | BR-Z16 | E03 |
 | FR-110 | IF the five required facility fields are set, THEN the panel shall not block submission for empty optional fields. | BR-Z11 | E02, E03 |
 | FR-111 | The panel shall save a draft with an empty v2 field when both dates are in the report month and ordered. | BR-Z16 | E03 |
+| FR-112 | On trainer facility detail, the panel shall show a section „Realizacje w tej placówce” with the workshop count for the selected calendar year. | BR-Z25 | E02, E03 |
+| FR-113 | The panel shall link „Zobacz wszystkie” from that section to Moje warsztaty Lista realizacji with the facility filter preset to that facility. | BR-Z25 | E03 |
+| FR-114 | The panel shall open the month-picker flow from „+ Dodaj warsztat” on Moje warsztaty and from „+ Dodaj realizację” on trainer facility detail. | BR-Z25 | E03 |
+| FR-115 | IF the facility is incomplete, THEN the panel shall still allow „+ Dodaj realizację” and shall show helper text that report submission stays blocked until required facility fields are filled. | BR-Z25 | E02, E03 |
+| FR-116 | Administrator facility detail shall not show „+ Dodaj realizację” or the trainer-only realizacje add control. | BR-Z25 | E02 |
+| FR-117 | The month-picker dialog shall ask „Za który miesiąc?” and allow selection only among open obligation months that are not future (Do zaraportowania or Szkic); Złożony and future months are disabled. | BR-Z25 | E03 |
+| FR-118 | IF exactly one month is open for selection, THEN the panel shall skip the month-picker dialog and open the report editor with a new workshop. | BR-Z25 | E03 |
+| FR-119 | IF no month is open for selection, THEN the panel shall disable „+ Dodaj warsztat” and „+ Dodaj realizację” and show helper text explaining why. | BR-Z25 | E03 |
+| FR-120 | WHEN the trainer confirms the month-picker dialog, THEN the panel shall open that month's report editor with a new workshop. | BR-Z25 | E03 |
+| FR-121 | WHEN „+ Dodaj realizację” starts from facility detail, THEN the panel shall preselect that facility on the new workshop. | BR-Z25 | E03 |
 
 ## Invariants
 
@@ -302,7 +312,7 @@ Counts of characters use the trimmed text. A value that is only spaces is empty.
 - The year control defaults to the current calendar year. A workshop whose report month is outside that year is hidden. Choosing that year shows it. An empty year shows „Brak warsztatów w wybranym roku.”
 - The facility filter offers „Wszystkie placówki” and that trainer's facilities. One facility hides the others.
 - The status cell is „Szkic” or „Złożony”, the same stage as that workshop's month report. It is not a workshop-only status and it is not „Zatwierdzony” or „Zafakturowany”.
-- The screen has no „Dodaj warsztat” and no inline edit. Opening a row opens that month's report. Adding and editing stay there. A submitted month stays read-only under the v1 rule.
+- Lista realizacji has no inline edit. Opening a row opens that month's report. „+ Dodaj warsztat” uses the month-picker flow (FR-114, FR-117–FR-120). A submitted month stays read-only under the v1 rule.
 
 ### FR-102, FR-103, FR-104, FR-105
 
@@ -326,13 +336,29 @@ Counts of characters use the trimmed text. A value that is only spaces is empty.
 - The trainer can save a draft while one of those fields is empty, when any dates that are present are inside the report month and the end is not before the start.
 - An out-of-month date or an end date before the start date still fails the save.
 
+### FR-112, FR-113, FR-115, FR-116
+
+- Trainer facility detail shows „Realizacje w tej placówce” with a year control and copy such as „3 realizacje w 2026”.
+- „Zobacz wszystkie” opens Lista realizacji with that facility selected in the filter.
+- „+ Dodaj realizację” is present on trainer detail only. Administrator detail does not show it.
+- An incomplete facility still shows „+ Dodaj realizację”. Helper text states that submission stays blocked until required facility data is filled. Saving a draft with that facility is still allowed.
+
+### FR-114, FR-117, FR-118, FR-119, FR-120, FR-121
+
+- Dialog title is „Za który miesiąc?”. Only open non-future months are selectable. Złożony and future months are disabled or muted.
+- Default selection is the newest open non-future month.
+- Exactly one open month skips the dialog and opens SCR-07 with a new workshop.
+- Zero open months disables both add entry points with shared helper text.
+- „Dalej” opens that month's report editor with a new workshop. Dates must still fall in that report month on save (FR-25).
+- From facility detail, the new workshop has that facility preselected in the Placówka field.
+
 ### NFR-03
 
 - Stored facility contact is one person, one position, one phone, and one email. There is no second email and no second person.
 
 ### NFR-08
 
-- A keyboard user can reach every control on „Pulpit”, „Moje warsztaty”, and both facility lists, including the year control, the filters, and the row links, without a pointer.
+- A keyboard user can reach every control on „Pulpit”, „Moje warsztaty”, both facility lists, trainer facility detail (including realizacje), the month-picker dialog, and the submit dialog, including year controls, filters, and row links, without a pointer.
 
 ### INV-13
 
@@ -376,6 +402,11 @@ Launch labels. The truth sentence is a placeholder, not approved Foundation word
 | Incomplete badge | Niekompletna |
 | Filter empty | Nic nie pasuje. |
 | Clear filter | Wyczyść filtr |
+| Facility workshops section | Realizacje w tej placówce |
+| See all workshops | Zobacz wszystkie |
+| Add workshop from facility | + Dodaj realizację |
+| Month picker title | Za który miesiąc? |
+| Month picker continue | Dalej |
 
 Forbidden stand-ins for the confirmation file: „Posiadam” and „Do dostarczenia”.
 
@@ -481,6 +512,7 @@ Ids continue the v1 registers. This delta does not open a Linear issue. `BR-Z` r
 | BR-Z21 | The workshop `.xlsx` adds the v2 columns. | FR-47 | E06 |
 | BR-Z22 | Own realisation keeps the uploaded file. A possession declaration does not replace it. | FR-94, FR-22, FR-62, FR-63 | E03 |
 | BR-Z23 | Lesson hours are required on every model. The 45-minute unit stays. | FR-19, FR-24 | E03 |
+| BR-Z25 | Facility detail realizacje section, list deep-link, shared month-picker for add flows, preselect facility. | FR-112–FR-121 | E02, E03 |
 | BR-OD01 | Foundation account approval stays out of launch. | no launch FR | — |
 | BR-OD12 | Trainer and administrator billing and settlements. | no launch FR | — |
 | BR-OD13 | „Zatwierdzony”, „Zafakturowany”, and the trainer lock after approval. | no launch FR; INV-6 stays at launch | — |
