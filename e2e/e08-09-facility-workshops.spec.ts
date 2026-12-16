@@ -14,7 +14,7 @@ async function continueAddWorkshopFromFacility(page: import("@playwright/test").
   if (await dialog.isVisible().catch(() => false)) {
     await page.getByRole("link", { name: "Dalej" }).click();
   }
-  await page.waitForURL(/\/months\?month=\d{4}-\d{2}/);
+  await page.waitForURL(/\/reports\?month=\d{4}-\d{2}/);
 }
 
 test.describe("E08-09 Warsztaty w placówce", () => {

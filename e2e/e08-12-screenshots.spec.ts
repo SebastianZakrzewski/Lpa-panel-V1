@@ -29,7 +29,7 @@ const SCREENS: ScreenCapture[] = [
       await page.goto("/pulpit?year=2026");
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: "Pulpit", level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dzień dobry/);
     },
   },
   {

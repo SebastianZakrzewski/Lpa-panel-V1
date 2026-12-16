@@ -57,7 +57,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await loginTrainer(page, trainer.email);
 
     await page.goto(`/months?month=${lateMonthQuery}`);
-    await page.waitForURL(/\/months\?month=/);
+    await page.waitForURL(/\/reports\?month=/);
 
     const timingSlot = page.getByLabel("Miejsce na chip terminu");
     await expect(timingSlot.getByText("Spóźniony")).toHaveCount(1);
@@ -96,7 +96,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await loginTrainer(page, trainer.email);
 
     await page.goto(`/months?month=${lateMonthQuery}`);
-    await page.waitForURL(/\/months\?month=/);
+    await page.waitForURL(/\/reports\?month=/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     await page.getByRole("button", { name: "Zapisz szkic" }).click();
     const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
@@ -114,7 +114,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await loginTrainer(page, trainer.email);
 
     await page.goto(`/months?month=${onTimeMonthQuery}`);
-    await page.waitForURL(/\/months\?month=/);
+    await page.waitForURL(/\/reports\?month=/);
     await expect(
       page.getByText("Raport jest spóźniony. Złożenie jest nadal możliwe."),
     ).toHaveCount(0);
