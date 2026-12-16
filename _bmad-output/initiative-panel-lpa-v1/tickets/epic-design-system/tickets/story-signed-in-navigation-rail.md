@@ -91,4 +91,5 @@ Verify: On a seeded trainer account at 1280 px width, open Miesiące and confirm
 
 - Decision: 2026-12-16 — Owner and Winston accepted `sidebar-navigation-base` with LPA variant; see decision record. E07.1c gap #2 is in scope; other E07.1 gaps stay out of scope.
 - Decision: 2026-12-16 — `ThemeProvider` uses `forcedTheme="light"` and `enableSystem={false}` so v1 never mounts `.dark-mode` (DESIGN.md: no dark mode).
+- Decision: 2026-12-16 — Squash-merged into `integration/panel-v1` as **PR #41** (`7f3ebda`); CI quality gates **11/11** on run 49694427296. Architect visual sign-off vs SCR-RAIL-01 (E07.2-REQ-23) remains owner checklist before production.
 - Risk: medium — shell touch across trainer and admin layouts; breakpoint fix may update E2E assumptions that expected rail only at `lg`.
