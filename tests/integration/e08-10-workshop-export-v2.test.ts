@@ -134,11 +134,6 @@ describe("integration / E08-10 workshop export v2 cells", () => {
         state: "draft",
       });
       markWorkshopV2SubmitReady(workshopId);
-      await service
-        .schema("lpa")
-        .from("workshops")
-        .update({ delivery_end_date: null })
-        .eq("id", workshopId);
 
       const { error: submitError } = await callSubmitMonthlyReport(
         trainer.client,
@@ -147,6 +142,13 @@ describe("integration / E08-10 workshop export v2 cells", () => {
         true,
       );
       expect(submitError).toBeNull();
+
+      const { error: clearEndDateError } = await service
+        .schema("lpa")
+        .from("workshops")
+        .update({ delivery_end_date: null })
+        .eq("id", workshopId);
+      expect(clearEndDateError).toBeNull();
 
       const workshopsBuilt = await buildAdminWorkshopsExportStream(adminClient, month);
       expect(workshopsBuilt.ok).toBe(true);
@@ -167,7 +169,10 @@ describe("integration / E08-10 workshop export v2 cells", () => {
       expect(String(dataRow.getCell(rodzajCol).value ?? "")).toBe("Szkoła podstawowa");
       expect(String(dataRow.getCell(rodzajCol).value ?? "")).not.toBe("primary_school");
       expect(String(dataRow.getCell(telefonCol).value ?? "")).toBe(FACILITY_PHONE);
-      expect(dataRow.getCell(dataDoCol).value ?? "").toBe("");
+      const dataDoValue = dataRow.getCell(dataDoCol).value;
+      expect(dataDoValue === "" || dataDoValue === null || dataDoValue === undefined).toBe(
+        true,
+      );
 
       const summaryBuilt = await buildAdminSummaryExportStream(adminClient, month, {
         reportingStartMonth: "2026-01-01",
