@@ -27,7 +27,6 @@ import {
 import { trainerTimingMessage } from "@/features/report/domain/month-timing-messages";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
-import { WorkshopFileUploadField } from "@/features/report/components/workshop-file-upload-field";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
@@ -199,73 +198,68 @@ export function MonthReportEditor({ data, facilities }: Props) {
     router.refresh();
   }
 
-  async function handleFileUpload(uploadFile = draft.file) {
-    if (!uploadFile) {
+  async function handleFileUpload() {
+    if (!draft.file) {
       return;
     }
     setUploading(true);
     setFormError(null);
     setFieldErrors(null);
-    try {
-      const saveFirst = await saveWorkshopDraftAction({
-        reportMonth: data.month,
-        reportId: clientReportId ?? undefined,
-        reportVersion: clientReportVersion ?? undefined,
-        workshopId,
-        version: workshopVersion,
-        facilityId: draft.facilityId,
-        model: draft.model,
-        children: Number(draft.children),
-        teachingPeriods: draft.model === "kf" ? Number(draft.teachingPeriods) : null,
-        deliveryDate: draft.deliveryDate,
-        deliveryEndDate: draft.deliveryDate,
-      });
-      if (!saveFirst.ok) {
-        if (saveFirst.fieldErrors) {
-          setFieldErrors(saveFirst.fieldErrors);
-        }
-        setFormError(saveFirst.formError ?? REPORT_SAVE_FAILED);
-        return;
-      }
-      applySaveResult(saveFirst);
-
-      const signed = await signedUploadUrlAction({ workshopId: saveFirst.workshopId });
-      if (!signed.ok) {
-        setFormError(FILE_UPLOAD_RETRY_MESSAGE);
-        return;
-      }
-
-      const uploadRes = await fetch(signed.signedUrl, {
-        method: "PUT",
-        headers: { "Content-Type": uploadFile.type },
-        body: uploadFile,
-      });
-      if (!uploadRes.ok) {
-        setFormError(FILE_UPLOAD_RETRY_MESSAGE);
-        return;
-      }
-
-      const attach = await attachWorkshopDocumentAction({
-        workshopId: saveFirst.workshopId,
-        objectKey: signed.path,
-        originalName: uploadFile.name,
-        mimeType: uploadFile.type,
-        sizeBytes: uploadFile.size,
-        replaceExisting: Boolean(
-          data.workshops.find((w) => w.id === saveFirst.workshopId)?.documentName,
-        ),
-      });
-      if (!attach.ok) {
-        setFormError(
-          attach.formError === FILE_TYPE_MESSAGE ? FILE_TYPE_MESSAGE : FILE_UPLOAD_RETRY_MESSAGE,
-        );
-        return;
-      }
-      setDraft((d) => ({ ...d, file: null }));
-      router.refresh();
-    } finally {
+    const saveFirst = await saveWorkshopDraftAction({
+      reportMonth: data.month,
+      reportId: clientReportId ?? undefined,
+      reportVersion: clientReportVersion ?? undefined,
+      workshopId,
+      version: workshopVersion,
+      facilityId: draft.facilityId,
+      model: draft.model,
+      children: Number(draft.children),
+      teachingPeriods: draft.model === "kf" ? Number(draft.teachingPeriods) : null,
+      deliveryDate: draft.deliveryDate,
+      deliveryEndDate: draft.deliveryDate,
+    });
+    if (!saveFirst.ok) {
       setUploading(false);
+      if (saveFirst.fieldErrors) {
+        setFieldErrors(saveFirst.fieldErrors);
+      }
+      setFormError(saveFirst.formError ?? REPORT_SAVE_FAILED);
+      return;
     }
+    applySaveResult(saveFirst);
+
+    const signed = await signedUploadUrlAction({ workshopId: saveFirst.workshopId });
+    if (!signed.ok) {
+      setUploading(false);
+      setFormError(FILE_UPLOAD_RETRY_MESSAGE);
+      return;
+    }
+
+    const uploadRes = await fetch(signed.signedUrl, {
+      method: "PUT",
+      headers: { "Content-Type": draft.file.type },
+      body: draft.file,
+    });
+    if (!uploadRes.ok) {
+      setUploading(false);
+      setFormError(FILE_UPLOAD_RETRY_MESSAGE);
+      return;
+    }
+
+    const attach = await attachWorkshopDocumentAction({
+      workshopId: saveFirst.workshopId,
+      objectKey: signed.path,
+      originalName: draft.file.name,
+      mimeType: draft.file.type,
+      sizeBytes: draft.file.size,
+      replaceExisting: Boolean(data.workshops.find((w) => w.id === saveFirst.workshopId)?.documentName),
+    });
+    setUploading(false);
+    if (!attach.ok) {
+      setFormError(attach.formError === FILE_TYPE_MESSAGE ? FILE_TYPE_MESSAGE : FILE_UPLOAD_RETRY_MESSAGE);
+      return;
+    }
+    router.refresh();
   }
 
   async function handleChooseZero() {
@@ -338,9 +332,6 @@ export function MonthReportEditor({ data, facilities }: Props) {
 
   const showFile = draft.model === "own_unpaid" || draft.model === "own_paid";
   const timingMessage = trainerTimingMessage(data.monthTiming);
-  const activeWorkshop = data.workshops.find((w) => w.id === workshopId) ?? data.workshops[0];
-  const attachedDocument = activeWorkshop?.documentName ?? null;
-  const fileTypeError = formError === FILE_TYPE_MESSAGE;
 
   return (
     <div className="space-y-6 pb-32">
@@ -470,16 +461,21 @@ export function MonthReportEditor({ data, facilities }: Props) {
         {showFile && (
           <div className="space-y-2">
             <p className="text-sm text-secondary">{UPLOAD_HINT}</p>
-            <WorkshopFileUploadField
-              uploading={uploading}
-              disabled={pending}
-              attachedName={attachedDocument}
-              typeError={fileTypeError}
-              onFileChange={(file) => {
-                setDraft((d) => ({ ...d, file }));
-                void handleFileUpload(file);
-              }}
+            <input
+              type="file"
+              accept="application/pdf,image/jpeg,image/png"
+              disabled={uploading || pending}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, file: e.target.files?.[0] ?? null }))
+              }
             />
+            <Button
+              type="button"
+              isDisabled={!draft.file || uploading || pending}
+              onClick={() => void handleFileUpload()}
+            >
+              Wybierz plik
+            </Button>
           </div>
         )}
       </section>
