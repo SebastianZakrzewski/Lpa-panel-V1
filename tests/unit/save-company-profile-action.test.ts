@@ -25,6 +25,7 @@ describe("saveCompanyProfileAction", () => {
       companyName: null,
       companyTaxId: null,
       companyAddress: null,
+      companyPhone: null,
     });
     writeOwnTrainerCompany.mockResolvedValue(undefined);
   });

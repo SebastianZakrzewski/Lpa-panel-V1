@@ -240,7 +240,9 @@ test.describe("signup and company profile", () => {
     await expect(page).not.toHaveURL(/\/company/);
   });
 
-  test("company profile exposes only name, NIP, and address fields", async ({ page }) => {
+  test("company profile exposes four profile fields and no invoice or bank controls", async ({
+    page,
+  }) => {
     const email = `osoba-${Date.now()}@example.com`;
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
@@ -248,7 +250,11 @@ test.describe("signup and company profile", () => {
     await expect(page.locator('input[name="companyName"]')).toHaveCount(1);
     await expect(page.locator('input[name="companyTaxId"]')).toHaveCount(1);
     await expect(page.locator('input[name="companyAddress"]')).toHaveCount(1);
-    await expect(page.locator("input")).toHaveCount(3);
+    await expect(page.locator('input[name="companyPhone"]')).toHaveCount(1);
+    await expect(page.locator("input")).toHaveCount(4);
+    await expect(page.getByLabel(/faktur/i)).toHaveCount(0);
+    await expect(page.getByLabel(/bank/i)).toHaveCount(0);
+    await expect(page.getByLabel(/rozliczeni/i)).toHaveCount(0);
   });
 
   test("shows NIP and digit-sequence validation sentences on the company screen", async ({
