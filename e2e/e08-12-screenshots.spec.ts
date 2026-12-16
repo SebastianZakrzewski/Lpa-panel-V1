@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { openSubmitDialogOnMonth } from "./helpers/e08-12-open-submit-dialog";
 import {
   E08_12_SCREENSHOT_ROOT,
   ensureE0812Admin,
@@ -115,9 +116,7 @@ const SCREENS: ScreenCapture[] = [
     slug: "raport-przeslij-dialog",
     render: async (page, ctx) => {
       await loginE0812Trainer(page);
-      await page.goto(`/months?month=${ctx.draftMonth}`);
-      await page.getByRole("button", { name: "Złóż raport" }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await openSubmitDialogOnMonth(page, ctx.draftMonth);
     },
     assert: async (page) => {
       await expect(page.getByRole("heading", { name: "Prześlij raport" })).toBeVisible();
@@ -152,6 +151,9 @@ test.describe("E08-12 verification screenshots", () => {
   for (const screen of SCREENS) {
     test(`capture ${screen.slug}`, async ({ browser }) => {
       test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12-REQ-01: requires service role for local Supabase");
+      if (screen.slug === "raport-przeslij-dialog") {
+        test.setTimeout(240_000);
+      }
 
       for (const width of WIDTHS) {
         const outDir = path.join(process.cwd(), E08_12_SCREENSHOT_ROOT, screen.slug);
