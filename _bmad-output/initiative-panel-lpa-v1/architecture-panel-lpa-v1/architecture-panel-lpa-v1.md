@@ -470,7 +470,7 @@ Versions in the table were checked on 2026-12-13. Verify every pin again at impl
 | Workbook library | Candidate, not a pin. Last known ExcelJS 4.4.0 (2023-10-19). Chosen at implementation (AD-14) | Superseded 2026-12-14 (step 07, V-07): the row `exceljs` `4.4.0` as a required pin |
 | @untitledui/icons, tailwind-merge, tailwindcss-animate, tailwindcss-react-aria-components | current FREE install set | [Untitled UI installation](https://www.untitledui.com/react/docs/installation) |
 
-Copy only the FREE components named in the UX inventory: `button`, `input`, `textarea`, `form`, `select`, `checkbox`, `date-picker`, `file-upload-base`, `table`, `badges`, `sidebar-simple`, `slideout-menu`, `modal`, `dropdown-context-menu-simple`, `empty-state`, `loading-indicator`. Tokens come from `DESIGN.md` (Poppins, `#FFD803`, `#081A33`). The default Untitled yellow-on-white pair fails the UX contrast target. Epics follow `DESIGN.md`.
+Copy only the FREE components named in the UX inventory: `button`, `input`, `textarea`, `form`, `select`, `checkbox`, `date-picker`, `file-upload-base`, `table`, `badges`, `sidebar-navigation-base`, `slideout-menu`, `modal`, `dropdown-context-menu-simple`, `empty-state`, `loading-indicator`. Tokens come from `DESIGN.md` (Poppins, `#FFD803`, `#081A33`). The default Untitled yellow-on-white pair fails the UX contrast target. Epics follow `DESIGN.md`.
 
 Next.js 16 renames `middleware.ts` to `proxy.ts`. The panel uses `proxy.ts` for the optimistic cookie redirect only. Each Server Action and route handler checks the session again.
 

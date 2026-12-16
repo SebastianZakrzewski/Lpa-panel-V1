@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Szyna — sidebar-navigation-base (LPA)</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA;
+      --shell: #F4F5F6;
+      --item-active: #E8EAED;
+      --surface: #FFFFFF;
+      --ink: #081A33;
+      --muted: #666666;
+      --brand: #FFD803;
+      --border: #E6E7EB;
+      --focus: #081A33;
+      --rail: 244px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    a:focus, button:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    .lead { color: var(--muted); margin: 0 0 32px; max-width: 52rem; }
+  </style>
+  <!-- Tokeny i chrom szyny: DESIGN.md § Szyna nawigacji (2026-12-16). Implementacja: NavItemBase + NavList (FREE sidebar-navigation-base), wariant LPA. -->
+  <style>
+    .demo { display: grid; gap: 32px; padding: 32px 24px 48px; max-width: 1100px; }
+    .panel { display: grid; grid-template-columns: var(--rail) 1fr; min-height: 320px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+    .rail {
+      display: flex;
+      flex-direction: column;
+      background: var(--shell);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+    }
+    .rail-title { margin: 0 0 24px; padding: 0 12px; font-size: 14px; font-weight: 600; }
+    .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .rail-item {
+      display: block;
+      padding: 12px;
+      border-radius: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .rail-item:hover { background: var(--surface); }
+    .rail-item[aria-current="page"] {
+      background: var(--item-active);
+      box-shadow: inset 2px 0 0 var(--brand);
+    }
+    .rail-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); padding-left: 12px; }
+    .content { padding: 24px; background: var(--canvas); }
+    .content p { margin: 0; color: var(--muted); font-size: 14px; }
+    .dock {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--shell);
+    }
+    .dock a {
+      flex: 1;
+      text-align: center;
+      padding: 12px 8px;
+      min-height: 44px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .dock a[aria-current="page"] { font-weight: 600; box-shadow: inset 0 -2px 0 var(--brand); }
+    @media (max-width: 639px) {
+      .panel { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+      .rail { display: none; }
+      .dock { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo">
+    <div>
+      <h1>Szyna panelu — wzorzec LPA na sidebar-navigation-base</h1>
+      <p class="lead">
+        Makieta SCR-RAIL-01. Odniesienie do pakietu Untitled UI FREE <code>sidebar-navigation-base</code>
+        (<code>NavItemBase</code>, <code>NavList</code>). To nie jest <code>sidebar-simple</code> (brak wyszukiwarki, logo Untitled i karty konta z demo).
+        Przy konflikcie wygrywają DESIGN.md i EXPERIENCE.md. Telefon trenera: dolna belka zamiast szyny (poniżej 640 px).
+      </p>
+    </div>
+
+    <section>
+      <h2 style="font-size:18px;margin:0 0 12px;">Trener (desktop)</h2>
+      <div class="panel">
+        <nav class="rail" aria-label="Trener">
+          <p class="rail-title">Panel LPA</p>
+          <ul class="rail-list">
+            <li><a class="rail-item" href="#" aria-current="page">Miesiące</a></li>
+            <li><a class="rail-item" href="#">Placówki</a></li>
+            <li><a class="rail-item" href="#">Profil firmy</a></li>
+          </ul>
+          <div class="rail-foot">Przełącznik roli (SCR-18) na dole szyny, gdy użytkownik ma obie role.</div>
+        </nav>
+        <div class="content"><p>Obszar treści — bez zmian względem pozostałych makiet ekranu.</p></div>
+        <nav class="dock" aria-label="Trener, telefon">
+          <a href="#" aria-current="page">Miesiące</a>
+          <a href="#">Placówki</a>
+          <a href="#">Profil</a>
+        </nav>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="font-size:18px;margin:0 0 12px;">Administrator (desktop)</h2>
+      <div class="panel">
+        <nav class="rail" aria-label="Administrator">
+          <p class="rail-title">Panel LPA</p>
+          <ul class="rail-list">
+            <li><a class="rail-item" href="#">Przegląd</a></li>
+            <li><a class="rail-item" href="#" aria-current="page">Macierz</a></li>
+            <li><a class="rail-item" href="#">Trenerzy</a></li>
+            <li><a class="rail-item" href="#">Placówki</a></li>
+          </ul>
+          <div class="rail-foot">Zwijanie szyny (admin) zostaje w nagłówku; chrom pozycji jak wyżej.</div>
+        </nav>
+        <div class="content"><p>Treść stołu / KPI — bez zmian z makiet admin-*.</p></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
