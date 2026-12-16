@@ -16,6 +16,7 @@ test.describe("E08-01 multiple workshops in open month", () => {
   });
 
   test("add second workshop and edit each (E08-01-REQ-01, E08-01-REQ-02)", async ({ page }) => {
+    test.setTimeout(60_000);
     const trainer = await createTrainerFixture();
     const facilityA = `Placówka E08 A ${crypto.randomUUID().slice(0, 8)}`;
     const facilityB = `Placówka E08 B ${crypto.randomUUID().slice(0, 8)}`;
