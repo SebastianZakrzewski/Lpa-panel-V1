@@ -1,11 +1,13 @@
 ---
 name: lpa-workflow
-description: "Navigator LPA: etap pracy, kryteria wyjścia, następny skill w nowym czacie. Uruchamiaj przy: lpa workflow, what next, co dalej, which agent now, where are we, next stage, jaki etap, start nowej funkcji, buga lub zmiany UI w LPA."
+description: "Navigator LPA (status tylko): co dalej, jaki etap, where are we, który skill w nowym czacie. Uruchamiaj przy: lpa workflow, what next, co dalej, which agent now, next stage, jaki etap. Nową funkcję/moduł/start pracy — skill feature-development, nie ten."
 ---
 
 # lpa-workflow — nawigator etapów (LPA Panel)
 
 **Rola tego skilla:** mów właścicielowi, **na którym etapie** jest praca, **co musi istnieć**, żeby etap zamknąć, **który skill otworzyć w nowym czacie** (jedna rola = jeden czat) i **co wymaga jego akceptacji**. **Nie** wykonujesz pracy etapu, **nie** przełączasz person w tym samym czacie i **nie** wołasz innych skilli z poziomu tego wątku.
+
+**Uzupełnia** [`feature-development`](../feature-development/SKILL.md): tam orkiestracja nowej pracy (QUICK / FEATURE / MODULE) i zapis stanu w [`change-requests/`](../../../_bmad-output/change-requests/); tutaj **tylko** odczyt statusu i routing „co dalej”. Start modułu, feature’a lub integracji → **nowy czat z `feature-development`**, nie `lpa-workflow`.
 
 Szczegóły procesu i bramki: linki poniżej — **nie przepisuj** ich tutaj.
 
@@ -35,6 +37,8 @@ Reguła: [`_bmad/custom/rules.toml`](../../../_bmad/custom/rules.toml) (`lpa-lan
 | UX system | [`_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/`](../../../_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/) |
 | Epiki / story | [`_bmad-output/initiative-panel-lpa-v1/tickets/`](../../../_bmad-output/initiative-panel-lpa-v1/tickets/) |
 | UX policy (zewn. referencje) | [`docs/engineering/integrations/ux-design-policy.md`](../../../docs/engineering/integrations/ux-design-policy.md) |
+| Orkiestracja feature/module | [`feature-development`](../feature-development/SKILL.md), [`workflows/feature-development/workflow.md`](../../../workflows/feature-development/workflow.md) |
+| Stan change request | [`workflows/feature-development/state-template.md`](../../../workflows/feature-development/state-template.md), [`_bmad-output/change-requests/`](../../../_bmad-output/change-requests/) |
 
 Gałąź integracyjna: **`integration/panel-v1`**. Produkcja: **`main`** (tylko właściciel).
 
@@ -45,11 +49,12 @@ Gałąź integracyjna: **`integration/panel-v1`**. Produkcja: **`main`** (tylko 
 Wykonaj **tylko odczyt** (bez commitów, bez Linear, bez kodu aplikacji):
 
 1. **Git:** `git branch --show-current`, krótki `git log -5 --oneline`, ewentualny epic/story z nazwy gałęzi `cursor/…`.
-2. **PR:** otwarte PR do `integration/panel-v1` (GitHub) — tytuł, stan CI, czy to story czy docs.
-3. **PRD:** [`prd-panel-lpa-v1.md`](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md) + ostatni delta np. [`prd-panel-lpa-v2-delta.md`](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md).
-4. **UX:** `EXPERIENCE.md`, `DESIGN.md`, mockupy HTML (1280 + 390) — system: [`ux-system-panel-lpa-v1/`](../../../_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/); per epic: `ux-epic-*/` lub [`epic-*/EXPERIENCE.md`](../../../_bmad-output/initiative-panel-lpa-v1/tickets/).
-5. **Tickety:** [`tickets/tickets.toml`](../../../_bmad-output/initiative-panel-lpa-v1/tickets/tickets.toml) + `tickets/epic-*/tickets/tickets.toml` — statusy story (`draft` / `ready` / `in_progress` / `done` / …).
-6. **Wnioskuj jeden etap** (S1–S8) i **jeden** następny krok (nowy czat).
+2. **Change request:** skan [`_bmad-output/change-requests/*/state.md`](../../../_bmad-output/change-requests/) — aktywny gdy `status` ≠ `done`; odczytaj `track` (QUICK/FEATURE/MODULE), `current_phase`, `next_step` ([`state-template.md`](../../../workflows/feature-development/state-template.md)).
+3. **PR:** otwarte PR do `integration/panel-v1` (GitHub) — tytuł, stan CI, czy to story czy docs.
+4. **PRD:** [`prd-panel-lpa-v1.md`](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md) + ostatni delta np. [`prd-panel-lpa-v2-delta.md`](../../../_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md).
+5. **UX:** `EXPERIENCE.md`, `DESIGN.md`, mockupy HTML (1280 + 390) — system: [`ux-system-panel-lpa-v1/`](../../../_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/); per epic: `ux-epic-*/` lub [`epic-*/EXPERIENCE.md`](../../../_bmad-output/initiative-panel-lpa-v1/tickets/).
+6. **Tickety:** [`tickets/tickets.toml`](../../../_bmad-output/initiative-panel-lpa-v1/tickets/tickets.toml) + `tickets/epic-*/tickets/tickets.toml` — statusy story (`draft` / `ready` / `in_progress` / `done` / …).
+7. **Wnioskuj:** mapuj `track` + fazę na etap S1–S8 (lub podaj fazę z `workflow.md`) i **jeden** następny krok (nowy czat). Nowy zakres → `feature-development`; sam status → zostań w `lpa-workflow`.
 
 Jeśli sygnały są sprzeczne, nazwij konflikt i zapytaj właściciela o intencję — nie zgaduj.
 
@@ -83,6 +88,7 @@ Implementacja: **ściśle jedna story na raz** — nie zaczynaj kolejnej, dopók
 | **(c)** Nowy ekran lub pełny redesign | Od **S2** (Sally) |
 | **(d)** Nowe pole / schema DB | **S1** delta PRD → **S3** Winston **przed** story (S4) |
 | **(e)** Tylko dokumentacja / skill | PR + CI; merge do `integration/panel-v1` bez Amelia |
+| **(f)** Nowy moduł, feature, integracja, większa zmiana | **Nowy czat:** [`feature-development`](../feature-development/SKILL.md) — wybór QUICK/FEATURE/MODULE + `state.md` |
 
 Niepewność → opisz dwie opcje i **STOP** — zapytaj właściciela.
 
