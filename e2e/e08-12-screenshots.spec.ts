@@ -126,8 +126,15 @@ const SCREENS: ScreenCapture[] = [
     render: async (page) => {
       await loginE0812Trainer(page);
       await page.goto("/months?year=2026");
-      await page.getByRole("link", { name: /Dodaj warsztat/i }).click();
-      await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
+      const addWorkshop = page
+        .getByRole("button", { name: /Dodaj warsztat/i })
+        .or(page.getByRole("link", { name: /Dodaj warsztat/i }));
+      await addWorkshop.click();
+      const dialog = page.getByRole("dialog");
+      if (await dialog.isVisible().catch(() => false)) {
+        await page.getByRole("link", { name: "Dalej" }).click();
+      }
+      await page.getByTestId("workshop-v2-form").waitFor({ timeout: 60_000 });
     },
     assert: async (page) => {
       await expect(page.getByRole("heading", { name: /Raport za/i })).toBeVisible();

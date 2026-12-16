@@ -14,7 +14,7 @@ async function continueAddWorkshopFromFacility(page: import("@playwright/test").
   if (await dialog.isVisible().catch(() => false)) {
     await page.getByRole("link", { name: "Dalej" }).click();
   }
-  await page.waitForURL(/\/reports\?month=\d{4}-\d{2}/);
+  await page.waitForURL(/\/reports\?month=\d{4}-\d{2}(&|$)/);
 }
 
 test.describe("E08-09 Warsztaty w placówce", () => {
@@ -46,7 +46,7 @@ test.describe("E08-09 Warsztaty w placówce", () => {
       await expect(seeAll).toBeVisible();
       await seeAll.click();
       await page.waitForURL(
-        new RegExp(`/months\\?tab=list&year=\\d{4}&facility=${facilityId}`),
+        new RegExp(`/months\\?year=\\d{4}&facility=${facilityId}`),
       );
 
       await page.goto(`/facilities/${facilityId}`);
