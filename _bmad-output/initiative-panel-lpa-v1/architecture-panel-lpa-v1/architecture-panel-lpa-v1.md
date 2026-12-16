@@ -17,6 +17,7 @@ sources:
   - ../../../AGENTS.md
 companions:
   - schema-map-panel-lpa-v1.md
+  - architecture-panel-lpa-v2-delta.md
 ---
 
 # Architecture spine — Panel LPA v1
@@ -26,6 +27,8 @@ Architecture spine for the initiative [Panel LPA v1](../initiative-panel-lpa-v1.
 **Review status.** Steps 02 through 08 are accepted. Workflow status is complete. Completion date 2026-12-14. Approved by the owner.
 
 **What this phase produced.** This spine and [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) are the architecture for Panel LPA v1. Together they record the stack, AD-1 through AD-20, decisions D1 through D15, validation fixes V-01 through V-08, the project tree and boundaries, the testing standard and quality gates, and the requirement-to-table map of schema `lpa`.
+
+**v2 delta.** Owner-accepted schema, grants, and route changes for the PRD v2 delta live in [architecture-panel-lpa-v2-delta.md](architecture-panel-lpa-v2-delta.md) (AD-88 through AD-101, 2026-12-16). This spine stays the v1 record. Where they differ, the delta amends the named AD or INV.
 
 **Next phase.** Epics and Stories (`bmad-create-epics-and-stories`). That phase starts only on the owner's explicit go-ahead. Implementation starts only after that phase is approved.
 
@@ -268,7 +271,7 @@ AD-1 through AD-5 are recorded in [Accepted decisions](#accepted-decisions) and 
 - **Status:** Accepted 2026-12-14 (step 07, V-07)
 - **Binds:** E03, E04, E06
 - **Prevents:** a second report row per trainer per month, a workshop move, and a late-submit block
-- **Rule:** One `monthly_reports` row per trainer per month moves from draft to submitted. Timing is computed in Europe/Warsaw. Late still submits. Only `lpa.submit_monthly_report` may set `submitted` (V-06).
+- **Rule:** One `monthly_reports` row per trainer per month moves from draft to submitted. Timing is computed in Europe/Warsaw. Late still submits. Only `lpa.submit_monthly_report` may set `submitted` (V-06). Amended 2026-12-16 by AD-94: submit also requires the truth declaration. See [architecture-panel-lpa-v2-delta.md](architecture-panel-lpa-v2-delta.md).
 - **Why:** INV-8, INV-10, INV-11, and FR-31–FR-38.
 - **Superseded 2026-12-14 (step 07, V-07):** status "Preliminary".
 
@@ -743,6 +746,7 @@ Epic designs will cite this spine and the schema map. They do not copy a second 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
 | Requirement-to-table map | Draft, with this spine | E01–E06 | [schema-map-panel-lpa-v1.md](schema-map-panel-lpa-v1.md) |
+| PRD v2 schema, grants, routes | Owner accepted 2026-12-16 | E08 | [architecture-panel-lpa-v2-delta.md](architecture-panel-lpa-v2-delta.md) |
 | Month class and submit gates | Accepted in AD-10 | E03, E04 | `features/report/domain/` when the app exists. Superseded 2026-12-14 (step 06): `lib/domain` |
 | Export columns | Accepted in AD-14 | E06 | export route handlers when the app exists |
 | Mail copy | Accepted UX strings | E05 | [EXPERIENCE.md](../ux-system-panel-lpa-v1/EXPERIENCE.md) Messages |

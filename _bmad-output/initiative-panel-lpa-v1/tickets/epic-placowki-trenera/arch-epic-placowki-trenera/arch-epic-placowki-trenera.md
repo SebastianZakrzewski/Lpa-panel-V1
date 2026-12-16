@@ -222,14 +222,14 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Binds:** E02, E03
 - **Prevents:** a stored completeness flag and a SQL function as the source of truth
 - **Rule:** One pure function in `features/facilities/domain/` assesses a facility and does no I/O. The chip is computed on read. E03's submit action calls that function for the Polish message. `lpa.submit_monthly_report` repeats the same predicate and is the final boundary (V-06). E02 does not create that SQL function. Unit tests and E03 pgTAP both implement the case table in this file.
-- **Why:** Two builders cannot diverge. INV-4 stays one rule.
+- **Why:** Two builders cannot diverge. INV-4 stays one rule. Amended 2026-12-16 by AD-95: completeness is name, active launch kind, city, postal code, and voivodeship. See [architecture-panel-lpa-v2-delta.md](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md).
 
 ### AD-40 — Shape versus incomplete save
 
 - **Status:** Accepted by the owner 2026-12-14 04:48 Europe/Warsaw
 - **Binds:** E02
 - **Prevents:** a rejected save for a missing field, and a second postal or email rule
-- **Rule:** Trim every text field. Whitespace-only is empty. Empty postal, email, phone, street, contact person, and note are stored as null. Postal removes U+0020 and U+00A0 only, then matches `^[0-9]{2}-[0-9]{3}$`, and that canonical value is stored. Email is one line, one `@`, no spaces, original case, and a dot is not required. An invalid email does not count as the contact and rejects the save even when the phone is present. Phone is free text. Complete means a non-empty name, a v1 kind, a non-empty city, a canonical postal code, and a phone or a valid email (FR-07). A missing required field still saves (FR-08). The screen sets `aria-invalid` only for a rejected postal code or email.
+- **Rule:** Trim every text field. Whitespace-only is empty. Empty postal, email, phone, street, contact person, and note are stored as null. Postal removes U+0020 and U+00A0 only, then matches `^[0-9]{2}-[0-9]{3}$`, and that canonical value is stored. Email is one line, one `@`, no spaces, original case, and a dot is not required. An invalid email does not count as the contact and rejects the save even when the phone is present. Phone is free text. Complete means a non-empty name, a v1 kind, a non-empty city, a canonical postal code, and a phone or a valid email (FR-07). A missing required field still saves (FR-08). The screen sets `aria-invalid` only for a rejected postal code or email. Amended 2026-12-16 by AD-95: contact no longer completes a facility. The five-field rule is in the v2 delta.
 - **Why:** The parent facility mock treats gaps as field errors. The ux-epic wins.
 
 ### AD-41 — Admin list query
@@ -238,7 +238,7 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Binds:** E02
 - **Prevents:** a sort param, a filter param, and a new paging vendor
 - **Rule:** The admin select returns name, city, owner company name, the predicate fields, `created_at`, and `id`, with `archived_at` null, ordered by `created_at DESC, id DESC`, 25 rows per page, from `page` only. Out-of-range `page` redirects to the last page. The preview is a second select by id. List rows do not render notes, phone, or email. The trainer list uses the same order and is not paged. When the pull lacks them, the G5 file adds the two partial indexes in the migration section. Offset paging covers hundreds or a few thousand facilities.
-- **Why:** D4 fixes the columns and forbids sort and filter. The gate did not set the page size. The owner chose 25.
+- **Why:** D4 fixes the columns and forbids sort and filter. The gate did not set the page size. The owner chose 25. Amended 2026-12-16 by AD-101: name-or-city text and one voivodeship filter are allowed. Page size 25 and the ban on a sort parameter stay.
 
 ### AD-42 — Guard and phase-1 policies
 

@@ -1,0 +1,171 @@
+# E08 stories. Owner accepted the split order on 2026-12-16.
+# Stories are drafted. refined stays false until Sally, Winston, and the owner accept the epic.
+# Table order is build order. One kind only: [[entry]].
+
+[[entry]]
+id = 1
+type = "story"
+title = "Wiele warsztatów w miesiącu"
+description = "The month editor lets the trainer add a second workshop in a month that already has one. This is the known v1 defect. It is not a v2 field change."
+verify = "On a mobile viewport a trainer with one workshop in an open month adds a second workshop and can edit both."
+covers = ["FR-14"]
+invariants = ["INV-10", "INV-11"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-v2.html"]
+after = []
+hitl = false
+risk = "medium"
+refined = false
+
+[[entry]]
+id = 2
+type = "story"
+title = "Słowniki i kolumny placówki"
+description = "Migration for the four dictionaries, facility columns, the kind foreign key, the five-field completeness function, and the declaration columns with their trigger. No county rows. No application screens."
+verify = "pgTAP proves dictionary grants, five-field completeness, legacy kinds incomplete, and the declaration trigger."
+covers = ["FR-06", "FR-07", "FR-08", "FR-09", "FR-74", "FR-75", "FR-91", "FR-92", "INV-4", "INV-13"]
+invariants = ["INV-4", "INV-13"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md"]
+after = [1]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 3
+type = "story"
+title = "Miesiąc raportu i kolumny warsztatu"
+description = "Replace generated `report_month` with a stored column, allow null dates, and add the workshop v2 columns. No form yet."
+verify = "pgTAP proves the stored month, null dates, and the new checks."
+covers = ["FR-19", "FR-25", "FR-95", "FR-96", "FR-111", "INV-11"]
+invariants = ["INV-11", "INV-12"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md"]
+after = [2]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 4
+type = "story"
+title = "Telefon profilu firmy"
+description = "The company profile gains optional „Telefon kontaktowy” on `trainers.company_phone` and shows no invoice fields."
+verify = "A trainer saves the company profile with and without a phone and sees no invoice fields."
+covers = ["FR-03", "FR-73"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/The existing company profile screen. No new mockup."]
+after = [3]
+hitl = false
+risk = "low"
+refined = false
+
+[[entry]]
+id = 5
+type = "story"
+title = "Formularz placówki v2 i filtry list"
+description = "The facility form offers the ten kinds, voivodeship, dependent county, and the optional fields. Both facility lists gain text search and a voivodeship filter. The trainer list shows „Niekompletna” under the five-field rule."
+verify = "A trainer saves a five-field facility, sees the badge rules, and filters the list from the keyboard."
+covers = ["FR-05", "FR-06", "FR-07", "FR-08", "FR-57", "FR-75", "FR-76", "FR-77", "FR-78", "FR-79", "FR-80", "FR-106", "FR-107", "FR-108", "FR-110", "NFR-03", "NFR-08", "INV-13"]
+invariants = ["INV-4", "INV-13"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowka-v2.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy-v2.html"]
+after = [4]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 6
+type = "story"
+title = "Formularz warsztatu v2 i złożenie"
+description = "The month editor collects the v2 workshop fields. Submit requires them and the truth checkbox. The database function rejects a submit that does not declare."
+verify = "A trainer saves an incomplete v2 draft, then submits only after the gaps are closed and the truth checkbox is set."
+covers = ["FR-19", "FR-81", "FR-82", "FR-83", "FR-84", "FR-85", "FR-86", "FR-87", "FR-88", "FR-89", "FR-90", "FR-91", "FR-92", "FR-93", "FR-94", "FR-95", "FR-96", "FR-109", "FR-111", "INV-12"]
+invariants = ["INV-2", "INV-4", "INV-11", "INV-12"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-v2.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-przeslij-dialog.html"]
+after = [5]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 7
+type = "story"
+title = "Moje warsztaty"
+description = "The trainer nav label for `/months` becomes „Moje warsztaty”. The screen has the month grid and the cross-month list, and the three add-workshop rules that do not need the facility page."
+verify = "A trainer filters Moje warsztaty and adds a workshop from the header through the month picker."
+covers = ["FR-97", "FR-98", "FR-99", "FR-100", "FR-101", "FR-114", "FR-117", "FR-118", "FR-119", "FR-120", "FR-122", "NFR-08"]
+invariants = ["INV-7", "INV-10"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/moje-warsztaty.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/wybor-miesiaca-dialog.html"]
+after = [6]
+hitl = false
+risk = "medium"
+refined = false
+
+[[entry]]
+id = 8
+type = "story"
+title = "Pulpit"
+description = "After sign-in, a trainer or a dual-role account opens Pulpit. The page shows year counts and „Do uzupełnienia” and no money amount."
+verify = "A trainer lands on Pulpit, reads the three counters, and opens a gap. No amount is on the page."
+covers = ["FR-102", "FR-103", "FR-104", "FR-105", "NFR-08"]
+invariants = ["INV-2", "INV-5"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/pulpit.html"]
+after = [7]
+hitl = false
+risk = "medium"
+refined = false
+
+[[entry]]
+id = 9
+type = "story"
+title = "Warsztaty w placówce"
+description = "Trainer facility detail shows „Warsztaty w tej placówce” above the form, with a year count, add, and a link into the filtered workshop list."
+verify = "A trainer adds a workshop from facility detail with the facility preselected. The administrator does not see that control."
+covers = ["FR-112", "FR-113", "FR-114", "FR-115", "FR-116", "FR-121", "FR-122"]
+invariants = ["INV-7", "INV-11"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowka-v2.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-v2-nowa-z-placowki.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/wybor-miesiaca-dialog.html"]
+after = [8]
+hitl = false
+risk = "medium"
+refined = false
+
+[[entry]]
+id = 10
+type = "story"
+title = "Eksport warsztatów v2"
+description = "The workshop `.xlsx` keeps the v1 columns and adds every v2 column. Draft rows stay out. The summary file does not gain these columns."
+verify = "The workshop export contains the v2 columns for submitted rows only and no rate column."
+covers = ["FR-47"]
+invariants = ["INV-7", "INV-2"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/No new screen. The existing admin export buttons."]
+after = [9]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 11
+type = "story"
+title = "Seed powiatów"
+description = "Seed the public GUS TERYT powiat list, including cities with powiat rights, into `lpa.counties`. Labels are public geographic names."
+verify = "The county control lists TERYT counties for the selected voivodeship, and an empty county stays optional."
+covers = ["FR-76", "FR-77"]
+invariants = ["INV-13"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowka-v2.html"]
+after = [10]
+hitl = false
+risk = "low"
+refined = false
+
+[[entry]]
+id = 12
+type = "story"
+title = "Zastosowanie designu"
+description = "Visual check of the v2 screens against the approved mockups at 1280 and 390, and the SCR-22 disabled-button pill."
+verify = "At 1280 and 390 the v2 screens match their mockups, and the disabled add button keeps the pill."
+covers = ["NFR-08"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/pulpit.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/moje-warsztaty.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowka-v2.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy-v2.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-v2.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-szkic-v2-nowa-z-placowki.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/raport-przeslij-dialog.html", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/wybor-miesiaca-dialog.html"]
+after = [11]
+hitl = false
+risk = "low"
+refined = false
