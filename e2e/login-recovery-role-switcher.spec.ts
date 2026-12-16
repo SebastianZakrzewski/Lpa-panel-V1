@@ -161,7 +161,7 @@ test.describe("login, recovery, and role switcher", () => {
     await expect(page.getByText("niepotwierdzon", { exact: false })).toHaveCount(0);
   });
 
-  test("mobile login opens /months for a confirmed trainer", async ({ page }, testInfo) => {
+  test("mobile login opens /pulpit for a confirmed trainer", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "trainer-mobile", "SEL-201: mobile login specs");
     const email = `ok-${Date.now()}@example.com`;
     const password = "haslo1234";
@@ -171,7 +171,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(password);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
   });
 
   test("recovery request and reset password flow", async ({ page }, testInfo) => {
@@ -214,7 +214,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(oldPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
 
     await page.context().clearCookies();
     await page.goto("/forgot-password");
@@ -228,7 +228,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="password"]').fill(newPassword);
     await page.locator('input[name="passwordConfirm"]').fill(newPassword);
     await page.getByRole("button", { name: "Zapisz hasło" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
 
     await page.context().clearCookies();
     await page.goto("/login");
@@ -239,7 +239,7 @@ test.describe("login, recovery, and role switcher", () => {
 
     await page.locator('input[name="password"]').fill(newPassword);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
     await expectNoLastUsedRoleCookie(page);
   });
 
@@ -255,7 +255,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(password);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
 
     await page.goto("/reset-password");
     await expect(page).toHaveURL(/\/reset-password$/);
@@ -285,7 +285,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(password);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
     await expect(page.getByRole("navigation", { name: "Przełącznik ról" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Mój raport" })).toHaveAttribute(
       "aria-current",
@@ -348,7 +348,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(password);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
 
     await expect(
       page.locator("header").getByRole("navigation", { name: "Przełącznik ról" }),
@@ -369,7 +369,7 @@ test.describe("login, recovery, and role switcher", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(password);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await expect(page).toHaveURL(/\/pulpit/);
     await expect(page.getByRole("navigation", { name: "Przełącznik ról" })).toHaveCount(0);
     await expectNoLastUsedRoleCookie(page);
   });

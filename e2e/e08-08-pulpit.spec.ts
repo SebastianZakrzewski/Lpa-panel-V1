@@ -11,10 +11,7 @@ test.describe("E08-08 Pulpit", () => {
     page,
   }, testInfo) => {
     const isMobile = testInfo.project.name === "trainer-mobile";
-    test.skip(
-      testInfo.project.name !== "trainer-desktop" && !isMobile,
-      "trainer viewports only",
-    );
+    test.skip(testInfo.project.name !== "trainer-desktop" && !isMobile, "E08-08-REQ-08: Pulpit at trainer desktop and mobile viewports");
 
     const trainer = await createTrainerFixture();
     try {
@@ -38,10 +35,7 @@ test.describe("E08-08 Pulpit", () => {
     page,
   }, testInfo) => {
     const isMobile = testInfo.project.name === "trainer-mobile";
-    test.skip(
-      testInfo.project.name !== "trainer-desktop" && !isMobile,
-      "trainer viewports only",
-    );
+    test.skip(testInfo.project.name !== "trainer-desktop" && !isMobile, "E08-08-REQ-08: Pulpit at trainer desktop and mobile viewports");
 
     const trainer = await createTrainerFixture();
     const { data: facilityRow, error: facilityError } = await trainer.client
@@ -69,10 +63,10 @@ test.describe("E08-08 Pulpit", () => {
       await page.waitForURL(/\/pulpit/);
 
       await expect(page.getByRole("heading", { name: "Do uzupełnienia" })).toBeVisible();
-      await expect(page.getByRole("link", { name: /Uzupełnij placówkę/ })).toBeVisible();
-      await expect(page.getByRole("link", { name: /Brak raportu za|Otwórz miesiąc|Szkic za/ })).toBeVisible();
+      await expect(page.getByRole("link", { name: /Uzupełnij placówkę/ }).first()).toBeVisible();
+      await expect(page.getByRole("link", { name: /Brak raportu za/ }).first()).toBeVisible();
 
-      const facilityLink = page.getByRole("link", { name: /Uzupełnij placówkę/ });
+      const facilityLink = page.getByRole("link", { name: /Uzupełnij placówkę/ }).first();
       await expect(facilityLink).toHaveAttribute("href", `/facilities/${facilityId}`);
     } finally {
       await cleanupTrainerAndFacilities({
