@@ -35,6 +35,15 @@ afterEach(() => {
 
 describe("unit / FacilityList links", () => {
   it("links each row to /facilities/[id] (E02-REQ-04)", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("min-width: 768px"),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
     const row: FacilityRow = {
       id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       name: "Placówka przykładowa",
@@ -59,8 +68,8 @@ describe("unit / FacilityList links", () => {
 
     render(<FacilityList rows={[row]} voivodeships={mockVoivodeshipOptions} />);
 
-    const links = screen.getAllByRole("link", { name: /Placówka przykładowa/i });
-    expect(links[0]?.getAttribute("href")).toBe(
+    const link = screen.getByRole("link", { name: /Placówka przykładowa/i });
+    expect(link.getAttribute("href")).toBe(
       "/facilities/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     );
   });

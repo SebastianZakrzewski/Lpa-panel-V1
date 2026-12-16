@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
@@ -28,6 +28,8 @@ type FacilityListProps = {
   voivodeships: VoivodeshipOption[];
 };
 
+const TABLE_LAYOUT_MIN_PX = 768;
+
 export function FacilityList({ rows, voivodeships }: FacilityListProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,6 +40,15 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
 
   const [search, setSearch] = useState(initialFilters.search);
   const [voivodeshipCode, setVoivodeshipCode] = useState(initialFilters.voivodeshipCode);
+  const [isWideLayout, setIsWideLayout] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${TABLE_LAYOUT_MIN_PX}px)`);
+    const update = () => setIsWideLayout(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const voivodeshipLabelByCode = useMemo(() => {
     return new Map(voivodeships.map((row) => [row.code, row.label]));
@@ -99,6 +110,9 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
           setVoivodeshipCode(code);
           syncUrl({ search, voivodeshipCode: code });
         }}
+        hideToolbarClear={
+          filteredRows.length === 0 && hasActiveFacilityListFilters(filters)
+        }
         onClearFilters={() => {
           setSearch("");
           setVoivodeshipCode("");
@@ -121,38 +135,35 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
             {FACILITY_CLEAR_FILTER}
           </button>
         </div>
-      ) : (
-        <>
-          <div className="hidden md:block">
-            <table className="w-full border-collapse border border-secondary text-left text-sm">
-              <thead>
-                <tr className="text-xs font-semibold text-tertiary">
-                  <th className="border-b border-secondary p-3">Nazwa</th>
-                  <th className="border-b border-secondary p-3">Miejscowość</th>
-                  <th className="border-b border-secondary p-3">Województwo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRows.map((row) => (
-                  <FacilityTableRow
-                    key={row.id}
-                    row={row}
-                    voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—"}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ul className="divide-y divide-secondary border-y border-secondary md:hidden">
+      ) : isWideLayout ? (
+        <table className="w-full border-collapse border border-secondary text-left text-sm">
+          <thead>
+            <tr className="text-xs font-semibold text-tertiary">
+              <th className="border-b border-secondary p-3">Nazwa</th>
+              <th className="border-b border-secondary p-3">Miejscowość</th>
+              <th className="border-b border-secondary p-3">Województwo</th>
+            </tr>
+          </thead>
+          <tbody>
             {filteredRows.map((row) => (
-              <FacilityMobileRow
+              <FacilityTableRow
                 key={row.id}
                 row={row}
-                voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? ""}
+                voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—"}
               />
             ))}
-          </ul>
-        </>
+          </tbody>
+        </table>
+      ) : (
+        <ul className="divide-y divide-secondary border-y border-secondary">
+          {filteredRows.map((row) => (
+            <FacilityMobileRow
+              key={row.id}
+              row={row}
+              voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? ""}
+            />
+          ))}
+        </ul>
       )}
     </div>
   );

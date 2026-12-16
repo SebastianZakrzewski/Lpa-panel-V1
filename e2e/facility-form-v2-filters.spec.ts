@@ -41,7 +41,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await page.goto("/facilities");
     await page.locator('input[name="q"]').fill("brak-takiej-nazwy");
     await expect(page.getByText("Nic nie pasuje.")).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("button", { name: "Wyczyść filtr" }).click();
+    await page.getByRole("status").getByRole("button", { name: "Wyczyść filtr" }).click();
     await expect(page.getByText("Alfa placówka")).toBeVisible();
   });
 

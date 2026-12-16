@@ -226,6 +226,10 @@ export function AdminFacilityList({
                 setVoivodeshipCode(code);
                 syncFilters({ search, voivodeshipCode: code });
               }}
+              hideToolbarClear={
+                rows.length === 0 &&
+                hasActiveFacilityListFilters({ search, voivodeshipCode })
+              }
               onClearFilters={() => {
                 setSearch("");
                 setVoivodeshipCode("");

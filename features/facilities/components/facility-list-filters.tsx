@@ -19,6 +19,8 @@ type FacilityListFiltersProps = {
   onVoivodeshipChange: (code: string) => void;
   onClearFilters?: () => void;
   showClearWhenInactive?: boolean;
+  /** When true, omit toolbar clear (e.g. empty-state already offers Wyczyść filtr). */
+  hideToolbarClear?: boolean;
 };
 
 export function FacilityListFilters({
@@ -29,6 +31,7 @@ export function FacilityListFilters({
   onVoivodeshipChange,
   onClearFilters,
   showClearWhenInactive = false,
+  hideToolbarClear = false,
 }: FacilityListFiltersProps) {
   const searchId = useId();
   const voivodeshipId = useId();
@@ -69,7 +72,7 @@ export function FacilityListFilters({
           ))}
         </select>
       </label>
-      {onClearFilters && (active || showClearWhenInactive) && active && (
+      {onClearFilters && !hideToolbarClear && (active || showClearWhenInactive) && active && (
         <button
           type="button"
           className="inline-flex min-h-11 items-center rounded-full border border-secondary bg-primary px-4 text-sm font-semibold text-primary focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
