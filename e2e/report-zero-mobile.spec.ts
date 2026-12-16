@@ -77,6 +77,7 @@ test.describe("E03 zero month report mobile journey", () => {
 
       const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
       await page.locator('input[type="file"]').setInputFiles(fixturePdf);
+      await page.getByRole("button", { name: "Wybierz plik" }).click();
 
       await page.getByRole("button", { name: "Usuń warsztat" }).click();
       await expect(workshopList.getByRole("listitem")).toHaveCount(0);

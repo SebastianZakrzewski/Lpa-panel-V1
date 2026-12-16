@@ -43,6 +43,7 @@ test.describe("E03 month report mobile journey", () => {
 
       const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
       await page.locator('input[type="file"]').setInputFiles(fixturePdf);
+      await page.getByRole("button", { name: "Wybierz plik" }).click();
       await expect(blocked.getByText("plik")).toBeHidden({ timeout: 60_000 });
 
       const submit = page.getByRole("button", { name: "Złóż raport" });
