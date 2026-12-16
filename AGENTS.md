@@ -48,6 +48,8 @@ These rules apply to every agent (Cursor, Codex, Claude Code). The detail is in 
 
 ## Implementation
 
+Workflow navigator (owner, one role per chat): skill **`lpa-workflow`** w `.agents/skills/lpa-workflow/`.
+
 LPA Delivery (Sofia plus `.agents/skills/lpa-delivery/`) manages implementation: [`docs/engineering/implementation/implementation-management.md`](docs/engineering/implementation/implementation-management.md).
 
 ## Policy
