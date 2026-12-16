@@ -68,7 +68,7 @@ test.describe("E08-01 multiple workshops in open month", () => {
       const dateFromInput = rows.nth(0).getByLabel("Data od");
       await dateFromInput.fill("2026-08-10");
       await rows.nth(0).getByLabel("Data do").fill("2026-08-10");
-      await rows.nth(0).getByRole("button", { name: "Zapisz szkic" }).click();
+      await page.getByRole("button", { name: "Zapisz szkic" }).click();
       await expect(rows.nth(0).getByText(/Termin:.*2026-08-10/)).toBeVisible({
         timeout: 30_000,
       });
