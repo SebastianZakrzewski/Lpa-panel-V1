@@ -144,7 +144,6 @@ export async function loadMojeWarsztatyHub(
   const yearOptions = yearOptionsFromObligationAndWorkshops(
     obligationMonths,
     workshops.map((row) => row.report_month),
-    currentYear,
   );
 
   const defaultYear = yearOptions.includes(currentYear)

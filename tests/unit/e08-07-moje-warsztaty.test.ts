@@ -86,8 +86,9 @@ describe("E08-07 Moje warsztaty domain", () => {
 
   it("year options omit calendar years without obligations (E04 obligation window)", () => {
     expect(
-      yearOptionsFromObligationAndWorkshops(["2027-03-01"], [], 2026),
+      yearOptionsFromObligationAndWorkshops(["2027-03-01"], []),
     ).toEqual([2027]);
+    expect(yearOptionsFromObligationAndWorkshops([], [])).toEqual([]);
   });
 
   it("trainer shell exposes exactly four destinations (E08-07-REQ-10)", () => {

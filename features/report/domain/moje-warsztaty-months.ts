@@ -117,14 +117,10 @@ export function defaultSelectedMonthInYear(
 export function yearOptionsFromObligationAndWorkshops(
   obligationMonths: readonly string[],
   workshopReportMonths: readonly string[],
-  currentYear: number,
 ): number[] {
   const years = new Set<number>();
   for (const monthIso of [...obligationMonths, ...workshopReportMonths]) {
     years.add(parseMonthStart(monthIso).year);
-  }
-  if (years.size === 0) {
-    years.add(currentYear);
   }
   return [...years].sort((left, right) => right - left);
 }
