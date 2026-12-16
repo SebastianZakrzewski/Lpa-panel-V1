@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { FACILITY_COMPLETENESS_CASE_TABLE } from "@/features/facilities/domain/facility-completeness-case-table";
-import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
   buildSubmitGaps,
   canSubmitReport,
   formatLicencePln,
   isDateInReportMonth,
-  isFacilityCompleteForSubmit,
   isLicenceLineApplicable,
   mapModelToOrganizer,
   modelRequiresFile,
@@ -53,44 +50,6 @@ describe("report domain / workshop models", () => {
       reportMonth: "2026-03-01",
     });
     expect(invalid.ok).toBe(false);
-  });
-});
-
-describe("report domain / facility completeness mirror for submit gaps", () => {
-  it("reuses E02 case table via assess + isFacilityCompleteForSubmit (E03-REQ-119)", () => {
-    for (const row of FACILITY_COMPLETENESS_CASE_TABLE) {
-      const assessed = assessFacility(row.input);
-      if (!assessed.ok) {
-        continue;
-      }
-      const complete = isFacilityCompleteForSubmit({
-        name: assessed.fields.name,
-        kind: assessed.fields.kind,
-        city: assessed.fields.city,
-        postalCode: assessed.fields.postalCode,
-        phone: assessed.fields.phone,
-        email: assessed.fields.email,
-      });
-      if (row.expectComplete === true) {
-        expect(complete).toBe(true);
-      }
-      if (row.expectComplete === false) {
-        expect(complete).toBe(false);
-      }
-    }
-  });
-
-  it("treats E08-02 dictionary kind codes as selected rodzaj for gap UI (primary_school)", () => {
-    expect(
-      isFacilityCompleteForSubmit({
-        name: "Szkoła",
-        kind: "primary_school",
-        city: "Warszawa",
-        postalCode: "00-001",
-        phone: "500600700",
-        email: null,
-      }),
-    ).toBe(true);
   });
 });
 
@@ -143,11 +102,10 @@ describe("report domain / submit gaps", () => {
           hasFile: true,
           facility: {
             name: "A",
-            kind: "school",
+            kind: "primary_school",
             city: null,
             postalCode: "00-000",
-            phone: "1",
-            email: null,
+            voivodeshipCode: "mazowieckie",
           },
         },
       ],
@@ -167,11 +125,10 @@ describe("report domain / submit gaps", () => {
           hasFile: false,
           facility: {
             name: "A",
-            kind: "school",
+            kind: "primary_school",
             city: "Miasto",
             postalCode: "00-000",
-            phone: "1",
-            email: null,
+            voivodeshipCode: "mazowieckie",
           },
         },
       ],

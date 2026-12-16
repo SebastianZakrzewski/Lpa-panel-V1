@@ -25,8 +25,8 @@ function facilityCompletenessForGaps(
         kind: string;
         city: string | null;
         postal_code: string | null;
-        phone: string | null;
-        email: string | null;
+        voivodeship_code: string | null;
+        archived_at: string | null;
       }
     | null
     | undefined,
@@ -37,8 +37,8 @@ function facilityCompletenessForGaps(
       kind: null,
       city: null,
       postalCode: null,
-      phone: null,
-      email: null,
+      voivodeshipCode: null,
+      archivedAt: null,
     };
   }
   return {
@@ -46,8 +46,8 @@ function facilityCompletenessForGaps(
     kind: facility.kind,
     city: facility.city,
     postalCode: facility.postal_code,
-    phone: facility.phone,
-    email: facility.email,
+    voivodeshipCode: facility.voivodeship_code,
+    archivedAt: facility.archived_at,
   };
 }
 
@@ -123,7 +123,7 @@ export async function loadMonthReportPage(
   for (const w of workshopRows) {
     const { data: facility } = await supabase
       .from("facilities")
-      .select("name, kind, city, postal_code, phone, email")
+      .select("name, kind, city, postal_code, voivodeship_code, archived_at")
       .eq("id", w.facility_id ?? "")
       .maybeSingle();
 

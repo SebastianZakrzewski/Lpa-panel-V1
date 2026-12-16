@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(41);
+SELECT plan(47);
 
 SELECT has_table('lpa', 'facility_kinds', 'facility_kinds exists (E08-02-REQ-01)');
 SELECT has_table('lpa', 'voivodeships', 'voivodeships exists (E08-02-REQ-01)');
@@ -141,6 +141,7 @@ SELECT is(
 CREATE TEMP TABLE e08_ctx (
   complete_fac uuid,
   legacy_fac uuid,
+  legacy_org_fac uuid,
   trainer uuid,
   decl_report uuid
 );
@@ -152,6 +153,7 @@ SELECT lives_ok($$
     uid uuid := gen_random_uuid();
     fac_ok uuid := gen_random_uuid();
     fac_legacy uuid := gen_random_uuid();
+    fac_legacy_org uuid := gen_random_uuid();
     rep uuid := gen_random_uuid();
     m date := date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date;
   BEGIN
@@ -174,12 +176,13 @@ SELECT lives_ok($$
     )
     VALUES
       (fac_ok, uid, 'primary_school', 'Kompletna', 'Miasto', '00-000', 'mazowieckie'),
-      (fac_legacy, uid, 'school', 'Legacy', 'Miasto', '00-000', 'mazowieckie');
+      (fac_legacy, uid, 'school', 'Legacy', 'Miasto', '00-000', 'mazowieckie'),
+      (fac_legacy_org, uid, 'organization', 'Legacy org', 'Miasto', '00-000', 'mazowieckie');
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'zero', 'open', 1);
     DELETE FROM e08_ctx;
-    INSERT INTO e08_ctx (complete_fac, legacy_fac, trainer, decl_report)
-    VALUES (fac_ok, fac_legacy, uid, rep);
+    INSERT INTO e08_ctx (complete_fac, legacy_fac, legacy_org_fac, trainer, decl_report)
+    VALUES (fac_ok, fac_legacy, fac_legacy_org, uid, rep);
   END
   $do$;
 $$, 'facility and declaration fixtures');
@@ -195,6 +198,44 @@ SELECT is(
   false,
   'legacy school kind is incomplete (E08-02-REQ-03, E08-02-REQ-05)'
 );
+
+SELECT is(
+  lpa.facility_is_complete((SELECT legacy_org_fac FROM e08_ctx)),
+  false,
+  'legacy organization kind is incomplete (E08-02-REQ-03, E08-02-REQ-05)'
+);
+
+SELECT throws_ok($$
+  UPDATE lpa.facilities SET name = '   ' WHERE id = (SELECT complete_fac FROM e08_ctx);
+$$, 'new row for relation "facilities" violates check constraint "facilities_name_check"', 'blank name rejected at row (AD-95 name)');
+
+UPDATE lpa.facilities SET city = NULL WHERE id = (SELECT complete_fac FROM e08_ctx);
+
+SELECT is(
+  lpa.facility_is_complete((SELECT complete_fac FROM e08_ctx)),
+  false,
+  'missing city is incomplete (E08-02-REQ-05)'
+);
+
+UPDATE lpa.facilities SET city = '   ' WHERE id = (SELECT complete_fac FROM e08_ctx);
+
+SELECT is(
+  lpa.facility_is_complete((SELECT complete_fac FROM e08_ctx)),
+  false,
+  'blank city is incomplete (E08-02-REQ-05)'
+);
+
+UPDATE lpa.facilities SET city = 'Miasto', postal_code = 'bad' WHERE id = (SELECT complete_fac FROM e08_ctx);
+
+SELECT is(
+  lpa.facility_is_complete((SELECT complete_fac FROM e08_ctx)),
+  false,
+  'invalid postal code is incomplete (E08-02-REQ-05)'
+);
+
+UPDATE lpa.facilities
+SET postal_code = '00-000', city = 'Miasto', name = 'Kompletna'
+WHERE id = (SELECT complete_fac FROM e08_ctx);
 
 UPDATE lpa.facilities SET voivodeship_code = NULL WHERE id = (SELECT complete_fac FROM e08_ctx);
 
@@ -253,7 +294,22 @@ SELECT throws_ok($$
   UPDATE lpa.monthly_reports
   SET declaration_at = now()
   WHERE id = (SELECT decl_report FROM e08_ctx);
-$$, 'monthly_reports: declaration columns require submit context', 'declaration outside submit rejected (E08-02-REQ-06)');
+$$, 'monthly_reports: declaration columns require submit context', 'declaration UPDATE outside submit rejected (E08-02-REQ-06)');
+
+SELECT throws_ok($$
+  INSERT INTO lpa.monthly_reports (
+    id, trainer_id, month, kind, status, version, declaration_at
+  )
+  VALUES (
+    gen_random_uuid(),
+    (SELECT trainer FROM e08_ctx),
+    date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date + interval '1 month',
+    'zero',
+    'open',
+    1,
+    now()
+  );
+$$, 'monthly_reports: declaration columns require submit context', 'declaration INSERT outside submit rejected (E08-02-REQ-06)');
 
 RESET role;
 
