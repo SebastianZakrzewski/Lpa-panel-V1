@@ -234,12 +234,12 @@ PRO, odczyt MCP 2026-12-13, kodu nie ma i nie składamy go od zera:
 
 ## UX v2 mockups (PRD delta 2026-12-16)
 
-Static HTML in `mockups/` (self-contained, light theme, tokens above). Screen IDs map to EXPERIENCE.md and FR-73–FR-121 in `prd-panel-lpa-v2-delta.md`.
+Static HTML in `mockups/` (self-contained, light theme, tokens above). Screen IDs map to EXPERIENCE.md and FR-73–FR-122 in `prd-panel-lpa-v2-delta.md`. UI copy: **warsztat** = workshop record; **Realizacja własna …** = model labels only.
 
 | File | Screen ID | Primary FR |
 | --- | --- | --- |
 | `pulpit.html` | SCR-16 | FR-102–FR-105 |
-| `moje-warsztaty.html` | SCR-17 (Widok miesięczny + Lista realizacji) | FR-33–FR-38, FR-97–FR-101 |
+| `moje-warsztaty.html` | SCR-17 (Widok miesięczny + Lista warsztatów; trzy wejścia + Dodaj warsztat) | FR-33–FR-38, FR-97–FR-101, FR-114, FR-122 |
 | `raport-szkic-v2.html` | SCR-07 (workshop sections) | FR-81–FR-96, FR-109–FR-111 |
 | `raport-przeslij-dialog.html` | SCR-21 | FR-91–FR-93 |
 | `placowka-v2.html` | SCR-06 | FR-05–FR-08, FR-75–FR-80, FR-112–FR-115 |

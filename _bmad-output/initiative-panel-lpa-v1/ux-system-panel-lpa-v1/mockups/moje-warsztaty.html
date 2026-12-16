@@ -78,7 +78,7 @@
   <div class="board">
     <header>
       <h1>Moje warsztaty — SCR-17 (scalone)</h1>
-      <p class="note">Zastępuje osobny cel „Raport” i siatkę SCR-03. Etap miesiąca: Brak → „Do zaraportowania”, Szkic, Złożony; rodzaj zerowy → „Bez warsztatów” (v1 FR-15, FR-38). Akcja zerowa: „Brak warsztatów w tym miesiącu”.</p>
+      <p class="note">Zastępuje osobny cel „Raport” i siatkę SCR-03. Etap miesiąca: Brak → „Do zaraportowania”, Szkic, Złożony; rodzaj zerowy → „Bez warsztatów” (v1 FR-15, FR-38). Akcja zerowa: „Brak warsztatów w tym miesiącu”. Dokładnie trzy wejścia „+ Dodaj warsztat” (FR-114, FR-122): panel wybranego miesiąca (bez dialogu), przycisk w nagłówku (SCR-22), detal placówki (SCR-22 + preselect).</p>
     </header>
 
     <section>
@@ -96,12 +96,12 @@
             <div class="page-head">
               <div class="titles">
                 <h1>Moje warsztaty</h1>
-                <p class="subtitle">Raporty miesięczne i realizacje w jednym miejscu.</p>
+                <p class="subtitle">Raporty miesięczne i warsztaty w jednym miejscu.</p>
               </div>
               <div class="toolbar">
                 <div class="tabs" role="tablist" aria-label="Widok">
                   <span aria-current="true">Widok miesięczny</span>
-                  <a href="#lista-placowka-a">Lista realizacji</a>
+                  <a href="#lista-placowka-a">Lista warsztatów</a>
                 </div>
                 <label class="mini">Rok<select><option>2026</option></select></label>
                 <a class="primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
@@ -112,12 +112,12 @@
               <button type="button" class="month-tile is-selected">
                 <strong>Styczeń</strong>
                 <span class="chip draft">Szkic</span>
-                <span class="counters">2 realizacje · 24 dzieci</span>
+                <span class="counters">2 warsztaty · 24 dzieci</span>
               </button>
               <button type="button" class="month-tile">
                 <strong>Luty</strong>
                 <span class="chip done">Złożony</span>
-                <span class="counters">1 realizacja · 12 dzieci</span>
+                <span class="counters">1 warsztat · 12 dzieci</span>
               </button>
               <button type="button" class="month-tile">
                 <strong>Marzec</strong>
@@ -126,7 +126,7 @@
               <button type="button" class="month-tile">
                 <strong>Kwiecień</strong>
                 <span class="chip draft">Szkic</span>
-                <span class="counters">2 realizacje · 22 dzieci</span>
+                <span class="counters">2 warsztaty · 22 dzieci</span>
               </button>
               <button type="button" class="month-tile">
                 <strong>Maj</strong>
@@ -150,23 +150,23 @@
             <section class="month-panel" aria-labelledby="panel-sty">
               <h3 id="panel-sty">Styczeń 2026</h3>
               <div class="panel-meta">
-                <span><strong>2</strong> realizacje</span>
+                <span><strong>2</strong> warsztaty</span>
                 <span><strong>24</strong> dzieci</span>
                 <span class="chip draft">Szkic</span>
               </div>
               <div class="ws-row">
-                <div><strong>Realizacja 1</strong> — 2026-01-08 – 2026-01-09 · Placówka przykładowa B · Zlecenie KF</div>
+                <div><strong>Warsztat 1</strong> — 2026-01-08 – 2026-01-09 · Placówka przykładowa B · Zlecenie KF</div>
                 <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;display:inline-flex;align-items:center;">Edytuj</a>
               </div>
               <div class="ws-row">
-                <div><strong>Realizacja 2</strong> — 2026-01-15 · Placówka przykładowa A · Odpłatna realizacja własna</div>
+                <div><strong>Warsztat 2</strong> — 2026-01-15 · Placówka przykładowa A · Realizacja własna odpłatna</div>
                 <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;display:inline-flex;align-items:center;">Edytuj</a>
               </div>
               <div class="panel-actions">
-                <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;display:inline-flex;align-items:center;">+ Dodaj realizację</a>
+                <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;display:inline-flex;align-items:center;">+ Dodaj warsztat</a>
                 <a class="primary" href="raport-przeslij-dialog.html" style="text-decoration:none;">Prześlij raport miesiąca</a>
               </div>
-              <p class="note" style="margin-top:16px;margin-bottom:0;">„Brak warsztatów w tym miesiącu” — tylko gdy w miesiącu nie ma żadnej realizacji (patrz Czerwiec w makiecie stanu zerowego).</p>
+              <p class="note" style="margin-top:16px;margin-bottom:0;">„Brak warsztatów w tym miesiącu” — tylko gdy w miesiącu nie ma żadnego warsztatu (patrz Czerwiec w makiecie stanu zerowego). „+ Dodaj warsztat” w panelu miesiąca nie otwiera SCR-22 — miesiąc jest już wybrany.</p>
             </section>
           </main>
         </div>
@@ -174,7 +174,7 @@
     </section>
 
     <section id="lista-placowka-a">
-      <h2>Lista realizacji — zakładka (np. filtr z placówki)</h2>
+      <h2>Lista warsztatów — zakładka (np. filtr z placówki)</h2>
       <p class="note">Link „Zobacz wszystkie” z placówki otwiera tę zakładkę z ustawionym filtrem placówki (FR-113).</p>
       <div class="frame desk">
         <div class="app">
@@ -189,12 +189,12 @@
             <div class="page-head">
               <div class="titles">
                 <h1>Moje warsztaty</h1>
-                <p class="subtitle">Raporty miesięczne i realizacje w jednym miejscu.</p>
+                <p class="subtitle">Raporty miesięczne i warsztaty w jednym miejscu.</p>
               </div>
               <div class="toolbar">
                 <div class="tabs">
                   <a href="#">Widok miesięczny</a>
-                  <span aria-current="true">Lista realizacji</span>
+                  <span aria-current="true">Lista warsztatów</span>
                 </div>
                 <label class="mini">Rok<select><option>2026</option></select></label>
                 <a class="primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
@@ -232,10 +232,10 @@
       <div class="frame phone">
         <main>
           <h1 style="font-size:24px;">Moje warsztaty</h1>
-          <p class="subtitle">Raporty miesięczne i realizacje w jednym miejscu.</p>
+          <p class="subtitle">Raporty miesięczne i warsztaty w jednym miejscu.</p>
           <div class="tabs" style="margin-bottom:12px;width:100%;">
             <span aria-current="true" style="flex:1;text-align:center;">Widok miesięczny</span>
-            <a href="#lista" style="flex:1;text-align:center;">Lista realizacji</a>
+            <a href="#lista" style="flex:1;text-align:center;">Lista warsztatów</a>
           </div>
           <div class="toolbar" style="margin-bottom:16px;">
             <label class="mini">Rok<select style="width:100%;"><option>2026</option></select></label>
@@ -252,11 +252,11 @@
           <section class="month-panel">
             <h3 id="panel-sty-m">Styczeń 2026</h3>
             <div class="ws-row">
-              <div>Realizacja 1 — Zlecenie KF</div>
+              <div>Warsztat 1 — Zlecenie KF</div>
               <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;font-size:12px;padding:8px 12px;">Edytuj</a>
             </div>
             <div class="panel-actions">
-              <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;">+ Dodaj realizację</a>
+              <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;">+ Dodaj warsztat</a>
               <a class="primary" href="raport-przeslij-dialog.html" style="text-decoration:none;font-size:13px;">Prześlij raport miesiąca</a>
             </div>
           </section>
@@ -271,10 +271,10 @@
     </section>
 
     <section>
-      <h2>Miesiąc bez realizacji — panel z „Brak warsztatów w tym miesiącu”</h2>
+      <h2>Miesiąc bez warsztatów — panel z „Brak warsztatów w tym miesiącu”</h2>
       <div class="month-panel" style="max-width:640px;">
         <h3>Czerwiec 2026</h3>
-        <p class="note">Brak wierszy realizacji.</p>
+        <p class="note">Brak wierszy warsztatów.</p>
         <div class="panel-actions">
           <button type="button" class="ghost">Brak warsztatów w tym miesiącu</button>
           <a class="primary" href="raport-przeslij-dialog.html" style="text-decoration:none;">Prześlij raport miesiąca</a>
