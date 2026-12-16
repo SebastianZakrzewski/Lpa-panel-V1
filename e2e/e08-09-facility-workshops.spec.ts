@@ -21,10 +21,7 @@ test.describe("E08-09 Warsztaty w placówce", () => {
   test("trainer facility detail shows workshops section and add preselects facility (E08-09-REQ-01/03)", async ({
     page,
   }, testInfo) => {
-    test.skip(
-      testInfo.project.name === "admin-desktop",
-      "E08-09-REQ-01: trainer facility workshops — trainer-mobile viewport",
-    );
+    test.skip(testInfo.project.name === "admin-desktop", "E08-09-REQ-01: trainer facility workshops — trainer-mobile viewport");
 
     const trainer = await createTrainerFixture();
     setTrainerFirstReportingMonth(trainer.userId, "2026-01-01");
@@ -67,10 +64,7 @@ test.describe("E08-09 Warsztaty w placówce", () => {
   test("incomplete facility still shows helper on workshops card (E08-09-REQ-04)", async ({
     page,
   }, testInfo) => {
-    test.skip(
-      testInfo.project.name === "admin-desktop",
-      "E08-09-REQ-01: trainer facility workshops — trainer-mobile viewport",
-    );
+    test.skip(testInfo.project.name === "admin-desktop", "E08-09-REQ-01: trainer facility workshops — trainer-mobile viewport");
 
     const trainer = await createTrainerFixture();
     setTrainerFirstReportingMonth(trainer.userId, "2026-01-01");
