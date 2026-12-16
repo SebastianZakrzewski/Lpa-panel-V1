@@ -83,6 +83,17 @@ SELECT set_config(
 
 SELECT throws_ok(
   $$
+    UPDATE lpa.workshops
+    SET co_trainer_text = '   '
+    WHERE id = (SELECT workshop_id FROM e08_06_ctx);
+  $$,
+  '23514',
+  NULL,
+  'co_trainer_text rejects whitespace-only on draft workshop (E08-06 review)'
+);
+
+SELECT throws_ok(
+  $$
     SELECT lpa.submit_monthly_report(
       (SELECT report_id FROM e08_06_ctx),
       1,
