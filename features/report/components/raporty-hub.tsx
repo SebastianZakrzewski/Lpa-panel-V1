@@ -16,7 +16,8 @@ import {
 } from "@/features/report/domain/moje-warsztaty-routing";
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
 import {
-  TRAINER_HUB_BODY_TEXT_CLASS,
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
   TRAINER_HUB_CARD_PADDING_CLASS,
   TRAINER_HUB_CARD_SURFACE_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
@@ -34,6 +35,7 @@ import {
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 import { Button } from "@/components/base/buttons/button";
+import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub-filter-controls";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
@@ -60,12 +62,6 @@ export function RaportyHub({ data }: Props) {
     router.push(href);
   }
 
-  const filterSelectClassName = cx(
-    focusRingClassName,
-    "min-h-11 w-full min-w-0 rounded-lg border border-primary bg-primary px-3",
-    TRAINER_HUB_BODY_TEXT_CLASS,
-  );
-
   return (
     <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
       <TrainerHubPromoBanner
@@ -75,29 +71,25 @@ export function RaportyHub({ data }: Props) {
         desktopArtSrc="/images/raporty/raporty.png"
         mobileArtSrc="/images/raporty/raporty.png"
         mobileArtObjectClassName="object-cover object-center"
+        size="compact"
       />
 
-      <section className={TRAINER_HUB_CARD_SURFACE_CLASS} aria-labelledby="raporty-year-controls">
+      <section aria-labelledby="raporty-year-controls">
         <h2 id="raporty-year-controls" className="sr-only">
           {RAPORTY_YEAR_LABEL}
         </h2>
-        <div className={cx("grid gap-4 sm:max-w-xs", TRAINER_HUB_CARD_PADDING_CLASS)}>
-          <label className={cx("grid gap-1 font-semibold", TRAINER_HUB_BODY_TEXT_CLASS)}>
-            {RAPORTY_YEAR_LABEL}
-            <select
-              className={filterSelectClassName}
-              value={data.year}
-              onChange={(event) => {
-                pushHref(hubHref(data, { year: Number.parseInt(event.target.value, 10) }));
-              }}
-            >
-              {data.yearOptions.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <TrainerHubFilterSelect
+            label={RAPORTY_YEAR_LABEL}
+            value={String(data.year)}
+            options={data.yearOptions.map((year) => ({
+              value: String(year),
+              label: String(year),
+            }))}
+            onChange={(value) => {
+              pushHref(hubHref(data, { year: Number.parseInt(value, 10) }));
+            }}
+          />
         </div>
       </section>
 
@@ -182,7 +174,7 @@ export function RaportyHub({ data }: Props) {
                 <Button
                   href={buildMonthEditorHref(workshop.editorMonthYm)}
                   color="secondary"
-                  size="sm"
+                  className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
                 >
                   {EDIT_WORKSHOP_LABEL}
                 </Button>
@@ -197,6 +189,7 @@ export function RaportyHub({ data }: Props) {
                   newWorkshop: true,
                 })}
                 color="secondary"
+                className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
               >
                 {`+ ${ADD_WORKSHOP_LABEL}`}
               </Button>
@@ -205,11 +198,15 @@ export function RaportyHub({ data }: Props) {
               <Button
                 href={buildMonthEditorHref(monthTileQueryValue(panel.monthIso))}
                 color="secondary"
+                className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
               >
                 {ZERO_MONTHLY_ACTION_LABEL}
               </Button>
             )}
-            <Button href={buildMonthEditorHref(monthTileQueryValue(panel.monthIso))}>
+            <Button
+              href={buildMonthEditorHref(monthTileQueryValue(panel.monthIso))}
+              className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+            >
               {SUBMIT_MONTH_BUTTON_LABEL}
             </Button>
           </div>

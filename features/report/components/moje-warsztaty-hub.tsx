@@ -5,33 +5,25 @@ import { useRouter } from "next/navigation";
 import { MojeWarsztatyPromoBanner } from "@/features/report/components/moje-warsztaty-promo-banner";
 import { MojeWarsztatyWorkshopsSection } from "@/features/report/components/moje-warsztaty-workshops-section";
 import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
-import { buildMojeWarsztatyHubHref } from "@/features/report/domain/moje-warsztaty-routing";
+import {
+  buildMojeWarsztatyHubHref,
+  buildMonthEditorHref,
+} from "@/features/report/domain/moje-warsztaty-routing";
 import {
   MOJE_WARSZTATY_ALL_FACILITIES,
   MOJE_WARSZTATY_FACILITY_FILTER_LABEL,
   MOJE_WARSZTATY_FILTERS_HEADING,
   MOJE_WARSZTATY_YEAR_LABEL,
 } from "@/features/report/domain/report-messages";
-import {
-  MOJE_WARSZTATY_BODY_TEXT_CLASS,
-  MOJE_WARSZTATY_CARD_PADDING_CLASS,
-  MOJE_WARSZTATY_CARD_SURFACE_CLASS,
-  MOJE_WARSZTATY_SECTION_GAP_CLASS,
-} from "@/features/report/components/moje-warsztaty-page-layout";
+import { MOJE_WARSZTATY_SECTION_GAP_CLASS } from "@/features/report/components/moje-warsztaty-page-layout";
+import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub-filter-controls";
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
-import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type Props = {
   data: MojeWarsztatyHubData;
   reportByMonth: Map<string, { status?: string; kind?: string | null }>;
 };
-
-const filterSelectClassName = cx(
-  focusRingClassName,
-  "min-h-11 w-full min-w-0 rounded-lg border border-primary bg-primary px-3",
-  MOJE_WARSZTATY_BODY_TEXT_CLASS,
-);
 
 function hubHref(
   data: MojeWarsztatyHubData,
@@ -70,70 +62,56 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
     <div className={cx("flex flex-col", MOJE_WARSZTATY_SECTION_GAP_CLASS)}>
       <MojeWarsztatyPromoBanner openMonths={data.openMonthsForPicker} />
 
-      <section
-        className={MOJE_WARSZTATY_CARD_SURFACE_CLASS}
-        aria-labelledby="moje-warsztaty-controls"
-      >
+      <section aria-labelledby="moje-warsztaty-controls">
         <h2 id="moje-warsztaty-controls" className="sr-only">
           {MOJE_WARSZTATY_FILTERS_HEADING}
         </h2>
 
-        <div
-          className={cx(
-            "grid gap-4 sm:grid-cols-2 lg:grid-cols-[7rem_minmax(0,1fr)] lg:items-end",
-            MOJE_WARSZTATY_CARD_PADDING_CLASS,
-          )}
-        >
-          <label className={cx("grid gap-1 font-semibold", MOJE_WARSZTATY_BODY_TEXT_CLASS)}>
-            {MOJE_WARSZTATY_YEAR_LABEL}
-            <select
-              className={filterSelectClassName}
-              value={data.year}
-              onChange={(event) => {
-                pushHref(hubHref(data, { year: Number.parseInt(event.target.value, 10) }));
-              }}
-            >
-              {data.yearOptions.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label
-            className={cx(
-              "grid gap-1 font-semibold sm:col-span-2 lg:col-span-1",
-              MOJE_WARSZTATY_BODY_TEXT_CLASS,
-            )}
-          >
-            {MOJE_WARSZTATY_FACILITY_FILTER_LABEL}
-            <select
-              className={filterSelectClassName}
-              value={data.facilityFilter ?? ""}
-              onChange={(event) => {
-                const value = event.target.value;
-                pushHref(
-                  hubHref(data, {
-                    facilityId: value === "" ? null : value,
-                    workshopId: null,
-                  }),
-                );
-              }}
-            >
-              <option value="">{MOJE_WARSZTATY_ALL_FACILITIES}</option>
-              {data.facilities.map((facility) => (
-                <option key={facility.id} value={facility.id}>
-                  {facility.name}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <TrainerHubFilterSelect
+            label={MOJE_WARSZTATY_YEAR_LABEL}
+            value={String(data.year)}
+            options={data.yearOptions.map((year) => ({
+              value: String(year),
+              label: String(year),
+            }))}
+            onChange={(value) => {
+              pushHref(hubHref(data, { year: Number.parseInt(value, 10) }));
+            }}
+          />
+          <TrainerHubFilterSelect
+            label={MOJE_WARSZTATY_FACILITY_FILTER_LABEL}
+            value={data.facilityFilter ?? ""}
+            className="max-w-full sm:max-w-[20rem]"
+            options={[
+              { value: "", label: MOJE_WARSZTATY_ALL_FACILITIES },
+              ...data.facilities.map((facility) => ({
+                value: facility.id,
+                label: facility.name,
+              })),
+            ]}
+            onChange={(value) => {
+              pushHref(
+                hubHref(data, {
+                  facilityId: value === "" ? null : value,
+                  workshopId: null,
+                }),
+              );
+            }}
+          />
         </div>
       </section>
 
       <MojeWarsztatyWorkshopsSection
         listRows={data.listRows}
+        addWorkshopHref={
+          data.openMonthsForPicker[0]
+            ? buildMonthEditorHref(data.openMonthsForPicker[0].slice(0, 7), {
+                newWorkshop: true,
+                returnTo: "months",
+              })
+            : null
+        }
         onOpenWorkshop={openWorkshopDetail}
       />
 

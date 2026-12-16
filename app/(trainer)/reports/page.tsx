@@ -93,10 +93,8 @@ export default async function ReportsPage({
           { label: formatPolishMonthTitle(month) },
         ]}
       />
-      <h1 className="text-display-xs font-semibold text-primary">
-        {data.submittedMessage ? "Raport" : formatPolishMonthTitle(month)}
-      </h1>
       <MonthReportEditor
+        pageTitle={data.submittedMessage ? "Raport" : formatPolishMonthTitle(month)}
         data={data}
         autoOpenNewWorkshop={parseNewWorkshopParam(params.newWorkshop)}
         returnTo={returnTo}

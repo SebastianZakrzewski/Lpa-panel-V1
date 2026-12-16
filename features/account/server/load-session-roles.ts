@@ -1,10 +1,14 @@
 import { hasAdminAccess, hasTrainerAccess, type AppRole } from "@/features/account/domain/app-role";
+import { trainerShellAccountFromUser } from "@/features/account/domain/trainer-shell-account";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SessionRoles = {
   userId: string;
   roles: AppRole[];
+  email: string;
+  displayName: string;
+  initials: string;
 };
 
 export async function requireSessionUser(): Promise<
@@ -23,11 +27,16 @@ export async function requireSessionUser(): Promise<
     return { ok: false };
   }
 
+  const account = trainerShellAccountFromUser(user);
+
   return {
     ok: true,
     session: {
       userId: user.id,
       roles: roleRows.map((row) => row.role),
+      email: account.email,
+      displayName: account.displayName,
+      initials: account.initials,
     },
   };
 }

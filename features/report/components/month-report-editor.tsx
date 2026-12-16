@@ -47,6 +47,13 @@ import {
 } from "@/features/report/domain/workshop-report";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import { Button } from "@/components/base/buttons/button";
+import {
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_PAGE_TITLE_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { cx } from "@/utils/cx";
 
 type FacilityOption = { id: string; name: string; incomplete?: boolean };
 type FundingOption = { code: string; label: string; requiresDescription: boolean };
@@ -58,6 +65,7 @@ type Props = {
   autoOpenNewWorkshop?: boolean;
   preselectedFacilityId?: string;
   returnTo?: MonthEditorReturnTo | null;
+  pageTitle: string;
 };
 
 export function MonthReportEditor({
@@ -67,6 +75,7 @@ export function MonthReportEditor({
   autoOpenNewWorkshop = false,
   preselectedFacilityId,
   returnTo = null,
+  pageTitle,
 }: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -166,6 +175,7 @@ export function MonthReportEditor({
 
     return (
       <div className="space-y-4">
+        <h1 className="text-2xl font-bold text-primary">{pageTitle}</h1>
         <div className="flex flex-wrap gap-2" aria-live="polite">
           <StageChip status="submitted" />
           {data.reportKind && <KindChip kind={data.reportKind} />}
@@ -225,6 +235,14 @@ export function MonthReportEditor({
   const showFile = draft.model === "own_unpaid" || draft.model === "own_paid";
   const timingMessage = trainerTimingMessage(data.monthTiming);
   const reportKindForSubmit = clientReportKind === "zero" ? "zero" : "workshops";
+
+  function closeWorkshopComposer() {
+    setComposerOpen(false);
+    setActiveWorkshopId(undefined);
+    setWorkshopVersion(undefined);
+    setFormError(null);
+    setFieldErrors(null);
+  }
 
   function beginNewWorkshopComposer() {
     setActiveWorkshopId(undefined);
@@ -433,9 +451,66 @@ export function MonthReportEditor({
   }
 
   const deferMonthlySubmit = returnTo === "months";
+  const editingWorkshop = data.workshops.find((workshop) => workshop.id === activeWorkshopId);
+
+  if (composerOpen && !isZeroDraft) {
+    return (
+      <div
+        className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}
+        data-testid="workshop-composer"
+      >
+        <header className="space-y-2">
+          <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>
+            {editingWorkshop ? EDIT_WORKSHOP_LABEL : "Nowy warsztat"}
+          </h1>
+          <p className="text-sm text-secondary">{pageTitle}</p>
+        </header>
+        {formError && (
+          <p className="text-sm text-error-primary" role="alert">
+            {formError}
+          </p>
+        )}
+        {fieldErrors && (
+          <ul className="text-sm text-error-primary" role="alert">
+            {Object.entries(fieldErrors).map(([key, message]) => (
+              <li key={key}>{message}</li>
+            ))}
+          </ul>
+        )}
+        <WorkshopV2Form
+          draft={draft}
+          setDraft={setDraft}
+          facilities={facilities}
+          fundingSources={fundingSources}
+          showFile={showFile}
+          uploading={uploading}
+          pending={pending}
+          onUpload={() => void handleFileUpload()}
+          existingDocumentName={editingWorkshop?.documentName}
+          onSave={() => void handleSaveDraft()}
+          onCancel={closeWorkshopComposer}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 pb-32">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-primary">{pageTitle}</h1>
+        <div className="flex flex-wrap gap-2">
+          {!deferMonthlySubmit && (
+            <Button
+              type="button"
+              className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+              isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
+              onClick={() => setSubmitDialogOpen(true)}
+            >
+              {SUBMIT_MONTH_BUTTON_LABEL}
+            </Button>
+          )}
+        </div>
+      </header>
       {deferMonthlySubmit && (
         <p className="rounded-lg border border-secondary bg-secondary px-4 py-3 text-sm text-secondary">
           {MOJE_WARSZTATY_DEFER_MONTHLY_SUBMIT_NOTICE}
@@ -470,6 +545,7 @@ export function MonthReportEditor({
           <Button
             type="button"
             color="secondary"
+            className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
             isDisabled={pending || uploading}
             onClick={() => void handleAddWorkshop()}
             data-testid="add-workshop-empty-month"
@@ -480,6 +556,7 @@ export function MonthReportEditor({
             <Button
               type="button"
               color="secondary"
+              className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
               isDisabled={pending || uploading}
               onClick={() => void handleChooseZero()}
             >
@@ -505,7 +582,7 @@ export function MonthReportEditor({
 
       {data.gaps.length > 0 && (
         <div
-          className="rounded-xl bg-error-50 px-4 py-3 text-sm text-error-primary"
+          className="rounded-lg bg-secondary px-4 py-3 text-sm text-primary"
           role="alert"
           aria-label="Złożenie jest zablokowane"
         >
@@ -538,6 +615,7 @@ export function MonthReportEditor({
                 <Button
                   type="button"
                   color="secondary"
+                  className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
                   isDisabled={pending || uploading}
                   onClick={() => beginEditWorkshopComposer(w)}
                 >
@@ -546,6 +624,7 @@ export function MonthReportEditor({
                 <Button
                   type="button"
                   color="secondary"
+                  className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
                   isDisabled={pending || uploading}
                   onClick={() => void handleDeleteWorkshop(w.id)}
                 >
@@ -553,49 +632,15 @@ export function MonthReportEditor({
                 </Button>
               </div>
             </div>
-            {composerOpen && activeWorkshopId === w.id && !isZeroDraft && (
-              <div className="mt-4 border-t border-secondary pt-4">
-                <WorkshopV2Form
-                  draft={draft}
-                  setDraft={setDraft}
-                  facilities={facilities}
-                  fundingSources={fundingSources}
-                  showFile={showFile}
-                  uploading={uploading}
-                  pending={pending}
-                  onUpload={() => void handleFileUpload()}
-                  existingDocumentName={w.documentName}
-                />
-              </div>
-            )}
           </li>
         ))}
       </ul>
-
-      {composerOpen && !activeWorkshopId && !isZeroDraft && (
-        <section
-          className="space-y-3 rounded-lg border border-secondary p-4"
-          aria-label="Nowy warsztat"
-          data-testid="workshop-composer"
-        >
-          <h2 className="text-lg font-semibold">Nowy warsztat</h2>
-          <WorkshopV2Form
-            draft={draft}
-            setDraft={setDraft}
-            facilities={facilities}
-            fundingSources={fundingSources}
-            showFile={showFile}
-            uploading={uploading}
-            pending={pending}
-            onUpload={() => void handleFileUpload()}
-          />
-        </section>
-      )}
 
       {showAddWorkshopWhenMonthHasWorkshops && (
         <Button
           type="button"
           color="secondary"
+          className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
           isDisabled={pending || uploading}
           onClick={() => void handleAddWorkshop()}
           data-testid="add-workshop-existing-month"
@@ -603,32 +648,6 @@ export function MonthReportEditor({
           {ADD_WORKSHOP_LABEL}
         </Button>
       )}
-
-      <div className="sticky bottom-0 z-10 -mx-4 border-t border-secondary bg-primary px-4 py-4 lg:-mx-0">
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-          {composerOpen && !isZeroDraft && (
-            <Button
-              type="button"
-              color={deferMonthlySubmit ? "primary" : "secondary"}
-              className="sm:min-w-[10rem]"
-              isDisabled={pending || uploading}
-              onClick={() => void handleSaveDraft()}
-            >
-              Zapisz szkic
-            </Button>
-          )}
-          {!deferMonthlySubmit && (
-            <Button
-              type="button"
-              className="sm:min-w-[10rem]"
-              isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
-              onClick={() => setSubmitDialogOpen(true)}
-            >
-              {SUBMIT_MONTH_BUTTON_LABEL}
-            </Button>
-          )}
-        </div>
-      </div>
 
       {clientReportId && clientReportVersion && (
         <MonthReportSubmitDialog

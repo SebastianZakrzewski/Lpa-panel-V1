@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -9,6 +10,16 @@ import { validateCompanyProfileInput } from "@/features/account/domain/company-p
 import type { TrainerCompanyRow } from "@/features/account/repositories/trainer-profile-repository";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
+import {
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_FORM_BAR_CLASS,
+  TRAINER_HUB_FORM_BAR_INNER_CLASS,
+  TRAINER_HUB_PAGE_TITLE_CLASS,
+  TRAINER_HUB_QUIET_FIELDS_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
+import { cx } from "@/utils/cx";
 
 type CompanyProfileFormProps = {
   initial: TrainerCompanyRow;
@@ -115,14 +126,23 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <h1 className="text-display-xs font-semibold text-primary">Profil firmy</h1>
+    <form
+      noValidate
+      onSubmit={onSubmit}
+      className={cx("flex max-w-[992px] flex-col gap-6 pb-20", TRAINER_HUB_QUIET_FIELDS_CLASS)}
+    >
+      <header>
+        <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Profil firmy</h1>
+      </header>
       {success && <p role="status">{success}</p>}
       {formError && (
         <p role="alert" className="text-sm text-error-primary">
           {formError}
         </p>
       )}
+      <section id="company-fields" className="grid gap-4 md:grid-cols-[224px_minmax(0,1fr)] md:items-start md:gap-8">
+        <h2 className="text-sm font-medium leading-5 text-primary">Dane firmy</h2>
+        <div className="flex flex-col gap-5">
       <Input
         label="Nazwa firmy"
         name="companyName"
@@ -155,9 +175,25 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
         isInvalid={Boolean(fieldErrors.companyPhone)}
         hint={fieldErrors.companyPhone}
       />
-      <Button type="submit" isDisabled={pending}>
-        Zapisz
-      </Button>
+        </div>
+      </section>
+      <div className={TRAINER_HUB_FORM_BAR_CLASS}>
+        <div className={TRAINER_HUB_FORM_BAR_INNER_CLASS}>
+        <Link
+          href="/pulpit"
+          className={cx(
+            focusRingClassName,
+            TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+            "inline-flex items-center justify-center text-center no-underline",
+          )}
+        >
+          Anuluj
+        </Link>
+        <Button type="submit" isDisabled={pending} className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}>
+          Zapisz
+        </Button>
+        </div>
+      </div>
     </form>
   );
 }

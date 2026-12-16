@@ -1,18 +1,14 @@
 "use client";
 
-import type { ComponentType } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
   AlertCircle,
-  Building07,
-  Calendar,
   ChevronRight,
   File05,
   MarkerPin01,
-  Users01,
 } from "@untitledui/icons";
 
 import { Button } from "@/components/base/buttons/button";
@@ -41,7 +37,7 @@ import {
   PULPIT_KPI_WORKSHOPS,
   PULPIT_KPI_WORKSHOPS_UNIT,
   PULPIT_MONTHLY_REPORT_LABEL,
-  PULPIT_OPEN_REPORT_ARROW_LABEL,
+  PULPIT_OPEN_REPORT_LABEL,
   PULPIT_PAGE_TITLE,
   TRAINER_HUB_PROMO_TAGLINE,
   PULPIT_WORKSHOPS_EMPTY,
@@ -51,12 +47,15 @@ import {
   PULPIT_YEAR_SUMMARY_HEADING,
   STAGE_OPEN_CHIP,
 } from "@/features/report/domain/report-messages";
+import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub-filter-controls";
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
 import {
   TRAINER_HUB_BODY_TEXT_CLASS,
   TRAINER_HUB_CARD_PADDING_CLASS,
   TRAINER_HUB_CARD_RADIUS_CLASS,
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
+  TRAINER_HUB_SECTION_TITLE_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import type { PulpitPageData } from "@/features/report/server/load-pulpit";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
@@ -79,10 +78,13 @@ function gapRowMonthIso(row: PulpitGapRow): string | null {
   return row.monthIso;
 }
 
+/** Claude window fill sampled from the model card (#f7f7f7), used on every Pulpit surface. */
+const PULPIT_WINDOW_BG_CLASS = "bg-[#f7f7f7]";
+
 const pulpitCardClassName = cx(
   TRAINER_HUB_CARD_PADDING_CLASS,
   TRAINER_HUB_CARD_RADIUS_CLASS,
-  "border border-secondary bg-primary shadow-xs",
+  PULPIT_WINDOW_BG_CLASS,
 );
 
 /** Fades month illustration into the white report card — narrow band so more art stays visible. */
@@ -92,51 +94,41 @@ const pulpitMonthHeroArtFadeMobileClassName =
   "bg-linear-to-t from-primary from-[8%] via-primary/35 via-[28%] to-transparent";
 const pulpitMonthHeroArtObjectClassName = "object-cover object-[58%_50%]";
 
-function MiniBarSparkline({ accentClass, seed }: { accentClass: string; seed: number }) {
-  const heights = [35, 58, 42, 72, 48, 65, 40].map(
-    (base, index) => base + ((seed + index * 7) % 18),
-  );
-  return (
-    <div className="mt-4 flex h-10 items-end gap-1.5" aria-hidden>
-      {heights.map((height, index) => (
-        <div
-          key={index}
-          className={cx("flex-1 rounded-sm opacity-85", accentClass)}
-          style={{ height: `${Math.min(height, 100)}%` }}
-        />
-      ))}
-    </div>
-  );
-}
+const pulpitWorkshopsWindowArtSrc = "/images/pulpit/warsztat-window%20(2).png";
+const pulpitChildrenWindowArtSrc = "/images/pulpit/dzieci_window.png";
+const pulpitFacilitiesWindowArtSrc = "/images/pulpit/placowki_window.png";
 
-function PulpitKpiCard({
-  value,
+/** Claude model card: art flush to the top edge, 12 px radius, shared Pulpit window fill. */
+const pulpitClaudeWindowClassName = cx(
+  "flex h-full flex-col overflow-hidden rounded-xl shadow-none",
+  PULPIT_WINDOW_BG_CLASS,
+);
+
+function PulpitKpiArtWindow({
+  artSrc,
   label,
+  value,
   unit,
-  icon: Icon,
-  sparkSeed,
-  sparkClass,
 }: {
-  value: number;
+  artSrc: string;
   label: string;
+  value: number;
   unit: string;
-  icon: ComponentType<{ className?: string }>;
-  sparkSeed: number;
-  sparkClass: string;
 }) {
   return (
-    <div className={pulpitCardClassName}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-secondary">
-          <Icon className="size-5 text-fg-brand-secondary" aria-hidden />
-        </div>
+    <div className={pulpitClaudeWindowClassName}>
+      <img
+        src={artSrc}
+        alt=""
+        className="h-[6.75rem] w-full shrink-0 object-cover object-center"
+      />
+      <div className="px-4 py-3.5">
+        <dt className="text-[15px] font-semibold text-primary">{label}</dt>
+        <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
+          {value}{" "}
+          <span className="text-md font-medium text-tertiary">{unit}</span>
+        </dd>
       </div>
-      <dt className="mt-4 text-sm font-medium text-tertiary">{label}</dt>
-      <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
-        {value}{" "}
-        <span className="text-md font-medium text-tertiary">{unit}</span>
-      </dd>
-      <MiniBarSparkline accentClass={sparkClass} seed={sparkSeed} />
     </div>
   );
 }
@@ -235,17 +227,6 @@ function FeaturedReportCardCopy({
           {featuredSummary}
         </p>
       ) : null}
-      <div>
-        <Button
-          href={featured.actionHref}
-          color="secondary"
-          size="lg"
-          className="min-h-11 rounded-full! border-0 bg-[#1B2D4A] px-5 text-white hover:bg-[#152438] hover:text-white"
-          iconTrailing={ChevronRight}
-        >
-          {PULPIT_OPEN_REPORT_ARROW_LABEL}
-        </Button>
-      </div>
     </>
   );
 }
@@ -308,27 +289,35 @@ export function PulpitPanel({ data }: Props) {
         headingId="pulpit-promo-heading"
         title={PULPIT_PAGE_TITLE}
         tagline={TRAINER_HUB_PROMO_TAGLINE}
+        size="compact"
         desktopArtSrc="/images/pulpit/pulpit.png"
         desktopArtObjectClassName="object-cover object-center -scale-x-100"
         mobileArtSrc="/images/pulpit/pulpit-mobile.png"
         mobileArtObjectClassName="object-cover object-center -scale-x-100"
       />
 
-      <header className="space-y-1">
-        <p className="text-display-sm font-semibold text-primary">{data.greeting}</p>
-        <p className={cx("text-secondary", TRAINER_HUB_BODY_TEXT_CLASS)}>{data.todayLine}</p>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-2xl font-bold text-primary">{data.greeting}</p>
+          <p className={cx("text-secondary", TRAINER_HUB_BODY_TEXT_CLASS)}>{data.todayLine}</p>
+        </div>
+        {featured ? (
+          <Button href={featured.actionHref} className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}>
+            {PULPIT_OPEN_REPORT_LABEL}
+          </Button>
+        ) : null}
       </header>
 
       {featured ? (
         <div
           className={cx(
-            "relative overflow-hidden border border-secondary shadow-xs",
+            "relative overflow-hidden",
             TRAINER_HUB_CARD_RADIUS_CLASS,
-            featuredHeroArt ? "bg-primary" : "bg-linear-to-br from-[#FFD803]/35 via-[#FFF8D6] to-primary",
+            PULPIT_WINDOW_BG_CLASS,
           )}
         >
           {featuredHeroArt ? (
-            <div className="relative flex min-h-[260px] flex-col md:grid md:min-h-[300px] md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
+            <div className="relative flex min-h-40 flex-col md:grid md:min-h-44 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
               <div
                 className="relative aspect-[4/3] w-full shrink-0 overflow-hidden sm:aspect-[5/3] md:hidden"
                 aria-hidden
@@ -356,7 +345,7 @@ export function PulpitPanel({ data }: Props) {
                 />
               </div>
 
-              <div className="relative hidden min-h-[300px] md:block" aria-hidden>
+              <div className="relative hidden min-h-44 md:block" aria-hidden>
                 <Image
                   src={featuredHeroArt.src}
                   alt={featuredHeroArt.alt}
@@ -370,12 +359,12 @@ export function PulpitPanel({ data }: Props) {
             </div>
           ) : (
             <>
-              <div className="absolute inset-0 min-h-[260px]" aria-hidden>
+              <div className="absolute inset-0 min-h-40" aria-hidden>
                 <RibbonFieldGradient />
               </div>
               <div
                 className={cx(
-                  "relative z-10 flex min-h-[260px] flex-col justify-center gap-4",
+                  "relative z-10 flex min-h-40 flex-col justify-center gap-4",
                   TRAINER_HUB_CARD_PADDING_CLASS,
                 )}
               >
@@ -390,33 +379,25 @@ export function PulpitPanel({ data }: Props) {
       ) : null}
 
       <section aria-labelledby="pulpit-year-heading">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="pulpit-year-heading" className="text-lg font-semibold text-primary">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <h2 id="pulpit-year-heading" className={TRAINER_HUB_SECTION_TITLE_CLASS}>
             {PULPIT_YEAR_SUMMARY_HEADING}
           </h2>
-          <label className="grid gap-1 text-sm font-semibold text-primary">
-            <span className="sr-only">{MOJE_WARSZTATY_YEAR_LABEL}</span>
-            <select
-              className={cx(
-                focusRingClassName,
-                "min-h-11 min-w-[7.5rem] rounded-lg border border-primary bg-primary px-3 text-md",
-              )}
-              aria-label={MOJE_WARSZTATY_YEAR_LABEL}
-              value={data.year}
-              onChange={(event) => {
-                router.push(buildPulpitHref(Number.parseInt(event.target.value, 10)));
-              }}
-            >
-              {data.yearOptions.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
+          <TrainerHubFilterSelect
+            label={MOJE_WARSZTATY_YEAR_LABEL}
+            value={String(data.year)}
+            options={data.yearOptions.map((year) => ({
+              value: String(year),
+              label: String(year),
+            }))}
+            onChange={(value) => {
+              router.push(buildPulpitHref(Number.parseInt(value, 10)));
+            }}
+          />
         </div>
-        <dl className="grid gap-4 sm:grid-cols-3">
-          <PulpitKpiCard
+        <dl className="grid items-stretch gap-4 sm:grid-cols-3">
+          <PulpitKpiArtWindow
+            artSrc={pulpitWorkshopsWindowArtSrc}
             label={PULPIT_KPI_WORKSHOPS}
             value={data.counts.workshops}
             unit={pulpitCountUnit(
@@ -425,11 +406,9 @@ export function PulpitPanel({ data }: Props) {
               "warsztaty",
               PULPIT_KPI_WORKSHOPS_UNIT,
             )}
-            icon={Calendar}
-            sparkSeed={data.counts.workshops}
-            sparkClass="bg-[#F8B322]/70"
           />
-          <PulpitKpiCard
+          <PulpitKpiArtWindow
+            artSrc={pulpitChildrenWindowArtSrc}
             label={PULPIT_KPI_CHILDREN}
             value={data.counts.children}
             unit={pulpitCountUnit(
@@ -438,11 +417,9 @@ export function PulpitPanel({ data }: Props) {
               "dzieci",
               PULPIT_KPI_CHILDREN_UNIT,
             )}
-            icon={Users01}
-            sparkSeed={data.counts.children}
-            sparkClass="bg-[#54C0DA]/70"
           />
-          <PulpitKpiCard
+          <PulpitKpiArtWindow
+            artSrc={pulpitFacilitiesWindowArtSrc}
             label={PULPIT_KPI_FACILITIES}
             value={data.counts.facilities}
             unit={pulpitCountUnit(
@@ -451,9 +428,6 @@ export function PulpitPanel({ data }: Props) {
               "placówki",
               PULPIT_KPI_FACILITIES_UNIT,
             )}
-            icon={Building07}
-            sparkSeed={data.counts.facilities}
-            sparkClass="bg-[#A78BFA]/70"
           />
         </dl>
       </section>

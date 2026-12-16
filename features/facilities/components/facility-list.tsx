@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
 import { FacilityListFilters } from "@/features/facilities/components/facility-list-filters";
 import {
   buildAdminFacilitiesListQuery,
@@ -22,6 +21,18 @@ import {
 } from "@/features/facilities/domain/facility-messages";
 import type { VoivodeshipOption } from "@/features/facilities/repositories/facility-dictionaries-repository";
 import type { FacilityRow } from "@/features/facilities/repositories/facilities-repository";
+import {
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_RADIUS_CLASS,
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_PAGE_TITLE_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { Button } from "@/components/base/buttons/button";
+import { Table, TableCard } from "@/components/application/table/table";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
+import { cx } from "@/utils/cx";
 
 type FacilityListProps = {
   rows: FacilityRow[];
@@ -70,33 +81,26 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
 
   if (rows.length === 0) {
     return (
-      <div>
-        <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
-        <p>{EMPTY_FACILITY_LIST_MESSAGE}</p>
-        <p className="mt-4">
-          <Link
-            href="/facilities/new"
-            className="inline-flex min-h-11 items-center rounded-full bg-brand-solid px-4 py-2 text-sm font-semibold text-primary focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
-          >
+      <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Placówki</h1>
+          <Button href="/facilities/new" className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}>
             Dodaj placówkę
-          </Link>
-        </p>
+          </Button>
+        </header>
+        <p className="text-sm text-secondary">{EMPTY_FACILITY_LIST_MESSAGE}</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <PanelBreadcrumb items={[{ label: "Placówki" }]} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
-        <Link
-          href="/facilities/new"
-          className="inline-flex min-h-11 items-center rounded-full bg-brand-solid px-4 py-2 text-sm font-semibold text-primary no-underline focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
-        >
+    <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Placówki</h1>
+        <Button href="/facilities/new" className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}>
           Dodaj placówkę
-        </Link>
-      </div>
+        </Button>
+      </header>
 
       <FacilityListFilters
         search={search}
@@ -122,10 +126,11 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
 
       {filteredRows.length === 0 && hasActiveFacilityListFilters(filters) ? (
         <div className="py-8 text-center text-secondary" role="status">
-          <p>{FACILITY_FILTER_MISS}</p>
-          <button
+          <p className="text-sm">{FACILITY_FILTER_MISS}</p>
+          <Button
             type="button"
-            className="mt-3 inline-flex min-h-11 items-center rounded-full border border-secondary bg-primary px-4 text-sm font-semibold text-primary focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
+            color="secondary"
+            className={cx("mt-3", TRAINER_HUB_BUTTON_SECONDARY_CLASS)}
             onClick={() => {
               setSearch("");
               setVoivodeshipCode("");
@@ -133,29 +138,37 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
             }}
           >
             {FACILITY_CLEAR_FILTER}
-          </button>
+          </Button>
         </div>
       ) : isWideLayout ? (
-        <table className="w-full border-collapse border border-secondary text-left text-sm">
-          <thead>
-            <tr className="text-xs font-semibold text-tertiary">
-              <th className="border-b border-secondary p-3">Nazwa</th>
-              <th className="border-b border-secondary p-3">Miejscowość</th>
-              <th className="border-b border-secondary p-3">Województwo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredRows.map((row) => (
-              <FacilityTableRow
-                key={row.id}
-                row={row}
-                voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—"}
-              />
-            ))}
-          </tbody>
-        </table>
+        <TableCard.Root
+          className={cx(TRAINER_HUB_CARD_RADIUS_CLASS, "bg-transparent shadow-none ring-0")}
+        >
+          <TableCard.Header title="Lista placówek" badge={filteredRows.length} />
+          <div className={TRAINER_HUB_CARD_PADDING_CLASS}>
+            <Table aria-label="Lista placówek" className="-mx-4 sm:-mx-6">
+              <Table.Header>
+                <Table.Head id="name" label="Nazwa" isRowHeader />
+                <Table.Head id="city" label="Miejscowość" />
+                <Table.Head id="voivodeship" label="Województwo" />
+              </Table.Header>
+              <Table.Body>
+                {filteredRows.map((row) => (
+                  <FacilityTableRow
+                    key={row.id}
+                    row={row}
+                    voivodeshipLabel={
+                      voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—"
+                    }
+                    onOpen={() => router.push(`/facilities/${row.id}`)}
+                  />
+                ))}
+              </Table.Body>
+            </Table>
+          </div>
+        </TableCard.Root>
       ) : (
-        <ul className="divide-y divide-secondary border-y border-secondary">
+        <ul className="space-y-3" aria-label="Lista placówek">
           {filteredRows.map((row) => (
             <FacilityMobileRow
               key={row.id}
@@ -172,9 +185,11 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
 function FacilityTableRow({
   row,
   voivodeshipLabel,
+  onOpen,
 }: {
   row: FacilityRow;
   voivodeshipLabel: string;
+  onOpen: () => void;
 }) {
   const incomplete = isFacilityIncompleteForDisplay({
     name: row.name,
@@ -184,23 +199,18 @@ function FacilityTableRow({
     voivodeshipCode: row.voivodeship_code,
   });
   return (
-    <tr className="border-b border-secondary">
-      <td className="p-3">
-        <Link
-          href={`/facilities/${row.id}`}
-          className="font-semibold text-primary no-underline hover:underline focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
-        >
-          {row.name}
-        </Link>{" "}
+    <Table.Row className="cursor-pointer" onAction={onOpen}>
+      <Table.Cell className="font-semibold text-primary">
+        {row.name}{" "}
         {incomplete && (
           <span className="inline-block rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
             {INCOMPLETE_CHIP_LABEL}
           </span>
         )}
-      </td>
-      <td className="p-3">{row.city ?? ""}</td>
-      <td className="p-3">{voivodeshipLabel}</td>
-    </tr>
+      </Table.Cell>
+      <Table.Cell>{row.city ?? ""}</Table.Cell>
+      <Table.Cell>{voivodeshipLabel}</Table.Cell>
+    </Table.Row>
   );
 }
 
@@ -228,7 +238,10 @@ function FacilityMobileRow({
     <li>
       <Link
         href={`/facilities/${row.id}`}
-        className="block py-3 text-primary no-underline hover:underline focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
+        className={cx(
+          focusRingClassName,
+          "flex flex-col gap-2 rounded-lg border border-secondary bg-primary p-4 text-primary no-underline",
+        )}
       >
         <div className="font-semibold">
           {row.name}{" "}
@@ -238,8 +251,8 @@ function FacilityMobileRow({
             </span>
           )}
         </div>
-        <div className="text-sm text-secondary">{cityLine}</div>
-        <div className="text-sm text-tertiary">{streetLine}</div>
+        <p className="text-sm text-secondary">{cityLine}</p>
+        <p className="text-sm text-tertiary">{streetLine}</p>
       </Link>
     </li>
   );

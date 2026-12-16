@@ -1,4 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function openTrainerMenu(page: Page) {
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) {
+    await menu.click();
+  }
+}
 
 function resolveMailpitUrl(): string {
   const fallback = "http://127.0.0.1:54324";
@@ -151,7 +158,9 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await expect(page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
+    await openTrainerMenu(page);
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Wróć do pulpitu" })).toHaveCount(1);
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" })).toHaveCount(0);
     await expect(page.getByText("Moje warsztaty (link)")).toHaveCount(0);
   });
 
@@ -160,8 +169,9 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
-    await expect(page).toHaveURL(/\/months/);
+    await openTrainerMenu(page);
+    await page.getByRole("navigation").getByRole("link", { name: "Wróć do pulpitu" }).click();
+    await expect(page).toHaveURL(/\/pulpit/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
@@ -171,10 +181,11 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
-    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
+    await openTrainerMenu(page);
+    await page.getByRole("navigation").getByRole("link", { name: "Wróć do pulpitu" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Wyjdź" }).click();
-    await expect(page).toHaveURL(/\/months/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/pulpit/, { timeout: 15_000 });
   });
 
   test("dirty company profile Back Wyjdź leaves company and clean Back has no dialog", async ({
@@ -291,7 +302,8 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
-    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
+    await openTrainerMenu(page);
+    await page.getByRole("navigation").getByRole("link", { name: "Wróć do pulpitu" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Zostań" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

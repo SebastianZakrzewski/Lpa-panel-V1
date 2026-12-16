@@ -14,22 +14,33 @@ import {
   MOJE_WARSZTATY_CARD_PADDING_CLASS,
   MOJE_WARSZTATY_CARD_RADIUS_CLASS,
 } from "@/features/report/components/moje-warsztaty-page-layout";
+import { TRAINER_HUB_BUTTON_PRIMARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
 import type { TrainerWorkshopListRowView } from "@/features/report/domain/moje-warsztaty-workshop-list";
+import { Button } from "@/components/base/buttons/button";
 import { Table, TableCard } from "@/components/application/table/table";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type Props = {
   listRows: TrainerWorkshopListRowView[];
+  addWorkshopHref?: string | null;
   onOpenWorkshop: (workshopId: string) => void;
 };
 
-export function MojeWarsztatyWorkshopsSection({ listRows, onOpenWorkshop }: Props) {
+export function MojeWarsztatyWorkshopsSection({
+  listRows,
+  addWorkshopHref = null,
+  onOpenWorkshop,
+}: Props) {
   return (
-    <TableCard.Root className={cx(MOJE_WARSZTATY_CARD_RADIUS_CLASS, "ring-1 ring-secondary")}>
+    <TableCard.Root className={cx(MOJE_WARSZTATY_CARD_RADIUS_CLASS, "bg-transparent shadow-none ring-0")}>
       <TableCard.Header title={MOJE_WARSZTATY_TAB_LIST} badge={listRows.length} />
       <div className={MOJE_WARSZTATY_CARD_PADDING_CLASS}>
-        <WorkshopListPanel rows={listRows} onOpenWorkshop={onOpenWorkshop} />
+        <WorkshopListPanel
+          rows={listRows}
+          addWorkshopHref={addWorkshopHref}
+          onOpenWorkshop={onOpenWorkshop}
+        />
       </div>
     </TableCard.Root>
   );
@@ -37,16 +48,25 @@ export function MojeWarsztatyWorkshopsSection({ listRows, onOpenWorkshop }: Prop
 
 function WorkshopListPanel({
   rows,
+  addWorkshopHref,
   onOpenWorkshop,
 }: {
   rows: TrainerWorkshopListRowView[];
+  addWorkshopHref: string | null;
   onOpenWorkshop: (workshopId: string) => void;
 }) {
   if (rows.length === 0) {
     return (
-      <p className={cx("text-secondary", MOJE_WARSZTATY_BODY_TEXT_CLASS)} role="status">
-        {MOJE_WARSZTATY_EMPTY_YEAR}
-      </p>
+      <div className="flex flex-col items-start gap-3" role="status">
+        <p className={cx("text-secondary", MOJE_WARSZTATY_BODY_TEXT_CLASS)}>
+          {MOJE_WARSZTATY_EMPTY_YEAR}
+        </p>
+        {addWorkshopHref ? (
+          <Button href={addWorkshopHref} className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}>
+            Dodaj warsztat
+          </Button>
+        ) : null}
+      </div>
     );
   }
 

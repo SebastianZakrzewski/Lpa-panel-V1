@@ -2,15 +2,79 @@
  * Shared layout tokens for trainer hub pages: `/pulpit`, `/reports`, `/months`.
  * Breakpoints: mobile <640 · tablet 640–1023 (sm–lg) · laptop 1024–1439 (lg) · desktop ≥1440.
  */
-export const TRAINER_HUB_CONTENT_MAX_WIDTH_CLASS = "max-w-[1600px]";
+export const TRAINER_HUB_CONTENT_MAX_WIDTH_CLASS = "max-w-[992px]";
 
-/** Side gutters: 16 · 24 · 32 · 48–64 px */
-export const TRAINER_HUB_PAGE_GUTTER_CLASS =
-  "px-4 sm:px-6 lg:px-8 min-[1440px]:px-12 2xl:px-16";
+/** Side gutters: 24 px */
+export const TRAINER_HUB_PAGE_GUTTER_CLASS = "px-6";
 
-/** Top padding: 16 · 24 · 24 · 32 px (bottom keeps mobile tab bar clearance). */
-export const TRAINER_HUB_PAGE_VERTICAL_CLASS =
-  "pt-4 pb-24 sm:pb-8 sm:pt-6 lg:pt-6 min-[1440px]:pt-8";
+/** Page padding: 24 px. No tab-bar clearance. */
+export const TRAINER_HUB_PAGE_VERTICAL_CLASS = "py-6";
+
+/** Quiet fields (forms): 28 px, soft radius, tertiary fill. */
+export const TRAINER_HUB_FIELD_CLASS =
+  "h-7 min-h-7 rounded-lg border-0 bg-tertiary px-3 text-[13px] font-medium leading-5 text-primary shadow-none";
+
+export const TRAINER_HUB_QUIET_FIELDS_CLASS = "trainer-quiet-fields";
+
+/** Dense UI copy (~13 px), stable across breakpoints — Claude-style chrome. */
+export const TRAINER_HUB_UI_TEXT_CLASS = "text-[13px] leading-5 tracking-[-0.01em]";
+
+export const TRAINER_HUB_MUTED_TEXT_CLASS = "text-[13px] leading-5 text-tertiary";
+
+/** In-page section headings (below page title). */
+export const TRAINER_HUB_SECTION_TITLE_CLASS =
+  "text-base font-medium tracking-[-0.01em] text-primary";
+
+/** Page titles: semibold, tight tracking (not heavy display bold). */
+export const TRAINER_HUB_PAGE_TITLE_CLASS =
+  "font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-primary sm:text-2xl";
+
+/** Page body copy on white canvas. */
+export const TRAINER_HUB_BODY_TEXT_CLASS = "text-sm leading-5 text-secondary sm:text-[15px] sm:leading-6";
+
+/** Hero banner tagline — size/leading only; always set color (e.g. text-white/90) on the overlay. */
+export const TRAINER_HUB_HERO_TAGLINE_CLASS = "text-sm leading-5 sm:text-[15px] sm:leading-6";
+
+/** Filter row: inline label + control in one pill. */
+export const TRAINER_HUB_FILTER_PILL_CLASS =
+  "inline-flex h-8 max-w-full min-h-8 items-center gap-1.5 rounded-full border-0 bg-tertiary px-3 shadow-none";
+
+export const TRAINER_HUB_FILTER_LABEL_CLASS =
+  "shrink-0 font-normal text-tertiary " + TRAINER_HUB_UI_TEXT_CLASS;
+
+export const TRAINER_HUB_FILTER_INNER_SELECT_CLASS =
+  "max-w-[min(16rem,70vw)] min-w-0 cursor-pointer appearance-none border-0 bg-transparent pr-4 font-medium text-primary outline-none " +
+  TRAINER_HUB_UI_TEXT_CLASS;
+
+export const TRAINER_HUB_FILTER_INNER_INPUT_CLASS =
+  "min-w-0 flex-1 border-0 bg-transparent font-medium text-primary outline-none placeholder:font-normal placeholder:text-tertiary " +
+  TRAINER_HUB_UI_TEXT_CLASS;
+
+/** Buttons: full pill, 32 px, 13 px medium — matches Claude dashboard controls. */
+export const TRAINER_HUB_BUTTON_BASE_CLASS =
+  "h-8! min-h-8! max-h-8 px-3.5 py-0! text-[13px] leading-5 font-medium";
+
+export const TRAINER_HUB_BUTTON_PRIMARY_CLASS = [
+  TRAINER_HUB_BUTTON_BASE_CLASS,
+  "!shadow-none before:hidden",
+].join(" ");
+
+export const TRAINER_HUB_BUTTON_SECONDARY_CLASS = [
+  TRAINER_HUB_BUTTON_BASE_CLASS,
+  "!rounded-full !bg-tertiary !text-primary !shadow-none !ring-0 hover:!bg-black/[0.06]",
+].join(" ");
+
+/** Claude list dropdown: white, 12 px, hairline, soft shadow. */
+export const TRAINER_HUB_DROPDOWN_PANEL_CLASS =
+  "z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-black/10 bg-white shadow-[0_8px_28px_rgba(0,0,0,0.08)] outline-hidden";
+
+/** Pins the action row to the bottom of the content column, not the window edge. */
+export const TRAINER_HUB_FORM_BAR_CLASS =
+  "pointer-events-none fixed inset-x-0 bottom-0 z-20 md:left-64";
+
+/** Same width and gutters as the form (`max-w-[992px]` + `px-6`), buttons on the right. */
+export const TRAINER_HUB_FORM_BAR_INNER_CLASS =
+  "pointer-events-auto mx-auto flex w-full max-w-[992px] items-center justify-end gap-2 border-t border-secondary bg-white px-6 py-4";
 
 export const TRAINER_HUB_MAIN_CLASS = [
   "mx-auto w-full",
@@ -22,12 +86,12 @@ export const TRAINER_HUB_MAIN_CLASS = [
 /** Section stack: 16 · 20 · 24 · 24 px */
 export const TRAINER_HUB_SECTION_GAP_CLASS = "gap-4 sm:gap-5 lg:gap-6";
 
-/** Cards: radius 12 · 16 · 16 · 16 px */
-export const TRAINER_HUB_CARD_RADIUS_CLASS = "rounded-xl sm:rounded-2xl";
+/** Cards: 8 px, flat tertiary fill. */
+export const TRAINER_HUB_CARD_RADIUS_CLASS = "rounded-lg";
 
 export const TRAINER_HUB_CARD_SURFACE_CLASS = [
   TRAINER_HUB_CARD_RADIUS_CLASS,
-  "border border-secondary bg-primary shadow-xs",
+  "bg-tertiary",
 ].join(" ");
 
 /** Hero banner radius: 16 · 16 · 20 · 20 px */
@@ -38,10 +102,7 @@ export const TRAINER_HUB_CARD_PADDING_CLASS = "p-4 sm:p-5 lg:p-6";
 
 /** Hero title: 24 · 28 · 30 · 32 px */
 export const TRAINER_HUB_HERO_TITLE_CLASS =
-  "text-[24px] leading-tight font-semibold sm:text-[28px] lg:text-[30px] min-[1440px]:text-[32px]";
-
-/** Body copy: 14–16 px */
-export const TRAINER_HUB_BODY_TEXT_CLASS = "text-sm sm:text-base";
+  "text-[24px] leading-tight font-semibold tracking-[-0.02em] sm:text-[28px] lg:text-[30px] min-[1440px]:text-[32px]";
 
 /** @deprecated Use TRAINER_HUB_* — kept for incremental migration */
 export const MOJE_WARSZTATY_CONTENT_MAX_WIDTH_CLASS = TRAINER_HUB_CONTENT_MAX_WIDTH_CLASS;
