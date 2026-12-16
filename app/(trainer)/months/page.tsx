@@ -45,9 +45,5 @@ export default async function MonthsPage({
     hub.reportRows.map((row) => [row.month, { status: row.status, kind: row.kind }] as const),
   );
 
-  return (
-    <div className="mx-auto w-full max-w-6xl">
-      <MojeWarsztatyHub data={hub} reportByMonth={reportByMonth} />
-    </div>
-  );
+  return <MojeWarsztatyHub data={hub} reportByMonth={reportByMonth} />;
 }

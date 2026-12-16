@@ -10,6 +10,7 @@ import {
   requireSessionUser,
   trainerShellAllowed,
 } from "@/features/account/server/load-session-roles";
+import { MOJE_WARSZTATY_MAIN_CLASS } from "@/features/report/components/moje-warsztaty-page-layout";
 
 export default async function TrainerLayout({
   children,
@@ -24,6 +25,8 @@ export default async function TrainerLayout({
   const pathname = (await headers()).get("x-pathname") ?? "";
   const isFacilitiesRoute = pathname.startsWith("/facilities");
   const isPulpit = pathname === "/pulpit";
+  const isMojeWarsztaty = pathname === "/months";
+  const useWideTrainerMain = isPulpit || isMojeWarsztaty;
 
   if (!trainerShellAllowed(auth.session.roles)) {
     if (adminShellAllowed(auth.session.roles)) {
@@ -45,14 +48,16 @@ export default async function TrainerLayout({
           </div>
         </aside>
         <div
-          className={`flex min-w-0 flex-1 flex-col ${isPulpit ? "bg-white" : ""}`}
+          className={`flex min-w-0 flex-1 flex-col ${useWideTrainerMain ? "bg-white" : ""}`}
         >
           <header className="flex items-center justify-end gap-4 border-b border-secondary bg-primary px-4 py-3 sm:hidden">
             <ShellRoleSwitcher roles={auth.session.roles} placement="header" />
           </header>
           <main
-            className={`mx-auto w-full flex-1 px-4 py-8 pb-24 sm:pb-8 lg:pb-8 ${
-              isPulpit ? "max-w-7xl" : "max-w-4xl"
+            className={`w-full flex-1 ${
+              isMojeWarsztaty
+                ? MOJE_WARSZTATY_MAIN_CLASS
+                : `mx-auto py-8 pb-24 sm:pb-8 lg:pb-8 ${useWideTrainerMain ? "max-w-7xl px-4" : "max-w-4xl px-4"}`
             }`}
           >
             {children}

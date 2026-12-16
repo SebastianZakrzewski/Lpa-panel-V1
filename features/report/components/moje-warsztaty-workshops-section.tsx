@@ -9,6 +9,11 @@ import {
   MOJE_WARSZTATY_LIST_TERMIN_HEADER,
   MOJE_WARSZTATY_TAB_LIST,
 } from "@/features/report/domain/report-messages";
+import {
+  MOJE_WARSZTATY_BODY_TEXT_CLASS,
+  MOJE_WARSZTATY_CARD_PADDING_CLASS,
+  MOJE_WARSZTATY_CARD_RADIUS_CLASS,
+} from "@/features/report/components/moje-warsztaty-page-layout";
 import type { TrainerWorkshopListRowView } from "@/features/report/domain/moje-warsztaty-workshop-list";
 import { Table, TableCard } from "@/components/application/table/table";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
@@ -21,9 +26,9 @@ type Props = {
 
 export function MojeWarsztatyWorkshopsSection({ listRows, onOpenWorkshop }: Props) {
   return (
-    <TableCard.Root className="ring-1 ring-secondary">
+    <TableCard.Root className={cx(MOJE_WARSZTATY_CARD_RADIUS_CLASS, "ring-1 ring-secondary")}>
       <TableCard.Header title={MOJE_WARSZTATY_TAB_LIST} badge={listRows.length} />
-      <div className="px-4 py-4 sm:px-6 sm:py-5">
+      <div className={MOJE_WARSZTATY_CARD_PADDING_CLASS}>
         <WorkshopListPanel rows={listRows} onOpenWorkshop={onOpenWorkshop} />
       </div>
     </TableCard.Root>
@@ -39,7 +44,7 @@ function WorkshopListPanel({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="text-md text-secondary" role="status">
+      <p className={cx("text-secondary", MOJE_WARSZTATY_BODY_TEXT_CLASS)} role="status">
         {MOJE_WARSZTATY_EMPTY_YEAR}
       </p>
     );
