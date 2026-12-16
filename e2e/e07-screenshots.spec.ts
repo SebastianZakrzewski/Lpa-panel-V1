@@ -38,7 +38,7 @@ const SCREENS: ScreenCapture[] = [
       await page.goto("/login");
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: "Logowanie" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Witaj ponownie" })).toBeVisible();
     },
   },
   {
