@@ -4,10 +4,15 @@ import {
   aggregateSummarySums,
 } from "@/features/admin/domain/admin-export-workbook";
 import {
+  WORKSHOP_CLASSES_MAX_LENGTH,
+  WORKSHOP_COURSE_TEXT_MAX_LENGTH,
+  WORKSHOP_FUNDING_DESCRIPTION_MAX_LENGTH,
   buildSubmitGaps,
   canSubmitReport,
+  collectWorkshopSubmitFieldGaps,
   formatLicencePln,
   formatWorkshopDate,
+  formatWorkshopTerminRange,
   isDateInReportMonth,
   isLicenceLineApplicable,
   mapModelToOrganizer,
@@ -17,6 +22,7 @@ import {
   validateWorkshopDraftDates,
   validateWorkshopFields,
 } from "@/features/report/domain/workshop-report";
+import { saveWorkshopSchema } from "@/features/report/actions/workshop-schema";
 import { completeWorkshopGapInput } from "../support/workshop-gap-fixture";
 
 describe("report domain / workshop models", () => {
@@ -47,6 +53,9 @@ describe("report domain / workshop models", () => {
   it("renders null dates as em dash (E08-06 carry-over)", () => {
     expect(formatWorkshopDate(null)).toBe("—");
     expect(formatWorkshopDate("2026-03-05")).toBe("2026-03-05");
+    expect(formatWorkshopTerminRange("2026-03-05", "2026-03-10")).toBe(
+      "2026-03-05 – 2026-03-10",
+    );
   });
 
   it("trims co-trainer whitespace to null (E08-06 carry-over)", () => {
@@ -189,5 +198,44 @@ describe("report domain / submit gaps", () => {
     });
     expect(gaps.some((g) => g.kind === "declaration")).toBe(true);
     expect(canSubmitReport(gaps)).toBe(true);
+  });
+
+  it("blocks submit when text fields exceed SQL max lengths (PR #51 review)", () => {
+    const base = completeWorkshopGapInput();
+    const long = "x".repeat(WORKSHOP_CLASSES_MAX_LENGTH + 1);
+    expect(
+      collectWorkshopSubmitFieldGaps({ ...base, classes: long }).some((g) =>
+        g.missing.includes("Klasy"),
+      ),
+    ).toBe(true);
+    expect(
+      collectWorkshopSubmitFieldGaps({
+        ...base,
+        courseText: "y".repeat(WORKSHOP_COURSE_TEXT_MAX_LENGTH + 1),
+      }).some((g) => g.missing.includes("Opis zajęć")),
+    ).toBe(true);
+    expect(
+      collectWorkshopSubmitFieldGaps({
+        ...base,
+        fundingSourceCode: "other",
+        fundingDescription: "z".repeat(WORKSHOP_FUNDING_DESCRIPTION_MAX_LENGTH + 1),
+      }).some((g) => g.missing.includes("Opis źródła")),
+    ).toBe(true);
+  });
+});
+
+describe("report domain / save workshop schema", () => {
+  const validDraft = {
+    reportMonth: "2026-03-01",
+    facilityId: "00000000-0000-4000-8000-000000000001",
+    model: "kf" as const,
+  };
+
+  it("rejects saves over SQL max lengths (PR #51 review)", () => {
+    const overClasses = saveWorkshopSchema.safeParse({
+      ...validDraft,
+      classes: "a".repeat(WORKSHOP_CLASSES_MAX_LENGTH + 1),
+    });
+    expect(overClasses.success).toBe(false);
   });
 });

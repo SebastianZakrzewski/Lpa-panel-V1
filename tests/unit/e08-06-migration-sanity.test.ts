@@ -15,4 +15,15 @@ describe("E08-06 migration file", () => {
     expect(sql).toMatch(/p_declared boolean/);
     expect(sql).toMatch(/declaration_required/);
   });
+
+  it("normalizes whitespace-only co_trainer_text before CHECK reapply (PR #51 review)", () => {
+    expect(sql).toMatch(
+      /UPDATE lpa\.workshops[\s\S]*btrim\(co_trainer_text\) = ''/,
+    );
+    expect(sql).toMatch(/set_config\('lpa\.submit_ctx',[^)]*true\)/);
+  });
+
+  it("ends with a newline", () => {
+    expect(sql.endsWith("\n")).toBe(true);
+  });
 });

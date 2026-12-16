@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 CREATE TEMP TABLE e08_06_ctx (
   trainer uuid,
@@ -160,6 +160,17 @@ SELECT ok(
       AND pg_get_constraintdef(c.oid) LIKE '%btrim%'
   ),
   'co_trainer_text check rejects whitespace-only (E08-06 carry-over)'
+);
+
+SELECT throws_ok(
+  $$
+    UPDATE lpa.workshops
+    SET co_trainer_text = '   '
+    WHERE id = (SELECT workshop_id FROM e08_06_ctx);
+  $$,
+  '23514',
+  NULL,
+  'co_trainer_text rejects whitespace-only after migration normalize path (E08-06 review)'
 );
 
 SELECT is(

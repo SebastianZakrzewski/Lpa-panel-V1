@@ -103,6 +103,13 @@ export function formatWorkshopDate(isoDate: string | null | undefined): string {
   return isoDate.slice(0, 10);
 }
 
+export function formatWorkshopTerminRange(
+  start: string | null | undefined,
+  end: string | null | undefined,
+): string {
+  return `${formatWorkshopDate(start)} – ${formatWorkshopDate(end)}`;
+}
+
 export function isDateInReportMonth(
   isoDate: string,
   reportMonthIso: string,
@@ -141,6 +148,11 @@ export function isFacilityCompleteForSubmit(input: FacilityCompletenessInput): b
   return isFacilityLaunchComplete(input);
 }
 
+export const WORKSHOP_CLASSES_MAX_LENGTH = 2000;
+export const WORKSHOP_COURSE_TEXT_MAX_LENGTH = 2000;
+export const WORKSHOP_FUNDING_DESCRIPTION_MAX_LENGTH = 200;
+export const WORKSHOP_CO_TRAINER_MAX_LENGTH = 200;
+
 function trimmedLength(value: string | null): number {
   if (value === null) {
     return 0;
@@ -177,8 +189,13 @@ export function collectWorkshopSubmitFieldGaps(workshop: WorkshopV2SubmitInput):
 
   if (workshop.fundingSourceCode === null || workshop.fundingSourceCode.trim() === "") {
     gaps.push({ workshopLabel: label, missing: FUNDING_SOURCE_LABEL, kind: "field" });
-  } else if (workshop.fundingSourceCode === "other" && trimmedLength(workshop.fundingDescription) < 1) {
-    gaps.push({ workshopLabel: label, missing: FUNDING_DESCRIPTION_LABEL, kind: "field" });
+  } else if (workshop.fundingSourceCode === "other") {
+    const descLen = trimmedLength(workshop.fundingDescription);
+    if (descLen < 1) {
+      gaps.push({ workshopLabel: label, missing: FUNDING_DESCRIPTION_LABEL, kind: "field" });
+    } else if (descLen > WORKSHOP_FUNDING_DESCRIPTION_MAX_LENGTH) {
+      gaps.push({ workshopLabel: label, missing: FUNDING_DESCRIPTION_LABEL, kind: "field" });
+    }
   }
 
   if (workshop.teachingPeriods === null || workshop.teachingPeriods < 1) {
@@ -193,7 +210,8 @@ export function collectWorkshopSubmitFieldGaps(workshop: WorkshopV2SubmitInput):
     gaps.push({ workshopLabel: label, missing: GROUPS_LABEL, kind: "field" });
   }
 
-  if (trimmedLength(workshop.classes) < 1) {
+  const classesLen = trimmedLength(workshop.classes);
+  if (classesLen < 1 || classesLen > WORKSHOP_CLASSES_MAX_LENGTH) {
     gaps.push({ workshopLabel: label, missing: CLASSES_LABEL, kind: "field" });
   }
 
@@ -216,7 +234,7 @@ export function collectWorkshopSubmitFieldGaps(workshop: WorkshopV2SubmitInput):
   }
 
   const courseLen = trimmedLength(workshop.courseText);
-  if (courseLen < 1 || courseLen > 2000) {
+  if (courseLen < 1 || courseLen > WORKSHOP_COURSE_TEXT_MAX_LENGTH) {
     gaps.push({ workshopLabel: label, missing: COURSE_TEXT_LABEL, kind: "field" });
   }
 

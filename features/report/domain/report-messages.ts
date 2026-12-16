@@ -37,6 +37,10 @@ export const GAP_TRUTH_DECLARATION =
 export const TRUTH_CHECKBOX_LABEL = GAP_TRUTH_DECLARATION;
 export const TRUTH_CHECKBOX_HELP =
   "Zaznacz oświadczenie, aby przesłać raport.";
+export const SUBMIT_DECLARATION_REQUIRED_MESSAGE =
+  "Zaznacz oświadczenie, aby złożyć raport.";
+export const INCOMPLETE_WORKSHOP_SUBMIT_MESSAGE =
+  "Uzupełnij wszystkie wymagane pola warsztatu przed złożeniem raportu.";
 export const SUBMIT_DIALOG_TITLE = "Prześlij raport";
 export const SUBMIT_DIALOG_PRIMARY_LABEL = "Prześlij raport";
 export const SUBMIT_DIALOG_CANCEL_LABEL = "Anuluj";

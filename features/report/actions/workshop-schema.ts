@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  WORKSHOP_CLASSES_MAX_LENGTH,
+  WORKSHOP_CO_TRAINER_MAX_LENGTH,
+  WORKSHOP_COURSE_TEXT_MAX_LENGTH,
+  WORKSHOP_FUNDING_DESCRIPTION_MAX_LENGTH,
+} from "@/features/report/domain/workshop-report";
+
 export const workshopModelSchema = z.enum(["kf", "own_unpaid", "own_paid"]);
 
 const optionalDateField = z
@@ -49,7 +56,26 @@ export const saveWorkshopSchema = z
     coTrainerText: optionalText,
     courseText: optionalText,
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    const checkMax = (
+      value: string | null,
+      max: number,
+      path: keyof typeof data,
+    ): void => {
+      if (value !== null && value.length > max) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [path],
+          message: "too_long",
+        });
+      }
+    };
+    checkMax(data.classes, WORKSHOP_CLASSES_MAX_LENGTH, "classes");
+    checkMax(data.courseText, WORKSHOP_COURSE_TEXT_MAX_LENGTH, "courseText");
+    checkMax(data.fundingDescription, WORKSHOP_FUNDING_DESCRIPTION_MAX_LENGTH, "fundingDescription");
+    checkMax(data.coTrainerText, WORKSHOP_CO_TRAINER_MAX_LENGTH, "coTrainerText");
+  });
 
 export const submitReportSchema = z
   .object({

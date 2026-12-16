@@ -6,6 +6,11 @@
 ALTER TABLE lpa.workshops
   DROP CONSTRAINT workshops_co_trainer_text_check;
 
+UPDATE lpa.workshops
+SET co_trainer_text = NULL
+WHERE co_trainer_text IS NOT NULL
+  AND btrim(co_trainer_text) = '';
+
 ALTER TABLE lpa.workshops
   ADD CONSTRAINT workshops_co_trainer_text_check CHECK (
     co_trainer_text IS NULL
@@ -159,6 +164,7 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- set_config(..., is_local true): transaction-scoped; rolls back on error (no pool leak).
   PERFORM set_config('lpa.submit_ctx', 'on', true);
 
   FOR ws_row IN

@@ -11,7 +11,7 @@ import {
   ZERO_REPORT_CHIP,
   WORKSHOPS_REPORT_CHIP,
 } from "@/features/report/domain/report-messages";
-import { formatWorkshopDate } from "@/features/report/domain/workshop-report";
+import { formatWorkshopTerminRange } from "@/features/report/domain/workshop-report";
 import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
 import { KindChip } from "@/features/report/components/report-chips";
 import { Button } from "@/components/base/buttons/button";
@@ -151,8 +151,10 @@ export function AdminSubmittedReportPreview({ view, onClose, trapFocus = false }
                 <dd>{workshop.teachingPeriods ?? "—"}</dd>
               </div>
               <div>
-                <dt>Data realizacji</dt>
-                <dd>{formatWorkshopDate(workshop.deliveryDate)}</dd>
+                <dt>Termin</dt>
+                <dd>
+                  {formatWorkshopTerminRange(workshop.deliveryDate, workshop.deliveryEndDate)}
+                </dd>
               </div>
               {workshop.feeLine && (
                 <div>
