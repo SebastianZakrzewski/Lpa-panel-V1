@@ -168,7 +168,7 @@ Makieta odniesienia: `mockups/szyna-navigation-base.html` (SCR-RAIL-01). Pozosta
 | Stan bieżący | tło `neutral-200` (`#E8EAED`, token `bg-quaternary`) | Wypełnienie aktywnej pozycji |
 | Wskaźnik bieżący | `box-shadow: inset 2px 0 0` `brand-500` | Widoczny przy ≥1024 px; zamyka lukę E07.1c #2 |
 | Stan hover | `bg-primary` (`white`) na szynie | Krótki transition jak w Untitled |
-| Trener &lt; 640 px | dolna belka z EXPERIENCE | Pięć celów (Pulpit, Raport, Moje warsztaty, Placówki, Profil); ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
+| Trener &lt; 640 px | dolna belka z EXPERIENCE | Cztery cele (Pulpit, Moje warsztaty, Placówki, Profil), pełne etykiety; ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
 | Administrator | zwijanie szyny bez zmian zachowania | Chrom pozycji jak trener; SCR-18 na dole szyny / w nagłówku |
 
 Odświeżenie plików z CLI: tylko na polecenie właściciela, pakiet `sidebar-navigation-base`, katalog docelowy `lib/ui/components`, bez komponentów PRO i bez dokładania marketingowych zależności spoza istniejącego zestawu FREE. Wspólne pliki (`button`, `avatar`) wymagają przeglądu diffu przed merge.
@@ -239,7 +239,7 @@ Static HTML in `mockups/` (self-contained, light theme, tokens above). Screen ID
 | File | Screen ID | Primary FR |
 | --- | --- | --- |
 | `pulpit.html` | SCR-16 | FR-102–FR-105 |
-| `moje-warsztaty.html` | SCR-17 | FR-97–FR-101 |
+| `moje-warsztaty.html` | SCR-17 (Widok miesięczny + Lista realizacji) | FR-33–FR-38, FR-97–FR-101 |
 | `raport-szkic-v2.html` | SCR-07 (workshop sections) | FR-81–FR-96, FR-109–FR-111 |
 | `raport-przeslij-dialog.html` | SCR-21 | FR-91–FR-93 |
 | `placowka-v2.html` | SCR-06 | FR-05–FR-08, FR-75–FR-80 |

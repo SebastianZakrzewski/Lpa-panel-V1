@@ -54,7 +54,7 @@ In launch, on top of v1:
 - One facility contact person, with position, phone, and email, all optional.
 - Optional contact phone on the company profile. No invoice fields.
 - Workshop fields in [Reference lists](#reference-lists): dates, funding source, optional Foundation order number for „Zlecenie KF” only, groups, lesson hours on every model, classes, age range, optional co-trainer text, course text, and the month truth checkbox.
-- Trainer landing „Pulpit”, and the cross-month list „Moje warsztaty”.
+- Trainer landing „Pulpit”, and „Moje warsztaty” (month grid plus cross-month list in one screen; four trainer nav destinations: Pulpit, Moje warsztaty, Placówki, Profil).
 - Text search and voivodeship filter on both facility lists. Trainer list shows „Niekompletna”.
 - Workshop `.xlsx` gains the new columns. v1 columns and the v1 row population stay.
 
@@ -507,7 +507,7 @@ RSPO and website need no open format rule: launch stores the entered text and do
 
 Group count, lesson hours, and classes have no product maximum in this delta. Do not invent one here. A storage ceiling is an architecture limit and is not chosen in this file.
 
-Narrow-screen placement of „Pulpit” and „Moje warsztaty” is a UX follow-up. It is not an owner question. The destinations, the Pulpit landing, and keyboard reach stay binding.
+Trainer navigation has four destinations (owner 2026-12-16 04:08): Pulpit, Moje warsztaty, Placówki, Profil. Month obligations and the cross-month workshop list live on „Moje warsztaty”. Pulpit landing and keyboard reach (NFR-08) stay binding.
 
 ## Known v1 defect
 

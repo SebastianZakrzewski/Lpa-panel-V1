@@ -36,7 +36,7 @@ Jeden trener ma jeden raport na jeden miesiąc (FR-59, FR-60). Warsztat nie prze
 
 Po zalogowaniu obie role dostają jedną powłokę: szyna po lewej, treść po prawej. Szyna ma 244 px i zostaje przy zmianie widoku. Treść nie przeładowuje szyny.
 
-Poniżej 640 px trener nie widzi szyny. Te same cele są w dolnej belce (kolejność jak na szynie; na wąskim pasku skrót „Warsztaty” dla „Moje warsztaty” jest dozwolony, jeśli etykieta się nie mieści). Poniżej 1024 px administrator otwiera tę samą szynę z nagłówka. Stół i panel boczny są od 1024 px.
+Poniżej 640 px trener nie widzi szyny. Te same cele są w dolnej belce, w tej samej kolejności co szyna, z pełnymi etykietami (owner 2026-12-16 04:08). Poniżej 1024 px administrator otwiera tę samą szynę z nagłówka. Stół i panel boczny są od 1024 px.
 
 ### Wejście
 
@@ -50,14 +50,13 @@ Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto
 
 ### Trener
 
-Owner decision 2026-12-16 (final): szyna trenera ma pięć celów, w tej kolejności: **Pulpit**, **Raport** (lista miesięcy i obowiązków — ten sam ekran co v1 „Miesiące”, SCR-03), **Moje warsztaty**, **Placówki**, **Profil** (profil firmy, SCR-04). **Pulpit** jest domem po zalogowaniu (FR-102), także gdy konto ma obie role. Wylogowanie jest na dole szyny, nie między celami. Na telefonie wylogowanie jest w nagłówku, a cele w dolnej belce. Chrom szyny: SCR-RAIL-01, `mockups/szyna-navigation-base.html`.
+Owner decision 2026-12-16 04:08 (supersedes 2026-12-16 nav v1): szyna trenera ma **cztery** cele: **Pulpit**, **Moje warsztaty**, **Placówki**, **Profil** (SCR-04). Nie ma osobnego celu „Raport”. **Pulpit** jest domem po zalogowaniu (FR-102), także gdy konto ma obie role. Wylogowanie jest na dole szyny, nie między celami. Na telefonie wylogowanie jest w nagłówku, a cele w dolnej belce. Chrom szyny: SCR-RAIL-01, `mockups/szyna-navigation-base.html`.
 
 | Powierzchnia | ID | Po co | Epik | FR (v2 delta) |
 | --- | --- | --- | --- | --- |
-| Pulpit | SCR-16 | Rok, trzy liczniki (warsztaty, dzieci, placówki), lista „Do uzupełnienia” z linkami | E03 | FR-102–FR-105, NFR-08 |
-| Raport (miesiące) | SCR-03 | Obowiązki od miesiąca rejestracji | E03, E04 | FR-33–FR-38, FR-59 (bez zmiany reguł) |
-| Raport miesiąca | SCR-07 | Szkic lub odczyt; warsztat w sekcjach v2; złożenie przez dialog oświadczenia | E03, E04 | FR-81–FR-96, FR-109–FR-111, FR-91–FR-94 |
-| Moje warsztaty | SCR-17 | Warsztaty ze wszystkich miesięcy; filtry; tylko podgląd wiersza → raport miesiąca | E03 | FR-97–FR-101, NFR-08 |
+| Pulpit | SCR-16 | Rok, trzy liczniki, „Do uzupełnienia” z linkami do Moje warsztaty / placówki / szkicu | E03 | FR-102–FR-105, NFR-08 |
+| Moje warsztaty | SCR-17 | Siatka miesięcy + lista realizacji; obowiązki miesięczne i warsztaty cross-month | E03, E04 | FR-33–FR-38, FR-97–FR-101, FR-59, NFR-08 |
+| Raport miesiąca (edytor) | SCR-07 | Szkic lub odczyt; warsztaty 1..N; sekcje v2; dialog złożenia | E03, E04 | FR-14, FR-81–FR-96, FR-109–FR-111, FR-91–FR-94 |
 | Placówki | SCR-05 | Lista własnych placówek z wyszukiwaniem i filtrem województwa | E02 | FR-106–FR-108, NFR-08 |
 | Placówka | SCR-06 | Formularz placówki v2 (województwo, powiat, RSPO, strona, sekcja Kontakt) | E02 | FR-05–FR-08, FR-75–FR-80, FR-57, FR-110, INV-13 |
 | Profil firmy | SCR-04 | Nazwa, NIP, adres, opcjonalny telefon kontaktowy | E01 | FR-03, FR-73 |
@@ -65,9 +64,15 @@ Owner decision 2026-12-16 (final): szyna trenera ma pięć celów, w tej kolejno
 
 Trener nie widzi macierzy, eksportu ani placówki innego trenera (FR-10, NFR-04).
 
-**Pulpit (SCR-16).** Panel shall show a year control („Rok”). For the selected year: workshop count (workshops whose report month falls in that year), children sum (sum of children counts on those workshops, not distinct people), facility count (distinct facilities on those workshops; a facility with no workshop in that year is excluded). Panel shall not show any money amount on Pulpit (FR-104). „Do uzupełnienia” lists, each with a link to the fix location: missing or draft months for obligation months not yet submitted; named missing required v2 fields on a draft; each incomplete facility („Niekompletna”). Empty list copy: „Brak pozycji do uzupełnienia.” Changing the year updates the three counters; backlog rows from other years may still appear.
+**Pulpit (SCR-16).** Panel shall show a year control („Rok”). For the selected year: workshop count (workshops whose report month falls in that year), children sum (sum of children counts on those workshops, not distinct people), facility count (distinct facilities on those workshops; a facility with no workshop in that year is excluded). Panel shall not show any money amount on Pulpit (FR-104). „Do uzupełnienia” lists, each with a link to the fix location: missing or draft months link to **Moje warsztaty** (Widok miesięczny); draft field gaps link to SCR-07; incomplete facilities link to SCR-06. Empty list copy: „Brak pozycji do uzupełnienia.” Changing the year updates the three counters; backlog rows from other years may still appear.
 
-**Moje warsztaty (SCR-17).** Desktop: table. Below 640 px: cards. Filters: calendar year (default current year) and one facility („Wszystkie placówki” plus trainer facilities). Status column is the month-report stage only: „Szkic” or „Złożony” (not „Zatwierdzony” / „Zafakturowany”). No „Dodaj warsztat” and no inline edit; row opens that month’s report (FR-101). Empty year: „Brak warsztatów w wybranym roku.”
+**Moje warsztaty (SCR-17).** Jeden ekran nawigacji z zakładkami **Widok miesięczny** | **Lista realizacji**, wspólnym wyborem roku i przyciskiem **+ Dodaj warsztat** (otwiera edytor miesiąca z nową realizacją; domyślnie bieżący miesiąc kalendarzowy).
+
+*Widok miesięczny* zastępuje v1 listę miesięcy (SCR-03). Siatka 12 kafli (4 kolumny desktop, 2 przy 390 px). Kafel: nazwa miesiąca, status, opcjonalnie „N realizacji · N dzieci” gdy N &gt; 0. Statusy kafla (mapowanie na etap/rodzaj v1): **Do zaraportowania** (etap Brak), **Szkic**, **Złożony**, **Bez warsztatów** (raport zerowy). Przyszłe miesiące są wyciszone i nie są klikalne do złożenia. Wybrany kafel ma obramowanie/wypełnienie `brand-500`.
+
+Panel wybranego miesiąca: tytuł „{Miesiąc} {rok}”, liczniki, wiersze realizacji (skrót + **Edytuj** → SCR-07), **+ Dodaj realizację**, **Prześlij raport miesiąca** (dialog SCR-21). **Brak warsztatów w tym miesiącu** (FR-15) — tylko gdy w miesiącu nie ma żadnej realizacji.
+
+*Lista realizacji*: tabela desktop / karty mobile; filtr roku i placówki; status **Szkic** lub **Złożony** (etap raportu miesiąca); wiersz otwiera SCR-07 (FR-101); brak inline edit. Pusty rok: „Brak warsztatów w wybranym roku.”
 
 **Workshop form (within SCR-07).** Sections: „Termin i placówka” (data od, data do, placówka); „Model i finansowanie” (model, źródło finansowania; „Opis źródła” only when Źródło is Inne; „Numer zlecenia Fundacji” only when model is Zlecenie KF); „Uczestnicy” (liczba grup, liczba godzin z etykietą 45 min, klasy, wiek od–do, liczba dzieci, współprowadzący); „Opis” („Opis zajęć, obserwacje i wnioski” with counter to 2000). Draft gap list names each blocking field (FR-109). Lesson hours required on every model (FR-19).
 
@@ -95,7 +100,7 @@ Akceptacja raportu, odesłanie, edycja złożonego, przeniesienie warsztatu, cer
 
 ### Stosy i powroty
 
-Dialog jest jeden. Zamknięcie wraca fokus do przycisku, który go otworzył. Raport miesiąca wraca do listy miesięcy. Odczyt administratora wraca do tej samej komórki macierzy. Formularz placówki wraca do listy placówek.
+Dialog jest jeden. Zamknięcie wraca fokus do przycisku, który go otworzył. Edytor raportu miesiąca (SCR-07) wraca do **Moje warsztaty** (Widok miesięczny z tym samym rokiem). Odczyt administratora wraca do tej samej komórki macierzy. Formularz placówki wraca do listy placówek.
 
 ```mermaid
 flowchart TD
@@ -114,11 +119,9 @@ flowchart TD
   reg --> check[Sprawdź skrzynkę]
   check -->|ważny link| profile
   check --> login
-  pulpit --> months[Raport miesiące]
   pulpit --> workshops[Moje warsztaty]
-  months --> report
-  months --> venues
-  workshops --> report
+  workshops --> report[Raport miesiąca SCR-07]
+  workshops --> venues
   pulpit --> venues
   pulpit --> profile
   venues --> venue
@@ -457,7 +460,7 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 | SCR-11 | Żądanie linku | trener | E01 | decyzja 2026-12-13 | pole e-mail | — | baner wysyłki | pusty e-mail | — | — | ten sam komunikat, gdy konta nie ma |
 | SCR-12 | Nowe hasło | trener | E01 | decyzja 2026-12-13 | dwa pola hasła; etykieta „co najmniej 8 znaków” przed wpisem | — | link zły: SCR-13 | hasła różne albo krótsze niż 8 znaków | — | — | po zapisie: dom roli |
 | SCR-13 | Link wygasły | trener | E01 | decyzja 2026-12-13 | zdanie i droga do SCR-11 | — | — | — | — | — | nie ujawnia, czy konto jest |
-| SCR-03 | Miesiące | trener | E03, E04 | FR-33–FR-38, FR-59 | „Brak miesięcy obowiązku.” | szkielet wierszy | baner odczytu | — | wiersz Szkic | wiersz Złożony, podgląd | tylko własne |
+| SCR-03 | ~~Miesiące~~ | — | — | — | *(zastąpione)* | — | — | — | — | — | Widok miesięczny w SCR-17 |
 | SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, FR-73, NFR-02 | puste pola, jedna akcja Zapisz; pusty zapis jest dozwolony | szkielet pól | baner zapisu | niepuste NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne; opcjonalny Telefon kontaktowy |
 | SCR-05 | Lista placówek | trener | E02 | FR-10, FR-08, FR-106–FR-108, NFR-08 | „Nie masz placówek.” i „Dodaj placówkę” | szkielet wierszy | baner odczytu | filtr bez wyników | chip Niekompletna | — | tylko własne |
 | SCR-06 | Placówka | trener | E02 | FR-05–FR-08, FR-57, FR-68, FR-72, NFR-03 | pusta, akcja Zapisz | szkielet pól | baner zapisu | brak kompletu oznacza, nie kasuje zapisu | chip po zapisie braków | — | cudza: Nie znaleziono |
@@ -468,7 +471,7 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 | SCR-09 | Odczyt raportu | administrator | E03, E06 | FR-44, FR-45, INV-7 | — | szkielet treści | baner odczytu | — | nie istnieje: zostaje macierz | treść tylko do odczytu | trener nie wchodzi w cudzy |
 | SCR-10 | Placówki wszystkich | administrator | E02, E06 | FR-70, FR-10, FR-106, FR-107 | „Brak placówek.” | szkielet wierszy | baner odczytu | filtr bez wyników | — | — | trener nie widzi tej listy |
 | SCR-16 | Pulpit | trener | E03 | FR-102–FR-105, NFR-08 | liczniki zerowe dozwolone | szkielet KPI i listy | baner odczytu | — | linki do szkiców | — | tylko własne dane |
-| SCR-17 | Moje warsztaty | trener | E03 | FR-97–FR-101, NFR-08 | „Brak warsztatów w wybranym roku.” | szkielet tabeli/kart | baner odczytu | — | status Szkic | status Złożony, tylko odczyt w raporcie | tylko własne |
+| SCR-17 | Moje warsztaty | trener | E03, E04 | FR-33–FR-38, FR-97–FR-101, FR-59, NFR-08 | siatka: obowiązki; lista: „Brak warsztatów w wybranym roku.” | szkielet kafli / tabeli | baner odczytu | — | kafel Szkic / Do zaraportowania | kafel Złożony / Bez warsztatów | tylko własne |
 | SCR-21 | Dialog Prześlij raport | trener | E03 | FR-91–FR-93 | — | — | błąd złożenia w banerze pod dialogiem | checkbox wymagany | — | — | — |
 
 SCR-07 po złożeniu nie ma pól edycji, przycisku Zapisz szkic ani Złóż raport. Zostaje zdanie „Raport złożony. Poprawki przyjmuje Fundacja poza panelem.” Przycisk „Złóż raport” otwiera SCR-21; złożenie nie wymaga osobnego checkboxu na stronie raportu poza dialogiem.
@@ -514,12 +517,14 @@ Items below are not silent product choices. Binding FR sentences and owner decis
 | OQ-D3 | Age bounds if owner changes FR numbers. | Fields „Wiek od” / „Wiek do” with 1–99 in mocks. |
 | OQ-D5 | County dataset. | Dependent select and empty state when voivodeship clears county; no sample county names in public mocks beyond „Najpierw wybierz województwo”. |
 | OQ-D7 | Admin overview counters unchanged. | No v2 mockup changes to SCR-14. |
-| UX-F1 | Five items in mobile bottom bar: label truncation vs. two-line labels. | Order is fixed; prefer shorter „Warsztaty” on dock only. |
+| UX-F1 | *(closed 2026-12-16 04:08)* Four nav items; full labels on mobile bottom bar. | — |
 | UX-F2 | Administrator facility list: show „Niekompletna” badge or completeness column? | FR-108 requires badge on **trainer** list only; admin mockup shows filters without mandating badge (read-only preview unchanged). |
 
 ## Changelog
 
-2026-12-16, owner. PRD v2 delta UX: trainer nav (Pulpit, Raport, Moje warsztaty, Placówki, Profil), SCR-16/17/21, facility and workshop form v2, submit dialog with truth checkbox, facility list filters. Mockups: `pulpit.html`, `moje-warsztaty.html`, `raport-szkic-v2.html`, `placowka-v2.html`, `placowki-listy-v2.html`, `raport-przeslij-dialog.html`; SCR-RAIL-01 updated.
+2026-12-16 04:08, owner. Nav merge: cztery cele (Pulpit, Moje warsztaty, Placówki, Profil). SCR-17 = siatka miesięcy + lista realizacji; SCR-03 wchłonięte.
+
+2026-12-16, owner. PRD v2 delta UX: SCR-16/17/21, facility and workshop form v2, submit dialog with truth checkbox, facility list filters. Mockups v2; SCR-RAIL-01 updated.
 
 2026-12-14, owner. D1 wins. UJ-1 is now: register, „Sprawdź skrzynkę” with a resend, the email link, first login, then the company profile. The account is not usable before that link.
 
