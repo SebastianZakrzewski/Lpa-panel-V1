@@ -94,6 +94,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"counties": {
+                  Row: {
+                    "code": string,"label": string,"voivodeship_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"label": string,"voivodeship_code": string
+                  }
+                  Update: {
+                    "code"?: string,"label"?: string,"voivodeship_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "counties_voivodeship_code_fkey"
+      columns: ["voivodeship_code"]
+isOneToOne: false
+      referencedRelation: "voivodeships"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"export_batch_items": {
                   Row: {
                     "amount_grosz": number,"basis": string,"batch_id": string,"direction": string,"item_id": string,"item_version": number,"quantity": number,"rate_grosz": number
@@ -130,40 +150,6 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"created_by"?: string,"file_object_key"?: string,"id"?: string,"item_count"?: number,"payload_hash"?: string,"request_key"?: string,"total_foundation_pays_grosz"?: number,"total_trainer_pays_grosz"?: number
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"counties": {
-                  Row: {
-                    "code": string,"label": string,"voivodeship_code": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "code": string,"label": string,"voivodeship_code": string
-                  }
-                  Update: {
-                    "code"?: string,"label"?: string,"voivodeship_code"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "counties_voivodeship_code_fkey"
-      columns: ["voivodeship_code"]
-isOneToOne: false
-      referencedRelation: "voivodeships"
-      referencedColumns: ["code"]
-    }
-                  ]
-                },"facility_kinds": {
-                  Row: {
-                    "active": boolean,"code": string,"label": string,"sort_order": number
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "active"?: boolean,"code": string,"label": string,"sort_order": number
-                  }
-                  Update: {
-                    "active"?: boolean,"code"?: string,"label"?: string,"sort_order"?: number
                   }
                   Relationships: [
                     
@@ -211,6 +197,20 @@ isOneToOne: false
       referencedRelation: "voivodeships"
       referencedColumns: ["code"]
     }
+                  ]
+                },"facility_kinds": {
+                  Row: {
+                    "active": boolean,"code": string,"label": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"label": string,"sort_order": number
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"label"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"funding_sources": {
                   Row: {
@@ -511,6 +511,8 @@ isOneToOne: false
             "choose_zero_monthly_report":
 { Args: { "p_month": string }; Returns: {
               "created_at": string,
+"declaration_at": string | null,
+"declaration_by": string | null,
 "id": string,
 "kind": string,
 "month": string,
@@ -571,6 +573,8 @@ isOneToOne: false
 "submit_monthly_report":
 { Args: { "p_report_id": string,"p_version": number }; Returns: {
               "created_at": string,
+"declaration_at": string | null,
+"declaration_by": string | null,
 "id": string,
 "kind": string,
 "month": string,
@@ -589,6 +593,8 @@ isOneToOne: false
 "switch_monthly_report_to_workshops":
 { Args: { "p_report_id": string }; Returns: {
               "created_at": string,
+"declaration_at": string | null,
+"declaration_by": string | null,
 "id": string,
 "kind": string,
 "month": string,

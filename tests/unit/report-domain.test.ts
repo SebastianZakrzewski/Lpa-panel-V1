@@ -79,6 +79,19 @@ describe("report domain / facility completeness mirror for submit gaps", () => {
       }
     }
   });
+
+  it("treats E08-02 dictionary kind codes as selected rodzaj for gap UI (primary_school)", () => {
+    expect(
+      isFacilityCompleteForSubmit({
+        name: "Szkoła",
+        kind: "primary_school",
+        city: "Warszawa",
+        postalCode: "00-001",
+        phone: "500600700",
+        email: null,
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("report domain / helpers", () => {

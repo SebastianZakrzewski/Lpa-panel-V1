@@ -1,4 +1,5 @@
 import { assessFacilityCompleteness } from "@/features/facilities/domain/facility-profile";
+import type { FacilityKind } from "@/features/facilities/domain/facility-kind";
 
 import { LICENCE_UNAVAILABLE_MESSAGE } from "./report-messages";
 
@@ -84,9 +85,19 @@ export type FacilityCompletenessInput = {
   email: string | null;
 };
 
+function kindForSubmitGapCheck(kind: string | null): FacilityKind | null {
+  if (kind === "school" || kind === "organization") {
+    return kind;
+  }
+  // E08-02 dictionary codes (e.g. primary_school) satisfy “rodzaj” for client gap UI (v1 contact rule).
+  if (kind !== null && kind.trim() !== "") {
+    return "school";
+  }
+  return null;
+}
+
 export function isFacilityCompleteForSubmit(input: FacilityCompletenessInput): boolean {
-  const kind =
-    input.kind === "school" || input.kind === "organization" ? input.kind : null;
+  const kind = kindForSubmitGapCheck(input.kind);
   const emailShapeValid =
     input.email === null ||
     input.email === "" ||
