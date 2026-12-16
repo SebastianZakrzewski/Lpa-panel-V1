@@ -125,7 +125,7 @@ export function yearOptionsFromObligationAndWorkshops(
   return [...years].sort((left, right) => right - left);
 }
 
-function polishPlural(
+export function polishPlural(
   count: number,
   one: string,
   few: string,
