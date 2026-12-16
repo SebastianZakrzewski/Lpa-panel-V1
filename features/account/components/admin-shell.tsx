@@ -19,7 +19,7 @@ export function AdminShell({ children, roles }: AdminShellProps) {
   return (
     <div className="flex min-h-screen bg-secondary">
       <aside
-        className={`hidden shrink-0 flex-col border-r border-secondary bg-secondary p-3 lg:flex ${
+        className={`hidden shrink-0 flex-col border-r border-secondary bg-tertiary p-3 sm:flex ${
           railCollapsed
             ? "lg:w-0 lg:overflow-hidden lg:border-0 lg:p-0"
             : "w-[var(--width-sidebar)]"
@@ -47,7 +47,7 @@ export function AdminShell({ children, roles }: AdminShellProps) {
             >
               {railCollapsed ? "Pokaż panel boczny" : "Zwiń panel boczny"}
             </Button>
-            <span className="text-sm font-semibold text-primary lg:hidden">Panel LPA</span>
+            <span className="text-sm font-semibold text-primary sm:hidden">Panel LPA</span>
           </div>
           <ShellRoleSwitcher roles={roles} placement="header" railCollapsed={railCollapsed} />
         </header>

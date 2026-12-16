@@ -37,7 +37,7 @@ export function ShellRoleSwitcher({
   }
 
   return (
-    <div className={`lg:hidden ${className}`}>
+    <div className={`sm:hidden ${className}`}>
       <RoleSwitcher placement="header" />
     </div>
   );

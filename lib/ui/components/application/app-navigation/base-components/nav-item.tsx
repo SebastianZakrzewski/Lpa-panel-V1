@@ -12,6 +12,13 @@ const styles = sortCx({
     rootSelected: "bg-secondary hover:bg-secondary_hover",
 });
 
+const lpaStyles = sortCx({
+    root: "group/item relative flex w-full cursor-pointer items-center rounded-xl px-3 py-3 outline-focus-ring transition duration-100 ease-linear select-none no-underline hover:bg-primary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
+    rootSelected: "bg-quaternary hover:bg-quaternary lg:shadow-[inset_2px_0_0_0_var(--color-brand-solid)]",
+    label: "flex-1 text-sm font-semibold text-primary transition-inherit-all group-hover/item:text-primary",
+    labelSelected: "text-primary",
+});
+
 /**
  * Props shared between the collapsible and link variants
  */
@@ -28,6 +35,8 @@ interface NavItemCommonProps {
     onClick?: MouseEventHandler;
     /** Content to display. */
     children?: ReactNode;
+    /** Visual variant; `lpa` matches DESIGN.md signed-in rail chrome. */
+    variant?: "default" | "lpa";
 }
 
 /**
@@ -52,9 +61,21 @@ export interface NavItemLinkProps extends NavItemCommonProps, Omit<AriaLinkProps
 export type NavItemBaseProps = NavItemCollapsibleProps | NavItemLinkProps;
 
 export const NavItemBase = (props: NavItemBaseProps) => {
-    const { icon: Icon, badge, current, truncate = true, onClick, children, ...rest } = props;
+    const {
+        icon: Icon,
+        badge,
+        current,
+        truncate = true,
+        onClick,
+        children,
+        variant = "default",
+        ...rest
+    } = props;
 
-    const iconElement = Icon && (
+    const isLpa = variant === "lpa";
+    const showIcon = Icon && !isLpa;
+
+    const iconElement = showIcon && (
         <Icon
             aria-hidden="true"
             className={cx(
@@ -76,9 +97,13 @@ export const NavItemBase = (props: NavItemBaseProps) => {
     const labelElement = (
         <span
             className={cx(
-                "flex-1 text-sm font-semibold text-secondary transition-inherit-all group-hover/item:text-secondary_hover",
-                truncate && "truncate",
-                current && "text-secondary_hover",
+                isLpa
+                    ? cx(lpaStyles.label, truncate && "truncate", current && lpaStyles.labelSelected)
+                    : cx(
+                          "flex-1 text-sm font-semibold text-secondary transition-inherit-all group-hover/item:text-secondary_hover",
+                          truncate && "truncate",
+                          current && "text-secondary_hover",
+                      ),
             )}
         >
             {children}
@@ -116,9 +141,13 @@ export const NavItemBase = (props: NavItemBaseProps) => {
             isDisabled={isDisabled}
             onClick={onClick}
             className={cx(
-                type === "collapsible-child" ? "py-2 pr-3 pl-10" : "group/item p-2",
-                styles.root,
-                current && styles.rootSelected,
+                isLpa
+                    ? cx(lpaStyles.root, current && lpaStyles.rootSelected)
+                    : cx(
+                          type === "collapsible-child" ? "py-2 pr-3 pl-10" : "group/item p-2",
+                          styles.root,
+                          current && styles.rootSelected,
+                      ),
                 "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             )}
         >

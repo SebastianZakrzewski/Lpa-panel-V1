@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { cx } from "@/utils/cx";
+import { NavItemBase } from "@/lib/ui/components/application/app-navigation/sidebar-navigation-base";
 
 type PanelNavLinkProps = {
   href: string;
@@ -13,28 +12,23 @@ type PanelNavLinkProps = {
 };
 
 export function PanelNavLink({ href, current, children, onNavigate }: PanelNavLinkProps) {
-  const className = cx(
-    "block rounded-xl px-3 py-3 text-sm font-semibold text-primary no-underline transition-colors",
-    current && "bg-secondary shadow-[inset_2px_0_0_0_var(--color-brand-solid)]",
-    !current && "hover:bg-primary_hover",
-  );
-
-  if (onNavigate) {
-    return (
-      <a
-        href={href}
-        aria-current={current ? "page" : undefined}
-        className={className}
-        onClick={(event) => onNavigate(href, event)}
-      >
-        {children}
-      </a>
-    );
-  }
-
   return (
-    <Link href={href} aria-current={current ? "page" : undefined} className={className}>
+    <NavItemBase
+      type="link"
+      variant="lpa"
+      href={href}
+      current={current}
+      truncate={false}
+      onClick={
+        onNavigate
+          ? (event) => {
+              event.preventDefault();
+              onNavigate(href, event);
+            }
+          : undefined
+      }
+    >
       {children}
-    </Link>
+    </NavItemBase>
   );
 }
