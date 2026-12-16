@@ -8,6 +8,7 @@ sources:
   - ../../brief-panel-lpa/brief-panel-lpa.md
   - ../../discovery/discovery-sesja-01.md
 updated: 2026-12-16
+visual_ui_spike: origin/cursor/visual-ui@d59a58e
 ---
 
 # Doświadczenie — Panel LPA v1
@@ -50,12 +51,13 @@ Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto
 
 ### Trener
 
-Owner decision 2026-12-16 04:08 (supersedes 2026-12-16 nav v1): szyna trenera ma **cztery** cele: **Pulpit**, **Moje warsztaty**, **Placówki**, **Profil** (SCR-04). Nie ma osobnego celu „Raport”. **Pulpit** jest domem po zalogowaniu (FR-102), także gdy konto ma obie role. Wylogowanie jest na dole szyny, nie między celami. Na telefonie wylogowanie jest w nagłówku, a cele w dolnej belce. Chrom szyny: SCR-RAIL-01, `mockups/szyna-navigation-base.html`.
+Owner decision 2026-12-16 04:08 pierwotnie: cztery cele bez „Raport”. **Propozycja właściciela (spike `cursor/visual-ui`, do akceptacji):** szyna trenera ma **pięć** celów: **Pulpit**, **Raporty**, **Moje warsztaty**, **Placówki**, **Profil**. Ścieżki: `/pulpit`, `/reports`, `/months`, `/facilities`, `/company`. **Pulpit** pozostaje domem po zalogowaniu (FR-102). Wylogowanie jest na dole szyny; na telefonie wylogowanie jest w nagłówku, cele w dolnej belce (NFR-08). Chrom szyny: SCR-RAIL-01; spike UI jest referencją wizualną do czasu odświeżenia makiet HTML.
 
 | Powierzchnia | ID | Po co | Epik | FR (v2 delta) |
 | --- | --- | --- | --- | --- |
-| Pulpit | SCR-16 | Rok, trzy liczniki, „Do uzupełnienia” z linkami do Moje warsztaty / placówki / szkicu | E03 | FR-102–FR-105, NFR-08 |
-| Moje warsztaty | SCR-17 | Siatka miesięcy + lista warsztatów; obowiązki miesięczne i warsztaty cross-month | E03, E04 | FR-33–FR-38, FR-97–FR-101, FR-114, FR-122, FR-59, NFR-08 |
+| Pulpit | SCR-16 | Rok, KPI, hero sezonowy (opcjonalny), karta bieżącego raportu, lista warsztatów „dziś”, „Do uzupełnienia” | E03 | FR-102–FR-105, NFR-08 |
+| Raporty | SCR-RAPORTY | Siatka miesięcy obowiązkowych, panel wybranego miesiąca, złożenie / zerowy, edytor miesiąca (SCR-07) na `/reports` | E03, E04 | FR-33–FR-38, FR-97–FR-100, FR-114, FR-59, NFR-08 |
+| Moje warsztaty | SCR-17 | Kalendarz terminów + lista warsztatów w roku; dialog szczegółu; bez siatki miesięcy raportowych | E03, E04 | FR-98–FR-101, FR-114, FR-122, NFR-08 |
 | Raport miesiąca (edytor) | SCR-07 | Szkic lub odczyt; warsztaty 1..N; sekcje v2; dialog złożenia | E03, E04 | FR-14, FR-81–FR-96, FR-109–FR-111, FR-91–FR-94 |
 | Placówki | SCR-05 | Lista własnych placówek z wyszukiwaniem i filtrem województwa | E02 | FR-106–FR-108, NFR-08 |
 | Placówka | SCR-06 | Formularz placówki v2; sekcja **Warsztaty w tej placówce** (trener) | E02, E03 | FR-05–FR-08, FR-75–FR-80, FR-57, FR-110, FR-112–FR-116, INV-13 |
@@ -65,23 +67,21 @@ Owner decision 2026-12-16 04:08 (supersedes 2026-12-16 nav v1): szyna trenera ma
 
 Trener nie widzi macierzy, eksportu ani placówki innego trenera (FR-10, NFR-04).
 
-**Pulpit (SCR-16).** Panel shall show a year control („Rok”). For the selected year: workshop count (workshops whose report month falls in that year), children sum (sum of children counts on those workshops, not distinct people), facility count (distinct facilities on those workshops; a facility with no workshop in that year is excluded). Panel shall not show any money amount on Pulpit (FR-104). „Do uzupełnienia” lists, each with a link to the fix location: missing or draft months link to **Moje warsztaty** (Widok miesięczny); draft field gaps link to SCR-07; incomplete facilities link to SCR-06. Empty list copy: „Brak pozycji do uzupełnienia.” Changing the year updates the three counters; backlog rows from other years may still appear.
+**Pulpit (SCR-16).** Panel shall show a year control („Rok”). For the selected year: workshop count (workshops whose report month falls in that year), children sum (sum of children counts on those workshops, not distinct people), facility count (distinct facilities on those workshops; a facility with no workshop in that year is excluded). Panel shall not show any money amount on Pulpit (FR-104). Spike rozszerza Pulpit o: powitanie, bieżącą datę, opcjonalną ilustrację sezonową (bez tekstu w obrazie), kartę podsumowania otwartego miesiąca i skrótową listę nadchodzących warsztatów (link do Moje warsztaty lub SCR-07). „Do uzupełnienia” lists, each with a link to the fix location: missing or draft months link to **Raporty** (wybrany kafel miesiąca); draft field gaps link to SCR-07; incomplete facilities link to SCR-06. Empty list copy: „Brak pozycji do uzupełnienia.” Changing the year updates the three counters; backlog rows from other years may still appear. Ilustracja hero: `next/image`, lekki format (np. WebP), nazwa pliku wg miesiąca kalendarzowego — patrz [`visual-ui-spike-review.md`](../../../docs/engineering/implementation/visual-ui-spike-review.md).
+
+**Raporty (SCR-RAPORTY).** Strona `/reports`. Nagłówek: tytuł **Raporty**, rok. Siatka 12 kafli (2 kolumny przy 390 px, 4 na desktopie) — ta sama semantyka statusów co wcześniejszy „Widok miesięczny” na Moje warsztaty: **Do zaraportowania**, **Szkic**, **Złożony**, **Bez warsztatów**; przyszłe miesiące wyciszone. Panel wybranego miesiąca: lista warsztatów, **+ Dodaj warsztat** (wejście 1), **Prześlij raport miesiąca** (SCR-21), akcja raportu zerowego gdy brak warsztatów. Edytor raportu (SCR-07) otwiera się na tej samej trasie z parametrem `month=YYYY-MM`. Stare wejścia `/months?month=…` przekierowują na `/reports`.
+
+**Moje warsztaty (SCR-17).** Strona `/months` bez siatki miesięcy raportowych. Nagłówek: tytuł **Moje warsztaty**, filtry roku i placówki, **+ Dodaj warsztat** (wejście 2 — patrz niżej). Sekcja **Kalendarz**: miesiąc nawigacji kalendarza, dni z warsztatem wyróżnione; wybór dnia otwiera **dialog szczegółu warsztatu** (termin, placówka, model, uczestnicy, status raportu miesiąca). Sekcja **Lista**: tabela desktop / karty mobile; status **Szkic** lub **Złożony**; wiersz otwiera ten sam dialog; **Edytuj** w dialogu prowadzi do SCR-07. Pusty rok: „Brak warsztatów w wybranym roku.”
 
 **Terminologia UI.** W panelu **warsztat** oznacza rekord warsztatu w raporcie miesiąca (etykiety wiersza „Warsztat 1”, liczniki „N warsztatów”). Słowo **realizacja** w copy użytkownika jest zarezerwowane wyłącznie dla etykiet modelu: **Realizacja własna nieodpłatna**, **Realizacja własna odpłatna** (obok **Zlecenie KF**).
 
-**Moje warsztaty (SCR-17).** Jeden ekran nawigacji z zakładkami **Widok miesięczny** | **Lista warsztatów**, wspólnym wyborem roku i przyciskiem **+ Dodaj warsztat** w nagłówku (wejście z dialogiem miesiąca — patrz poniżej).
+**Dodawanie warsztatu — dokładnie trzy wejścia (FR-114, FR-117–FR-122).** Wszystkie mają ten sam label **+ Dodaj warsztat** i kończą w edytorze raportu miesiąca (SCR-07) z nowym warsztatem (szkic może nie mieć dat od razu — FR-111). Różnią się prefill i wyborem miesiąca:
 
-*Widok miesięczny* zastępuje v1 listę miesięcy (SCR-03). Siatka 12 kafli (4 kolumny desktop, 2 przy 390 px). Kafel: nazwa miesiąca, status, opcjonalnie „N warsztatów · N dzieci” gdy N &gt; 0 (poprawna forma liczby mnogiej po polsku). Statusy kafla (mapowanie na etap/rodzaj v1): **Do zaraportowania** (etap Brak), **Szkic**, **Złożony**, **Bez warsztatów** (raport zerowy). Przyszłe miesiące są wyciszone i nie są klikalne do złożenia. Wybrany kafel ma obramowanie/wypełnienie `brand-500`.
+1. **Panel wybranego miesiąca na Raporty** (SCR-RAPORTY): miesiąc znany z kafla → SCR-07 na `/reports` bez SCR-22.
+2. **Nagłówek Moje warsztaty** lub **nagłówek Raporty** bez wybranego miesiąca: spike preferuje od razu otwarcie SCR-07 w **najnowszym** otwartym miesiącu (szkic bez dat). **Implementacja:** SCR-22 gdy więcej niż jeden otwarty miesiąc (FR-117); przy dokładnie jednym — pominięcie (FR-118); zero otwartych — przycisk wyłączony (FR-119).
+3. **Detal placówki (trener)**, sekcja warsztatów: jak (2), pole Placówka wstępnie ustawione (FR-121).
 
-Panel wybranego miesiąca: tytuł „{Miesiąc} {rok}”, liczniki, wiersze warsztatów (skrót + **Edytuj** → SCR-07), **+ Dodaj warsztat**, **Prześlij raport miesiąca** (dialog SCR-21). **Brak warsztatów w tym miesiącu** (FR-15) — tylko gdy w miesiącu nie ma żadnego warsztatu.
-
-*Lista warsztatów*: tabela desktop / karty mobile; filtr roku i placówki; status **Szkic** lub **Złożony** (etap raportu miesiąca); wiersz otwiera SCR-07 (FR-101); brak inline edit. Pusty rok: „Brak warsztatów w wybranym roku.” Link **Zobacz wszystkie** z karty placówki (FR-113) otwiera tę zakładkę z ustawionym filtrem placówki.
-
-**Dodawanie warsztatu — dokładnie trzy wejścia (FR-114, FR-117–FR-122).** Wszystkie mają ten sam label **+ Dodaj warsztat** i kończą w edytorze raportu miesiąca (SCR-07) z nowym warsztatem; różnią się tylko prefill i tym, czy jest SCR-22:
-
-1. **Panel wybranego miesiąca** (Moje warsztaty, Widok miesięczny): miesiąc znany z wyboru kafla → SCR-07 bez dialogu.
-2. **Nagłówek Moje warsztaty** (obie zakładki): miesiąc nieznany → SCR-22 gdy więcej niż jeden otwarty miesiąc; przy jednym otwartym — pominięcie dialogu (FR-118); **Dalej** → SCR-07 (FR-120).
-3. **Detal placówki (trener)**, sekcja warsztatów: jak (2), potem pole Placówka wstępnie ustawione na tę placówkę (FR-121).
+Link **Zobacz wszystkie** z karty placówki (FR-113) otwiera listę Moje warsztaty z filtrem placówki.
 
 Wszystkie trzy są w FR-114.
 
@@ -117,7 +117,7 @@ Akceptacja raportu, odesłanie, edycja złożonego, przeniesienie warsztatu, cer
 
 ### Stosy i powroty
 
-Dialog jest jeden. Zamknięcie wraca fokus do przycisku, który go otworzył. Edytor raportu miesiąca (SCR-07) wraca do **Moje warsztaty** (Widok miesięczny z tym samym rokiem). Odczyt administratora wraca do tej samej komórki macierzy. Formularz placówki wraca do listy placówek.
+Dialog jest jeden. Zamknięcie wraca fokus do przycisku, który go otworzył. Edytor raportu miesiąca (SCR-07) z Raporty wraca do **Raporty** (ten sam rok i kafel). Edytor otwarty z Moje warsztaty wraca do **Moje warsztaty** (ten sam rok i filtry). Odczyt administratora wraca do tej samej komórki macierzy. Formularz placówki wraca do listy placówek.
 
 ```mermaid
 flowchart TD
@@ -136,8 +136,10 @@ flowchart TD
   reg --> check[Sprawdź skrzynkę]
   check -->|ważny link| profile
   check --> login
+  pulpit --> raporty[Raporty]
   pulpit --> workshops[Moje warsztaty]
-  workshops --> report[Raport miesiąca SCR-07]
+  raporty --> report[Raport miesiąca SCR-07]
+  workshops --> report
   workshops --> venues
   pulpit --> venues
   pulpit --> profile
@@ -340,7 +342,7 @@ Cel tego szkicu to WCAG 2.2 poziom AA. PRD wymaga klawiatury na rejestracji, zł
 
 Panel shall umożliwić klawiaturą rejestrację, złożenie raportu i odczyt macierzy. (NFR-05)
 
-Panel shall allow keyboard use on Pulpit, Moje warsztaty, both facility lists, facility detail warsztaty section, the submit dialog, and the month-picker dialog (year control, filters, row links, dialog controls). (NFR-08)
+Panel shall allow keyboard use on Pulpit, Raporty, Moje warsztaty (calendar, list, workshop detail dialog), both facility lists, facility detail warsztaty section, the submit dialog, and the month-picker dialog (year control, filters, row links, dialog controls). (NFR-08)
 
 ## Key flows
 
@@ -477,7 +479,8 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 | SCR-11 | Żądanie linku | trener | E01 | decyzja 2026-12-13 | pole e-mail | — | baner wysyłki | pusty e-mail | — | — | ten sam komunikat, gdy konta nie ma |
 | SCR-12 | Nowe hasło | trener | E01 | decyzja 2026-12-13 | dwa pola hasła; etykieta „co najmniej 8 znaków” przed wpisem | — | link zły: SCR-13 | hasła różne albo krótsze niż 8 znaków | — | — | po zapisie: dom roli |
 | SCR-13 | Link wygasły | trener | E01 | decyzja 2026-12-13 | zdanie i droga do SCR-11 | — | — | — | — | — | nie ujawnia, czy konto jest |
-| SCR-03 | ~~Miesiące~~ | — | — | — | *(zastąpione)* | — | — | — | — | — | Widok miesięczny w SCR-17 |
+| SCR-03 | ~~Miesiące~~ | — | — | — | *(zastąpione)* | — | — | — | — | — | Siatka miesięcy w SCR-RAPORTY |
+| SCR-RAPORTY | Raporty | trener | E03, E04 | FR-33–FR-38, FR-97–FR-100, FR-59, NFR-08 | kafel: obowiązki; panel: brak warsztatów | szkielet kafli | baner odczytu | — | kafel Szkic / Do zaraportowania | kafel Złożony / Bez warsztatów | `/reports`; spike UI = referencja |
 | SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, FR-73, NFR-02 | puste pola, jedna akcja Zapisz; pusty zapis jest dozwolony | szkielet pól | baner zapisu | niepuste NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne; opcjonalny Telefon kontaktowy |
 | SCR-05 | Lista placówek | trener | E02 | FR-10, FR-08, FR-106–FR-108, NFR-08 | „Nie masz placówek.” i „Dodaj placówkę” | szkielet wierszy | baner odczytu | filtr bez wyników | chip Niekompletna | — | tylko własne |
 | SCR-06 | Placówka | trener | E02 | FR-05–FR-08, FR-57, FR-68, FR-72, NFR-03 | pusta, akcja Zapisz | szkielet pól | baner zapisu | brak kompletu oznacza, nie kasuje zapisu | chip po zapisie braków | — | cudza: Nie znaleziono |
@@ -487,8 +490,8 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 | SCR-15 | Trenerzy | administrator | E06 | FR-41, FR-42, FR-43, FR-44, FR-69 | „Brak trenerów.” | szkielet wierszy | baner odczytu | filtr bez wyników: „Nic nie pasuje.” i „Wyczyść filtr” | wiersz bez odnośnika treści | podgląd i odnośnik odczytu | trener: Nie znaleziono |
 | SCR-09 | Odczyt raportu | administrator | E03, E06 | FR-44, FR-45, INV-7 | — | szkielet treści | baner odczytu | — | nie istnieje: zostaje macierz | treść tylko do odczytu | trener nie wchodzi w cudzy |
 | SCR-10 | Placówki wszystkich | administrator | E02, E06 | FR-70, FR-10, FR-106, FR-107 | „Brak placówek.” | szkielet wierszy | baner odczytu | filtr bez wyników | — | — | trener nie widzi tej listy |
-| SCR-16 | Pulpit | trener | E03 | FR-102–FR-105, NFR-08 | liczniki zerowe dozwolone | szkielet KPI i listy | baner odczytu | — | linki do szkiców | — | tylko własne dane |
-| SCR-17 | Moje warsztaty | trener | E03, E04 | FR-33–FR-38, FR-97–FR-101, FR-59, NFR-08 | siatka: obowiązki; lista: „Brak warsztatów w wybranym roku.” | szkielet kafli / tabeli | baner odczytu | — | kafel Szkic / Do zaraportowania | kafel Złożony / Bez warsztatów | tylko własne |
+| SCR-16 | Pulpit | trener | E03 | FR-102–FR-105, NFR-08 | liczniki zerowe; hero opcjonalny | szkielet KPI, hero, listy | baner odczytu | — | linki do Raporty / edytora | — | spike UI = referencja |
+| SCR-17 | Moje warsztaty | trener | E03, E04 | FR-98–FR-101, NFR-08 | kalendarz: brak dat; lista: „Brak warsztatów w wybranym roku.” | szkielet kalendarza / tabeli | baner odczytu | — | dialog szczegółu | — | tylko własne |
 | SCR-21 | Dialog Prześlij raport | trener | E03 | FR-91–FR-93 | — | — | błąd złożenia w banerze pod dialogiem | checkbox wymagany | — | — | — |
 | SCR-22 | Dialog Za który miesiąc? | trener | E03 | FR-117–FR-120 | — | — | — | wybór miesiąca wymagany przy N&gt;1 | tylko otwarte miesiące | złożone/przyszłe wyłączone | — |
 
@@ -535,10 +538,12 @@ Items below are not silent product choices. Binding FR sentences and owner decis
 | OQ-D3 | Age bounds if owner changes FR numbers. | Fields „Wiek od” / „Wiek do” with 1–99 in mocks. |
 | OQ-D5 | County dataset. | Dependent select and empty state when voivodeship clears county; no sample county names in public mocks beyond „Najpierw wybierz województwo”. |
 | OQ-D7 | Admin overview counters unchanged. | No v2 mockup changes to SCR-14. |
-| UX-F1 | *(closed 2026-12-16 04:08)* Four nav items; full labels on mobile bottom bar. | — |
+| UX-F1 | Trainer nav count: four items (2026-12-16 04:08) vs five with **Raporty** (owner spike). | Pending owner review; see `visual-ui-spike-review.md` and `autonomous-decisions.md`. |
 | UX-F2 | Administrator facility list: show „Niekompletna” badge or completeness column? | FR-108 requires badge on **trainer** list only; admin mockup shows filters without mandating badge (read-only preview unchanged). |
 
 ## Changelog
+
+2026-12-16, Sally/Winston (spike review, docs). IA split: **Raporty** `/reports` (siatka miesięcy + SCR-07), **Moje warsztaty** `/months` (kalendarz + lista + dialog). Pulpit rozszerzony (hero, sidebar). Pięć celów nawigacji — do akceptacji właściciela. Spike `cursor/visual-ui` = referencja wizualna.
 
 2026-12-16, owner visual. Karta warsztatów na górze detalu placówki (nad Dane placówki); pill „Dalej” w SCR-22.
 

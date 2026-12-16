@@ -169,3 +169,17 @@ after = [11]
 hitl = false
 risk = "low"
 refined = false
+
+[[entry]]
+id = 13
+type = "story"
+title = "Visual UI spike hardening"
+description = "Land the owner cursor/visual-ui prototype: Raporty route, Moje warsztaty calendar/list/detail, expanded Pulpit, facility form layout, deferred add-workshop with FR-25 restored. No live DB apply."
+verify = "Trainer uses Raporty to submit, Moje warsztaty to browse workshops, and add-workshop respects FR-117–FR-120 and FR-25."
+covers = ["FR-25", "FR-61", "FR-97", "FR-98", "FR-99", "FR-100", "FR-101", "FR-102", "FR-103", "FR-104", "FR-105", "FR-114", "FR-117", "FR-118", "FR-119", "FR-120", "FR-122", "FR-111", "NFR-08"]
+invariants = ["INV-10", "INV-11"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "docs/engineering/implementation/visual-ui-spike-review.md"]
+after = [8]
+hitl = true
+risk = "high"
+refined = false
