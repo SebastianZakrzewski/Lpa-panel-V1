@@ -19,7 +19,7 @@ import {
   listAllSubmittedWorkshopRowsForMonth,
   listMonthlyReportsForExportMonth,
 } from "@/features/admin/repositories/admin-export-read-repository";
-import { mapWorkshopRowForExport } from "@/features/admin/server/admin-export-map-row";
+import { mapWorkshopRowForSummaryAggregate } from "@/features/admin/server/admin-export-map-row";
 import type { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createServerSupabaseClient>>;
@@ -80,7 +80,7 @@ export async function buildAdminSummaryExportStream(
 
   try {
     for (const raw of workshopBundle.rows) {
-      const mapped = mapWorkshopRowForExport(raw, month);
+      const mapped = mapWorkshopRowForSummaryAggregate(raw, month);
       const list = workshopsByTrainer.get(raw.trainer_id) ?? [];
       list.push({
         model: mapped.model,

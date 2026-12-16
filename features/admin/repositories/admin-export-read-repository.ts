@@ -15,7 +15,17 @@ const WORKSHOP_EXPORT_SELECT = `
   children,
   teaching_periods,
   delivery_date,
+  delivery_end_date,
   frozen_amount_grosz,
+  funding_source_code,
+  funding_description,
+  foundation_order_number,
+  group_count,
+  classes,
+  age_from,
+  age_to,
+  co_trainer_text,
+  course_text,
   trainers!inner (
     company_name,
     created_at,
@@ -23,11 +33,23 @@ const WORKSHOP_EXPORT_SELECT = `
       status,
       kind,
       month,
-      trainer_id
+      trainer_id,
+      declaration_at
     )
   ),
   facilities (
-    name
+    name,
+    kind,
+    city,
+    postal_code,
+    voivodeship_code,
+    county_code,
+    rspo,
+    website,
+    contact_person,
+    contact_position,
+    phone,
+    email
   )
 `;
 
@@ -40,7 +62,17 @@ export type SubmittedWorkshopExportRow = {
   children: number | null;
   teaching_periods: number | null;
   delivery_date: string | null;
+  delivery_end_date: string | null;
   frozen_amount_grosz: number | null;
+  funding_source_code: string | null;
+  funding_description: string | null;
+  foundation_order_number: string | null;
+  group_count: number | null;
+  classes: string | null;
+  age_from: number | null;
+  age_to: number | null;
+  co_trainer_text: string | null;
+  course_text: string | null;
   trainers: {
     company_name: string | null;
     created_at: string;
@@ -49,9 +81,23 @@ export type SubmittedWorkshopExportRow = {
       kind: string;
       month: string;
       trainer_id: string;
+      declaration_at: string | null;
     }>;
   };
-  facilities: { name: string | null } | null;
+  facilities: {
+    name: string | null;
+    kind: string | null;
+    city: string | null;
+    postal_code: string | null;
+    voivodeship_code: string | null;
+    county_code: string | null;
+    rspo: string | null;
+    website: string | null;
+    contact_person: string | null;
+    contact_position: string | null;
+    phone: string | null;
+    email: string | null;
+  } | null;
 };
 
 type QueryOptions = {
