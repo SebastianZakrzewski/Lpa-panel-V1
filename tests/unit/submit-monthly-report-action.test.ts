@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mapSubmitMonthlyReportRpcError } from "@/features/report/actions/submit-monthly-report-action";
+import { mapSubmitMonthlyReportRpcError } from "@/features/report/domain/submit-monthly-report-errors";
 import {
   INCOMPLETE_WORKSHOP_SUBMIT_MESSAGE,
   NOT_FOUND_MESSAGE,
