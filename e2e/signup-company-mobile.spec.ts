@@ -140,13 +140,13 @@ test.describe("signup and company profile", () => {
     await expect(page.getByText("Hasło (co najmniej 8 znaków)")).toBeVisible();
   });
 
-  test("single Miesiące control on company profile", async ({ page }) => {
+  test("single Moje warsztaty control on company profile", async ({ page }) => {
     const email = `osoba-${Date.now()}@example.com`;
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await expect(page.getByRole("navigation").getByRole("link", { name: "Miesiące" })).toHaveCount(1);
-    await expect(page.getByText("Miesiące (link)")).toHaveCount(0);
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
+    await expect(page.getByText("Moje warsztaty (link)")).toHaveCount(0);
   });
 
   test("blank profile opens months from shell without a dirty warning", async ({ page }) => {
@@ -154,18 +154,18 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
     await expect(page).toHaveURL(/\/months/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
-  test("shell Miesiące warns when company profile is dirty", async ({ page }) => {
+  test("shell Moje warsztaty warns when company profile is dirty", async ({ page }) => {
     const email = `osoba-${Date.now()}@example.com`;
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
-    await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Wyjdź" }).click();
     await expect(page).toHaveURL(/\/months/, { timeout: 15_000 });
@@ -283,7 +283,7 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
-    await page.getByRole("navigation").getByRole("link", { name: "Miesiące" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Zostań" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

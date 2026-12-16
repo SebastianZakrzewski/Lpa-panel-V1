@@ -28,6 +28,25 @@ export const STAGE_OPEN_CHIP = "Szkic";
 export const STAGE_SUBMITTED_CHIP = "Złożony";
 export const EMPTY_OBLIGATION_MONTHS = "Brak miesięcy obowiązku.";
 
+export const MOJE_WARSZTATY_PAGE_TITLE = "Moje warsztaty";
+export const MOJE_WARSZTATY_PAGE_SUBTITLE =
+  "Raporty miesięczne i warsztaty w jednym miejscu.";
+export const MOJE_WARSZTATY_TAB_MONTH = "Widok miesięczny";
+export const MOJE_WARSZTATY_TAB_LIST = "Lista warsztatów";
+export const MOJE_WARSZTATY_YEAR_LABEL = "Rok";
+export const MOJE_WARSZTATY_FACILITY_FILTER_LABEL = "Placówka";
+export const MOJE_WARSZTATY_ALL_FACILITIES = "Wszystkie placówki";
+export const MOJE_WARSZTATY_EMPTY_YEAR = "Brak warsztatów w wybranym roku.";
+export const MOJE_WARSZTATY_TILE_STATUS_TODO = "Do zaraportowania";
+export const MOJE_WARSZTATY_TILE_STATUS_ZERO = "Bez warsztatów";
+export const MOJE_WARSZTATY_FUTURE_MONTH = "Przyszły miesiąc";
+export const MONTH_PICKER_TITLE = "Za który miesiąc?";
+export const MONTH_PICKER_CONTINUE_LABEL = "Dalej";
+export const MONTH_PICKER_INTRO = (year: number) =>
+  `Rok ${year}. Wybierz miesiąc raportu dla nowego warsztatu.`;
+export const NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER =
+  "Nie ma otwartego miesiąca raportu. Wszystkie obowiązki są złożone albo miesiące jeszcze nie nadeszły.";
+
 export const GAP_ADD_WORKSHOP_OR_ZERO =
   "dodaj warsztat lub wybierz brak warsztatów w tym miesiącu";
 export const GAP_FILE_MESSAGE = "Brakuje pliku potwierdzenia.";

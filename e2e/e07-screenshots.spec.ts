@@ -50,7 +50,7 @@ const SCREENS: ScreenCapture[] = [
       await page.waitForURL(/\/months/, { timeout: 30_000 });
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: "Miesiące" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Moje warsztaty", level: 1 })).toBeVisible();
     },
   },
   {

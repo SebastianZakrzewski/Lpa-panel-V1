@@ -3,13 +3,8 @@
 import { usePathname } from "next/navigation";
 
 import { useCompanyLeave } from "@/features/account/components/company-leave-context";
+import { TRAINER_PANEL_NAV_ITEMS } from "@/features/account/trainer-panel-nav-items";
 import { cx } from "@/utils/cx";
-
-const ITEMS = [
-  { href: "/months", label: "Miesiące", match: (path: string) => path.startsWith("/months") },
-  { href: "/facilities", label: "Placówki", match: (path: string) => path.startsWith("/facilities") },
-  { href: "/company", label: "Profil firmy", match: (path: string) => path.startsWith("/company") },
-] as const;
 
 export function TrainerPanelBottomTabs() {
   const pathname = usePathname() ?? "";
@@ -20,7 +15,7 @@ export function TrainerPanelBottomTabs() {
       aria-label="Trener, telefon"
       className="fixed inset-x-0 bottom-0 z-20 flex border-t border-secondary bg-secondary sm:hidden"
     >
-      {ITEMS.map((item) => {
+      {TRAINER_PANEL_NAV_ITEMS.map((item) => {
         const current = item.match(pathname);
         return (
           <a
