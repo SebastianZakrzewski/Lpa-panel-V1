@@ -9,6 +9,8 @@ import {
   mapModelToOrganizer,
   normalizeCoTrainerText,
   normalizeOptionalText,
+  resolveWorkshopReportMonth,
+  validateStoredReportMonthOnUpdate,
   validateWorkshopDraftDates,
 } from "@/features/report/domain/workshop-report";
 import {
@@ -25,6 +27,7 @@ import {
 import {
   deleteWorkshopDocument,
   fetchWorkshopDocument,
+  fetchWorkshopForTrainer,
   deleteWorkshopAndDocument,
   insertWorkshop,
   updateWorkshopIfVersion,
@@ -36,6 +39,7 @@ import { saveWorkshopSchema } from "./workshop-schema";
 export type SaveWorkshopSuccess = {
   reportId: string;
   reportVersion: number;
+  reportMonth: string;
   workshopId: string;
   workshopVersion: number;
   kfFileRemovedMessage?: string;
@@ -91,10 +95,30 @@ export async function saveWorkshopDraftAction(
   }
 
   const input = parsed.data;
+
+  let reportMonth: string;
+  if (input.workshopId && input.version) {
+    const { data: existing, error: existingError } = await fetchWorkshopForTrainer(
+      supabase,
+      user.id,
+      input.workshopId,
+    );
+    if (existingError || !existing) {
+      return { ok: false, formError: NOT_FOUND_MESSAGE };
+    }
+    reportMonth = existing.report_month;
+    const monthMatch = validateStoredReportMonthOnUpdate(input.reportMonth, reportMonth);
+    if (!monthMatch.ok) {
+      return { ok: false, fieldErrors: monthMatch.fieldErrors };
+    }
+  } else {
+    reportMonth = resolveWorkshopReportMonth(input.deliveryDate, input.reportMonth);
+  }
+
   const validation = validateWorkshopDraftDates({
     deliveryDate: input.deliveryDate,
     deliveryEndDate: input.deliveryEndDate,
-    reportMonth: input.reportMonth,
+    reportMonth,
   });
   if (!validation.ok) {
     return { ok: false, fieldErrors: validation.fieldErrors };
@@ -108,7 +132,7 @@ export async function saveWorkshopDraftAction(
   const { data: monthReport } = await fetchMonthlyReportForTrainerMonth(
     supabase,
     user.id,
-    input.reportMonth,
+    reportMonth,
   );
 
   if (monthReport?.status === "submitted") {
@@ -165,7 +189,7 @@ export async function saveWorkshopDraftAction(
       const { data: created, error: reportError } = await insertOpenWorkshopsReport(
         supabase,
         user.id,
-        input.reportMonth,
+        reportMonth,
       );
       if (reportError || !created) {
         return { ok: false, formError: REPORT_SAVE_FAILED };
@@ -178,6 +202,7 @@ export async function saveWorkshopDraftAction(
       ok: true,
       reportId: reportId!,
       reportVersion: reportVersion!,
+      reportMonth,
       workshopId: updated.id,
       workshopVersion: updated.version,
       kfFileRemovedMessage,
@@ -188,7 +213,7 @@ export async function saveWorkshopDraftAction(
   const { data: inserted, error: insertError } = await insertWorkshop(supabase, {
     id: workshopId,
     trainer_id: user.id,
-    report_month: input.reportMonth,
+    report_month: reportMonth,
     state: "draft",
     ...patch,
   });
@@ -200,7 +225,7 @@ export async function saveWorkshopDraftAction(
     const { data: created, error: reportError } = await insertOpenWorkshopsReport(
       supabase,
       user.id,
-      input.reportMonth,
+      reportMonth,
     );
     if (reportError || !created) {
       await deleteWorkshopAndDocument(supabase, inserted.id);
@@ -214,6 +239,7 @@ export async function saveWorkshopDraftAction(
     ok: true,
     reportId: reportId!,
     reportVersion: reportVersion!,
+    reportMonth,
     workshopId: inserted.id,
     workshopVersion: inserted.version,
   };

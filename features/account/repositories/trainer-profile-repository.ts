@@ -11,6 +11,22 @@ export type TrainerCompanyRow = {
 
 type LpaClient = SupabaseClient<Database, "lpa">;
 
+export async function readOwnTrainerFirstName(
+  client: LpaClient,
+  userId: string,
+): Promise<string | null> {
+  const { data, error } = await client
+    .from("trainers")
+    .select("first_name")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+  return data?.first_name ?? null;
+}
+
 export async function readOwnTrainerCompany(
   client: LpaClient,
   userId: string,

@@ -77,6 +77,8 @@ describe("integration / E08-07 Moje warsztaty", () => {
         facilityName: (row.facilities as { name: string } | null)?.name ?? "—",
         deliveryDate: row.delivery_date,
         deliveryEndDate: row.delivery_end_date,
+        organizer: row.organizer,
+        ownPricing: row.own_pricing,
         reportStatus: reportByMonth.get(row.report_month),
       }));
 

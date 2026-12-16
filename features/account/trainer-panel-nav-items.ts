@@ -11,6 +11,11 @@ export const TRAINER_PANEL_NAV_ITEMS: readonly TrainerPanelNavItem[] = [
     match: (pathname) => pathname.startsWith("/pulpit"),
   },
   {
+    href: "/reports",
+    label: "Raporty",
+    match: (pathname) => pathname.startsWith("/reports"),
+  },
+  {
     href: "/months",
     label: "Moje warsztaty",
     match: (pathname) => pathname.startsWith("/months"),

@@ -35,7 +35,7 @@ export function reminderBodySentence(
 }
 
 export function monthReportPath(periodMonth: string): string {
-  return `/months?month=${monthQueryParam(periodMonth)}`;
+  return `/reports?month=${monthQueryParam(periodMonth)}`;
 }
 
 export function renderReminderHtml(params: {

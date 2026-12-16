@@ -11,9 +11,5 @@ export default async function PulpitPage({
   const params = await searchParams;
   const data = await loadPulpitPage(session.userId, params);
 
-  return (
-    <div className="mx-auto w-full max-w-6xl">
-      <PulpitPanel data={data} />
-    </div>
-  );
+  return <PulpitPanel data={data} />;
 }

@@ -32,20 +32,17 @@ describe("E08-09 Warsztaty w placówce", () => {
   it("Zobacz wszystkie presets Lista warsztatów facility filter (E08-09-REQ-02)", () => {
     expect(
       buildMojeWarsztatyHubHref({
-        tab: "list",
         year: 2026,
         facilityId: "11111111-1111-4111-8111-111111111111",
       }),
-    ).toBe(
-      "/months?tab=list&year=2026&facility=11111111-1111-4111-8111-111111111111",
-    );
+    ).toBe("/months?year=2026&facility=11111111-1111-4111-8111-111111111111");
   });
 
   it("add from facility detail preselects facility on the editor (E08-09-REQ-03)", () => {
     const facilityId = "22222222-2222-4222-8222-222222222222";
     expect(
       buildMonthEditorHref("2026-05", { newWorkshop: true, facilityId }),
-    ).toBe(`/months?month=2026-05&newWorkshop=1&facility=${facilityId}`);
+    ).toBe(`/reports?month=2026-05&newWorkshop=1&facility=${facilityId}`);
   });
 
   it("features/facilities does not import a report repository (E08-09-REQ-07)", () => {

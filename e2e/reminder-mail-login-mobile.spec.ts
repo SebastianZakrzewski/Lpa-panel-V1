@@ -19,7 +19,7 @@ test.describe("E05 mail login return path", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months\?month=2026-05/);
+      await page.waitForURL(/\/reports\?month=2026-05/);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }

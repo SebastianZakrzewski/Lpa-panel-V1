@@ -19,6 +19,9 @@ import {
   modelRequiresFile,
   normalizeCoTrainerText,
   parseWorkshopModel,
+  resolveWorkshopReportMonth,
+  validateStoredReportMonthOnUpdate,
+  REPORT_MONTH_MISMATCH_MESSAGE,
   validateWorkshopDraftDates,
   validateWorkshopFields,
 } from "@/features/report/domain/workshop-report";
@@ -65,7 +68,34 @@ describe("report domain / workshop models", () => {
 });
 
 describe("report domain / draft date validation", () => {
-  it("rejects dates outside report month (E03-REQ-25, E08-06-REQ-03)", () => {
+  it("rejects client report month tampering on update (INV-11, E08-13)", () => {
+    const mismatch = validateStoredReportMonthOnUpdate("2026-04-01", "2026-03-01");
+    expect(mismatch.ok).toBe(false);
+    if (!mismatch.ok) {
+      expect(mismatch.fieldErrors.deliveryDate).toBe(REPORT_MONTH_MISMATCH_MESSAGE);
+    }
+    expect(validateStoredReportMonthOnUpdate("2026-03-01", "2026-03-01").ok).toBe(true);
+  });
+
+  it("deferred draft keeps shell report month when delivery lands elsewhere (REQ-06)", () => {
+    const shellMonth = "2026-03-01";
+    const invalid = validateWorkshopDraftDates({
+      deliveryDate: "2026-04-15",
+      deliveryEndDate: "2026-04-15",
+      reportMonth: shellMonth,
+    });
+    expect(invalid.ok).toBe(false);
+    if (!invalid.ok) {
+      expect(invalid.fieldErrors.deliveryDate).toMatch(/miesiącu raportu/);
+    }
+  });
+
+  it("resolveWorkshopReportMonth uses delivery month when set", () => {
+    expect(resolveWorkshopReportMonth("2026-04-15", "2026-03-01")).toBe("2026-04-01");
+    expect(resolveWorkshopReportMonth("", "2026-03-01")).toBe("2026-03-01");
+  });
+
+  it("rejects draft dates outside report month (FR-25, E08-13)", () => {
     expect(isDateInReportMonth("2026-03-15", "2026-03-01")).toBe(true);
     expect(isDateInReportMonth("2026-04-01", "2026-03-01")).toBe(false);
     const invalid = validateWorkshopDraftDates({
@@ -74,6 +104,9 @@ describe("report domain / draft date validation", () => {
       reportMonth: "2026-03-01",
     });
     expect(invalid.ok).toBe(false);
+    if (!invalid.ok) {
+      expect(invalid.fieldErrors.deliveryDate).toMatch(/miesiącu raportu/);
+    }
   });
 
   it("allows empty v2 draft dates (E08-06-REQ-02)", () => {

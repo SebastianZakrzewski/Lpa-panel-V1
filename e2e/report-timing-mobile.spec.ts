@@ -24,7 +24,7 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
-      await page.goto("/months?tab=month&year=2026");
+      await page.goto("/reports?year=2026");
 
       const marchTile = page.getByRole("button", { name: /Marzec/ });
       await expect(marchTile).toBeVisible();
@@ -34,14 +34,14 @@ test.describe("E04 obligation window and timing chips", () => {
 
       const janLabel = polishMonthLinkLabel("2026-01");
       await page.goto("/months?month=2026-01");
-      await page.waitForURL(/\/months\?month=2026-01/);
+      await page.waitForURL(/\/reports\?month=2026-01/);
       await expect(page.getByRole("heading", { name: janLabel })).toBeVisible();
       const reportTiming = page.getByLabel("Miejsce na chip terminu");
       await expect(reportTiming).toHaveCount(1);
       await expect(reportTiming.getByText("Zaległy")).toHaveCount(1);
       await expect(page.getByText("Zwykły")).toHaveCount(0);
 
-      await page.goto("/months?tab=month&year=2026");
+      await page.goto("/reports?year=2026");
       const aprilTile = page.getByRole("button", { name: /Kwiecień/ });
       await expect(aprilTile.getByText("Zaległy")).toHaveCount(0);
     } catch (err) {

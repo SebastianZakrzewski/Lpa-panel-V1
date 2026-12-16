@@ -29,28 +29,27 @@ const SCREENS: ScreenCapture[] = [
       await page.goto("/pulpit?year=2026");
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: "Pulpit", level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dzień dobry/);
     },
   },
   {
-    slug: "moje-warsztaty-widok-miesieczny",
+    slug: "raporty-widok-miesieczny",
     render: async (page) => {
       await loginE0812Trainer(page);
-      await page.goto("/months?tab=month&year=2026");
+      await page.goto("/reports?year=2026");
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: "Moje warsztaty", level: 1 })).toBeVisible();
-      await expect(page.getByRole("tab", { name: "Widok miesięczny" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Raporty", level: 1 })).toBeVisible();
     },
   },
   {
     slug: "moje-warsztaty-lista",
     render: async (page) => {
       await loginE0812Trainer(page);
-      await page.goto("/months?tab=list&year=2026");
+      await page.goto("/months?year=2026");
     },
     assert: async (page) => {
-      await expect(page.getByRole("tab", { name: "Lista warsztatów" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Moje warsztaty", level: 1 })).toBeVisible();
     },
   },
   {
@@ -123,15 +122,23 @@ const SCREENS: ScreenCapture[] = [
     },
   },
   {
-    slug: "wybor-miesiaca-dialog",
+    slug: "nowy-warsztat-z-naglowka",
     render: async (page) => {
       await loginE0812Trainer(page);
-      await page.goto("/months?tab=month&year=2026");
-      await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.goto("/months?year=2026");
+      const addWorkshop = page
+        .getByRole("button", { name: /Dodaj warsztat/i })
+        .or(page.getByRole("link", { name: /Dodaj warsztat/i }));
+      await addWorkshop.click();
+      const dialog = page.getByRole("dialog");
+      if (await dialog.isVisible().catch(() => false)) {
+        await page.getByRole("link", { name: "Dalej" }).click();
+      }
+      await page.getByTestId("workshop-v2-form").waitFor({ timeout: 60_000 });
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { name: "Za który miesiąc?" })).toBeVisible();
+      await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     },
   },
 ];

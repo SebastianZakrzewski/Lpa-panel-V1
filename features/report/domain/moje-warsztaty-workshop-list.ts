@@ -3,8 +3,12 @@ import {
   reportStageFromStatus,
   type ReportStage,
 } from "@/features/report/domain/moje-warsztaty-months";
-import { formatWorkshopDate } from "@/features/report/domain/workshop-report";
-import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
+import {
+  formatWorkshopTerminRange,
+  mapOrganizerToModel,
+  MODEL_SELECT_LABELS,
+  type WorkshopModelKey,
+} from "@/features/report/domain/workshop-report";
 import { parseMonthStart } from "@/lib/dates/warsaw";
 
 export type TrainerWorkshopListRowInput = {
@@ -14,16 +18,18 @@ export type TrainerWorkshopListRowInput = {
   facilityName: string;
   deliveryDate: string | null;
   deliveryEndDate: string | null;
+  organizer: string | null;
+  ownPricing: string | null;
   reportStatus: string | undefined;
 };
 
 export type TrainerWorkshopListRowView = {
   id: string;
   reportMonth: string;
-  reportMonthLabel: string;
   facilityName: string;
-  dateFromLabel: string;
-  dateToLabel: string;
+  terminLabel: string;
+  modelLabel: string;
+  modelKey: WorkshopModelKey;
   statusLabel: string;
   statusStage: ReportStage;
   editorMonthYm: string;
@@ -48,13 +54,14 @@ export function filterWorkshopListRows(
 
 export function mapWorkshopListRow(row: TrainerWorkshopListRowInput): TrainerWorkshopListRowView {
   const stage = reportStageFromStatus(row.reportStatus);
+  const modelKey = mapOrganizerToModel(row.organizer, row.ownPricing);
   return {
     id: row.id,
     reportMonth: row.reportMonth,
-    reportMonthLabel: formatPolishMonthTitle(row.reportMonth),
     facilityName: row.facilityName,
-    dateFromLabel: formatWorkshopDate(row.deliveryDate),
-    dateToLabel: formatWorkshopDate(row.deliveryEndDate),
+    terminLabel: formatWorkshopTerminRange(row.deliveryDate, row.deliveryEndDate),
+    modelLabel: MODEL_SELECT_LABELS[modelKey],
+    modelKey,
     statusLabel: listStatusChipLabel(stage),
     statusStage: stage,
     editorMonthYm: row.reportMonth.slice(0, 7),

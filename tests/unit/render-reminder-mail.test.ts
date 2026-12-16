@@ -21,7 +21,7 @@ describe("render-reminder-mail (E05-REQ-31..42, AD-74)", () => {
     expect(reminderSubject("late_notice", period, current, 5)).toBe(
       "Raport za luty jest spóźniony.",
     );
-    expect(monthReportPath(period)).toBe("/months?month=2026-02");
+    expect(monthReportPath(period)).toBe("/reports?month=2026-02");
 
     const { html, text } = renderReminderHtml({
       kind: "month_reminder",

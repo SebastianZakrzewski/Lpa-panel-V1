@@ -103,13 +103,23 @@ test.describe("E08-12 design application", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
 
-      await page.goto("/months?year=2026");
+      await page.goto("/reports?year=2026");
       await expectKeyboardFocusVisible(page);
+
+      const openTile = page
+        .getByRole("button", { name: /maj/i })
+        .filter({ hasNot: page.locator("[disabled]") })
+        .first();
+      if (await openTile.isVisible()) {
+        await openTile.click();
+        await expect(page.locator("#month-panel-title")).toBeVisible();
+        await expectKeyboardFocusVisible(page);
+      }
 
       await page.goto("/pulpit");
       await expectKeyboardFocusVisible(page);
 
-      await page.goto("/months?tab=month&year=2026");
+      await page.goto("/months?year=2026");
       await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectKeyboardFocusVisible(page);

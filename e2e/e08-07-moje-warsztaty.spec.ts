@@ -7,7 +7,7 @@ import {
 } from "../tests/support/fixtures";
 
 test.describe("E08-07 Moje warsztaty", () => {
-  test("trainer shell has four destinations at 1280 and 390 (E08-07-REQ-10)", async ({
+  test("trainer shell has five destinations at 1280 and 390 (E08-07-REQ-10)", async ({
     page,
   }, testInfo) => {
     const trainer = await createTrainerFixture();
@@ -24,6 +24,7 @@ test.describe("E08-07 Moje warsztaty", () => {
         name: isMobile ? "Trener, telefon" : "Trener",
       });
       await expect(nav.getByRole("link", { name: "Pulpit" })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Raporty" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Placówki" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Profil" })).toHaveCount(1);
@@ -48,7 +49,7 @@ test.describe("E08-07 Moje warsztaty", () => {
     }
   });
 
-  test("hub shows Moje warsztaty title and month tab (E08-07-REQ-01)", async ({ page }) => {
+  test("workshops hub and reporting hub are separate (E08-07-REQ-01)", async ({ page }) => {
     const trainer = await createTrainerFixture();
     try {
       await page.goto("/login");
@@ -58,8 +59,9 @@ test.describe("E08-07 Moje warsztaty", () => {
       await page.waitForURL(/\/pulpit/);
       await page.goto("/months");
       await expect(page.getByRole("heading", { name: "Moje warsztaty", level: 1 })).toBeVisible();
-      await expect(page.getByRole("tab", { name: "Widok miesięczny" })).toBeVisible();
-      await expect(page.getByRole("tab", { name: "Lista warsztatów" })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Widok miesięczny" })).toHaveCount(0);
+      await page.goto("/reports");
+      await expect(page.getByRole("heading", { name: "Raporty", level: 1 })).toBeVisible();
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }

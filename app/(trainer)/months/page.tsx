@@ -1,28 +1,21 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
-import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
 import { MojeWarsztatyHub } from "@/features/report/components/moje-warsztaty-hub";
-import { MonthReportEditor } from "@/features/report/components/month-report-editor";
 import {
-  buildMojeWarsztatyHubHref,
-  isMonthEditorRoute,
-  parseNewWorkshopParam,
+  legacyMonthsPathSearchToReports,
 } from "@/features/report/domain/moje-warsztaty-routing";
-import { isFacilityLaunchComplete } from "@/features/facilities/domain/facility-launch-completeness";
-import { MOJE_WARSZTATY_PAGE_TITLE } from "@/features/report/domain/report-messages";
-import { listFundingSources } from "@/features/report/repositories/dictionaries-repository";
-import { loadMonthReportPage } from "@/features/report/server/load-month-report-page";
 import { loadMojeWarsztatyHub } from "@/features/report/server/load-moje-warsztaty-hub";
 import { guardTrainerMonthsPage } from "@/features/report/server/require-trainer-report-access";
-import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { parseMonthStart } from "@/lib/dates/warsaw";
 
-function parseMonthParam(raw: string | undefined): string | null {
-  if (!raw || !/^\d{4}-\d{2}$/.test(raw)) {
-    return null;
+function searchStringFromParams(params: Record<string, string | undefined>): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      query.set(key, value);
+    }
   }
-  return `${raw}-01`;
+  const encoded = query.toString();
+  return encoded ? `?${encoded}` : "";
 }
 
 export default async function MonthsPage({
@@ -34,90 +27,27 @@ export default async function MonthsPage({
     year?: string;
     facility?: string;
     newWorkshop?: string;
+    workshop?: string;
+    calMonth?: string;
   }>;
 }) {
-  const session = await guardTrainerMonthsPage();
   const params = await searchParams;
-
-  if (!isMonthEditorRoute(params)) {
-    const hub = await loadMojeWarsztatyHub(session.userId, params);
-    const reportByMonth = new Map(
-      hub.reportRows.map((row) => [row.month, { status: row.status, kind: row.kind }] as const),
-    );
-    return (
-      <div className="mx-auto w-full max-w-6xl">
-        <MojeWarsztatyHub data={hub} reportByMonth={reportByMonth} />
-      </div>
-    );
+  const reportsTarget = legacyMonthsPathSearchToReports(
+    searchStringFromParams(params),
+  );
+  if (reportsTarget) {
+    redirect(reportsTarget);
   }
 
-  const month = parseMonthParam(params.month);
-  if (!month) {
-    notFound();
-  }
-
-  let data;
-  try {
-    data = await loadMonthReportPage(session.userId, month);
-  } catch {
-    notFound();
-  }
-
-  const supabase = await createServerSupabaseClient();
-  const [{ data: facilities }, { data: fundingSources }] = await Promise.all([
-    supabase
-      .from("facilities")
-      .select("id, name, kind, city, postal_code, voivodeship_code, archived_at")
-      .eq("owner_trainer_id", session.userId)
-      .is("archived_at", null)
-      .order("name", { ascending: true }),
-    listFundingSources(supabase),
-  ]);
-
-  const hubBackHref = buildMojeWarsztatyHubHref({
-    tab: "month",
-    year: parseMonthStart(month).year,
-    monthTile: month,
-  });
+  const session = await guardTrainerMonthsPage();
+  const hub = await loadMojeWarsztatyHub(session.userId, params);
+  const reportByMonth = new Map(
+    hub.reportRows.map((row) => [row.month, { status: row.status, kind: row.kind }] as const),
+  );
 
   return (
-    <div className="space-y-4">
-      <PanelBreadcrumb
-        items={[
-          { label: MOJE_WARSZTATY_PAGE_TITLE, href: hubBackHref },
-          { label: formatPolishMonthTitle(month) },
-        ]}
-      />
-      <h1 className="text-display-xs font-semibold text-primary">
-        {data.submittedMessage ? "Raport" : formatPolishMonthTitle(month)}
-      </h1>
-      <MonthReportEditor
-        data={data}
-        autoOpenNewWorkshop={parseNewWorkshopParam(params.newWorkshop)}
-        preselectedFacilityId={
-          params.facility &&
-          (facilities ?? []).some((facility) => facility.id === params.facility)
-            ? params.facility
-            : undefined
-        }
-        facilities={(facilities ?? []).map((f) => ({
-          id: f.id,
-          name: f.name,
-          incomplete: !isFacilityLaunchComplete({
-            name: f.name,
-            kind: f.kind,
-            city: f.city,
-            postalCode: f.postal_code,
-            voivodeshipCode: f.voivodeship_code,
-            archivedAt: f.archived_at,
-          }),
-        }))}
-        fundingSources={(fundingSources ?? []).map((row) => ({
-          code: row.code,
-          label: row.label,
-          requiresDescription: row.requires_description,
-        }))}
-      />
+    <div className="mx-auto w-full max-w-6xl">
+      <MojeWarsztatyHub data={hub} reportByMonth={reportByMonth} />
     </div>
   );
 }

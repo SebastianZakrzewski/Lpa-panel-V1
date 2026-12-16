@@ -23,6 +23,7 @@ export default async function TrainerLayout({
 
   const pathname = (await headers()).get("x-pathname") ?? "";
   const isFacilitiesRoute = pathname.startsWith("/facilities");
+  const isPulpit = pathname === "/pulpit";
 
   if (!trainerShellAllowed(auth.session.roles)) {
     if (adminShellAllowed(auth.session.roles)) {
@@ -43,11 +44,17 @@ export default async function TrainerLayout({
             <ShellRoleSwitcher roles={auth.session.roles} placement="rail" />
           </div>
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div
+          className={`flex min-w-0 flex-1 flex-col ${isPulpit ? "bg-white" : ""}`}
+        >
           <header className="flex items-center justify-end gap-4 border-b border-secondary bg-primary px-4 py-3 sm:hidden">
             <ShellRoleSwitcher roles={auth.session.roles} placement="header" />
           </header>
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 pb-24 sm:pb-8 lg:pb-8">
+          <main
+            className={`mx-auto w-full flex-1 px-4 py-8 pb-24 sm:pb-8 lg:pb-8 ${
+              isPulpit ? "max-w-7xl" : "max-w-4xl"
+            }`}
+          >
             {children}
           </main>
           <TrainerPanelBottomTabs />
