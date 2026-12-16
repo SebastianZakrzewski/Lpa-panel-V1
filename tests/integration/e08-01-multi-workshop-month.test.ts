@@ -15,6 +15,7 @@ import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
 import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
+  markFacilitySqlSubmitReady,
 } from "../support/fixtures";
 
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
@@ -53,6 +54,9 @@ describe("integration / E08-01 multiple workshops in one month", () => {
         trainer.userId,
         assessed.fields,
       );
+      if (facility?.id) {
+        markFacilitySqlSubmitReady(facility.id);
+      }
 
       const month = "2026-12-01";
       const first = await saveWorkshopDraftAction({
@@ -117,6 +121,9 @@ describe("integration / E08-01 multiple workshops in one month", () => {
         trainer.userId,
         assessed.fields,
       );
+      if (facility?.id) {
+        markFacilitySqlSubmitReady(facility.id);
+      }
 
       const month = "2026-04-01";
       const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);

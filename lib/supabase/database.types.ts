@@ -134,19 +134,65 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"facilities": {
+                },"counties": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"city": string | null,"contact_person": string | null,"created_at": string,"email": string | null,"id": string,"kind": string,"name": string,"notes": string | null,"owner_trainer_id": string,"phone": string | null,"postal_code": string | null,"updated_at": string
+                    "code": string,"label": string,"voivodeship_code": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name": string,"notes"?: string | null,"owner_trainer_id": string,"phone"?: string | null,"postal_code"?: string | null,"updated_at"?: string
+                    "code": string,"label": string,"voivodeship_code": string
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"notes"?: string | null,"owner_trainer_id"?: string,"phone"?: string | null,"postal_code"?: string | null,"updated_at"?: string
+                    "code"?: string,"label"?: string,"voivodeship_code"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "counties_voivodeship_code_fkey"
+      columns: ["voivodeship_code"]
+isOneToOne: false
+      referencedRelation: "voivodeships"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"facility_kinds": {
+                  Row: {
+                    "active": boolean,"code": string,"label": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"label": string,"sort_order": number
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"label"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"facilities": {
+                  Row: {
+                    "address": string | null,"archived_at": string | null,"city": string | null,"contact_person": string | null,"contact_position": string | null,"county_code": string | null,"created_at": string,"email": string | null,"id": string,"kind": string,"name": string,"notes": string | null,"owner_trainer_id": string,"phone": string | null,"postal_code": string | null,"rspo": string | null,"updated_at": string,"voivodeship_code": string | null,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"contact_position"?: string | null,"county_code"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name": string,"notes"?: string | null,"owner_trainer_id": string,"phone"?: string | null,"postal_code"?: string | null,"rspo"?: string | null,"updated_at"?: string,"voivodeship_code"?: string | null,"website"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"archived_at"?: string | null,"city"?: string | null,"contact_person"?: string | null,"contact_position"?: string | null,"county_code"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"notes"?: string | null,"owner_trainer_id"?: string,"phone"?: string | null,"postal_code"?: string | null,"rspo"?: string | null,"updated_at"?: string,"voivodeship_code"?: string | null,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "facilities_county_fkey"
+      columns: ["voivodeship_code","county_code"]
+isOneToOne: false
+      referencedRelation: "counties"
+      referencedColumns: ["voivodeship_code","code"]
+    },{
+      foreignKeyName: "facilities_kind_fkey"
+      columns: ["kind"]
+isOneToOne: false
+      referencedRelation: "facility_kinds"
+      referencedColumns: ["code"]
+    },{
       foreignKeyName: "facilities_owner_trainer_id_fkey"
       columns: ["owner_trainer_id"]
 isOneToOne: false
@@ -158,7 +204,27 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "trainers"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "facilities_voivodeship_code_fkey"
+      columns: ["voivodeship_code"]
+isOneToOne: false
+      referencedRelation: "voivodeships"
+      referencedColumns: ["code"]
     }
+                  ]
+                },"funding_sources": {
+                  Row: {
+                    "code": string,"label": string,"requires_description": boolean,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"label": string,"requires_description": boolean,"sort_order": number
+                  }
+                  Update: {
+                    "code"?: string,"label"?: string,"requires_description"?: boolean,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"item_reviews": {
                   Row: {
@@ -182,14 +248,14 @@ isOneToOne: false
                   ]
                 },"monthly_reports": {
                   Row: {
-                    "created_at": string,"id": string,"kind": string,"month": string,"status": string,"submitted_at": string | null,"trainer_id": string,"updated_at": string,"version": number
+                    "created_at": string,"declaration_at": string | null,"declaration_by": string | null,"id": string,"kind": string,"month": string,"status": string,"submitted_at": string | null,"trainer_id": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"month": string,"status"?: string,"submitted_at"?: string | null,"trainer_id": string,"updated_at"?: string,"version"?: number
+                    "created_at"?: string,"declaration_at"?: string | null,"declaration_by"?: string | null,"id"?: string,"kind"?: string,"month": string,"status"?: string,"submitted_at"?: string | null,"trainer_id": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: string,"month"?: string,"status"?: string,"submitted_at"?: string | null,"trainer_id"?: string,"updated_at"?: string,"version"?: number
+                    "created_at"?: string,"declaration_at"?: string | null,"declaration_by"?: string | null,"id"?: string,"kind"?: string,"month"?: string,"status"?: string,"submitted_at"?: string | null,"trainer_id"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -340,6 +406,20 @@ isOneToOne: true
                   }
                   Update: {
                     "created_at"?: string,"role"?: Database["lpa"]['Enums']["app_role"],"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"voivodeships": {
+                  Row: {
+                    "code": string,"label": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"label": string,"sort_order": number
+                  }
+                  Update: {
+                    "code"?: string,"label"?: string,"sort_order"?: number
                   }
                   Relationships: [
                     

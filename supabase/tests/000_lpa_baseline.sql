@@ -3,8 +3,8 @@ SELECT plan(3);
 
 SELECT is(
   (SELECT count(*)::int FROM pg_tables WHERE schemaname = 'lpa'),
-  17,
-  'schema lpa has 17 tables'
+  21,
+  'schema lpa has 21 tables'
 );
 
 SELECT has_trigger(
