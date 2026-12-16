@@ -34,6 +34,11 @@ export default defineConfig({
       testMatch: /e07-screenshots\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"] },
     },
+    {
+      name: "e08-12-screenshots",
+      testMatch: /e08-12-screenshots\.spec\.ts$/,
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
   webServer: {
     command: `npm run start -- -p ${port}`,

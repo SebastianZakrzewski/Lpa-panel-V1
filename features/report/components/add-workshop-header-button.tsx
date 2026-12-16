@@ -9,6 +9,7 @@ import {
 } from "@/features/report/domain/report-messages";
 import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-routing";
 import { Button } from "@/components/base/buttons/button";
+import { primaryActionPillClassName } from "@/lib/ui/focus-ring";
 
 type Props = {
   year: number;
@@ -30,7 +31,12 @@ export function AddWorkshopHeaderButton({
   if (openMonths.length === 0) {
     return (
       <div className="flex flex-col items-stretch gap-2">
-        <Button isDisabled aria-disabled="true">
+        <Button
+          isDisabled
+          aria-disabled="true"
+          className={primaryActionPillClassName}
+          data-testid="add-workshop-disabled-pill"
+        >
           {`+ ${ADD_WORKSHOP_LABEL}`}
         </Button>
         <p className="text-sm text-secondary">{NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER}</p>
@@ -45,6 +51,7 @@ export function AddWorkshopHeaderButton({
           newWorkshop: true,
           facilityId,
         })}
+        className={primaryActionPillClassName}
       >
         {`+ ${ADD_WORKSHOP_LABEL}`}
       </Button>
@@ -53,7 +60,11 @@ export function AddWorkshopHeaderButton({
 
   return (
     <>
-      <Button type="button" onClick={() => setPickerOpen(true)}>
+      <Button
+        type="button"
+        onClick={() => setPickerOpen(true)}
+        className={primaryActionPillClassName}
+      >
         {`+ ${ADD_WORKSHOP_LABEL}`}
       </Button>
       <MonthPickerDialog
