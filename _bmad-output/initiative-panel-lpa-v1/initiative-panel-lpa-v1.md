@@ -9,6 +9,7 @@ sources:
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md
+  - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md
 companions:
   - _bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-system-panel-lpa-v1.md
@@ -16,6 +17,7 @@ companions:
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md
+  - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md
 ---
 
 # Panel LPA v1
@@ -110,6 +112,7 @@ OKR-1's share is not a numeric pass until the Foundation trainer list exists. Se
 - ux — `_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md`
 - architecture — `_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md`, Requirements to structure, Cutover, Capability map, Conflicts
 - architecture — `_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md`
+- architecture — `_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md`, AD-88–AD-101, owner accepted 2026-12-16
 - architecture — `_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md`, E01, AD-21–AD-37
 
 ## Owner action items
@@ -131,6 +134,7 @@ OKR-1's share is not a numeric pass until the Foundation trainer list exists. Se
 - Decision: 2026-12-14 — W2. The confirm callback exchanges the code, starts the session, and redirects to `/company`. The link is the first login. Every later login, including the 18 existing trainers and a login after password reset, opens the role home (`/months`; an admin-only account opens `/admin`). A blank company profile is allowed and never blocks. FR-01 matches this.
 - Decision: 2026-12-14 — W3. NIP has no unique constraint and no checksum. A non-empty NIP is 10 digits after stripping spaces and dashes. An empty NIP is valid.
 - Decision: 2026-12-14 — W4. A dual-role account lands on „Mój raport“ (`/months`). The switcher navigates to „Administracja“. There is no last-used-role cookie. Roles are always read from `lpa.user_roles`.
+- Decision: 2026-12-16 — E08 is the PRD v2 delta. Architecture is `architecture-panel-lpa-v2-delta.md`. Stories are drafted under `tickets/epic-panel-lpa-v2/` and are not accepted yet.
 - Decision: 2026-12-14 — No E07. Turnstile and the Foundation subdomain fold into the first E01 journey. Sentry EU folds into the E01 story that ships the first production code. The nightly R2 copy and the n8n watcher fold into E05. Phase-2 cutover is the Done when gate, executed by the owner after rollout.
 - Decision: 2026-12-14 — The PRD OKR Epiki column now matches the Epic Map and the Capabilities Matrix. OKR-1 owners are E01–E05. E06 is the matrix instrument and is not an OKR-1 owner. OKR-2 is E03, E04, E06. OKR-3 is E03, E06.
 - Decision: 2026-12-14 — FR-70 stays owned by E02. E06 needs a read-only view of every facility and does not take the requirement.

@@ -225,7 +225,7 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Status:** Accepted by the owner 2026-12-14 (W4)
 - **Binds:** E01, E06
 - **Prevents:** a last-used-role cookie and a JWT role claim
-- **Rule:** A dual-role login opens `/months`. The switcher navigates to `/admin`. Each request reads roles from `lpa.user_roles`. The panel stores no last-used-role cookie.
+- **Rule:** A dual-role login opens `/months`. The switcher navigates to `/admin`. Each request reads roles from `lpa.user_roles`. The panel stores no last-used-role cookie. Amended 2026-12-16 by AD-97: trainer and dual-role home is `/pulpit`. `/months` stays the Moje warsztaty URL. See [architecture-panel-lpa-v2-delta.md](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md).
 - **Why:** D4. „Mój raport“ is the landing shell. The cookie is not a role.
 
 ### AD-25 — Signup non-disclosure

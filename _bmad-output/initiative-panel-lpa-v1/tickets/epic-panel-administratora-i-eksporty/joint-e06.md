@@ -57,7 +57,7 @@ Accepted 2026-12-14 05:52 Europe/Warsaw. AD-88 through AD-93 stay reserved.
 
 - **Binds:** E06
 - **Prevents:** NIP, contact data, a file name, and a registration date in the workbook
-- **Rule:** The workshop file writes company name, facility name, dates, model, child count, hours, and fee (FR-47). The summary writes the FR-49 aggregates and status. An empty company name is „Profil bez nazwy firmy”. The child column is a count (NFR-01). Registration date stays on the matrix (FR-69).
+- **Rule:** The workshop file writes company name, facility name, dates, model, child count, hours, and fee (FR-47). The summary writes the FR-49 aggregates and status. An empty company name is „Profil bez nazwy firmy”. The child column is a count (NFR-01). Registration date stays on the matrix (FR-69). Amended 2026-12-16 by AD-100: the workshop file also writes the PRD v2 columns, including facility contact fields. NIP stays out. Summary columns stay as written here. See [architecture-panel-lpa-v2-delta.md](../../architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md).
 
 ### AD-85 — Zero, missing, and draft rows
 
