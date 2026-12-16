@@ -228,6 +228,12 @@ run_db_gate() {
   log "apply migrations (filename order; no seed — pgTAP fixtures are self-contained)"
   apply_lpa_migrations
 
+  log "minimal app_config row for workshop historical guard (E08-03)"
+  printf '%s\n' \
+    "INSERT INTO lpa.app_config (id, launch_at, reporting_deadline_day, reporting_start_month)" \
+    "VALUES (true, timestamptz '2025-01-01 00:00:00+00', 5, DATE '2026-01-01')" \
+    "ON CONFLICT (id) DO NOTHING;" | "${PSQL_RUNNER[@]}" "$DB_URL" "-"
+
   log "pgTAP"
   run_pgtap
 }

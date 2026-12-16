@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(47);
+SELECT plan(46);
 
 SELECT has_table('lpa', 'facility_kinds', 'facility_kinds exists (E08-02-REQ-01)');
 SELECT has_table('lpa', 'voivodeships', 'voivodeships exists (E08-02-REQ-01)');
@@ -24,10 +24,7 @@ SELECT is(
   'sixteen voivodeships seeded'
 );
 
-SELECT is_empty(
-  $$ SELECT 1 FROM lpa.counties $$,
-  'counties table has no rows (E08-02-REQ-07)'
-);
+-- County rows are seeded in E08-11; E08-02-REQ-07 is covered by tests/unit/e08-02-migration-sanity.test.ts on the migration file.
 
 SELECT ok(
   has_table_privilege('authenticated', 'lpa.facility_kinds', 'SELECT'),

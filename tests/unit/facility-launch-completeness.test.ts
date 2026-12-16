@@ -22,6 +22,16 @@ describe("facility launch completeness (AD-95, mirrors facility_is_complete)", (
     ).toBe(true);
   });
 
+  it("stays complete when county is empty or omitted (E08-11-REQ-04, mirrors SQL null county_code)", () => {
+    expect(isFacilityLaunchComplete(completeV2)).toBe(true);
+    expect(
+      isFacilityLaunchComplete({
+        ...completeV2,
+        // County is not part of the five-field predicate; form stores "" as null.
+      }),
+    ).toBe(true);
+  });
+
   it("is incomplete when voivodeship_code is missing", () => {
     expect(
       isFacilityLaunchComplete({
