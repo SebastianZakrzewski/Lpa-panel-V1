@@ -36,6 +36,35 @@ export function formatMonthZa(monthIso: string): string {
   return MONTH_ZA[month] ?? String(month);
 }
 
+const MONTH_TITLE: Record<number, string> = {
+  1: "Styczeń",
+  2: "Luty",
+  3: "Marzec",
+  4: "Kwiecień",
+  5: "Maj",
+  6: "Czerwiec",
+  7: "Lipiec",
+  8: "Sierpień",
+  9: "Wrzesień",
+  10: "Październik",
+  11: "Listopad",
+  12: "Grudzień",
+};
+
+/** Display title e.g. Kwiecień 2026 (SCR month labels). */
+export function formatPolishMonthTitle(monthIso: string): string {
+  const date = parseMonthStart(monthIso);
+  const name = MONTH_TITLE[date.month] ?? String(date.month);
+  return `${name} ${date.year}`;
+}
+
+/** Genitive month + year e.g. kwiecień 2026 (admin registration column). */
+export function formatPolishMonthGenitiveYear(monthIso: string): string {
+  const date = parseMonthStart(monthIso);
+  const name = MONTH_GENITIVE[date.month] ?? String(date.month);
+  return `${name} ${date.year}`;
+}
+
 export function formatDeadlineDayGenitive(nowMonthIso: string, deadlineDay: number): string {
   const { month } = parseMonthStart(nowMonthIso);
   const name = MONTH_GENITIVE[month] ?? String(month);

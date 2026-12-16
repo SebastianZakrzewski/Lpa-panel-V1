@@ -6,6 +6,7 @@ import {
   setTrainerReportingMonthOnly,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { polishMonthLinkLabel } from "./helpers/polish-month-labels";
 
 test.describe("E04 obligation window and timing chips", () => {
   test.beforeEach(({}, testInfo) => {
@@ -24,24 +25,27 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/months/);
 
-      const list = page.getByRole("list");
-      await expect(list.getByRole("link", { name: "03.2026" })).toBeVisible();
-      const marchRow = list.getByRole("listitem").filter({ hasText: "03.2026" });
+      const list = page.getByRole("list", { name: "Obowiązki raportowe" });
+      const marchLabel = polishMonthLinkLabel("2026-03");
+      await expect(list.getByRole("link", { name: marchLabel })).toBeVisible();
+      const marchRow = list.getByRole("listitem").filter({ hasText: marchLabel });
       await expect(marchRow.getByText("Zaległy")).toBeVisible();
       await expect(marchRow.getByText("Brak")).toBeVisible();
       await expect(marchRow.getByText("Zerowy")).toHaveCount(0);
       await expect(marchRow.getByText("Z warsztatami")).toHaveCount(0);
 
-      await list.getByRole("link", { name: "01.2026" }).click();
+      const janLabel = polishMonthLinkLabel("2026-01");
+      await list.getByRole("link", { name: janLabel }).click();
       await page.waitForURL(/\/months\?month=2026-01/);
-      await expect(page.getByRole("heading", { name: /Raport — 01\.2026/ })).toBeVisible();
+      await expect(page.getByRole("heading", { name: janLabel })).toBeVisible();
       const reportTiming = page.getByLabel("Miejsce na chip terminu");
       await expect(reportTiming).toHaveCount(1);
       await expect(reportTiming.getByText("Zaległy")).toHaveCount(1);
       await expect(page.getByText("Zwykły")).toHaveCount(0);
 
       await page.goto("/months");
-      const aprilRow = list.getByRole("listitem").filter({ hasText: "04.2026" });
+      const aprilLabel = polishMonthLinkLabel("2026-04");
+      const aprilRow = list.getByRole("listitem").filter({ hasText: aprilLabel });
       await expect(aprilRow.getByText("Zaległy")).toHaveCount(0);
     } catch (err) {
       failure = err;

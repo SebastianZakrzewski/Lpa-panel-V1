@@ -20,7 +20,9 @@ import {
   FACILITY_OFFLINE_MESSAGE,
   FACILITY_SAVE_FAILED,
   FACILITY_SAVED_MESSAGE,
+  INCOMPLETE_CHIP_LABEL,
 } from "@/features/facilities/domain/facility-messages";
+import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
@@ -206,21 +208,24 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
   }
 
   const heading = title ?? (form.id ? "Placówka" : "Nowa placówka");
+  const assessed = assessFacility(form);
+  const showIncomplete = assessed.ok && !assessed.isComplete;
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+      <PanelBreadcrumb
+        items={[
+          { label: "Placówki", href: "/facilities" },
+          { label: heading },
+        ]}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-display-xs font-semibold text-primary">{heading}</h1>
-        <Link
-          href="/facilities"
-          className="text-sm underline"
-          onClick={(event) => {
-            event.preventDefault();
-            attemptNavigate("/facilities");
-          }}
-        >
-          Wróć do listy
-        </Link>
+        {showIncomplete && (
+          <span className="rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
+            {INCOMPLETE_CHIP_LABEL}
+          </span>
+        )}
       </div>
 
       {success && <p role="status">{success}</p>}

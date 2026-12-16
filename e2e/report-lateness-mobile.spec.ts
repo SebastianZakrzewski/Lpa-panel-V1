@@ -12,6 +12,7 @@ import {
   setTrainerReportingMonthOnly,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { polishMonthLinkLabel } from "./helpers/polish-month-labels";
 
 type CleanupJob = { userIds: string[]; facilityIds: string[] };
 
@@ -72,7 +73,9 @@ test.describe("E04.2 lateness and backlog submit", () => {
     ).toBeVisible();
     const live = page.locator('[aria-live="polite"]');
     await expect(live.getByText("Złożony", { exact: true })).toBeVisible();
-    await expect(live.getByText("Zerowy", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Podsumowanie raportu" }).getByText("Zerowy", { exact: true }),
+    ).toBeVisible();
     await expect(live.getByLabel("Miejsce na chip terminu").getByText("Spóźniony")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Złóż raport" })).toHaveCount(0);
   });
@@ -92,7 +95,8 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await page.waitForURL(/\/months\?month=/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     await page.getByRole("button", { name: "Zapisz szkic" }).click();
-    await expect(page.getByLabel("Lista braków").getByText("plik")).toBeVisible();
+    const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
+    await expect(blocked.getByText("plik")).toBeVisible();
     await expect(page.getByRole("button", { name: "Złóż raport" })).toBeDisabled();
   });
 
@@ -126,12 +130,13 @@ test.describe("E04.2 lateness and backlog submit", () => {
 
     await loginTrainer(page, trainer.email);
 
-    const list = page.getByRole("list");
-    const janRow = list.getByRole("listitem").filter({ hasText: "01.2026" });
+    const list = page.getByRole("list", { name: "Obowiązki raportowe" });
+    const janLabel = polishMonthLinkLabel("2026-01");
+    const janRow = list.getByRole("listitem").filter({ hasText: janLabel });
     await expect(janRow.getByText("Zaległy")).toBeVisible();
     await expect(janRow.getByText(BACKLOG_TRAINER_SENTENCE)).toHaveCount(0);
 
-    await list.getByRole("link", { name: "01.2026" }).click();
+    await list.getByRole("link", { name: janLabel }).click();
     await page.waitForURL(/\/months\?month=2026-01/);
     await expect(
       page.getByText("Ten miesiąc jest zaległy. Złóż raport zerowy albo raport z warsztatami."),
@@ -142,11 +147,14 @@ test.describe("E04.2 lateness and backlog submit", () => {
 
     await page.goto("/months");
     await page.waitForURL(/\/months$/);
-    const marRow = list.getByRole("listitem").filter({ hasText: "03.2026" });
+    const monthsList = page.getByRole("list", { name: "Obowiązki raportowe" });
+    const marLabel = polishMonthLinkLabel("2026-03");
+    const marRow = monthsList.getByRole("listitem").filter({ hasText: marLabel });
     await expect(marRow.getByText("Brak")).toBeVisible();
     await expect(marRow.getByText("Zaległy")).toBeVisible();
 
-    await list.getByRole("link", { name: "02.2026" }).click();
+    const febLabel = polishMonthLinkLabel("2026-02");
+    await monthsList.getByRole("link", { name: febLabel }).click();
     await page.waitForURL(/\/months\?month=2026-02/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     await page.getByLabel("Placówka").selectOption({ label: facilityName });
@@ -154,7 +162,9 @@ test.describe("E04.2 lateness and backlog submit", () => {
     const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
     await page.locator('input[type="file"]').setInputFiles(fixturePdf);
     await page.getByRole("button", { name: "Wybierz plik" }).click();
-    await expect(page.getByLabel("Lista braków").getByText("plik")).toBeHidden({
+    await expect(
+      page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),
+    ).toBeHidden({
       timeout: 60_000,
     });
     await page.getByRole("button", { name: "Złóż raport" }).click();

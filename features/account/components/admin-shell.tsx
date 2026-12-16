@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/base/buttons/button";
 import type { AppRole } from "@/features/account/domain/app-role";
-import { AdminCommandMenu } from "@/features/admin/components/admin-command-menu";
+import { AdminPanelSidebar } from "@/features/account/components/admin-panel-sidebar";
 import { ShellRoleSwitcher } from "@/features/account/components/shell-role-switcher";
 
 type AdminShellProps = {
@@ -19,40 +19,39 @@ export function AdminShell({ children, roles }: AdminShellProps) {
   return (
     <div className="flex min-h-screen bg-secondary">
       <aside
-        className={`hidden border-r border-secondary bg-primary sm:flex sm:flex-col ${
+        className={`hidden shrink-0 flex-col border-r border-secondary bg-secondary p-3 lg:flex ${
           railCollapsed
-            ? "sm:w-0 sm:overflow-hidden sm:border-0"
-            : "sm:w-[var(--width-sidebar)] sm:p-4"
+            ? "lg:w-0 lg:overflow-hidden lg:border-0 lg:p-0"
+            : "w-[var(--width-sidebar)]"
         }`}
         aria-hidden={railCollapsed}
       >
         {!railCollapsed && (
           <>
-            <p className="text-sm font-semibold text-primary">Administracja</p>
-            <ShellRoleSwitcher roles={roles} placement="rail" />
+            <AdminPanelSidebar />
+            <div className="mt-auto pt-4">
+              <ShellRoleSwitcher roles={roles} placement="rail" railCollapsed={railCollapsed} />
+            </div>
           </>
         )}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-secondary bg-primary px-4 py-3">
+        <header className="flex items-center justify-between gap-3 border-b border-secondary bg-primary px-4 py-3">
           <div className="flex items-center gap-3">
             <Button
               type="button"
               color="link-gray"
               size="sm"
-              className="hidden sm:inline-flex"
+              className="hidden lg:inline-flex"
               onClick={() => setRailCollapsed((value) => !value)}
             >
               {railCollapsed ? "Pokaż panel boczny" : "Zwiń panel boczny"}
             </Button>
-            <span className="text-sm font-semibold text-primary sm:hidden">Administracja</span>
+            <span className="text-sm font-semibold text-primary lg:hidden">Panel LPA</span>
           </div>
-          <div className="flex items-center gap-3">
-            <AdminCommandMenu />
-            <ShellRoleSwitcher roles={roles} placement="header" railCollapsed={railCollapsed} />
-          </div>
+          <ShellRoleSwitcher roles={roles} placement="header" railCollapsed={railCollapsed} />
         </header>
-        <main className="flex-1">{children}</main>
+        <main className="flex min-h-0 flex-1 flex-col">{children}</main>
       </div>
     </div>
   );

@@ -22,6 +22,19 @@ export function formatAdminMonthSearchParam(monthIso: string): string {
   return monthIso.slice(0, 7);
 }
 
+/** Months offered in admin month pickers (floor through selected year + three ahead). */
+export function listAdminSelectableMonths(
+  now: Date = new Date(),
+  horizonMonthsAhead = 3,
+): string[] {
+  const today = warsawCalendarDate(now);
+  const end = addMonths(today, horizonMonthsAhead);
+  const start =
+    REPORTING_FLOOR.compare(today) > 0 ? today : REPORTING_FLOOR;
+  const endClamped = end.compare(start) >= 0 ? end : start;
+  return listMonthsInclusive(start, endClamped).map(formatMonthStart);
+}
+
 const REPORTING_FLOOR = new CalendarDate(2026, 1, 1);
 
 function addMonths(month: CalendarDate, count: number): CalendarDate {
