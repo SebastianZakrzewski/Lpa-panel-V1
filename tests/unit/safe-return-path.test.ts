@@ -46,9 +46,9 @@ describe("isSafeRelativeReturnPath", () => {
 
 describe("resolveSafeReturnPath", () => {
   it("falls back to role home when candidate is unsafe", () => {
-    expect(resolveSafeReturnPath("//evil.example.com", SITE, TRAINER_ROLES)).toBe("/months");
-    expect(resolveSafeReturnPath("https://evil.example.com", SITE, TRAINER_ROLES)).toBe("/months");
-    expect(resolveSafeReturnPath(undefined, SITE, TRAINER_ROLES)).toBe("/months");
+    expect(resolveSafeReturnPath("//evil.example.com", SITE, TRAINER_ROLES)).toBe("/pulpit");
+    expect(resolveSafeReturnPath("https://evil.example.com", SITE, TRAINER_ROLES)).toBe("/pulpit");
+    expect(resolveSafeReturnPath(undefined, SITE, TRAINER_ROLES)).toBe("/pulpit");
   });
 
   it("keeps a safe relative path on the panel origin", () => {

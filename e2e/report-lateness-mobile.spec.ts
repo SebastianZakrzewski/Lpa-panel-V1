@@ -42,7 +42,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
     await page.getByRole("button", { name: "Zaloguj" }).click();
-    await page.waitForURL(/\/months/);
+    await page.waitForURL(/\/pulpit/);
   }
 
   test("late chip, sentence, zero submit, three chips, read-only (E04-REQ-40–41, 47, 50–52, 57)", async ({
@@ -133,6 +133,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     scheduleCleanup({ userIds: [trainer.userId], facilityIds: [facilityId] });
 
     await loginTrainer(page, trainer.email);
+    await page.goto("/months?tab=month&year=2026");
 
     await expect(page.getByRole("button", { name: /Styczeń/ })).toBeVisible();
     await page.goto("/months?month=2026-01");

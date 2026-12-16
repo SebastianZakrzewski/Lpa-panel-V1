@@ -11,7 +11,7 @@ describe("unit / facilities access (E02-REQ-01, AD-38)", () => {
 
   it("dual role keeps trainer home for shell switcher (E02-REQ-05)", () => {
     expect(resolveRoleHomePath([{ role: "trainer" }, { role: "admin" }])).toBe(
-      "/months",
+      "/pulpit",
     );
     expect(hasTrainerAccess(new Set(["trainer", "admin"]))).toBe(true);
   });

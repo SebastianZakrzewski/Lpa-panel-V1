@@ -45,7 +45,7 @@ describe("integration / E01 login session", () => {
       await userClient.auth.signInWithPassword({ email, password });
 
       const { roles } = await fetchUserRoles(userClient, userId);
-      expect(resolveRoleHomePath(roles)).toBe("/months");
+      expect(resolveRoleHomePath(roles)).toBe("/pulpit");
     },
   );
 

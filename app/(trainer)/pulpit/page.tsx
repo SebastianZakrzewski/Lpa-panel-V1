@@ -1,12 +1,19 @@
+import { PulpitPanel } from "@/features/report/components/pulpit-panel";
+import { loadPulpitPage } from "@/features/report/server/load-pulpit";
 import { guardTrainerMonthsPage } from "@/features/report/server/require-trainer-report-access";
 
-export default async function PulpitPage() {
-  await guardTrainerMonthsPage();
+export default async function PulpitPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ year?: string }>;
+}) {
+  const session = await guardTrainerMonthsPage();
+  const params = await searchParams;
+  const data = await loadPulpitPage(session.userId, params);
 
   return (
-    <div className="space-y-2">
-      <h1 className="text-display-xs font-semibold text-primary">Pulpit</h1>
-      <p className="text-secondary">Podsumowanie roku pojawi się w kolejnej historii.</p>
+    <div className="mx-auto w-full max-w-6xl">
+      <PulpitPanel data={data} />
     </div>
   );
 }

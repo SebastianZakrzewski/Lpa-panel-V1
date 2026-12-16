@@ -34,7 +34,7 @@ test.describe("E05 mail login return path", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months$/);
+      await page.waitForURL(/\/pulpit$/);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
@@ -47,7 +47,7 @@ test.describe("E05 mail login return path", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months$/);
+      await page.waitForURL(/\/pulpit$/);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
@@ -62,7 +62,7 @@ test.describe("E05 mail login return path", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months$/);
+      await page.waitForURL(/\/pulpit$/);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
@@ -75,7 +75,7 @@ test.describe("E05 mail login return path", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months$/);
+      await page.waitForURL(/\/pulpit$/);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }

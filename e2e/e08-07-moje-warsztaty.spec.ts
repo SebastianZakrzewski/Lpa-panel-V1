@@ -18,7 +18,7 @@ test.describe("E08-07 Moje warsztaty", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await page.waitForURL(/\/pulpit/);
 
       const nav = page.getByRole("navigation", {
         name: isMobile ? "Trener, telefon" : "Trener",
@@ -39,7 +39,7 @@ test.describe("E08-07 Moje warsztaty", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await page.waitForURL(/\/pulpit/);
       await page.goto("/facilities");
       await expect(page.getByRole("button", { name: /Dodaj warsztat/i })).toHaveCount(0);
       await expect(page.getByRole("link", { name: /Dodaj warsztat/i })).toHaveCount(0);
@@ -55,7 +55,8 @@ test.describe("E08-07 Moje warsztaty", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await page.waitForURL(/\/pulpit/);
+      await page.goto("/months");
       await expect(page.getByRole("heading", { name: "Moje warsztaty", level: 1 })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Widok miesięczny" })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Lista warsztatów" })).toBeVisible();

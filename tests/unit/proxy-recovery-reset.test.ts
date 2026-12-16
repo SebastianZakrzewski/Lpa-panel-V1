@@ -28,7 +28,7 @@ describe("proxy signed-in auth bounce", () => {
     const response = await proxy(new NextRequest("http://127.0.0.1:3000/login"));
     expect(response.status).toBeGreaterThanOrEqual(300);
     expect(response.status).toBeLessThan(400);
-    expect(new URL(response.headers.get("location")!).pathname).toBe("/months");
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/pulpit");
   });
 
   it("allows signed-in users to open /reset-password (recovery session)", async () => {

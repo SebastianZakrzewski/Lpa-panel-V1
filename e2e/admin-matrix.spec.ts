@@ -45,7 +45,7 @@ async function loginTrainer(
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
   await page.getByRole("button", { name: "Zaloguj" }).click();
-  await page.waitForURL(/\/(months|company)/, { timeout: 30_000 });
+  await page.waitForURL(/\/(months|company|pulpit)/, { timeout: 30_000 });
 }
 
 function skipUnlessAdminDesktop(testInfo: import("@playwright/test").TestInfo) {

@@ -68,7 +68,7 @@ describe("updatePasswordAction", () => {
       password: "haslo1234",
       passwordConfirm: "haslo1234",
     });
-    expect(result).toEqual({ ok: true, redirectTo: "/months" });
+    expect(result).toEqual({ ok: true, redirectTo: "/pulpit" });
     expect(updateUser).toHaveBeenCalledWith({ password: "haslo1234" });
   });
 

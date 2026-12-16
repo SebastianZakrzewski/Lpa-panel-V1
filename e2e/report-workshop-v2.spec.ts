@@ -20,7 +20,7 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await page.waitForURL(/\/pulpit/);
 
       const month = "2026-08";
       await page.goto(`/months?month=${month}`);

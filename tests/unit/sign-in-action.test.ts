@@ -37,7 +37,7 @@ describe("signInAction", () => {
     expect(signOut).toHaveBeenCalledTimes(1);
   });
 
-  it("redirects trainers to /months when roles include trainer", async () => {
+  it("redirects trainers to /pulpit when roles include trainer", async () => {
     signInWithPassword.mockResolvedValue({ error: null });
     getUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
     roleQuery.eq.mockResolvedValue({ data: [{ role: "trainer" }], error: null });
@@ -49,7 +49,7 @@ describe("signInAction", () => {
       password: "haslo1234",
     });
 
-    expect(result).toEqual({ ok: true, redirectTo: "/months" });
+    expect(result).toEqual({ ok: true, redirectTo: "/pulpit" });
     expect(signOut).not.toHaveBeenCalled();
   });
 
@@ -68,7 +68,7 @@ describe("signInAction", () => {
     expect(result).toEqual({ ok: true, redirectTo: "/admin" });
   });
 
-  it("redirects dual-role accounts to /months", async () => {
+  it("redirects dual-role accounts to /pulpit", async () => {
     signInWithPassword.mockResolvedValue({ error: null });
     getUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
     roleQuery.eq.mockResolvedValue({
@@ -83,7 +83,7 @@ describe("signInAction", () => {
       password: "haslo1234",
     });
 
-    expect(result).toEqual({ ok: true, redirectTo: "/months" });
+    expect(result).toEqual({ ok: true, redirectTo: "/pulpit" });
   });
 
   it("returns credential error without signing out when password grant fails", async () => {
