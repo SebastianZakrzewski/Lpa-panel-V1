@@ -20,7 +20,7 @@ describe("facility county options (E08-11-REQ-03)", () => {
       "piaseczynski",
       "warszawa",
     ]);
-    expect(grouped.get("malopolskie")?.map((c) => c.code).sort()).toEqual(["krakowski", "krakow"]);
+    expect(grouped.get("malopolskie")?.map((c) => c.code).sort()).toEqual(["krakow", "krakowski"]);
   });
 
   it("returns no options when voivodeship is empty", () => {
