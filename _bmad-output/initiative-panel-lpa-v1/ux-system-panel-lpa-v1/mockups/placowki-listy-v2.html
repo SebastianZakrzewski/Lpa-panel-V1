@@ -133,8 +133,55 @@
     </section>
 
     <section>
-      <h2>Administrator (odczyt) — bez badge na liście admina</h2>
-      <p class="note">Administrator widzi wszystkie placówki. Ten sam filtr tekstu i województwa. Badge Niekompletna tylko na liście trenera (FR-108).</p>
+      <h2>Administrator, desktop (odczyt)</h2>
+      <p class="note">Te same filtry co trener. Brak badge „Niekompletna” i brak „Dodaj placówkę”. SCR-10 v2.</p>
+      <div class="frame desk">
+        <div class="app">
+          <nav class="side" aria-label="Administrator">
+            <p>Panel LPA</p>
+            <a href="admin-przeglad.html">Przegląd</a>
+            <a href="macierz-administratora.html">Macierz</a>
+            <a href="admin-trenerzy.html">Trenerzy</a>
+            <span aria-current="page">Placówki</span>
+          </nav>
+          <main>
+            <h1>Placówki</h1>
+            <div class="filters">
+              <label>Szukaj
+                <input type="search" placeholder="Nazwa lub miejscowość" aria-label="Szukaj placówki">
+              </label>
+              <label>Województwo
+                <select><option>Wszystkie</option><option>mazowieckie</option><option>małopolskie</option></select>
+              </label>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Nazwa</th><th>Trener</th><th>Miejscowość</th><th>Województwo</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="#podglad-admin">Placówka przykładowa A</a></td>
+                  <td>Trener przykładowy 1</td>
+                  <td>Miasto przykładowe</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><a href="#podglad-admin">Placówka przykładowa B</a></td>
+                  <td>Trener przykładowy 1</td>
+                  <td>Miasto przykładowe</td>
+                  <td>mazowieckie</td>
+                </tr>
+                <tr>
+                  <td><a href="#podglad-admin">Placówka przykładowa C</a></td>
+                  <td>Trener przykładowy 2</td>
+                  <td>Miasto przykładowe</td>
+                  <td>małopolskie</td>
+                </tr>
+              </tbody>
+            </table>
+          </main>
+        </div>
+      </div>
     </section>
   </div>
 </body>
