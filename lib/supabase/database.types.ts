@@ -577,7 +577,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "submit_monthly_report":
-| { Args: { "p_report_id": string,"p_version": number }; Returns: {
+{ Args: { "p_report_id": string,"p_version": number }; Returns: {
               "created_at": string,
 "declaration_at": string | null,
 "declaration_by": string | null,

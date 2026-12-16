@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(16);
+SELECT plan(10);
 
 CREATE TEMP TABLE e08_06_ctx (
   trainer uuid,
