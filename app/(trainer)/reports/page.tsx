@@ -47,11 +47,7 @@ export default async function ReportsPage({
 
   if (!isMonthEditorRoute(params)) {
     const hub = await loadRaportyHub(session.userId, params);
-    return (
-      <div className="mx-auto w-full max-w-6xl">
-        <RaportyHub data={hub} />
-      </div>
-    );
+    return <RaportyHub data={hub} />;
   }
 
   const month = parseMonthParam(params.month);

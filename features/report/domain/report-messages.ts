@@ -69,8 +69,9 @@ export const PULPIT_GREETING_PREFIX = "Dzień dobry";
 export const PULPIT_MONTHLY_REPORT_LABEL = "Raport miesięczny";
 export const PULPIT_YEAR_SUMMARY_HEADING = "Podsumowanie roku";
 export const PULPIT_WORKSHOPS_SIDEBAR_TITLE = "Moje warsztaty";
-export const MOJE_WARSZTATY_PROMO_TAGLINE =
-  "Każdy warsztat to początek nowej drogi.";
+export const TRAINER_HUB_PROMO_TAGLINE = "Każdy warsztat to początek nowej drogi.";
+/** @deprecated Use TRAINER_HUB_PROMO_TAGLINE */
+export const MOJE_WARSZTATY_PROMO_TAGLINE = TRAINER_HUB_PROMO_TAGLINE;
 export const PULPIT_WORKSHOPS_SEE_ALL = "Wszystkie";
 export const PULPIT_WORKSHOPS_TODAY = "Dzisiaj";
 export const PULPIT_WORKSHOPS_EMPTY = "Brak warsztatów w wybranym roku.";

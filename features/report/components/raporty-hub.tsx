@@ -14,14 +14,21 @@ import {
   buildRaportyHubHref,
   monthTileQueryValue,
 } from "@/features/report/domain/moje-warsztaty-routing";
+import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
+import {
+  TRAINER_HUB_BODY_TEXT_CLASS,
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_SURFACE_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import {
   ADD_WORKSHOP_LABEL,
   EDIT_WORKSHOP_LABEL,
-  RAPORTY_PAGE_SUBTITLE,
   RAPORTY_PAGE_TITLE,
   RAPORTY_YEAR_LABEL,
   MOJE_WARSZTATY_FUTURE_MONTH,
   SUBMIT_MONTH_BUTTON_LABEL,
+  TRAINER_HUB_PROMO_TAGLINE,
   ZERO_MONTHLY_ACTION_LABEL,
 } from "@/features/report/domain/report-messages";
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
@@ -53,33 +60,43 @@ export function RaportyHub({ data }: Props) {
     router.push(href);
   }
 
+  const filterSelectClassName = cx(
+    focusRingClassName,
+    "min-h-11 w-full min-w-0 rounded-lg border border-primary bg-primary px-3",
+    TRAINER_HUB_BODY_TEXT_CLASS,
+  );
+
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-display-xs font-semibold text-primary">{RAPORTY_PAGE_TITLE}</h1>
-          <p className="mt-1 text-md text-secondary">{RAPORTY_PAGE_SUBTITLE}</p>
-        </div>
-        <label className="grid gap-1 text-sm font-semibold">
+    <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
+      <TrainerHubPromoBanner
+        headingId="raporty-promo-heading"
+        title={RAPORTY_PAGE_TITLE}
+        tagline={TRAINER_HUB_PROMO_TAGLINE}
+      />
+
+      <section className={TRAINER_HUB_CARD_SURFACE_CLASS} aria-labelledby="raporty-year-controls">
+        <h2 id="raporty-year-controls" className="sr-only">
           {RAPORTY_YEAR_LABEL}
-          <select
-            className={cx(
-              focusRingClassName,
-              "min-h-11 rounded-lg border border-primary bg-primary px-3 text-md",
-            )}
-            value={data.year}
-            onChange={(event) => {
-              pushHref(hubHref(data, { year: Number.parseInt(event.target.value, 10) }));
-            }}
-          >
-            {data.yearOptions.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
-      </header>
+        </h2>
+        <div className={cx("grid gap-4 sm:max-w-xs", TRAINER_HUB_CARD_PADDING_CLASS)}>
+          <label className={cx("grid gap-1 font-semibold", TRAINER_HUB_BODY_TEXT_CLASS)}>
+            {RAPORTY_YEAR_LABEL}
+            <select
+              className={filterSelectClassName}
+              value={data.year}
+              onChange={(event) => {
+                pushHref(hubHref(data, { year: Number.parseInt(event.target.value, 10) }));
+              }}
+            >
+              {data.yearOptions.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
 
       <div
         className="grid grid-cols-2 gap-3 sm:grid-cols-4"
@@ -125,7 +142,7 @@ export function RaportyHub({ data }: Props) {
 
       {panel && (
         <section
-          className="rounded-lg border border-secondary bg-secondary p-5"
+          className={cx(TRAINER_HUB_CARD_SURFACE_CLASS, TRAINER_HUB_CARD_PADDING_CLASS)}
           aria-labelledby="month-panel-title"
         >
           <h2 id="month-panel-title" className="text-lg font-semibold text-primary">

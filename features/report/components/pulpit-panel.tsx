@@ -23,6 +23,7 @@ import {
   pulpitCountUnit,
   PULPIT_INCOMPLETE_CHIP_LABEL,
   resolvePulpitHeroArt,
+  type PulpitFeaturedReport,
   type PulpitGapRow,
   type PulpitSidebarWorkshop,
 } from "@/features/report/domain/pulpit";
@@ -42,6 +43,7 @@ import {
   PULPIT_MONTHLY_REPORT_LABEL,
   PULPIT_OPEN_REPORT_ARROW_LABEL,
   PULPIT_PAGE_TITLE,
+  TRAINER_HUB_PROMO_TAGLINE,
   PULPIT_WORKSHOPS_EMPTY,
   PULPIT_WORKSHOPS_SEE_ALL,
   PULPIT_WORKSHOPS_SIDEBAR_TITLE,
@@ -49,6 +51,13 @@ import {
   PULPIT_YEAR_SUMMARY_HEADING,
   STAGE_OPEN_CHIP,
 } from "@/features/report/domain/report-messages";
+import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
+import {
+  TRAINER_HUB_BODY_TEXT_CLASS,
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_RADIUS_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import type { PulpitPageData } from "@/features/report/server/load-pulpit";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
@@ -70,8 +79,18 @@ function gapRowMonthIso(row: PulpitGapRow): string | null {
   return row.monthIso;
 }
 
-const pulpitCardClassName =
-  "rounded-2xl border border-secondary bg-primary p-5 shadow-xs sm:p-6";
+const pulpitCardClassName = cx(
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_RADIUS_CLASS,
+  "border border-secondary bg-primary shadow-xs",
+);
+
+/** Fades month illustration into the white report card — narrow band so more art stays visible. */
+const pulpitMonthHeroArtFadeClassName =
+  "bg-linear-to-r from-primary from-[2%] via-primary/45 via-[18%] to-transparent to-[42%]";
+const pulpitMonthHeroArtFadeMobileClassName =
+  "bg-linear-to-t from-primary from-[8%] via-primary/35 via-[28%] to-transparent";
+const pulpitMonthHeroArtObjectClassName = "object-cover object-[58%_50%]";
 
 function MiniBarSparkline({ accentClass, seed }: { accentClass: string; seed: number }) {
   const heights = [35, 58, 42, 72, 48, 65, 40].map(
@@ -191,6 +210,46 @@ function GapRowLink({ row }: { row: PulpitGapRow }) {
   );
 }
 
+function FeaturedReportCardCopy({
+  featured,
+  featuredSummary,
+}: {
+  featured: PulpitFeaturedReport;
+  featuredSummary: string | null;
+}) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs font-semibold tracking-widest text-tertiary uppercase">
+          {PULPIT_MONTHLY_REPORT_LABEL}
+        </p>
+        <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-secondary shadow-xs ring-1 ring-secondary">
+          {featured.statusLabel}
+        </span>
+      </div>
+      <p className="text-display-sm font-semibold text-primary">
+        {formatPolishMonthTitle(featured.monthIso)}
+      </p>
+      {featuredSummary ? (
+        <p className={cx("font-medium text-secondary", TRAINER_HUB_BODY_TEXT_CLASS)}>
+          {featuredSummary}
+        </p>
+      ) : null}
+      <div>
+        <Button
+          href={featured.actionHref}
+          color="secondary"
+          size="lg"
+          className="min-h-11 rounded-full! border-0 bg-[#1B2D4A] px-5 text-white hover:bg-[#152438] hover:text-white"
+          iconTrailing={ChevronRight}
+        >
+          {PULPIT_OPEN_REPORT_ARROW_LABEL}
+        </Button>
+      </div>
+    </>
+  );
+}
+
 function SidebarWorkshopRow({ workshop }: { workshop: PulpitSidebarWorkshop }) {
   return (
     <Link
@@ -244,69 +303,89 @@ export function PulpitPanel({ data }: Props) {
   const gapBadgeCount = currentGapRows.length + earlierMissingRows.length;
 
   return (
-    <section className="space-y-8">
+    <section className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
+      <TrainerHubPromoBanner
+        headingId="pulpit-promo-heading"
+        title={PULPIT_PAGE_TITLE}
+        tagline={TRAINER_HUB_PROMO_TAGLINE}
+        desktopArtSrc="/images/pulpit/pulpit.png"
+        desktopArtObjectClassName="object-cover object-center -scale-x-100"
+        mobileArtSrc="/images/pulpit/pulpit-mobile.png"
+        mobileArtObjectClassName="object-cover object-center -scale-x-100"
+      />
+
       <header className="space-y-1">
-        <p className="sr-only">{PULPIT_PAGE_TITLE}</p>
-        <h1 className="text-display-sm font-semibold text-primary">{data.greeting}</h1>
-        <p className="text-md text-secondary">{data.todayLine}</p>
+        <p className="text-display-sm font-semibold text-primary">{data.greeting}</p>
+        <p className={cx("text-secondary", TRAINER_HUB_BODY_TEXT_CLASS)}>{data.todayLine}</p>
       </header>
 
       {featured ? (
         <div
           className={cx(
-            "relative min-h-[260px] overflow-hidden rounded-3xl border border-secondary shadow-xs",
-            featuredHeroArt
-              ? "bg-[#FFF8D6]"
-              : "bg-linear-to-br from-[#FFD803]/35 via-[#FFF8D6] to-primary",
+            "relative overflow-hidden border border-secondary shadow-xs",
+            TRAINER_HUB_CARD_RADIUS_CLASS,
+            featuredHeroArt ? "bg-primary" : "bg-linear-to-br from-[#FFD803]/35 via-[#FFF8D6] to-primary",
           )}
         >
           {featuredHeroArt ? (
-            <Image
-              src={featuredHeroArt.src}
-              alt={featuredHeroArt.alt}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          ) : (
-            <div className="absolute inset-0" aria-hidden>
-              <RibbonFieldGradient />
-            </div>
-          )}
-          <div
-            className={cx(
-              "relative z-10 flex min-h-[260px] flex-col justify-center gap-4 p-8 md:max-w-xl md:p-10",
-              featuredHeroArt &&
-                "bg-linear-to-r from-[#FFF8D6]/95 via-[#FFF8D6]/75 to-transparent md:from-[#FFF8D6]/90 md:via-[#FFF8D6]/55",
-            )}
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-semibold tracking-widest text-tertiary uppercase">
-                {PULPIT_MONTHLY_REPORT_LABEL}
-              </p>
-              <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-secondary shadow-xs ring-1 ring-secondary">
-                {featured.statusLabel}
-              </span>
-            </div>
-            <p className="text-display-sm font-semibold text-primary">
-              {formatPolishMonthTitle(featured.monthIso)}
-            </p>
-            {featuredSummary ? (
-              <p className="text-md font-medium text-secondary">{featuredSummary}</p>
-            ) : null}
-            <div>
-              <Button
-                href={featured.actionHref}
-                color="secondary"
-                size="lg"
-                className="min-h-11 rounded-full! border-0 bg-[#1B2D4A] px-5 text-white hover:bg-[#152438] hover:text-white"
-                iconTrailing={ChevronRight}
+            <div className="relative flex min-h-[260px] flex-col md:grid md:min-h-[300px] md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
+              <div
+                className="relative aspect-[4/3] w-full shrink-0 overflow-hidden sm:aspect-[5/3] md:hidden"
+                aria-hidden
               >
-                {PULPIT_OPEN_REPORT_ARROW_LABEL}
-              </Button>
+                <Image
+                  src={featuredHeroArt.src}
+                  alt=""
+                  fill
+                  priority
+                  sizes="100vw"
+                  className={pulpitMonthHeroArtObjectClassName}
+                />
+                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeMobileClassName)} />
+              </div>
+
+              <div
+                className={cx(
+                  "relative z-10 flex flex-col justify-center gap-4",
+                  TRAINER_HUB_CARD_PADDING_CLASS,
+                )}
+              >
+                <FeaturedReportCardCopy
+                  featured={featured}
+                  featuredSummary={featuredSummary}
+                />
+              </div>
+
+              <div className="relative hidden min-h-[300px] md:block" aria-hidden>
+                <Image
+                  src={featuredHeroArt.src}
+                  alt={featuredHeroArt.alt}
+                  fill
+                  priority
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className={pulpitMonthHeroArtObjectClassName}
+                />
+                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeClassName)} />
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="absolute inset-0 min-h-[260px]" aria-hidden>
+                <RibbonFieldGradient />
+              </div>
+              <div
+                className={cx(
+                  "relative z-10 flex min-h-[260px] flex-col justify-center gap-4",
+                  TRAINER_HUB_CARD_PADDING_CLASS,
+                )}
+              >
+                <FeaturedReportCardCopy
+                  featured={featured}
+                  featuredSummary={featuredSummary}
+                />
+              </div>
+            </>
+          )}
         </div>
       ) : null}
 

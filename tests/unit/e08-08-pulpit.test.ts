@@ -168,7 +168,7 @@ describe("E08-08 Pulpit", () => {
     expect(pulpitCountUnit(0, "dziecko", "dzieci", "dzieci")).toBe("dzieci");
 
     expect(formatPulpitGreeting("Anna")).toBe("Dzień dobry, Anna!");
-    expect(resolvePulpitHeroArt("2026-12-01")?.src).toBe("/images/pulpit/hero-grudzien.png");
+    expect(resolvePulpitHeroArt("2026-12-01")?.src).toBe("/miesiace/grudzien.png");
     expect(resolvePulpitHeroArt("2026-04-01")).toBeNull();
     expect(
       formatPulpitFeaturedSummary({
