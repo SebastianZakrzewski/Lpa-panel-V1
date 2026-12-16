@@ -55,7 +55,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  const protectedPagePrefixes = ["/company", "/months", "/facilities", "/admin"] as const;
+  const protectedPagePrefixes = ["/company", "/months", "/facilities", "/pulpit", "/admin"] as const;
   const isProtectedPage =
     !path.startsWith("/api/") &&
     protectedPagePrefixes.some((prefix) => path.startsWith(prefix));

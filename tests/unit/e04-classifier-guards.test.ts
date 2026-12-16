@@ -6,7 +6,9 @@ describe("E04 classifier guards", () => {
     const body = readFileSync("features/report/domain/classify-months.ts", "utf8");
     expect(body).toMatch(/export function classifyMonths/);
     expect(body).not.toMatch(/export function classifyMonth[^s]/);
-    expect(readFileSync("app/(trainer)/months/page.tsx", "utf8")).toMatch(/classifyTrainerMonths/);
+    expect(
+      readFileSync("features/report/server/load-moje-warsztaty-hub.ts", "utf8"),
+    ).toMatch(/classifyTrainerMonths/);
     expect(readFileSync("features/report/server/load-month-report-page.ts", "utf8")).toMatch(
       /classifyTrainerMonth/,
     );

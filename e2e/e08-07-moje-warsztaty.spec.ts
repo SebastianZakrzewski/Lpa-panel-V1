@@ -1,0 +1,66 @@
+import { expect, test } from "@playwright/test";
+
+import {
+  cleanupTrainerAndFacilities,
+  createTrainerFixture,
+  TRAINER_PASSWORD,
+} from "../tests/support/fixtures";
+
+test.describe("E08-07 Moje warsztaty", () => {
+  test("trainer shell has four destinations at 1280 and 390 (E08-07-REQ-10)", async ({
+    page,
+  }, testInfo) => {
+    const trainer = await createTrainerFixture();
+  const isMobile = testInfo.project.name === "trainer-mobile";
+    try {
+      await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+      await page.goto("/login");
+      await page.locator('input[name="email"]').fill(trainer.email);
+      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+      await page.getByRole("button", { name: "Zaloguj" }).click();
+      await page.waitForURL(/\/months/);
+
+      const nav = page.getByRole("navigation", {
+        name: isMobile ? "Trener, telefon" : "Trener",
+      });
+      await expect(nav.getByRole("link", { name: "Pulpit" })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Placówki" })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Profil" })).toHaveCount(1);
+    } finally {
+      await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+    }
+  });
+
+  test("facility list has no add-workshop control (E08-07-REQ-08)", async ({ page }) => {
+    const trainer = await createTrainerFixture();
+    try {
+      await page.goto("/login");
+      await page.locator('input[name="email"]').fill(trainer.email);
+      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+      await page.getByRole("button", { name: "Zaloguj" }).click();
+      await page.waitForURL(/\/months/);
+      await page.goto("/facilities");
+      await expect(page.getByRole("button", { name: /Dodaj warsztat/i })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: /Dodaj warsztat/i })).toHaveCount(0);
+    } finally {
+      await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+    }
+  });
+
+  test("hub shows Moje warsztaty title and month tab (E08-07-REQ-01)", async ({ page }) => {
+    const trainer = await createTrainerFixture();
+    try {
+      await page.goto("/login");
+      await page.locator('input[name="email"]').fill(trainer.email);
+      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+      await page.getByRole("button", { name: "Zaloguj" }).click();
+      await page.waitForURL(/\/months/);
+      await expect(page.getByRole("heading", { name: "Moje warsztaty", level: 1 })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Widok miesięczny" })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Lista warsztatów" })).toBeVisible();
+    } finally {
+      await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
+    }
+  });
+});

@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+
+import { MonthPickerDialog, buildPickerMonthsForYear } from "@/features/report/components/month-picker-dialog";
+import {
+  ADD_WORKSHOP_LABEL,
+  NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER,
+} from "@/features/report/domain/report-messages";
+import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-routing";
+import { Button } from "@/components/base/buttons/button";
+
+type Props = {
+  year: number;
+  openMonths: readonly string[];
+  reportByMonth: ReadonlyMap<string, { status?: string; kind?: string | null }>;
+};
+
+export function AddWorkshopHeaderButton({ year, openMonths, reportByMonth }: Props) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerMonths = buildPickerMonthsForYear(year, openMonths, reportByMonth);
+  const defaultOpen = openMonths[0] ?? null;
+
+  if (openMonths.length === 0) {
+    return (
+      <div className="flex flex-col items-stretch gap-2">
+        <Button isDisabled aria-disabled="true">
+          {`+ ${ADD_WORKSHOP_LABEL}`}
+        </Button>
+        <p className="text-sm text-secondary">{NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER}</p>
+      </div>
+    );
+  }
+
+  if (openMonths.length === 1 && defaultOpen) {
+    return (
+      <Button href={buildMonthEditorHref(defaultOpen.slice(0, 7), { newWorkshop: true })}>
+        {`+ ${ADD_WORKSHOP_LABEL}`}
+      </Button>
+    );
+  }
+
+  return (
+    <>
+      <Button type="button" onClick={() => setPickerOpen(true)}>
+        {`+ ${ADD_WORKSHOP_LABEL}`}
+      </Button>
+      <MonthPickerDialog
+        isOpen={pickerOpen}
+        onOpenChange={setPickerOpen}
+        year={year}
+        months={pickerMonths}
+        initialMonthIso={defaultOpen}
+      />
+    </>
+  );
+}

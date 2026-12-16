@@ -11,7 +11,6 @@ import {
   setTrainerReportingMonthOnly,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
-import { polishMonthLinkLabel } from "./helpers/polish-month-labels";
 import {
   completeSubmitDeclaration,
   fillOwnUnpaidWorkshopV2Draft,
@@ -135,13 +134,8 @@ test.describe("E04.2 lateness and backlog submit", () => {
 
     await loginTrainer(page, trainer.email);
 
-    const list = page.getByRole("list", { name: "Obowiązki raportowe" });
-    const janLabel = polishMonthLinkLabel("2026-01");
-    const janRow = list.getByRole("listitem").filter({ hasText: janLabel });
-    await expect(janRow.getByText("Zaległy")).toBeVisible();
-    await expect(janRow.getByText(BACKLOG_TRAINER_SENTENCE)).toHaveCount(0);
-
-    await list.getByRole("link", { name: janLabel }).click();
+    await expect(page.getByRole("button", { name: /Styczeń/ })).toBeVisible();
+    await page.goto("/months?month=2026-01");
     await page.waitForURL(/\/months\?month=2026-01/);
     await expect(
       page.getByText("Ten miesiąc jest zaległy. Złóż raport zerowy albo raport z warsztatami."),
@@ -151,16 +145,12 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await completeSubmitDeclaration(page);
     await expect(page.getByLabel("Miejsce na chip terminu").getByText("Zaległy")).toHaveCount(1);
 
-    await page.goto("/months");
-    await page.waitForURL(/\/months$/);
-    const monthsList = page.getByRole("list", { name: "Obowiązki raportowe" });
-    const marLabel = polishMonthLinkLabel("2026-03");
-    const marRow = monthsList.getByRole("listitem").filter({ hasText: marLabel });
-    await expect(marRow.getByText("Brak")).toBeVisible();
-    await expect(marRow.getByText("Zaległy")).toBeVisible();
+    await page.goto("/months?tab=month&year=2026");
+    await page.waitForURL(/tab=month/);
+    const marTile = page.getByRole("button", { name: /Marzec/ });
+    await expect(marTile.getByText("Do zaraportowania")).toBeVisible();
 
-    const febLabel = polishMonthLinkLabel("2026-02");
-    await monthsList.getByRole("link", { name: febLabel }).click();
+    await page.goto("/months?month=2026-02");
     await page.waitForURL(/\/months\?month=2026-02/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     await fillOwnUnpaidWorkshopV2Draft(page, {
@@ -179,6 +169,3 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await expect(page.getByLabel("Miejsce na chip terminu").getByText("Zaległy")).toHaveCount(1);
   });
 });
-
-const BACKLOG_TRAINER_SENTENCE =
-  "Ten miesiąc jest zaległy. Złóż raport zerowy albo raport z warsztatami.";

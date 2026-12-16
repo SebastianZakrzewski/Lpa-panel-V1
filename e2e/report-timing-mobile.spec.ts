@@ -25,17 +25,14 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/months/);
 
-      const list = page.getByRole("list", { name: "Obowiązki raportowe" });
-      const marchLabel = polishMonthLinkLabel("2026-03");
-      await expect(list.getByRole("link", { name: marchLabel })).toBeVisible();
-      const marchRow = list.getByRole("listitem").filter({ hasText: marchLabel });
-      await expect(marchRow.getByText("Zaległy")).toBeVisible();
-      await expect(marchRow.getByText("Brak")).toBeVisible();
-      await expect(marchRow.getByText("Zerowy")).toHaveCount(0);
-      await expect(marchRow.getByText("Z warsztatami")).toHaveCount(0);
+      const marchTile = page.getByRole("button", { name: /Marzec/ });
+      await expect(marchTile).toBeVisible();
+      await expect(marchTile.getByText("Do zaraportowania")).toBeVisible();
+      await expect(marchTile.getByText("Zerowy")).toHaveCount(0);
+      await expect(marchTile.getByText("Z warsztatami")).toHaveCount(0);
 
       const janLabel = polishMonthLinkLabel("2026-01");
-      await list.getByRole("link", { name: janLabel }).click();
+      await page.goto("/months?month=2026-01");
       await page.waitForURL(/\/months\?month=2026-01/);
       await expect(page.getByRole("heading", { name: janLabel })).toBeVisible();
       const reportTiming = page.getByLabel("Miejsce na chip terminu");
@@ -43,10 +40,9 @@ test.describe("E04 obligation window and timing chips", () => {
       await expect(reportTiming.getByText("Zaległy")).toHaveCount(1);
       await expect(page.getByText("Zwykły")).toHaveCount(0);
 
-      await page.goto("/months");
-      const aprilLabel = polishMonthLinkLabel("2026-04");
-      const aprilRow = list.getByRole("listitem").filter({ hasText: aprilLabel });
-      await expect(aprilRow.getByText("Zaległy")).toHaveCount(0);
+      await page.goto("/months?tab=month&year=2026");
+      const aprilTile = page.getByRole("button", { name: /Kwiecień/ });
+      await expect(aprilTile.getByText("Zaległy")).toHaveCount(0);
     } catch (err) {
       failure = err;
     } finally {
@@ -75,7 +71,7 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/months/);
-      await expect(page.getByRole("link", { name: /2026/ })).toHaveCount(0);
+      await expect(page.getByRole("option", { name: "2026" })).toHaveCount(0);
     } catch (err) {
       failure = err;
     } finally {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { chooseZeroMonthlyReportAction } from "@/features/report/actions/choose-zero-monthly-report-action";
 import { deleteWorkshopAction } from "@/features/report/actions/delete-workshop-action";
@@ -48,9 +48,15 @@ type Props = {
   data: MonthReportPageData;
   facilities: FacilityOption[];
   fundingSources: FundingOption[];
+  autoOpenNewWorkshop?: boolean;
 };
 
-export function MonthReportEditor({ data, facilities, fundingSources }: Props) {
+export function MonthReportEditor({
+  data,
+  facilities,
+  fundingSources,
+  autoOpenNewWorkshop = false,
+}: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string> | null>(null);
@@ -66,6 +72,53 @@ export function MonthReportEditor({ data, facilities, fundingSources }: Props) {
   const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(undefined);
   const [draft, setDraft] = useState<WorkshopDraftState>(() => emptyWorkshopDraft(defaultFacility));
   const [composerOpen, setComposerOpen] = useState(false);
+  const autoOpenStarted = useRef(false);
+
+  useEffect(() => {
+    if (!autoOpenNewWorkshop || autoOpenStarted.current || data.submittedMessage) {
+      return;
+    }
+    autoOpenStarted.current = true;
+    let cancelled = false;
+
+    (async () => {
+      if (data.reportKind === "zero" && data.reportId) {
+        const result = await reopenWorkshopsMonthlyReportAction({
+          reportId: data.reportId,
+          reportMonth: data.month,
+        });
+        if (cancelled) {
+          return;
+        }
+        if (!result.ok) {
+          setFormError(result.formError ?? REPORT_SAVE_FAILED);
+          return;
+        }
+        setClientReportKind("workshops");
+        setClientReportVersion(result.reportVersion);
+      }
+      if (cancelled) {
+        return;
+      }
+      setActiveWorkshopId(undefined);
+      setWorkshopVersion(undefined);
+      setDraft(emptyWorkshopDraft(defaultFacility));
+      setComposerOpen(true);
+      setFormError(null);
+      setFieldErrors(null);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    autoOpenNewWorkshop,
+    data.month,
+    data.reportId,
+    data.reportKind,
+    data.submittedMessage,
+    defaultFacility,
+  ]);
 
   const gapList = useMemo(
     () =>
