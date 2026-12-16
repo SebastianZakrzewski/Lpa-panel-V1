@@ -143,9 +143,9 @@ SELECT lives_ok($$
     uid uuid := (SELECT trainer FROM e03_zero_ctx);
   BEGIN
     INSERT INTO lpa.facilities (
-      id, owner_trainer_id, kind, name, city, postal_code, phone
+      id, owner_trainer_id, kind, name, city, postal_code, phone, voivodeship_code
     )
-    VALUES (fac, uid, 'school', 'Zero draft fac', 'Miasto', '00-000', '123456789');
+    VALUES (fac, uid, 'primary_school', 'Zero draft fac', 'Miasto', '00-000', '123456789', 'mazowieckie');
 
     ALTER TABLE lpa.workshops DISABLE TRIGGER workshops_guard_state;
 
@@ -187,9 +187,9 @@ SELECT lives_ok($$
     uid uuid := (SELECT trainer FROM e03_zero_ctx);
   BEGIN
     INSERT INTO lpa.facilities (
-      id, owner_trainer_id, kind, name, city, postal_code, phone
+      id, owner_trainer_id, kind, name, city, postal_code, phone, voivodeship_code
     )
-    VALUES (fac, uid, 'school', 'Zero ws fac', 'Miasto', '00-000', '123456789');
+    VALUES (fac, uid, 'primary_school', 'Zero ws fac', 'Miasto', '00-000', '123456789', 'mazowieckie');
 
     ALTER TABLE lpa.workshops DISABLE TRIGGER workshops_guard_state;
 

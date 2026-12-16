@@ -1,6 +1,6 @@
-import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
   buildSubmitGaps,
+  type FacilityCompletenessInput,
   formatLicencePln,
   isLicenceLineApplicable,
   type WorkshopModelKey,
@@ -17,6 +17,39 @@ import type { MonthTiming } from "@/features/report/domain/classify-months";
 import { isMonthReportSubmitEnabled } from "@/features/report/domain/month-report-submit";
 import { classifyTrainerMonth } from "@/features/report/server/classify-trainer-months";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+
+function facilityCompletenessForGaps(
+  facility:
+    | {
+        name: string;
+        kind: string;
+        city: string | null;
+        postal_code: string | null;
+        voivodeship_code: string | null;
+        archived_at: string | null;
+      }
+    | null
+    | undefined,
+): FacilityCompletenessInput {
+  if (!facility) {
+    return {
+      name: null,
+      kind: null,
+      city: null,
+      postalCode: null,
+      voivodeshipCode: null,
+      archivedAt: null,
+    };
+  }
+  return {
+    name: facility.name,
+    kind: facility.kind,
+    city: facility.city,
+    postalCode: facility.postal_code,
+    voivodeshipCode: facility.voivodeship_code,
+    archivedAt: facility.archived_at,
+  };
+}
 
 export type WorkshopViewModel = {
   id: string;
@@ -90,7 +123,7 @@ export async function loadMonthReportPage(
   for (const w of workshopRows) {
     const { data: facility } = await supabase
       .from("facilities")
-      .select("name, kind, city, postal_code, phone, email")
+      .select("name, kind, city, postal_code, voivodeship_code, archived_at")
       .eq("id", w.facility_id ?? "")
       .maybeSingle();
 
@@ -122,30 +155,12 @@ export async function loadMonthReportPage(
       documentName: doc?.original_name ?? null,
     });
 
-    const assessed = facility
-      ? assessFacility({
-          name: facility.name,
-          kind: facility.kind,
-          city: facility.city ?? "",
-          postalCode: facility.postal_code ?? "",
-          phone: facility.phone ?? "",
-          email: facility.email ?? "",
-        })
-      : null;
-
     gapInputs.push({
       id: w.id,
       label: facility?.name ?? "Warsztat",
       model,
       hasFile: Boolean(doc),
-      facility: {
-        name: assessed?.ok ? assessed.fields.name : null,
-        kind: assessed?.ok ? assessed.fields.kind : null,
-        city: assessed?.ok ? assessed.fields.city : null,
-        postalCode: assessed?.ok ? assessed.fields.postalCode : null,
-        phone: assessed?.ok ? assessed.fields.phone : null,
-        email: assessed?.ok ? assessed.fields.email : null,
-      },
+      facility: facilityCompletenessForGaps(facility),
     });
   }
 

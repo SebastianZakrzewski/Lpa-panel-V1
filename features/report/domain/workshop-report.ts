@@ -1,4 +1,7 @@
-import { assessFacilityCompleteness } from "@/features/facilities/domain/facility-profile";
+import {
+  type FacilityLaunchCompletenessInput,
+  isFacilityLaunchComplete,
+} from "@/features/facilities/domain/facility-launch-completeness";
 
 import { LICENCE_UNAVAILABLE_MESSAGE } from "./report-messages";
 
@@ -75,35 +78,10 @@ export function normalizeOneDayDates(deliveryDate: string): {
   return { deliveryDate: day, deliveryEndDate: day };
 }
 
-export type FacilityCompletenessInput = {
-  name: string | null;
-  kind: string | null;
-  city: string | null;
-  postalCode: string | null;
-  phone: string | null;
-  email: string | null;
-};
+export type FacilityCompletenessInput = FacilityLaunchCompletenessInput;
 
 export function isFacilityCompleteForSubmit(input: FacilityCompletenessInput): boolean {
-  const kind =
-    input.kind === "school" || input.kind === "organization" ? input.kind : null;
-  const emailShapeValid =
-    input.email === null ||
-    input.email === "" ||
-    (!input.email.includes(" ") &&
-      input.email.split("@").length === 2 &&
-      input.email.split("@")[0]!.length > 0 &&
-      input.email.split("@")[1]!.length > 0);
-
-  return assessFacilityCompleteness({
-    name: input.name,
-    kind,
-    city: input.city,
-    postalCode: input.postalCode,
-    phone: input.phone,
-    email: input.email,
-    emailShapeValid,
-  }).isComplete;
+  return isFacilityLaunchComplete(input);
 }
 
 export function buildSubmitGaps(input: {

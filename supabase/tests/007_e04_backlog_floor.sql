@@ -269,9 +269,9 @@ SELECT lives_ok($tap$
     ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
 
     INSERT INTO lpa.facilities (
-      id, owner_trainer_id, kind, name, city, postal_code, phone, email
+      id, owner_trainer_id, kind, name, city, postal_code, phone, email, voivodeship_code
     )
-    VALUES (fac, uid, 'school', 'Placówka kompletna', 'Miasto', '00-000', '123456789', 'a@example.com');
+    VALUES (fac, uid, 'primary_school', 'Placówka kompletna', 'Miasto', '00-000', '123456789', 'a@example.com', 'mazowieckie');
 
     PERFORM set_config(
       'request.jwt.claims',

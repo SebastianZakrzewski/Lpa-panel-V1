@@ -18,6 +18,7 @@ import { FILE_TYPE_MESSAGE } from "@/features/report/domain/report-messages";
 import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
+  markFacilitySqlSubmitReady,
 } from "../support/fixtures";
 
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
@@ -47,6 +48,9 @@ describe("integration / E03 month report", () => {
         return;
       }
       const { row } = await insertFacilityForOwner(a.client, a.userId, assessed.fields);
+      if (row?.id) {
+        markFacilitySqlSubmitReady(row.id);
+      }
       const workshopId = crypto.randomUUID();
       const month = "2026-05-01";
       await insertWorkshop(a.client, {
@@ -93,6 +97,9 @@ describe("integration / E03 month report", () => {
         return;
       }
       const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      if (row?.id) {
+        markFacilitySqlSubmitReady(row.id);
+      }
       const month = "2026-06-01";
       const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
       expect(report).toBeTruthy();
@@ -143,6 +150,9 @@ describe("integration / E03 month report", () => {
         return;
       }
       const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      if (row?.id) {
+        markFacilitySqlSubmitReady(row.id);
+      }
       const workshopId = crypto.randomUUID();
       await insertWorkshop(trainer.client, {
         id: workshopId,
@@ -205,6 +215,9 @@ describe("integration / E03 month report", () => {
         return;
       }
       const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      if (row?.id) {
+        markFacilitySqlSubmitReady(row.id);
+      }
       const month = "2026-11-01";
       const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
       expect(report).toBeTruthy();

@@ -13,6 +13,7 @@ import {
 import {
   cleanupTrainerAndFacilities,
   createTrainerFixture,
+  markFacilitySqlSubmitReady,
   resolveLocalDatabaseUrl,
   type TrainerFixture,
 } from "../../tests/support/fixtures";
@@ -79,6 +80,7 @@ async function seedSubmittedTrainer(
   if (!facility) {
     throw new Error("insertFacilityForOwner failed");
   }
+  markFacilitySqlSubmitReady(facility.id);
 
   const { data: report, error: reportError } = await insertOpenWorkshopsReport(
     trainer.client,

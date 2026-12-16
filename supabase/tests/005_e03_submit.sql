@@ -124,12 +124,12 @@ SELECT lives_ok($$
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO lpa.facilities (
-      id, owner_trainer_id, kind, name, city, postal_code, phone, email
+      id, owner_trainer_id, kind, name, city, postal_code, phone, email, voivodeship_code
     )
     VALUES
-      (fac_ok, uid_a, 'school', 'Placówka kompletna', 'Miasto', '00-000', '123456789', 'a@example.com'),
-      (fac_bad, uid_a, 'organization', 'Placówka niekompletna', 'Miasto', NULL, NULL, NULL),
-      (fac_b, uid_b, 'school', 'Placówka B', 'Miasto', '00-000', '987654321', 'b@example.com');
+      (fac_ok, uid_a, 'primary_school', 'Placówka kompletna', 'Miasto', '00-000', '123456789', 'a@example.com', 'mazowieckie'),
+      (fac_bad, uid_a, 'organization', 'Placówka niekompletna', 'Miasto', NULL, NULL, NULL, NULL),
+      (fac_b, uid_b, 'primary_school', 'Placówka B', 'Miasto', '00-000', '987654321', 'b@example.com', 'mazowieckie');
 
     PERFORM set_config(
       'request.jwt.claims',
@@ -572,9 +572,9 @@ SELECT lives_ok($$
       jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
     );
     INSERT INTO lpa.facilities (
-      id, owner_trainer_id, kind, name, city, postal_code, phone
+      id, owner_trainer_id, kind, name, city, postal_code, phone, voivodeship_code
     )
-    VALUES (fac, uid, 'school', 'Kompletna', 'Miasto', '00-000', '123');
+    VALUES (fac, uid, 'primary_school', 'Kompletna', 'Miasto', '00-000', '123', 'mazowieckie');
     PERFORM set_config(
       'request.jwt.claims',
       json_build_object('sub', uid::text, 'role', 'authenticated')::text,

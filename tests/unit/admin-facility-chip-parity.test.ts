@@ -44,6 +44,11 @@ function asFacilityRow(overrides: Partial<FacilityRow> = {}): FacilityRow {
     owner_trainer_id: "a0000001-0001-4001-8001-000000000001",
     archived_at: null,
     updated_at: "2026-01-01T00:00:00.000Z",
+    contact_position: null,
+    county_code: null,
+    rspo: null,
+    voivodeship_code: null,
+    website: null,
     ...overrides,
   };
 }

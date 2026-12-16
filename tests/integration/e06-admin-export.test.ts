@@ -26,6 +26,7 @@ import {
   createServiceRoleAdmin,
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
+  markFacilitySqlSubmitReady,
 } from "../support/fixtures";
 
 const url = resolveSupabaseUrl();
@@ -141,6 +142,9 @@ describe("integration / E06 admin export", () => {
         trainer.userId,
         assessed.fields,
       );
+      if (facility?.id) {
+        markFacilitySqlSubmitReady(facility.id);
+      }
       const { data: report } = await insertOpenWorkshopsReport(
         trainer.client,
         trainer.userId,
@@ -217,6 +221,9 @@ describe("integration / E06 admin export", () => {
           trainer.userId,
           assessed.fields,
         );
+        if (facility?.id) {
+          markFacilitySqlSubmitReady(facility.id);
+        }
         const { data: report } = await insertOpenWorkshopsReport(
           trainer.client,
           trainer.userId,
@@ -340,6 +347,9 @@ describe("integration / E06 admin export", () => {
         trainer.userId,
         assessed.fields,
       );
+      if (facility?.id) {
+        markFacilitySqlSubmitReady(facility.id);
+      }
       const { data: report } = await insertOpenWorkshopsReport(
         trainer.client,
         trainer.userId,

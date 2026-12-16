@@ -44,6 +44,11 @@ describe("unit / FacilityList links", () => {
       archived_at: null,
       created_at: "2026-01-01T00:00:00.000Z",
       updated_at: "2026-01-01T00:00:00.000Z",
+      contact_position: null,
+      county_code: null,
+      rspo: null,
+      voivodeship_code: null,
+      website: null,
     };
 
     render(<FacilityList rows={[row]} />);

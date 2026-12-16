@@ -157,7 +157,24 @@ export async function createFacilityFixture(
   if (error) {
     throw new Error(`createFacilityFixture: ${error.message}`);
   }
+  markFacilitySqlSubmitReady(data.id);
   return data.id;
+}
+
+/** Aligns a facility row with lpa.facility_is_complete (v2 five-field rule) for submit integration tests. */
+export function markFacilitySqlSubmitReady(facilityId: string): void {
+  const id = assertUuid(facilityId);
+  const dbUrl = resolveLocalDatabaseUrl();
+  assertLocalDatabaseUrl(dbUrl);
+  execPsql(
+    dbUrl,
+    `
+      UPDATE lpa.facilities
+      SET kind = 'primary_school', voivodeship_code = 'mazowieckie'
+      WHERE id = :'id'::uuid;
+    `,
+    { id },
+  );
 }
 
 export function setTrainerFirstReportingMonth(
