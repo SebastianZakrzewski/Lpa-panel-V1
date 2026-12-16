@@ -2,8 +2,10 @@ import {
   buildSubmitGaps,
   type FacilityCompletenessInput,
   formatLicencePln,
+  isFacilityCompleteForSubmit,
   isLicenceLineApplicable,
   type WorkshopModelKey,
+  type WorkshopV2SubmitInput,
 } from "@/features/report/domain/workshop-report";
 import {
   fetchMonthlyReportForTrainerMonth,
@@ -54,12 +56,24 @@ function facilityCompletenessForGaps(
 export type WorkshopViewModel = {
   id: string;
   version: number;
+  stackLabel: string;
   facilityId: string;
   facilityName: string;
+  facilityComplete: boolean;
   model: WorkshopModelKey;
   children: number | null;
   teachingPeriods: number | null;
   deliveryDate: string | null;
+  deliveryEndDate: string | null;
+  fundingSourceCode: string | null;
+  fundingDescription: string | null;
+  foundationOrderNumber: string | null;
+  groupCount: number | null;
+  classes: string | null;
+  ageFrom: number | null;
+  ageTo: number | null;
+  coTrainerText: string | null;
+  courseText: string | null;
   licenceLine: string | null;
   documentName: string | null;
 };
@@ -118,9 +132,13 @@ export async function loadMonthReportPage(
   const workshopRows = workshops ?? [];
 
   const workshopModels: WorkshopViewModel[] = [];
-  const gapInputs: Parameters<typeof buildSubmitGaps>[0]["workshops"] = [];
+  const gapInputs: WorkshopV2SubmitInput[] = [];
 
+  let index = 0;
   for (const w of workshopRows) {
+    index += 1;
+    const stackLabel = `Warsztat ${index}`;
+
     const { data: facility } = await supabase
       .from("facilities")
       .select("name, kind, city, postal_code, voivodeship_code, archived_at")
@@ -134,6 +152,9 @@ export async function loadMonthReportPage(
       .maybeSingle();
 
     const model = mapOrganizerToModel(w.organizer, w.own_pricing);
+    const facilityInput = facilityCompletenessForGaps(facility);
+    const facilityComplete = isFacilityCompleteForSubmit(facilityInput);
+
     let licenceLine: string | null = null;
     if (isLicenceLineApplicable(model) && status !== "submitted") {
       const { data: amount } = await callLicenceAmount(supabase, w.id);
@@ -145,30 +166,60 @@ export async function loadMonthReportPage(
     workshopModels.push({
       id: w.id,
       version: w.version,
+      stackLabel,
       facilityId: w.facility_id ?? "",
       facilityName: facility?.name ?? "",
+      facilityComplete,
       model,
       children: w.children,
       teachingPeriods: w.teaching_periods,
       deliveryDate: w.delivery_date,
+      deliveryEndDate: w.delivery_end_date,
+      fundingSourceCode: w.funding_source_code,
+      fundingDescription: w.funding_description,
+      foundationOrderNumber: w.foundation_order_number,
+      groupCount: w.group_count,
+      classes: w.classes,
+      ageFrom: w.age_from,
+      ageTo: w.age_to,
+      coTrainerText: w.co_trainer_text,
+      courseText: w.course_text,
       licenceLine,
       documentName: doc?.original_name ?? null,
     });
 
     gapInputs.push({
-      id: w.id,
-      label: facility?.name ?? "Warsztat",
+      label: stackLabel,
       model,
       hasFile: Boolean(doc),
-      facility: facilityCompletenessForGaps(facility),
+      facility: facilityInput,
+      facilityName: facility?.name ?? stackLabel,
+      teachingPeriods: w.teaching_periods,
+      deliveryDate: w.delivery_date,
+      deliveryEndDate: w.delivery_end_date,
+      fundingSourceCode: w.funding_source_code,
+      fundingDescription: w.funding_description,
+      groupCount: w.group_count,
+      classes: w.classes,
+      ageFrom: w.age_from,
+      ageTo: w.age_to,
+      children: w.children,
+      courseText: w.course_text,
     });
   }
 
-  const gaps = buildSubmitGaps({
-    workshops: gapInputs,
-    hasZeroChoice,
-    hasAnyWorkshop: workshopRows.length > 0,
-  });
+  const gaps =
+    reportKind === "zero"
+      ? buildSubmitGaps({
+          workshops: [],
+          hasZeroChoice: true,
+          hasAnyWorkshop: false,
+        })
+      : buildSubmitGaps({
+          workshops: gapInputs,
+          hasZeroChoice,
+          hasAnyWorkshop: workshopRows.length > 0,
+        });
 
   const classified = await classifyTrainerMonth(trainerId, month);
   if (!classified) {

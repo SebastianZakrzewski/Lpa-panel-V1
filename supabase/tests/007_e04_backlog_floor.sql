@@ -53,7 +53,7 @@ SELECT lives_ok($tap$
       RAISE EXCEPTION 'expected open zero for backlog month';
     END IF;
 
-    submitted := lpa.submit_monthly_report(got.id, got.version);
+    submitted := lpa.submit_monthly_report(got.id, got.version, true);
     IF submitted.status <> 'submitted' THEN
       RAISE EXCEPTION 'INV-8 backlog zero submit expected submitted status';
     END IF;
@@ -303,7 +303,18 @@ SELECT lives_ok($tap$
     )
     VALUES (doc, ws, uid, obj_key, 'application/pdf', 128, 'test.pdf', uid);
 
-    submitted := lpa.submit_monthly_report(mr.id, mr.version);
+    UPDATE lpa.workshops
+    SET
+      teaching_periods = 2,
+      funding_source_code = 'school',
+      group_count = 1,
+      classes = '3a',
+      age_from = 8,
+      age_to = 10,
+      course_text = 'Opis pgTAP.'
+    WHERE id = ws;
+
+    submitted := lpa.submit_monthly_report(mr.id, mr.version, true);
     IF submitted.status <> 'submitted' THEN
       RAISE EXCEPTION 'backlog workshop submit expected submitted';
     END IF;
@@ -423,7 +434,7 @@ SELECT set_config(
 SELECT is(
   (
     SELECT status
-    FROM lpa.submit_monthly_report((SELECT report_id FROM e04_ctx), 1)
+    FROM lpa.submit_monthly_report((SELECT report_id FROM e04_ctx), 1, true)
   ),
   'submitted',
   'owner submits open zero report'

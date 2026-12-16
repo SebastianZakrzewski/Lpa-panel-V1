@@ -3,10 +3,8 @@
 import type { ActionResult } from "@/features/account/domain/action-result";
 import { hasTrainerAccess } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
-import {
-  NOT_FOUND_MESSAGE,
-  STALE_VERSION_MESSAGE,
-} from "@/features/report/domain/report-messages";
+import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
+import { mapSubmitMonthlyReportRpcError } from "@/features/report/domain/submit-monthly-report-errors";
 import { callSubmitMonthlyReport } from "@/features/report/repositories/workshops-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -41,13 +39,11 @@ export async function submitMonthlyReportAction(
     supabase,
     parsed.data.reportId,
     parsed.data.version,
+    parsed.data.declared,
   );
 
   if (error) {
-    if (error.message.includes("stale_version")) {
-      return { ok: false, formError: STALE_VERSION_MESSAGE };
-    }
-    return { ok: false, formError: NOT_FOUND_MESSAGE };
+    return { ok: false, formError: mapSubmitMonthlyReportRpcError(error.message) };
   }
 
   if (!data || (Array.isArray(data) && data.length === 0)) {

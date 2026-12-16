@@ -98,6 +98,15 @@ describe("saveWorkshopDraftAction payloads (R7 / E03-REQ-64)", () => {
       teachingPeriods: 2,
       deliveryDate: "2026-03-10",
       deliveryEndDate: "2026-03-10",
+      fundingSourceCode: "",
+      fundingDescription: "",
+      foundationOrderNumber: "",
+      groupCount: null,
+      classes: "",
+      ageFrom: null,
+      ageTo: null,
+      coTrainerText: "",
+      courseText: "",
     });
 
     expect(result.ok).toBe(true);

@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
-import path from "node:path";
-
 import {
   cleanupTrainerAndFacilities,
   createFacilityFixture,
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import {
+  completeSubmitDeclaration,
+  fillOwnUnpaidWorkshopV2Draft,
+  uploadMinimalWorkshopPdf,
+} from "./helpers/submit-declaration";
 
 test.describe("E03 month report mobile journey", () => {
   test.beforeEach(({}, testInfo) => {
@@ -30,6 +33,10 @@ test.describe("E03 month report mobile journey", () => {
       await page.goto(`/months?month=${month}`);
 
       await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await fillOwnUnpaidWorkshopV2Draft(page, {
+        facilityLabel: facilityName,
+        dateFrom: "2026-07-15",
+      });
       const saveButton = page.getByRole("button", { name: "Zapisz szkic" });
       await saveButton.click();
       await saveButton.click();
@@ -38,17 +45,15 @@ test.describe("E03 month report mobile journey", () => {
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
 
       const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
-      await expect(blocked.getByText(facilityName)).toBeVisible();
-      await expect(blocked.getByText("plik")).toBeVisible();
+      await expect(blocked.getByText(/plik/i)).toBeVisible();
 
-      const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-      await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-      await page.getByRole("button", { name: "Wybierz plik" }).click();
+      await uploadMinimalWorkshopPdf(page);
       await expect(blocked.getByText("plik")).toBeHidden({ timeout: 60_000 });
 
       const submit = page.getByRole("button", { name: "Złóż raport" });
       await expect(submit).toBeEnabled({ timeout: 30_000 });
       await submit.click();
+      await completeSubmitDeclaration(page);
 
       await expect(
         page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),

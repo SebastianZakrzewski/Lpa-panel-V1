@@ -7,6 +7,7 @@ import {
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { completeSubmitDeclaration } from "./helpers/submit-declaration";
 
 test.describe("E03 zero month report mobile journey", () => {
   test.beforeEach(({}, testInfo) => {
@@ -50,6 +51,7 @@ test.describe("E03 zero month report mobile journey", () => {
       const submit = page.getByRole("button", { name: "Złóż raport" });
       await expect(submit).toBeEnabled();
       await submit.click();
+      await completeSubmitDeclaration(page);
       await expect(
         page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
       ).toBeVisible();

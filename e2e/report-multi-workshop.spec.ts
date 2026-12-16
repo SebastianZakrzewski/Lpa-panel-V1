@@ -6,6 +6,7 @@ import {
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { fillOwnUnpaidWorkshopV2Draft } from "./helpers/submit-declaration";
 
 const E08_VIEWPORTS = ["trainer-mobile", "admin-desktop"] as const;
 
@@ -15,6 +16,7 @@ test.describe("E08-01 multiple workshops in open month", () => {
   });
 
   test("add second workshop and edit each (E08-01-REQ-01, E08-01-REQ-02)", async ({ page }) => {
+    test.setTimeout(60_000);
     const trainer = await createTrainerFixture();
     const facilityA = `Placówka E08 A ${crypto.randomUUID().slice(0, 8)}`;
     const facilityB = `Placówka E08 B ${crypto.randomUUID().slice(0, 8)}`;
@@ -33,37 +35,47 @@ test.describe("E08-01 multiple workshops in open month", () => {
       await page.goto(`/months?month=${month}`);
 
       await page.getByTestId("add-workshop-empty-month").click();
-      await page.getByLabel("Placówka").selectOption({ label: facilityA });
+      await fillOwnUnpaidWorkshopV2Draft(page, {
+        facilityLabel: facilityA,
+        dateFrom: "2026-08-05",
+      });
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
 
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
-      await expect(workshopList.getByText(facilityA)).toBeVisible();
+      await expect(
+        workshopList.getByRole("listitem").filter({ hasText: facilityA }),
+      ).toBeVisible();
 
       await expect(page.getByTestId("add-workshop-existing-month")).toBeVisible();
       await page.getByTestId("add-workshop-existing-month").click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
 
-      await page.getByLabel("Placówka").selectOption({ label: facilityB });
-      await page.getByLabel("Data warsztatu").fill("2026-08-20");
+      await fillOwnUnpaidWorkshopV2Draft(page, {
+        facilityLabel: facilityB,
+        dateFrom: "2026-08-20",
+      });
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
 
       await expect(workshopList.getByRole("listitem")).toHaveCount(2, { timeout: 30_000 });
-      await expect(workshopList.getByText(facilityB)).toBeVisible();
+      await expect(
+        workshopList.getByRole("listitem").filter({ hasText: facilityB }),
+      ).toBeVisible();
 
-      const dateInput = page.getByLabel("Data warsztatu");
-
-      const firstRow = workshopList.getByRole("listitem").filter({ hasText: facilityA });
-      await firstRow.getByRole("button", { name: "Edytuj" }).click();
-      await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
-      await dateInput.fill("2026-08-10");
+      const rows = workshopList.locator('[data-testid^="workshop-row-"]');
+      await rows.nth(0).getByRole("button", { name: "Edytuj" }).click();
+      await expect(rows.nth(0).getByTestId("workshop-v2-form")).toBeVisible();
+      const dateFromInput = rows.nth(0).getByLabel("Data od");
+      await dateFromInput.fill("2026-08-10");
+      await rows.nth(0).getByLabel("Data do").fill("2026-08-10");
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
-      await expect(firstRow.getByText("Data: 2026-08-10")).toBeVisible({ timeout: 30_000 });
+      await expect(rows.nth(0).getByText(/Termin:.*2026-08-10/)).toBeVisible({
+        timeout: 30_000,
+      });
 
-      const secondRow = workshopList.getByRole("listitem").filter({ hasText: facilityB });
-      await secondRow.getByRole("button", { name: "Edytuj" }).click();
-      await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
-      await expect(dateInput).toHaveValue("2026-08-20");
+      await rows.nth(1).getByRole("button", { name: "Edytuj" }).click();
+      await expect(rows.nth(1).getByTestId("workshop-v2-form")).toBeVisible();
+      await expect(rows.nth(1).getByLabel("Data od")).toHaveValue("2026-08-20");
     } catch (err) {
       failure = err;
     } finally {

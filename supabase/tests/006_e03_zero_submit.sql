@@ -237,13 +237,14 @@ SELECT set_config(
 SELECT is(
   (SELECT status FROM lpa.submit_monthly_report(
     (SELECT report_id FROM e03_zero_ctx),
-    1
+    1,
+    true
   )),
   'submitted',
   'zero submit sets status submitted (E03-REQ-134)'
 );
 
-SELECT lpa.submit_monthly_report((SELECT report_id FROM e03_zero_ctx), 2);
+SELECT lpa.submit_monthly_report((SELECT report_id FROM e03_zero_ctx), 2, true);
 
 SELECT is(
   (SELECT kind FROM lpa.report_revisions

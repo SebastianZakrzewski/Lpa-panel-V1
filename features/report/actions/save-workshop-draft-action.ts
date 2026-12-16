@@ -1,12 +1,15 @@
 "use server";
 
+import type { z } from "zod";
+
 import type { ActionResult } from "@/features/account/domain/action-result";
 import { hasTrainerAccess } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import {
   mapModelToOrganizer,
-  normalizeOneDayDates,
-  validateWorkshopFields,
+  normalizeCoTrainerText,
+  normalizeOptionalText,
+  validateWorkshopDraftDates,
 } from "@/features/report/domain/workshop-report";
 import {
   KF_FILE_REMOVED_MESSAGE,
@@ -38,6 +41,34 @@ export type SaveWorkshopSuccess = {
   kfFileRemovedMessage?: string;
 };
 
+function workshopPatchFromInput(input: z.infer<typeof saveWorkshopSchema>) {
+  const { organizer, ownPricing } = mapModelToOrganizer(input.model);
+  const foundationOrderNumber =
+    input.model === "kf" ? normalizeOptionalText(input.foundationOrderNumber) : null;
+
+  return {
+    facility_id: input.facilityId,
+    organizer,
+    own_pricing: ownPricing,
+    children: input.children,
+    teaching_periods: input.teachingPeriods,
+    delivery_date: input.deliveryDate,
+    delivery_end_date: input.deliveryEndDate,
+    funding_source_code: normalizeOptionalText(input.fundingSourceCode),
+    funding_description:
+      input.fundingSourceCode === "other"
+        ? normalizeOptionalText(input.fundingDescription)
+        : null,
+    foundation_order_number: foundationOrderNumber,
+    group_count: input.groupCount,
+    classes: normalizeOptionalText(input.classes),
+    age_from: input.ageFrom,
+    age_to: input.ageTo,
+    co_trainer_text: normalizeCoTrainerText(input.coTrainerText),
+    course_text: normalizeOptionalText(input.courseText),
+  };
+}
+
 export async function saveWorkshopDraftAction(
   raw: unknown,
 ): Promise<ActionResult<SaveWorkshopSuccess>> {
@@ -60,10 +91,7 @@ export async function saveWorkshopDraftAction(
   }
 
   const input = parsed.data;
-  const validation = validateWorkshopFields({
-    model: input.model,
-    children: input.children,
-    teachingPeriods: input.teachingPeriods,
+  const validation = validateWorkshopDraftDates({
     deliveryDate: input.deliveryDate,
     deliveryEndDate: input.deliveryEndDate,
     reportMonth: input.reportMonth,
@@ -72,8 +100,10 @@ export async function saveWorkshopDraftAction(
     return { ok: false, fieldErrors: validation.fieldErrors };
   }
 
-  const { organizer, ownPricing } = mapModelToOrganizer(input.model);
-  const dates = normalizeOneDayDates(input.deliveryDate);
+  input.deliveryDate = validation.deliveryDate;
+  input.deliveryEndDate = validation.deliveryEndDate;
+
+  const patch = workshopPatchFromInput(input);
 
   const { data: monthReport } = await fetchMonthlyReportForTrainerMonth(
     supabase,
@@ -116,15 +146,7 @@ export async function saveWorkshopDraftAction(
       supabase,
       input.workshopId,
       input.version,
-      {
-        facility_id: input.facilityId,
-        organizer,
-        own_pricing: ownPricing,
-        children: input.children,
-        teaching_periods: input.teachingPeriods,
-        delivery_date: dates.deliveryDate,
-        delivery_end_date: dates.deliveryEndDate,
-      },
+      patch,
     );
     if (updateError) {
       return { ok: false, formError: REPORT_SAVE_FAILED };
@@ -166,15 +188,9 @@ export async function saveWorkshopDraftAction(
   const { data: inserted, error: insertError } = await insertWorkshop(supabase, {
     id: workshopId,
     trainer_id: user.id,
-    facility_id: input.facilityId,
-    organizer,
-    own_pricing: ownPricing,
-    children: input.children,
-    teaching_periods: input.teachingPeriods,
-    delivery_date: dates.deliveryDate,
-    delivery_end_date: dates.deliveryEndDate,
     report_month: input.reportMonth,
     state: "draft",
+    ...patch,
   });
   if (insertError || !inserted) {
     return { ok: false, formError: REPORT_SAVE_FAILED };

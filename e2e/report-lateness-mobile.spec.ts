@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import path from "node:path";
 
 import {
   classifyMonthTimingForE2e,
@@ -13,6 +12,11 @@ import {
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
 import { polishMonthLinkLabel } from "./helpers/polish-month-labels";
+import {
+  completeSubmitDeclaration,
+  fillOwnUnpaidWorkshopV2Draft,
+  uploadMinimalWorkshopPdf,
+} from "./helpers/submit-declaration";
 
 type CleanupJob = { userIds: string[]; facilityIds: string[] };
 
@@ -67,6 +71,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     const submit = page.getByRole("button", { name: "Złóż raport" });
     await expect(submit).toBeEnabled();
     await submit.click();
+    await completeSubmitDeclaration(page);
 
     await expect(
       page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
@@ -143,6 +148,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     ).toBeVisible();
     await page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }).click();
     await page.getByRole("button", { name: "Złóż raport" }).click();
+    await completeSubmitDeclaration(page);
     await expect(page.getByLabel("Miejsce na chip terminu").getByText("Zaległy")).toHaveCount(1);
 
     await page.goto("/months");
@@ -157,17 +163,19 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await monthsList.getByRole("link", { name: febLabel }).click();
     await page.waitForURL(/\/months\?month=2026-02/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
-    await page.getByLabel("Placówka").selectOption({ label: facilityName });
+    await fillOwnUnpaidWorkshopV2Draft(page, {
+      facilityLabel: facilityName,
+      dateFrom: "2026-02-12",
+    });
     await page.getByRole("button", { name: "Zapisz szkic" }).click();
-    const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-    await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-    await page.getByRole("button", { name: "Wybierz plik" }).click();
+    await uploadMinimalWorkshopPdf(page);
     await expect(
       page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),
     ).toBeHidden({
       timeout: 60_000,
     });
     await page.getByRole("button", { name: "Złóż raport" }).click();
+    await completeSubmitDeclaration(page);
     await expect(page.getByLabel("Miejsce na chip terminu").getByText("Zaległy")).toHaveCount(1);
   });
 });

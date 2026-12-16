@@ -63,10 +63,12 @@ export async function callSubmitMonthlyReport(
   client: Client,
   reportId: string,
   version: number,
+  declared: boolean,
 ) {
   return client.rpc("submit_monthly_report", {
     p_report_id: reportId,
     p_version: version,
+    p_declared: declared,
   });
 }
 

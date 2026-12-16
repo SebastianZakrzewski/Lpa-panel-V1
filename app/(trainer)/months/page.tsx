@@ -4,6 +4,8 @@ import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb"
 import { MonthReportEditor } from "@/features/report/components/month-report-editor";
 import { TrainerMonthsObligations } from "@/features/report/components/trainer-months-obligations";
 import { EMPTY_OBLIGATION_MONTHS } from "@/features/report/domain/report-messages";
+import { isFacilityLaunchComplete } from "@/features/facilities/domain/facility-launch-completeness";
+import { listFundingSources } from "@/features/report/repositories/dictionaries-repository";
 import { loadMonthReportPage } from "@/features/report/server/load-month-report-page";
 import { classifyTrainerMonths } from "@/features/report/server/classify-trainer-months";
 import { guardTrainerMonthsPage } from "@/features/report/server/require-trainer-report-access";
@@ -90,12 +92,15 @@ export default async function MonthsPage({
     notFound();
   }
 
-  const { data: facilities } = await supabase
-    .from("facilities")
-    .select("id, name")
-    .eq("owner_trainer_id", session.userId)
-    .is("archived_at", null)
-    .order("name", { ascending: true });
+  const [{ data: facilities }, { data: fundingSources }] = await Promise.all([
+    supabase
+      .from("facilities")
+      .select("id, name, kind, city, postal_code, voivodeship_code, archived_at")
+      .eq("owner_trainer_id", session.userId)
+      .is("archived_at", null)
+      .order("name", { ascending: true }),
+    listFundingSources(supabase),
+  ]);
 
   return (
     <div className="space-y-4">
@@ -110,7 +115,23 @@ export default async function MonthsPage({
       </h1>
       <MonthReportEditor
         data={data}
-        facilities={(facilities ?? []).map((f) => ({ id: f.id, name: f.name }))}
+        facilities={(facilities ?? []).map((f) => ({
+          id: f.id,
+          name: f.name,
+          incomplete: !isFacilityLaunchComplete({
+            name: f.name,
+            kind: f.kind,
+            city: f.city,
+            postalCode: f.postal_code,
+            voivodeshipCode: f.voivodeship_code,
+            archivedAt: f.archived_at,
+          }),
+        }))}
+        fundingSources={(fundingSources ?? []).map((row) => ({
+          code: row.code,
+          label: row.label,
+          requiresDescription: row.requires_description,
+        }))}
       />
     </div>
   );

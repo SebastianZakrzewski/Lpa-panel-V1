@@ -21,7 +21,7 @@ export async function listSubmittedWorkshopsForReportMonth(
   return client
     .from("workshops")
     .select(
-      "id, facility_id, organizer, own_pricing, children, teaching_periods, delivery_date, frozen_amount_grosz",
+      "id, facility_id, organizer, own_pricing, children, teaching_periods, delivery_date, delivery_end_date, frozen_amount_grosz",
     )
     .eq("trainer_id", trainerId)
     .eq("report_month", reportMonth);

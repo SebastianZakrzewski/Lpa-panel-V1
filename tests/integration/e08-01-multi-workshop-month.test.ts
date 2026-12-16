@@ -16,6 +16,7 @@ import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
   markFacilitySqlSubmitReady,
+  markWorkshopV2SubmitReady,
 } from "../support/fixtures";
 
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
@@ -141,11 +142,13 @@ describe("integration / E08-01 multiple workshops in one month", () => {
         delivery_end_date: "2026-04-12",
         state: "draft",
       });
+      markWorkshopV2SubmitReady(workshopId);
 
       const { error: submitError } = await callSubmitMonthlyReport(
         trainer.client,
         report!.id,
         report!.version,
+        true,
       );
       expect(submitError).toBeNull();
 

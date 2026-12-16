@@ -19,7 +19,7 @@ describe("unit / zero report gaps (E03-REQ-120..125, AD-55)", () => {
       hasZeroChoice: true,
       hasAnyWorkshop: false,
     });
-    expect(gaps).toHaveLength(0);
+    expect(gaps.filter((g) => g.kind === "declaration")).toHaveLength(1);
     expect(canSubmitReport(gaps)).toBe(true);
   });
 });

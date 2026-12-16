@@ -18,6 +18,7 @@ export type AdminSubmittedWorkshopView = {
   children: number | null;
   teachingPeriods: number | null;
   deliveryDate: string | null;
+  deliveryEndDate: string | null;
   feeLine: string;
   documentName: string | null;
   objectKey: string | null;
@@ -104,6 +105,7 @@ export async function loadAdminSubmittedReport(
         children: w.children,
         teachingPeriods: w.teaching_periods,
         deliveryDate: w.delivery_date,
+        deliveryEndDate: w.delivery_end_date,
         feeLine,
         documentName: doc?.original_name ?? null,
         objectKey: doc?.object_key ?? null,
