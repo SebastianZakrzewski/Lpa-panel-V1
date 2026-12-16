@@ -5,6 +5,7 @@ status: accepted
 accepted: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
+  - ../prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md
   - ../../../docs/engineering/integrations/ux-design-policy.md
 updated: 2026-12-16
 colors:
@@ -167,7 +168,7 @@ Makieta odniesienia: `mockups/szyna-navigation-base.html` (SCR-RAIL-01). Pozosta
 | Stan bieżący | tło `neutral-200` (`#E8EAED`, token `bg-quaternary`) | Wypełnienie aktywnej pozycji |
 | Wskaźnik bieżący | `box-shadow: inset 2px 0 0` `brand-500` | Widoczny przy ≥1024 px; zamyka lukę E07.1c #2 |
 | Stan hover | `bg-primary` (`white`) na szynie | Krótki transition jak w Untitled |
-| Trener &lt; 640 px | dolna belka z EXPERIENCE | Ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
+| Trener &lt; 640 px | dolna belka z EXPERIENCE | Pięć celów (Pulpit, Raport, Moje warsztaty, Placówki, Profil); ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
 | Administrator | zwijanie szyny bez zmian zachowania | Chrom pozycji jak trener; SCR-18 na dole szyny / w nagłówku |
 
 Odświeżenie plików z CLI: tylko na polecenie właściciela, pakiet `sidebar-navigation-base`, katalog docelowy `lib/ui/components`, bez komponentów PRO i bez dokładania marketingowych zależności spoza istniejącego zestawu FREE. Wspólne pliki (`button`, `avatar`) wymagają przeglądu diffu przed merge.
@@ -198,7 +199,7 @@ Inwentarz jest tylko pod ekrany v1. Nazwy sprawdzone 2026-12-13 w MCP Untitled U
 | `sidebar-navigation-base` | FREE | powłoka po zalogowaniu (szyna) | `NavItemBase` + `NavList`, wariant LPA; patrz § Szyna nawigacji. Telefon trenera: belka dolna |
 | `sidebar-simple` | FREE | nie dla powłoki LPA v1 | Demo Untitled (search, logo). Nie montować jako całości |
 | `slideout-menu` | FREE | podgląd trenera i placówki | Szerokość `detail-width` |
-| `modal` | FREE | usunięcie warsztatu | Jeden dialog |
+| `modal` | FREE | usunięcie warsztatu; dialog „Prześlij raport” (SCR-21) z `checkbox` | Jeden dialog na flow; złożenie wymaga checkboxa w dialogu (FR-91) |
 | `dropdown-context-menu-simple` | FREE | akcje wiersza | Bez edycji i bez akcji masowej |
 | `empty-state` | FREE | puste listy | Jedno zdanie i jedna akcja. Bez ilustracji z zestawu marketingowego |
 | `loading-indicator` | FREE | ładowanie | Obok szkieletu wierszy, nie sam na środku pustej strony |
@@ -230,3 +231,19 @@ PRO, odczyt MCP 2026-12-13, kodu nie ma i nie składamy go od zera:
 - Nie maluj pierścienia fokusu żółcią.
 - Nie dawaj przycisku Akceptuj, Odeślij, Zablokuj ani Ustaw stawkę.
 - Nie rób trybu ciemnego w v1.
+
+## UX v2 mockups (PRD delta 2026-12-16)
+
+Static HTML in `mockups/` (self-contained, light theme, tokens above). Screen IDs map to EXPERIENCE.md and FR-73–FR-111 in `prd-panel-lpa-v2-delta.md`.
+
+| File | Screen ID | Primary FR |
+| --- | --- | --- |
+| `pulpit.html` | SCR-16 | FR-102–FR-105 |
+| `moje-warsztaty.html` | SCR-17 | FR-97–FR-101 |
+| `raport-szkic-v2.html` | SCR-07 (workshop sections) | FR-81–FR-96, FR-109–FR-111 |
+| `raport-przeslij-dialog.html` | SCR-21 | FR-91–FR-93 |
+| `placowka-v2.html` | SCR-06 | FR-05–FR-08, FR-75–FR-80 |
+| `placowki-listy-v2.html` | SCR-05 / SCR-10 filters | FR-106–FR-108 |
+| `szyna-navigation-base.html` | SCR-RAIL-01 | trainer nav order (owner 2026-12-16) |
+
+KPI cards on Pulpit use the same card surface as admin month KPI (`shadow-xs`, `rounded.md`). Workshop section headings use `text-lg` / 18 px semibold. Character counter on course text uses `text-xs` `text-tertiary`.

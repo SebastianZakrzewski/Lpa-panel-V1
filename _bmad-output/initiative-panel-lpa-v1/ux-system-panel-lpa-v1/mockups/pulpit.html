@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulpit — makieta</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF;
+      --ink: #081A33; --muted: #666666; --primary: #FFD803; --primary-fg: #081A33;
+      --border: #E6E7EB; --border-strong: #848C99; --link: #32758F;
+      --draft: #0B3A66; --draft-bg: #E7EEF8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    a:focus, button:focus, select:focus { outline: 2px solid #081A33; outline-offset: 2px; }
+    .board { padding: 32px 16px 48px; display: grid; gap: 40px; max-width: 1400px; margin: 0 auto; }
+    h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+    h2 { font-size: 20px; margin: 0 0 12px; }
+    .note { color: var(--muted); margin: 0 0 16px; }
+    .frame { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 24px; }
+    label.mini { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+    select { font: 16px/1.5 Poppins, system-ui, sans-serif; padding: 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); min-width: 120px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; }
+    .kpi dt { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+    .kpi dd { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.1; }
+    section.gaps h2 { font-size: 18px; margin-top: 0; }
+    .gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .gap-list li { border-bottom: 1px solid var(--border); }
+    .gap-list li:last-child { border-bottom: 0; }
+    .gap-list a { display: block; padding: 16px; color: var(--ink); text-decoration: none; font-weight: 500; }
+    .gap-list a:hover { background: var(--canvas); }
+    .gap-list a span { color: var(--link); text-decoration: underline; font-weight: 600; }
+    .empty-gap { padding: 16px; color: var(--muted); }
+    .chip { display: inline-block; border-radius: 9999px; padding: 2px 8px; font-size: 12px; font-weight: 500; color: var(--draft); background: var(--draft-bg); margin-left: 8px; }
+    .desk { width: 1280px; max-width: 100%; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 640px; }
+    nav.side { background: var(--shell); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; }
+    nav.side p { margin: 0 0 24px; padding: 0 12px; font-size: 14px; font-weight: 600; }
+    nav.side a { display: block; color: var(--ink); text-decoration: none; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    nav.side a:hover { background: var(--surface); }
+    nav.side a[aria-current="page"] { background: var(--subtle); box-shadow: inset 2px 0 0 var(--primary); }
+    nav.side .foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); padding-left: 12px; }
+    .work main { padding: 32px 24px 48px; }
+    .phone { width: 390px; max-width: 100%; background: var(--canvas); }
+    .phone header { background: var(--shell); border-bottom: 1px solid var(--border); padding: 12px 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .phone main { padding: 24px 16px 80px; }
+    .phone .kpis { grid-template-columns: 1fr; }
+    .dock { display: flex; background: var(--shell); border-top: 1px solid var(--border); position: sticky; bottom: 0; }
+    .dock a { flex: 1; text-align: center; padding: 10px 4px; color: var(--ink); text-decoration: none; font-size: 11px; font-weight: 600; min-height: 44px; line-height: 1.2; }
+    .dock a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--primary); }
+    @media (max-width: 639px) {
+      .desk .app { grid-template-columns: 1fr; }
+      .desk nav.side { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header>
+      <h1>Pulpit trenera</h1>
+      <p class="note">Makieta statyczna SCR-16. Dane przykładowe. Bez kwot i stawek. Spines: EXPERIENCE.md, DESIGN.md, prd-panel-lpa-v2-delta.md (FR-102–FR-105).</p>
+    </header>
+
+    <section>
+      <h2>Desktop 1280 px</h2>
+      <div class="frame desk">
+        <div class="app">
+          <nav class="side" aria-label="Trener">
+            <p>Panel LPA</p>
+            <a href="pulpit.html" aria-current="page">Pulpit</a>
+            <a href="miesiace-trenera.html">Raport</a>
+            <a href="moje-warsztaty.html">Moje warsztaty</a>
+            <a href="placowki-listy-v2.html">Placówki</a>
+            <a href="miesiace-trenera.html">Profil</a>
+            <div class="foot">Wyloguj</div>
+          </nav>
+          <div class="work">
+            <main>
+              <h1>Pulpit</h1>
+              <div class="filter-row">
+                <label class="mini">Rok
+                  <select aria-label="Rok">
+                    <option>2026</option>
+                    <option>2025</option>
+                  </select>
+                </label>
+              </div>
+              <dl class="kpis" aria-label="Podsumowanie roku">
+                <div class="kpi"><dt>Warsztaty</dt><dd>2</dd></div>
+                <div class="kpi"><dt>Dzieci</dt><dd>22</dd></div>
+                <div class="kpi"><dt>Placówki</dt><dd>1</dd></div>
+              </dl>
+              <section class="gaps" aria-labelledby="gaps-heading-d">
+                <h2 id="gaps-heading-d">Do uzupełnienia</h2>
+                <ul class="gap-list">
+                  <li><a href="miesiace-trenera.html">Szkic za marzec 2026. <span>Otwórz raport</span></a></li>
+                  <li><a href="raport-szkic-v2.html">Brakuje: Źródło finansowania, Opis zajęć, obserwacje i wnioski. <span>Otwórz szkic kwietnia</span></a></li>
+                  <li><a href="placowka-v2.html">Placówka przykładowa A <span class="chip">Niekompletna</span>. <span>Uzupełnij placówkę</span></a></li>
+                  <li><a href="miesiace-trenera.html">Brak raportu za maj 2026. <span>Otwórz miesiąc</span></a></li>
+                </ul>
+              </section>
+            </main>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Mobile 390 px</h2>
+      <p class="note">Poniżej 640 px szyna znika. Pięć celów w dolnej belce (kolejność jak na desktopie).</p>
+      <div class="frame phone">
+        <header><span>Panel LPA</span><a href="#" style="font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;">Wyloguj</a></header>
+        <main>
+          <h1 style="font-size:24px;">Pulpit</h1>
+          <div class="filter-row">
+            <label class="mini">Rok
+              <select><option>2026</option></select>
+            </label>
+          </div>
+          <dl class="kpis">
+            <div class="kpi"><dt>Warsztaty</dt><dd>2</dd></div>
+            <div class="kpi"><dt>Dzieci</dt><dd>22</dd></div>
+            <div class="kpi"><dt>Placówki</dt><dd>1</dd></div>
+          </dl>
+          <section class="gaps" aria-labelledby="gaps-heading-m">
+            <h2 id="gaps-heading-m" style="font-size:18px;">Do uzupełnienia</h2>
+            <ul class="gap-list">
+              <li><a href="miesiace-trenera.html">Szkic za marzec 2026.</a></li>
+              <li><a href="placowka-v2.html">Placówka przykładowa A — Niekompletna</a></li>
+            </ul>
+          </section>
+        </main>
+        <nav class="dock" aria-label="Trener, telefon">
+          <a href="pulpit.html" aria-current="page">Pulpit</a>
+          <a href="miesiace-trenera.html">Raport</a>
+          <a href="moje-warsztaty.html">Warsztaty</a>
+          <a href="placowki-listy-v2.html">Placówki</a>
+          <a href="miesiace-trenera.html">Profil</a>
+        </nav>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
