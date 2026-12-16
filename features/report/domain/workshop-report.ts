@@ -53,6 +53,19 @@ export type WorkshopV2SubmitInput = {
   courseText: string | null;
 };
 
+export function mapOrganizerToModel(
+  organizer: string | null,
+  ownPricing: string | null,
+): WorkshopModelKey {
+  if (organizer === "foundation") {
+    return "kf";
+  }
+  if (ownPricing === "paid") {
+    return "own_paid";
+  }
+  return "own_unpaid";
+}
+
 export function mapModelToOrganizer(
   model: WorkshopModelKey,
 ): { organizer: "foundation" | "own"; ownPricing: "unpaid" | "paid" | null } {

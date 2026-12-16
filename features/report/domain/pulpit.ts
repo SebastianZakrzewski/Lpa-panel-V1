@@ -1,8 +1,8 @@
 import { isFacilityLaunchComplete } from "@/features/facilities/domain/facility-launch-completeness";
 import { INCOMPLETE_CHIP_LABEL } from "@/features/facilities/domain/facility-messages";
 import {
-  buildMojeWarsztatyHubHref,
   buildMonthEditorHref,
+  buildRaportyHubHref,
   monthTileQueryValue,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import { reportStageFromStatus } from "@/features/report/domain/moje-warsztaty-months";
@@ -14,6 +14,12 @@ import {
   PULPIT_DRAFT_MONTH_PREFIX,
   PULPIT_FIELD_GAPS_PREFIX,
   PULPIT_MISSING_MONTH_PREFIX,
+  PULPIT_OPEN_REPORT_LABEL,
+  PULPIT_REPORT_HEADING_PREFIX,
+  PULPIT_START_REPORT_LABEL,
+  PULPIT_STATUS_MISSING,
+  STAGE_OPEN_CHIP,
+  STAGE_SUBMITTED_CHIP,
 } from "@/features/report/domain/report-messages";
 import { formatMonthZa } from "@/lib/mail/polish-month-copy";
 import { parseMonthStart } from "@/lib/dates/warsaw";
@@ -22,6 +28,14 @@ export type PulpitYearCounts = {
   workshops: number;
   children: number;
   facilities: number;
+};
+
+export type PulpitFeaturedReport = {
+  monthIso: string;
+  heading: string;
+  statusLabel: string;
+  actionHref: string;
+  actionLabel: string;
 };
 
 export type PulpitWorkshopCountInput = {
@@ -96,6 +110,60 @@ function pulpitMonthGenitive(monthIso: string): string {
   return genitive[month - 1] ?? String(month);
 }
 
+export function resolvePulpitFeaturedReport(
+  year: number,
+  obligationMonths: readonly string[],
+  reportByMonth: PulpitReportByMonth,
+): PulpitFeaturedReport | null {
+  const monthsInYear = obligationMonths
+    .filter((monthIso) => parseMonthStart(monthIso).year === year)
+    .sort((left, right) => right.localeCompare(left));
+  if (monthsInYear.length === 0) {
+    return null;
+  }
+
+  const monthIso =
+    monthsInYear.find(
+      (candidate) =>
+        reportStageFromStatus(reportByMonth.get(candidate)?.status) !== "submitted",
+    ) ?? monthsInYear[0]!;
+  const stage = reportStageFromStatus(reportByMonth.get(monthIso)?.status);
+  const { year: monthYear } = parseMonthStart(monthIso);
+  const heading = `${PULPIT_REPORT_HEADING_PREFIX} ${formatMonthZa(monthIso)} ${monthYear}`;
+  const hubHref = buildRaportyHubHref({
+    year: monthYear,
+    monthTile: monthIso,
+  });
+
+  if (stage === "open") {
+    return {
+      monthIso,
+      heading,
+      statusLabel: STAGE_OPEN_CHIP,
+      actionHref: buildMonthEditorHref(monthTileQueryValue(monthIso)),
+      actionLabel: PULPIT_OPEN_REPORT_LABEL,
+    };
+  }
+
+  if (stage === "submitted") {
+    return {
+      monthIso,
+      heading,
+      statusLabel: STAGE_SUBMITTED_CHIP,
+      actionHref: hubHref,
+      actionLabel: PULPIT_OPEN_REPORT_LABEL,
+    };
+  }
+
+  return {
+    monthIso,
+    heading,
+    statusLabel: PULPIT_STATUS_MISSING,
+    actionHref: hubHref,
+    actionLabel: PULPIT_START_REPORT_LABEL,
+  };
+}
+
 export function computePulpitYearCounts(
   year: number,
   workshops: readonly PulpitWorkshopCountInput[],
@@ -167,8 +235,7 @@ export function buildPulpitGapRows(input: BuildPulpitGapsInput): PulpitGapRow[] 
     }
 
     const year = parseMonthStart(monthIso).year;
-    const hubHref = buildMojeWarsztatyHubHref({
-      tab: "month",
+    const hubHref = buildRaportyHubHref({
       year,
       monthTile: monthIso,
     });
@@ -180,7 +247,7 @@ export function buildPulpitGapRows(input: BuildPulpitGapsInput): PulpitGapRow[] 
         href: hubHref,
         monthIso,
         primaryText: `${PULPIT_DRAFT_MONTH_PREFIX} ${pulpitMonthPhrase(monthIso)}.`,
-        actionLabel: "Otwórz w Moje warsztaty",
+        actionLabel: "Otwórz w Raporty",
       });
 
       const reportKind = input.reportByMonth.get(monthIso)?.kind;

@@ -2,6 +2,8 @@ import {
   buildPulpitGapRows,
   computePulpitYearCounts,
   mapWorkshopRowToGapInput,
+  resolvePulpitFeaturedReport,
+  type PulpitFeaturedReport,
   type PulpitGapRow,
   type PulpitYearCounts,
 } from "@/features/report/domain/pulpit";
@@ -20,6 +22,7 @@ export type PulpitPageData = {
   year: number;
   yearOptions: number[];
   counts: PulpitYearCounts;
+  featuredReport: PulpitFeaturedReport | null;
   gapRows: PulpitGapRow[];
 };
 
@@ -138,10 +141,13 @@ export async function loadPulpitPage(
     })),
   });
 
+  const featuredReport = resolvePulpitFeaturedReport(year, obligationMonths, reportByMonth);
+
   return {
     year,
     yearOptions,
     counts,
+    featuredReport,
     gapRows,
   };
 }

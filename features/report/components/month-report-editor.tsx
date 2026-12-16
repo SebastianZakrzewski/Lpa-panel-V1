@@ -19,12 +19,17 @@ import {
   type WorkshopDraftState,
 } from "@/features/report/components/workshop-v2-form";
 import {
+  buildMojeWarsztatyHubHref,
+  type MonthEditorReturnTo,
+} from "@/features/report/domain/moje-warsztaty-routing";
+import {
   ADD_WORKSHOP_LABEL,
   COMPANY_REMINDER_MESSAGE,
   EDIT_WORKSHOP_LABEL,
   FILE_TYPE_MESSAGE,
   FILE_UPLOAD_RETRY_MESSAGE,
   LICENCE_UNAVAILABLE_MESSAGE,
+  MOJE_WARSZTATY_DEFER_MONTHLY_SUBMIT_NOTICE,
   REPORT_OFFLINE_MESSAGE,
   REPORT_SAVE_FAILED,
   SUBMIT_MONTH_BUTTON_LABEL,
@@ -33,6 +38,7 @@ import {
   ZERO_REPORT_CHIP,
   WORKSHOPS_REPORT_CHIP,
 } from "@/features/report/domain/report-messages";
+import { parseMonthStart } from "@/lib/dates/warsaw";
 import { trainerTimingMessage } from "@/features/report/domain/month-timing-messages";
 import {
   formatWorkshopDate,
@@ -50,6 +56,7 @@ type Props = {
   fundingSources: FundingOption[];
   autoOpenNewWorkshop?: boolean;
   preselectedFacilityId?: string;
+  returnTo?: MonthEditorReturnTo | null;
 };
 
 export function MonthReportEditor({
@@ -58,6 +65,7 @@ export function MonthReportEditor({
   fundingSources,
   autoOpenNewWorkshop = false,
   preselectedFacilityId,
+  returnTo = null,
 }: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -244,6 +252,22 @@ export function MonthReportEditor({
     setWorkshopVersion(result.workshopVersion);
   }
 
+  function finishWorkshopDraftFromMonthsEntry(
+    workshopId: string,
+  ) {
+    if (returnTo !== "months") {
+      router.refresh();
+      return;
+    }
+    const year = parseMonthStart(data.month).year;
+    router.push(
+      buildMojeWarsztatyHubHref({
+        year,
+        workshopId,
+      }),
+    );
+  }
+
   async function handleSaveDraft() {
     if (!navigator.onLine) {
       setFormError(REPORT_OFFLINE_MESSAGE);
@@ -270,7 +294,7 @@ export function MonthReportEditor({
       return;
     }
     applySaveResult(result);
-    router.refresh();
+    finishWorkshopDraftFromMonthsEntry(result.workshopId);
   }
 
   async function handleFileUpload() {
@@ -334,7 +358,7 @@ export function MonthReportEditor({
       );
       return;
     }
-    router.refresh();
+    finishWorkshopDraftFromMonthsEntry(saveFirst.workshopId);
   }
 
   async function handleChooseZero() {
@@ -388,8 +412,15 @@ export function MonthReportEditor({
     router.refresh();
   }
 
+  const deferMonthlySubmit = returnTo === "months";
+
   return (
     <div className="space-y-6 pb-32">
+      {deferMonthlySubmit && (
+        <p className="rounded-lg border border-secondary bg-secondary px-4 py-3 text-sm text-secondary">
+          {MOJE_WARSZTATY_DEFER_MONTHLY_SUBMIT_NOTICE}
+        </p>
+      )}
       {data.companyReminder && (
         <p className="text-sm text-secondary">{COMPANY_REMINDER_MESSAGE}</p>
       )}
@@ -558,7 +589,7 @@ export function MonthReportEditor({
           {composerOpen && !isZeroDraft && (
             <Button
               type="button"
-              color="secondary"
+              color={deferMonthlySubmit ? "primary" : "secondary"}
               className="sm:min-w-[10rem]"
               isDisabled={pending || uploading}
               onClick={() => void handleSaveDraft()}
@@ -566,14 +597,16 @@ export function MonthReportEditor({
               Zapisz szkic
             </Button>
           )}
-          <Button
-            type="button"
-            className="sm:min-w-[10rem]"
-            isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
-            onClick={() => setSubmitDialogOpen(true)}
-          >
-            {SUBMIT_MONTH_BUTTON_LABEL}
-          </Button>
+          {!deferMonthlySubmit && (
+            <Button
+              type="button"
+              className="sm:min-w-[10rem]"
+              isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
+              onClick={() => setSubmitDialogOpen(true)}
+            >
+              {SUBMIT_MONTH_BUTTON_LABEL}
+            </Button>
+          )}
         </div>
       </div>
 

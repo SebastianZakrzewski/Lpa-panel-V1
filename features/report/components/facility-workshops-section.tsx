@@ -29,7 +29,6 @@ export function FacilityWorkshopsSection({ data }: Props) {
   const countLabel = formatFacilityYearWorkshopCount(data.workshopCount, data.year);
 
   const listHref = buildMojeWarsztatyHubHref({
-    tab: "list",
     year: data.year,
     facilityId: data.facilityId,
   });
@@ -75,6 +74,8 @@ export function FacilityWorkshopsSection({ data }: Props) {
           openMonths={data.openMonthsForPicker}
           reportByMonth={data.reportByMonth}
           facilityId={data.facilityId}
+          requireMonthPicker
+          returnTo="months"
         />
         <Button href={listHref} color="secondary" className="sm:shrink-0">
           {FACILITY_WORKSHOPS_SEE_ALL_LABEL}

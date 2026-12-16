@@ -7,7 +7,10 @@ import {
   ADD_WORKSHOP_LABEL,
   NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER,
 } from "@/features/report/domain/report-messages";
-import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-routing";
+import {
+  buildMonthEditorHref,
+  type MonthEditorReturnTo,
+} from "@/features/report/domain/moje-warsztaty-routing";
 import { Button } from "@/components/base/buttons/button";
 import { primaryActionPillClassName } from "@/lib/ui/focus-ring";
 
@@ -16,6 +19,9 @@ type Props = {
   openMonths: readonly string[];
   reportByMonth: ReadonlyMap<string, { status?: string; kind?: string | null }>;
   facilityId?: string;
+  /** When true, always open SCR-22 even if only one open month exists (Moje warsztaty entry). */
+  requireMonthPicker?: boolean;
+  returnTo?: MonthEditorReturnTo;
 };
 
 export function AddWorkshopHeaderButton({
@@ -23,6 +29,8 @@ export function AddWorkshopHeaderButton({
   openMonths,
   reportByMonth,
   facilityId,
+  requireMonthPicker = false,
+  returnTo,
 }: Props) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerMonths = buildPickerMonthsForYear(year, openMonths, reportByMonth);
@@ -44,12 +52,13 @@ export function AddWorkshopHeaderButton({
     );
   }
 
-  if (openMonths.length === 1 && defaultOpen) {
+  if (!requireMonthPicker && openMonths.length === 1 && defaultOpen) {
     return (
       <Button
         href={buildMonthEditorHref(defaultOpen.slice(0, 7), {
           newWorkshop: true,
           facilityId,
+          returnTo,
         })}
         className={primaryActionPillClassName}
       >
@@ -74,6 +83,7 @@ export function AddWorkshopHeaderButton({
         months={pickerMonths}
         initialMonthIso={defaultOpen}
         facilityId={facilityId}
+        returnTo={returnTo}
       />
     </>
   );

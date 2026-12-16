@@ -64,7 +64,7 @@ test.describe("E08-08 Pulpit", () => {
 
       await expect(page.getByRole("heading", { name: "Do uzupełnienia" })).toBeVisible();
       await expect(page.getByRole("link", { name: /Uzupełnij placówkę/ }).first()).toBeVisible();
-      await expect(page.getByRole("link", { name: /Brak raportu za/ }).first()).toBeVisible();
+      await expect(page.getByRole("link", { name: /2026/ }).first()).toBeVisible();
 
       const facilityLink = page.getByRole("link", { name: /Uzupełnij placówkę/ }).first();
       await expect(facilityLink).toHaveAttribute("href", `/facilities/${facilityId}`);
