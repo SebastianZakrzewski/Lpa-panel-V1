@@ -111,7 +111,7 @@ export function MonthReportSubmitDialog({
             </p>
           )}
 
-          <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
             <Button
               type="button"
               color="secondary"

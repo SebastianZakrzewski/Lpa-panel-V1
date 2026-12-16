@@ -16,6 +16,8 @@ import {
 } from "@/features/report/domain/report-messages";
 import type { FacilityWorkshopsSectionData } from "@/features/report/server/load-facility-workshops-section";
 import { Button } from "@/components/base/buttons/button";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
+import { cx } from "@/utils/cx";
 
 type Props = {
   data: FacilityWorkshopsSectionData;
@@ -44,7 +46,10 @@ export function FacilityWorkshopsSection({ data }: Props) {
         <label className="grid gap-1 text-sm font-semibold">
           {MOJE_WARSZTATY_YEAR_LABEL}
           <select
-            className="min-h-11 rounded-lg border border-primary bg-primary px-3 text-md"
+            className={cx(
+              focusRingClassName,
+              "min-h-11 rounded-lg border border-primary bg-primary px-3 text-md",
+            )}
             value={data.year}
             onChange={(event) => {
               router.push(

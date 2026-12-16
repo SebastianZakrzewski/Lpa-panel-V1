@@ -116,6 +116,15 @@ jobs:
           path: .screenshot-pairs/
           include-hidden-files: true
           if-no-files-found: error
+      - run: npx playwright test --project=e08-12-screenshots
+        env:
+          CI: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e08-12-screenshots
+          path: .screenshot-e08-12/
+          include-hidden-files: true
+          if-no-files-found: error
 
   build:
     name: build

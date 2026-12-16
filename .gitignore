@@ -37,6 +37,7 @@ coverage/
 playwright-report/
 test-results/
 .screenshot-pairs/
+.screenshot-e08-12/
 blob-report/
 
 # Supabase local

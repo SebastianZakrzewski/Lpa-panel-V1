@@ -36,6 +36,7 @@ import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-wa
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 import { Button } from "@/components/base/buttons/button";
 import { Table, TableCard } from "@/components/application/table/table";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type Props = {
@@ -67,6 +68,7 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
 
   const tabLinkClass = (active: boolean) =>
     cx(
+      focusRingClassName,
       "px-4 py-2.5 text-sm font-semibold no-underline",
       active && "bg-secondary shadow-[inset_0_-2px_0_0_var(--color-brand-solid)]",
     );
@@ -106,7 +108,10 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
           <label className="grid gap-1 text-sm font-semibold">
             {MOJE_WARSZTATY_YEAR_LABEL}
             <select
-              className="min-h-11 rounded-lg border border-primary bg-primary px-3 text-md"
+              className={cx(
+                focusRingClassName,
+                "min-h-11 rounded-lg border border-primary bg-primary px-3 text-md",
+              )}
               value={data.year}
               onChange={(event) => {
                 pushHref(hubHref(data, { year: Number.parseInt(event.target.value, 10) }));
@@ -166,6 +171,7 @@ function MonthTab({
               disabled={!clickable}
               aria-pressed={selected}
               className={cx(
+                focusRingClassName,
                 "flex min-h-24 flex-col items-start gap-1.5 rounded-lg border p-3 text-left text-sm",
                 clickable ? "cursor-pointer bg-primary" : "cursor-not-allowed bg-primary opacity-45",
                 selected && clickable && "border-brand bg-[#FFFDF2] ring-2 ring-inset ring-brand",
@@ -281,7 +287,10 @@ function ListTab({
       <label className="grid max-w-md gap-1 text-sm font-semibold">
         {MOJE_WARSZTATY_FACILITY_FILTER_LABEL}
         <select
-          className="min-h-11 rounded-lg border border-primary bg-primary px-3 text-md"
+          className={cx(
+            focusRingClassName,
+            "min-h-11 rounded-lg border border-primary bg-primary px-3 text-md",
+          )}
           value={data.facilityFilter ?? ""}
           onChange={(event) => {
             const value = event.target.value;
@@ -322,7 +331,10 @@ function ListTab({
                       <Table.Cell>
                         <Link
                           href={buildMonthEditorHref(row.editorMonthYm)}
-                          className="font-semibold text-primary underline"
+                          className={cx(
+                            focusRingClassName,
+                            "font-semibold text-primary underline",
+                          )}
                         >
                           {row.reportMonthLabel}
                         </Link>
@@ -347,7 +359,10 @@ function ListTab({
               <li key={row.id}>
                 <Link
                   href={buildMonthEditorHref(row.editorMonthYm)}
-                  className="block rounded-lg border border-secondary bg-primary p-4 no-underline"
+                  className={cx(
+                    focusRingClassName,
+                    "block rounded-lg border border-secondary bg-primary p-4 no-underline",
+                  )}
                 >
                   <p className="font-semibold text-primary">{row.reportMonthLabel}</p>
                   <p className="mt-1 text-sm text-secondary">{row.facilityName}</p>

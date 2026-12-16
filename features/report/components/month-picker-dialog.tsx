@@ -16,6 +16,7 @@ import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-ro
 import { parseMonthStart } from "@/lib/dates/warsaw";
 import { Button } from "@/components/base/buttons/button";
 import { Dialog, Modal, ModalOverlay } from "@/lib/ui/components/application/modals/modal";
+import { focusRingClassName, primaryActionPillClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type PickerMonth = {
@@ -131,6 +132,7 @@ export function MonthPickerDialog({
                 disabled={!month.selectable}
                 aria-pressed={selected === month.monthIso}
                 className={cx(
+                  focusRingClassName,
                   "flex min-h-11 flex-col items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold",
                   month.selectable
                     ? "border-secondary bg-primary text-primary"
@@ -158,6 +160,7 @@ export function MonthPickerDialog({
               href={continueHref}
               isDisabled={selected === null}
               aria-disabled={selected === null}
+              className={primaryActionPillClassName}
               onClick={(event) => {
                 if (selected === null) {
                   event.preventDefault();

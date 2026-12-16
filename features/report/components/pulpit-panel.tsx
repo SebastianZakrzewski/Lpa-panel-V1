@@ -14,6 +14,8 @@ import {
   PULPIT_PAGE_TITLE,
 } from "@/features/report/domain/report-messages";
 import type { PulpitPageData } from "@/features/report/server/load-pulpit";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
+import { cx } from "@/utils/cx";
 
 type Props = {
   data: PulpitPageData;
@@ -35,7 +37,10 @@ export function PulpitPanel({ data }: Props) {
         <label className="grid gap-1 text-sm font-semibold">
           {MOJE_WARSZTATY_YEAR_LABEL}
           <select
-            className="min-h-11 min-w-[7.5rem] rounded-lg border border-primary bg-primary px-3 text-md"
+            className={cx(
+              focusRingClassName,
+              "min-h-11 min-w-[7.5rem] rounded-lg border border-primary bg-primary px-3 text-md",
+            )}
             aria-label={MOJE_WARSZTATY_YEAR_LABEL}
             value={data.year}
             onChange={(event) => {
@@ -55,19 +60,19 @@ export function PulpitPanel({ data }: Props) {
         className="grid gap-4 sm:grid-cols-3"
         aria-label="Podsumowanie roku"
       >
-        <div className="rounded-xl border border-secondary bg-primary p-5 shadow-xs">
+        <div className="rounded-lg border border-secondary bg-primary p-5 shadow-xs">
           <dt className="text-xs font-semibold text-tertiary">{PULPIT_KPI_WORKSHOPS}</dt>
           <dd className="mt-2 text-display-sm font-semibold text-primary">
             {data.counts.workshops}
           </dd>
         </div>
-        <div className="rounded-xl border border-secondary bg-primary p-5 shadow-xs">
+        <div className="rounded-lg border border-secondary bg-primary p-5 shadow-xs">
           <dt className="text-xs font-semibold text-tertiary">{PULPIT_KPI_CHILDREN}</dt>
           <dd className="mt-2 text-display-sm font-semibold text-primary">
             {data.counts.children}
           </dd>
         </div>
-        <div className="rounded-xl border border-secondary bg-primary p-5 shadow-xs">
+        <div className="rounded-lg border border-secondary bg-primary p-5 shadow-xs">
           <dt className="text-xs font-semibold text-tertiary">{PULPIT_KPI_FACILITIES}</dt>
           <dd className="mt-2 text-display-sm font-semibold text-primary">
             {data.counts.facilities}
@@ -84,12 +89,15 @@ export function PulpitPanel({ data }: Props) {
             {PULPIT_GAPS_EMPTY}
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-secondary overflow-hidden rounded-xl border border-secondary bg-primary">
+          <ul className="mt-3 divide-y divide-secondary overflow-hidden rounded-lg border border-secondary bg-primary">
             {data.gapRows.map((row) => (
               <li key={row.id}>
                 <Link
                   href={row.href}
-                  className="block px-4 py-4 font-medium text-primary no-underline hover:bg-secondary"
+                  className={cx(
+                    focusRingClassName,
+                    "block px-4 py-4 font-medium text-primary no-underline hover:bg-secondary",
+                  )}
                 >
                   {row.kind === "facility" ? (
                     <>

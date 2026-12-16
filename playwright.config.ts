@@ -17,7 +17,7 @@ export default defineConfig({
   projects: [
     {
       name: "trainer-mobile",
-      testIgnore: /e07-screenshots\.spec\.ts$/,
+      testIgnore: /e07-screenshots\.spec\.ts$|e08-12-screenshots\.spec\.ts$/,
       use: {
         ...devices["iPhone 13"],
         // CI installs Chromium only; mobile coverage uses Chromium viewport emulation.
@@ -26,12 +26,17 @@ export default defineConfig({
     },
     {
       name: "admin-desktop",
-      testIgnore: /e07-screenshots\.spec\.ts$/,
+      testIgnore: /e07-screenshots\.spec\.ts$|e08-12-screenshots\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "screenshots",
       testMatch: /e07-screenshots\.spec\.ts$/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "e08-12-screenshots",
+      testMatch: /e08-12-screenshots\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"] },
     },
   ],
