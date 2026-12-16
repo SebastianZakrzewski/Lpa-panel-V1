@@ -60,8 +60,6 @@ test.describe("E08-01 multiple workshops in open month", () => {
         workshopList.getByRole("listitem").filter({ hasText: facilityB }),
       ).toBeVisible();
 
-      const dateFromInput = page.getByLabel("Data od");
-
       const rows = workshopList.locator('[data-testid^="workshop-row-"]');
       await rows.nth(0).getByRole("button", { name: "Edytuj" }).click();
       await expect(rows.nth(0).getByTestId("workshop-v2-form")).toBeVisible();
@@ -71,8 +69,8 @@ test.describe("E08-01 multiple workshops in open month", () => {
       await expect(rows.nth(0).getByText("2026-08-10")).toBeVisible({ timeout: 30_000 });
 
       await rows.nth(1).getByRole("button", { name: "Edytuj" }).click();
-      await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
-      await expect(dateFromInput).toHaveValue("2026-08-10");
+      await expect(rows.nth(1).getByTestId("workshop-v2-form")).toBeVisible();
+      await expect(rows.nth(1).getByLabel("Data od")).toHaveValue("2026-08-20");
     } catch (err) {
       failure = err;
     } finally {
