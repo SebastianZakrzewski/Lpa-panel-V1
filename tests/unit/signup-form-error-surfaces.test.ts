@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 describe("signup form error surfaces", () => {
   it("shows the Turnstile captcha field error in the DOM template (E01-REQ-25)", () => {
     const source = readFileSync(
-      resolve("features/account/components/signup-form.tsx"),
+      resolve("lib/ui/components/ui/signup-page.tsx"),
       "utf8",
     );
     expect(source).toContain("fieldErrors.captcha");
@@ -15,7 +15,7 @@ describe("signup form error surfaces", () => {
 
   it("catches a thrown signupAction and shows the send-link failure sentence", () => {
     const source = readFileSync(
-      resolve("features/account/components/signup-form.tsx"),
+      resolve("lib/ui/components/ui/signup-page.tsx"),
       "utf8",
     );
     expect(source).toContain('setFormError("Nie udało się wysłać linku.")');

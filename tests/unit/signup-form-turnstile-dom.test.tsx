@@ -35,6 +35,10 @@ vi.mock("@/features/account/actions/signup-action", () => ({
   signupAction: (...args: unknown[]) => signupAction(...args),
 }));
 
+vi.mock("@/components/ui/auth-view", () => ({
+  useAuthViewSwitch: () => vi.fn(),
+}));
+
 const TurnstileFieldMock = forwardRef<
   { resetAfterFailure: () => void },
   { onToken: (token: string | null) => void; invalid?: boolean; tabIndex?: number }
@@ -62,7 +66,7 @@ vi.mock("@/features/account/components/turnstile-field", () => ({
 
 const TURNSTILE_SENTENCE = "Potwierdź, że nie jesteś automatem.";
 
-describe("SignupForm Turnstile UX (DOM)", () => {
+describe("SignupPage Turnstile UX (DOM)", () => {
   const prevDisabled = process.env.NEXT_PUBLIC_TURNSTILE_DISABLED;
   const prevKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -89,9 +93,9 @@ describe("SignupForm Turnstile UX (DOM)", () => {
     }
   });
 
-  async function importSignupForm() {
-    const { SignupForm } = await import("@/features/account/components/signup-form");
-    return SignupForm;
+  async function importSignupPage() {
+    const { SignupPage } = await import("@/components/ui/signup-page");
+    return SignupPage;
   }
 
   it("shows the Turnstile failure sentence when signupAction returns captcha field error (E01-REQ-25)", async () => {
@@ -100,14 +104,18 @@ describe("SignupForm Turnstile UX (DOM)", () => {
       fieldErrors: { captcha: TURNSTILE_SENTENCE },
     });
 
-    const SignupForm = await importSignupForm();
+    const SignupPage = await importSignupPage();
     const user = userEvent.setup();
-    const view = render(<SignupForm />);
+    const view = render(<SignupPage />);
     const emailInput = view.container.querySelector('input[name="email"]') as HTMLInputElement;
     const passwordInput = view.container.querySelector('input[name="password"]') as HTMLInputElement;
+    const passwordConfirmInput = view.container.querySelector(
+      'input[name="passwordConfirm"]',
+    ) as HTMLInputElement;
 
     await user.type(emailInput, "trainer@example.com");
     await user.type(passwordInput, "haslo1234");
+    await user.type(passwordConfirmInput, "haslo1234");
     await user.click(screen.getByRole("button", { name: "Załóż konto" }));
 
     const message = await screen.findByText(TURNSTILE_SENTENCE);
@@ -118,27 +126,34 @@ describe("SignupForm Turnstile UX (DOM)", () => {
   it("shows the Turnstile failure sentence when captcha token is missing on submit", async () => {
     issueTurnstileTokenOnMount = false;
 
-    const SignupForm = await importSignupForm();
+    const SignupPage = await importSignupPage();
     const user = userEvent.setup();
-    const view = render(<SignupForm />);
+    const view = render(<SignupPage />);
     const emailInput = view.container.querySelector('input[name="email"]') as HTMLInputElement;
     const passwordInput = view.container.querySelector('input[name="password"]') as HTMLInputElement;
+    const passwordConfirmInput = view.container.querySelector(
+      'input[name="passwordConfirm"]',
+    ) as HTMLInputElement;
 
     await user.type(emailInput, "trainer@example.com");
     await user.type(passwordInput, "haslo1234");
+    await user.type(passwordConfirmInput, "haslo1234");
     await user.click(screen.getByRole("button", { name: "Załóż konto" }));
 
     expect(await screen.findByText(TURNSTILE_SENTENCE)).toBeTruthy();
     expect(signupAction).not.toHaveBeenCalled();
   });
 
-  it("tabs email → password → Turnstile → submit when the widget is enabled (E01-REQ-58)", async () => {
-    const SignupForm = await importSignupForm();
+  it("tabs email → password → confirm → Turnstile → submit when the widget is enabled (E01-REQ-58)", async () => {
+    const SignupPage = await importSignupPage();
     const user = userEvent.setup();
-    const view = render(<SignupForm />);
+    const view = render(<SignupPage />);
 
     const email = view.container.querySelector('input[name="email"]') as HTMLInputElement;
     const password = view.container.querySelector('input[name="password"]') as HTMLInputElement;
+    const passwordConfirm = view.container.querySelector(
+      'input[name="passwordConfirm"]',
+    ) as HTMLInputElement;
     const turnstile = screen.getByTestId("turnstile-focus-target");
     const submit = screen.getByRole("button", { name: "Załóż konto" });
 
@@ -147,6 +162,9 @@ describe("SignupForm Turnstile UX (DOM)", () => {
 
     await user.tab();
     expect(document.activeElement).toBe(password);
+
+    await user.tab();
+    expect(document.activeElement).toBe(passwordConfirm);
 
     await user.tab();
     expect(document.activeElement).toBe(turnstile);

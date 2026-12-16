@@ -49,6 +49,7 @@ async function submitSignup(page: import("@playwright/test").Page, email: string
   await page.goto("/signup");
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
+  await page.locator('input[name="passwordConfirm"]').fill(password);
   const signupPost = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" && response.url().includes("/signup"),
@@ -104,12 +105,16 @@ test.describe("signup and company profile", () => {
     await expect(page.getByText(/zajęt|już istnieje|already/i)).toHaveCount(0);
   });
 
-  test("signup tab order is email, password, submit when Turnstile is off", async ({ page }) => {
+  test("signup tab order is email, password, confirm, submit when Turnstile is off", async ({
+    page,
+  }) => {
     await page.goto("/signup");
     await expect(page.getByTestId("turnstile-field")).toBeVisible();
     await page.locator('input[name="email"]').focus();
     await page.keyboard.press("Tab");
     await expect(page.locator('input[name="password"]')).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator('input[name="passwordConfirm"]')).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Załóż konto" })).toBeFocused();
   });
@@ -135,6 +140,7 @@ test.describe("signup and company profile", () => {
     await page.goto("/signup");
     await expect(page.locator('input[name="email"]')).toBeVisible();
     await expect(page.locator('input[name="password"]')).toBeVisible();
+    await expect(page.locator('input[name="passwordConfirm"]')).toBeVisible();
     await expect(page.getByLabel(/certyfikat/i)).toHaveCount(0);
     await expect(page.getByLabel(/zgoda|consent/i)).toHaveCount(0);
     await expect(page.getByText("Hasło (co najmniej 8 znaków)")).toBeVisible();
@@ -199,6 +205,7 @@ test.describe("signup and company profile", () => {
     await page.goto("/signup");
     await page.locator('input[name="email"]').fill("trainer@example.com");
     await page.locator('input[name="password"]').fill("short");
+    await page.locator('input[name="passwordConfirm"]').fill("short");
     await page.getByRole("button", { name: "Załóż konto" }).click();
     await expect(page.getByText("Hasło ma mniej niż 8 znaków.")).toBeVisible();
   });
@@ -209,6 +216,7 @@ test.describe("signup and company profile", () => {
     await page.getByRole("button", { name: "Użyj innego adresu" }).click();
     await expect(page.locator('input[name="email"]')).toHaveValue("");
     await expect(page.locator('input[name="password"]')).toHaveValue("");
+    await expect(page.locator('input[name="passwordConfirm"]')).toHaveValue("");
   });
 
   test("dirty company profile warns before browser back", async ({ page }) => {
@@ -310,6 +318,7 @@ test.describe("signup and company profile", () => {
     await page.goto("/signup");
     await page.locator('input[name="email"]').fill("trainer@example.com");
     await page.locator('input[name="password"]').fill("haslo1234");
+    await page.locator('input[name="passwordConfirm"]').fill("haslo1234");
     await page.getByRole("button", { name: "Załóż konto" }).click();
     await expect(page.getByText("Nie udało się wysłać linku.")).toBeVisible({
       timeout: 30_000,

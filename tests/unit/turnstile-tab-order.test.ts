@@ -15,7 +15,7 @@ describe("Turnstile tab order when enabled (E01-REQ-58)", () => {
 
   it("wires signup Turnstile before submit via tabIndex prop", () => {
     const source = readFileSync(
-      resolve("features/account/components/signup-form.tsx"),
+      resolve("lib/ui/components/ui/signup-page.tsx"),
       "utf8",
     );
     expect(source).toContain("<TurnstileField");

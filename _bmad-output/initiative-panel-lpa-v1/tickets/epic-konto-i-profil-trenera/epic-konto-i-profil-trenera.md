@@ -23,7 +23,7 @@ risk: high
 
 ## Description
 
-CAP-1. A new trainer can register and reach a company profile only after confirming the email link. This epic also holds login and password reset. Turnstile and the Foundation subdomain fold into the first journey. Sentry in the EU folds into the first story that ships production code. Both stories are approved. This epic is refined.
+CAP-1. A new trainer can register and reach a company profile only after confirming the email link. This epic also holds login and password reset. Turnstile and the Foundation subdomain fold into the first journey. Sentry in the EU folds into the first story that ships production code. Stories 1 and 2 are approved for behaviour. **Story 3** (auth full-bleed gate UI for SCR-01, SCR-02, SCR-11) is refined 2026-12-16 for presentation only. This epic is refined.
 
 ## Outcome
 
@@ -89,3 +89,4 @@ Parent PRD clauses this epic owns. Story files hold the journey detail. OKR-1 ha
 - Decision: 2026-12-14 — W1, superseded the same day. The shared lifetime of the confirmation link and the recovery link is 1 hour (`otp_expiry` 3600 seconds). AD-21. This closes the assumption that the lifetime stays the Auth default. OD-3 stays consistent.
 - Decision: 2026-12-14 — Owner approved this two-story slice, in this order. The story files are drafts (`status: draft`, `refined: false`). This epic stays `refined: false` until the owner approves both.
 - Decision: 2026-12-14 04:38 Europe/Warsaw — Owner approved both story drafts. Both stories are `refined: true`. This epic is `refined: true`. Epic UX wording wins: „co najmniej 8 znaków” and „To pole nie przyjmuje tego ciągu cyfr.” The architecture text is aligned to those sentences.
+- Decision: 2026-12-16 — Story **3** (`story-brama-auth-full-bleed.md`): full-bleed auth gate under E01. Does not replace stories 1–2; documents UI/routing for owner decision 2026-12-16 in DESIGN § Auth gate. Linear card: add only after owner approves operational sync per `linear-policy.md`.

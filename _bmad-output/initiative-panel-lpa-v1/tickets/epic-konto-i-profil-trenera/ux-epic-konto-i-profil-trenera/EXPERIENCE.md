@@ -4,7 +4,7 @@ status: draft
 sources:
   - ../../../ux-system-panel-lpa-v1/DESIGN.md
   - ../../../ux-system-panel-lpa-v1/EXPERIENCE.md
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Doświadczenie — Konto i profil trenera
@@ -191,12 +191,13 @@ IF the account has one role, THEN the panel shall hide SCR-18.
 
 ## Component patterns
 
-No new component and no new token.
+No new component and no new token — **except** SCR-01, SCR-02, and **SCR-11** in the **auth full-bleed** shell (`(auth-full)`, `lib/ui/components/ui/`). Owner decision 2026-12-16: gate keeps a dedicated 1:1 visual skin (see parent [DESIGN.md](../../../ux-system-panel-lpa-v1/DESIGN.md#auth-gate--full-bleed-scr-01-scr-02-scr-11)). Flows, microcopy below, Turnstile, and edge states still apply; only the gate control chrome diverges from parent `input` / `button` tokens. SCR-12 and SCR-13 stay on `(auth)` layout with parent components.
 
 | Use | Parent piece | Rule |
 | --- | --- | --- |
-| SCR-02, SCR-04, SCR-11, SCR-12 | `input`, `form` | Label on every field. `isInvalid` ties the message to the field. |
-| Primary actions | `button` | `{semantic.bg-brand-solid}` and `{semantic.text-primary_on-brand}`. Pill. At least 44 px tall on a narrow screen. |
+| SCR-01, SCR-02, SCR-11 (full-bleed only) | gate markup in `components/ui` | Native inputs and gate-styled buttons per DESIGN.md § Auth gate. Do not replace with base `Input` / `Button` without owner approval. |
+| SCR-02, SCR-04, SCR-12 | `input`, `form` | Label on every field. `isInvalid` ties the message to the field. (SCR-04 and SCR-12 on `(auth)` only; SCR-02 full-bleed uses gate markup.) |
+| Primary actions | `button` | `{semantic.bg-brand-solid}` and `{semantic.text-primary_on-brand}`. Pill. At least 44 px tall on a narrow screen. **Not** on auth full-bleed primary CTA (black button per DESIGN.md). |
 | SCR-18 | two `button`s | Group label „Rola”. The current target uses `aria-pressed="true"`. |
 | Turnstile | Auth captcha widget | On SCR-02, before the primary button, in tab order. The action sends the token and does not call siteverify. |
 | Banners | error region | Not PRO `alerts`. |
@@ -253,10 +254,22 @@ Voice matches the parent: Polish, imperative or a plain statement, no exclamatio
 - Leave warning title: „Masz niezapisane zmiany.”
 - Leave warning actions: „Zostań”, „Wyjdź”
 
-### SCR-11, SCR-12, SCR-13
+### SCR-11 Żądanie linku (full-bleed)
 
-- SCR-11 primary: „Wyślij link”
-- SCR-11 result: „Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.”
+Rendered in `forgot-password-page` inside `AuthSplitShell`. Same gate chrome as SCR-01 / SCR-02 (DESIGN.md § Auth gate).
+
+- Title: „Nie pamiętam hasła”
+- Intro (helper under title): „Podaj e-mail powiązany z kontem. Wyślemy link do ustawienia nowego hasła.”
+- Label: „E-mail” (gate implementation may show „Adres e-mail” until copy is aligned)
+- Primary: „Wyślij link”
+- Result (always, including when no account): „Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.” — `role="status"`
+- Empty e-mail: „Uzupełnij e-mail.”
+- Back: „Wróć do logowania” (switches to SCR-01 in shell or `/login`)
+- Entry: „Nie pamiętam hasła” on SCR-01; SCR-13 primary routes here; SCR-16 link may full-navigate to `/forgot-password`
+- No Google block on this screen
+
+### SCR-12, SCR-13
+
 - SCR-12 labels: „Nowe hasło (co najmniej 8 znaków)”, „Powtórz hasło”
 - SCR-12 primary: „Zapisz hasło”
 - Mismatch: „Hasła są różne.”

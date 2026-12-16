@@ -399,6 +399,8 @@ Database names are `snake_case`. Tables are plural, for example `monthly_reports
 
 Code is grouped by feature under `features/account`, `features/facilities`, `features/report`, and `features/admin`. A Server Action orchestrates: Zod validation, then a repository read, then a pure domain function, then a repository write. The domain layer does no I/O and does not call a repository. Repositories are the only code that talks to Supabase. Superseded 2026-12-14 (step 07, V-02): "Server Action, then the domain layer, then a repository" as if the domain called the repository. Superseded 2026-12-14 (step 06): those four names as root folders, and `lib/domain` as the only home for rules. The tree is [Project structure and boundaries](#project-structure-and-boundaries).
 
+Auth gate screens (SCR-01, SCR-02, SCR-11) use client UI in `lib/ui/components/ui/` mounted from `app/(auth-full)/`. Gate page files mirror route segments (`login-page.tsx` for `/login`, and so on); see [decision-auth-full-bleed-ui-placement-2026-12-16.md](../tickets/epic-konto-i-profil-trenera/decision-auth-full-bleed-ui-placement-2026-12-16.md) § Naming. They call Server Actions in `features/account/actions/` only. Shared auth widgets (Turnstile, check-mail) may stay in `features/account/components/` until a gate-skinned variant is UX-approved. SCR-12 and SCR-13 stay on `app/(auth)/reset-password` with the default design-system inputs. Visual rules are in [DESIGN.md](../ux-system-panel-lpa-v1/DESIGN.md#auth-gate--full-bleed-scr-01-scr-02-scr-11). Decision record: [decision-auth-full-bleed-ui-placement-2026-12-16.md](../tickets/epic-konto-i-profil-trenera/decision-auth-full-bleed-ui-placement-2026-12-16.md).
+
 One Supabase access module exposes two clients. The user client sends the signed-in JWT and is subject to RLS. The service client is importable only from the reminder-cron module. A lint rule enforces that import restriction. Superseded 2026-12-14 (step 05): a directory seed that places features only under route folders, with no domain layer and no repository boundary.
 
 ### Formats
@@ -493,7 +495,9 @@ Superseded 2026-12-14 (step 06): the directory seed that put screens, `lib/domai
 app/                         Routes only. No business logic
   (trainer)/                 Trainer routes: months, facilities, company
   (admin)/                   Admin routes: overview, matrix, trainers, facilities
-  (auth)/                    Login, signup, password reset, Auth callback
+  (auth-full)/               Public gate: login, signup, forgot-password (split shell; SCR-01, SCR-02, SCR-11)
+  (auth)/                    Password reset after recovery link (SCR-12, SCR-13)
+  auth/                      Auth confirm and sign-out route handlers
   api/exports/               Streamed .xlsx route handlers, one file each
   api/cron/notices/          Hourly production cron. Reminder on send days. Orphan cleanup every run. The only service-client importer
 proxy.ts                     Optimistic cookie redirect. No business rules
@@ -510,7 +514,7 @@ lib/env/                     Startup check that the environment matches the Supa
 lib/mail/                    Resend adapter for MSG-01 and MSG-02
 lib/sentry/                  Sentry setup. Scrub before send
 lib/dates/                   Europe/Warsaw business days. Storage stays UTC
-lib/ui/                      Foundation visual tokens applied over Untitled UI FREE
+lib/ui/                      Foundation visual tokens applied over Untitled UI FREE; auth gate pages under components/ui/
 supabase/migrations/         Versioned SQL. Baseline pull, then additive files
 supabase/tests/              pgTAP: RLS, Storage, functions, triggers, constraints
 supabase/seed/               Deterministic fake-data generator. Fixed ids and dates
@@ -532,7 +536,7 @@ A route calls a Server Action. The action validates with Zod, reads through a re
 
 | Epic | Routes | Feature code | Migrations and tests |
 | --- | --- | --- | --- |
-| E01 Account | `app/(auth)/`, `app/(trainer)/` company | `features/account/` | Trainer columns, signup metadata `signup_source = 'lpa_panel'`, role policies. pgTAP includes a signup with no flag (V-05). `tests/integration/`, e2e signup, existing-trainer login, password reset, dual-role switcher |
+| E01 Account | `app/(auth-full)/` login, signup, forgot-password; `app/(auth)/` reset-password; `app/(trainer)/` company; `app/auth/confirm` | `features/account/` actions and domain; gate UI in `lib/ui/components/ui/` | Trainer columns, signup metadata `signup_source = 'lpa_panel'`, role policies. pgTAP includes a signup with no flag (V-05). `tests/integration/`, e2e signup, existing-trainer login, password reset, dual-role switcher |
 | E02 Facilities | `app/(trainer)/` facilities | `features/facilities/` | `postal_code` and facility policies. pgTAP and integration. Completeness rules are unit tests in `domain/` |
 | E03 Report | `app/(trainer)/` months | `features/report/` | Workshop columns, file metadata, the submit function. pgTAP, integration (atomic submit, own-prefix upload URL), e2e draft, upload, blocked submit, successful submit, zero report |
 | E04 Timing | Month screens read the result | `features/report/domain/` | No new package. Unit tests for `on_time`, `late`, `backlog`, and the obligation window |
@@ -756,7 +760,7 @@ Epic designs will cite this spine and the schema map. They do not copy a second 
 
 | Epic | Capability | Module | Governing ADs |
 | --- | --- | --- | --- |
-| E01 | Account and company profile | `features/account/`, `app/(auth)/`, `app/(trainer)/` company | AD-5, AD-6, AD-9, AD-18 |
+| E01 | Account and company profile | `features/account/`, `app/(auth-full)/`, `app/(auth)/` reset-password, `lib/ui/components/ui/` gate, `app/(trainer)/` company | AD-5, AD-6, AD-9, AD-18 |
 | E02 | Facilities | `features/facilities/`, `app/(trainer)/` facilities | AD-6, AD-8, AD-10 |
 | E03 | Month report and workshops | `features/report/`, `app/(trainer)/` months, Storage | AD-7, AD-10, AD-12, AD-13 |
 | E04 | Timing and backlog | `features/report/domain/` | AD-10, AD-20 |
@@ -876,6 +880,7 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 | 2026-12-14 | 05 Implementation patterns and consistency rules | Accepted. Naming: `snake_case` plural tables, `camelCase`, `PascalCase`, `kebab-case`, types from `supabase gen types`. Structure: feature folders, Server Action then domain then repository, service client importable only from the reminder cron. Formats: one action result shape, Polish messages, UTC storage, Europe/Warsaw business days, integer grosz. Process: pgTAP with every policy change, unit tests with every business rule. The owner extended the step with the Testing Standard: Vitest unit (90% lines and branches on the domain layer only), Vitest integration on ephemeral Supabase, pgTAP, empty and seeded migration tests, and Playwright critical journeys. Quality gates are required checks before merge to `main`. C12 is resolved: new documents are English, existing Polish documents stay, UI copy stays Polish |
 | 2026-12-14 | 06 Project structure and boundaries | Accepted. One Next.js application, no package workspace. `app/` is routes only. Features live under `features/{account,facilities,report,admin}/` with actions, domain, repositories, components, and co-located unit tests. `lib/` holds the two Supabase clients, the production guard, Resend, Sentry, Warsaw dates, and Foundation tokens. `supabase/` holds migrations, pgTAP, and the seed generator. `tests/integration/`, `e2e/`, `scripts/`, and `.github/workflows/` hold the gates and the backup. The older directory seed is superseded. The old app stays out of this repo |
 | 2026-12-14 | V-01 Policy phasing | Accepted. Phase 1 stays fully backward compatible. Phase 2, after the old app is off, closes G1, G2, G3, `item_reviews_insert_admin`, and admin DELETE on `workshops`, `workshop_documents`, and `facilities`. On-request erasure is owner SQL, not an in-app admin permission. C2 and C3 pgTAP verify the phase-2 state before launch. Supersedes a phase-2 list of G1 and G2 only |
+| 2026-12-16 | Auth full-bleed gate | Accepted. SCR-01, SCR-02, SCR-11 UI in `lib/ui/components/ui/` and `app/(auth-full)/`; SCR-12/13 on `app/(auth)/reset-password`; account actions unchanged in `features/account/`. See [decision-auth-full-bleed-ui-placement-2026-12-16.md](../tickets/epic-konto-i-profil-trenera/decision-auth-full-bleed-ui-placement-2026-12-16.md) |
 | 2026-12-14 | V-02 Domain contract | Accepted. The domain layer is pure and does no I/O. A Server Action validates with Zod, reads through a repository, calls the domain function, then writes through a repository. Supersedes "the domain layer calls a repository." Transactional gates stay in SQL (D11) |
 | 2026-12-14 | V-03 Orphan cleanup | Accepted. The existing cron route, the only service-role caller, deletes Storage objects in the panel bucket older than 24 hours with no `workshop_documents` row. The route runs hourly every day in production. The reminder module sends only on send days. No new privileged client |
 | 2026-12-14 | V-04a Storage backup | Accepted. A technical Auth user `backup` may `SELECT` only on bucket `lpa-workshop-files`. The nightly job uses the read-only `lpa` role for the dump and this account for files. Credentials stay in GitHub secrets. The account is excluded from the trainer trigger (V-05) |

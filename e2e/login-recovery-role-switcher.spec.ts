@@ -185,13 +185,14 @@ test.describe("login, recovery, and role switcher", () => {
     await page.goto("/forgot-password");
     await page.locator('input[name="email"]').fill("brak@example.com");
     await page.getByRole("button", { name: "Wyślij link" }).click();
-    await expect(page.getByRole("status")).toHaveText(
+    const recoverySentStatus = page.locator('p[role="status"]');
+    await expect(recoverySentStatus).toHaveText(
       "Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.",
     );
 
     await page.locator('input[name="email"]').fill(email);
     await page.getByRole("button", { name: "Wyślij link" }).click();
-    await expect(page.getByRole("status")).toHaveText(
+    await expect(recoverySentStatus).toHaveText(
       "Jeśli konto istnieje, wysłaliśmy link do ustawienia hasła.",
     );
 
