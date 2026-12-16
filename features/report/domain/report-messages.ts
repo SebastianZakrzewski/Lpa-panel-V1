@@ -1,3 +1,5 @@
+import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
+
 export const NOT_FOUND_MESSAGE = "Nie znaleziono.";
 export const REPORT_SAVE_FAILED = "Nie udało się zapisać.";
 export const REPORT_OFFLINE_MESSAGE = "Brak połączenia. Zapis nie doszedł.";
@@ -28,20 +30,67 @@ export const STAGE_OPEN_CHIP = "Szkic";
 export const STAGE_SUBMITTED_CHIP = "Złożony";
 export const EMPTY_OBLIGATION_MONTHS = "Brak miesięcy obowiązku.";
 
+export const RAPORTY_PAGE_TITLE = "Raporty";
+export const RAPORTY_PAGE_SUBTITLE =
+  "Miesięczne obowiązki raportowe — wybierz miesiąc i złóż raport.";
+export const RAPORTY_YEAR_LABEL = "Rok";
+
 export const MOJE_WARSZTATY_PAGE_TITLE = "Moje warsztaty";
 export const MOJE_WARSZTATY_PAGE_SUBTITLE =
-  "Raporty miesięczne i warsztaty w jednym miejscu.";
+  "Lista warsztatów i szczegóły wpisów w wybranym roku.";
 export const MOJE_WARSZTATY_TAB_MONTH = "Widok miesięczny";
 export const MOJE_WARSZTATY_TAB_LIST = "Lista warsztatów";
+export const MOJE_WARSZTATY_TAB_CALENDAR = "Kalendarz";
+export const MOJE_WARSZTATY_LIST_TERMIN_HEADER = "Termin";
+export const MOJE_WARSZTATY_LIST_MODEL_HEADER = "Model realizacji";
+export const MOJE_WARSZTATY_LIST_STATUS_HEADER = "Stan wpisu";
+export const MOJE_WARSZTATY_DETAIL_TITLE = "Szczegóły warsztatu";
+export const MOJE_WARSZTATY_DETAIL_TERMIN = "Termin";
+export const MOJE_WARSZTATY_DETAIL_FACILITY = "Placówka";
+export const MOJE_WARSZTATY_DETAIL_PARTICIPANTS = "Uczestnicy";
+export const MOJE_WARSZTATY_DETAIL_CONFIRMATION = "Potwierdzenie";
+export const MOJE_WARSZTATY_DETAIL_STATUS = "Stan wpisu";
+export const MOJE_WARSZTATY_CALENDAR_INTRO =
+  "Zaznaczone dni to terminy planowanych lub przeprowadzonych warsztatów. Kliknij dzień z terminem, aby zobaczyć szczegóły.";
+export const MOJE_WARSZTATY_CALENDAR_NO_DATES =
+  "Brak wpisanych terminów w wybranym roku. Uzupełnij daty w raporcie miesiąca.";
+export const MOJE_WARSZTATY_FILTERS_HEADING = "Filtry";
+export const MOJE_WARSZTATY_DEFER_MONTHLY_SUBMIT_NOTICE =
+  "Zapisz szkic warsztatu i wróć do listy. Złożenie raportu za miesiąc zrobisz później w Raportach.";
+
+export function openReportForMonthButtonLabel(monthIso: string): string {
+  const title = formatPolishMonthTitle(monthIso);
+  const monthName = title.split(" ")[0] ?? title;
+  return `Otwórz raport za ${monthName.toLowerCase()}`;
+}
+
 export const PULPIT_PAGE_TITLE = "Pulpit";
+export const PULPIT_GREETING_PREFIX = "Dzień dobry";
+export const PULPIT_MONTHLY_REPORT_LABEL = "Raport miesięczny";
+export const PULPIT_YEAR_SUMMARY_HEADING = "Podsumowanie roku";
+export const PULPIT_WORKSHOPS_SIDEBAR_TITLE = "Moje warsztaty";
+export const PULPIT_WORKSHOPS_SEE_ALL = "Wszystkie";
+export const PULPIT_WORKSHOPS_TODAY = "Dzisiaj";
+export const PULPIT_WORKSHOPS_EMPTY = "Brak warsztatów w wybranym roku.";
+export const PULPIT_FACILITY_GAP_HINT = "Uzupełnij wymagane dane placówki.";
+export const PULPIT_OPEN_REPORT_ARROW_LABEL = "Otwórz raport →";
+export const PULPIT_REPORT_HEADING_PREFIX = "Raport za";
+export const PULPIT_STATUS_MISSING = "Brak raportu";
+export const PULPIT_START_REPORT_LABEL = "Rozpocznij raport";
+export const PULPIT_OPEN_REPORT_LABEL = "Otwórz raport";
+export const PULPIT_OPEN_LABEL = "Otwórz";
 export const PULPIT_GAPS_HEADING = "Do uzupełnienia";
 export const PULPIT_GAPS_EMPTY = "Brak pozycji do uzupełnienia.";
+export const PULPIT_EARLIER_MONTHS_LABEL = "Wcześniejsze miesiące bez raportu";
 export const PULPIT_MISSING_MONTH_PREFIX = "Brak raportu za";
 export const PULPIT_DRAFT_MONTH_PREFIX = "Szkic za";
 export const PULPIT_FIELD_GAPS_PREFIX = "Brakuje:";
 export const PULPIT_KPI_WORKSHOPS = "Warsztaty";
 export const PULPIT_KPI_CHILDREN = "Dzieci";
 export const PULPIT_KPI_FACILITIES = "Placówki";
+export const PULPIT_KPI_WORKSHOPS_UNIT = "warsztatów";
+export const PULPIT_KPI_CHILDREN_UNIT = "dzieci";
+export const PULPIT_KPI_FACILITIES_UNIT = "placówek";
 
 export const MOJE_WARSZTATY_YEAR_LABEL = "Rok";
 export const MOJE_WARSZTATY_FACILITY_FILTER_LABEL = "Placówka";

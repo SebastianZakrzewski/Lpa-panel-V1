@@ -8,14 +8,24 @@ import {
   type ReportStage,
 } from "@/features/report/domain/moje-warsztaty-months";
 import {
+  highlightedDatesForWorkshops,
+  type WorkshopCalendarSource,
+} from "@/features/report/domain/moje-warsztaty-calendar";
+import {
   filterWorkshopListRows,
   mapWorkshopListRow,
   type TrainerWorkshopListRowInput,
   type TrainerWorkshopListRowView,
 } from "@/features/report/domain/moje-warsztaty-workshop-list";
 import {
-  parseMojeWarsztatyTab,
+  mapWorkshopDetail,
+  type WorkshopDetailView,
+} from "@/features/report/domain/moje-warsztaty-workshop-detail";
+import {
+  parseCalendarMonthParam,
   parseMonthTileParam,
+  parseMojeWarsztatyTab,
+  parseWorkshopDetailParam,
   parseYearParam,
   type MojeWarsztatyTab,
 } from "@/features/report/domain/moje-warsztaty-routing";
@@ -70,6 +80,10 @@ export type MojeWarsztatyHubData = {
       }
     | null;
   listRows: TrainerWorkshopListRowView[];
+  calendarMonthYm: string;
+  calendarSources: WorkshopCalendarSource[];
+  calendarHighlightCount: number;
+  selectedWorkshop: WorkshopDetailView | null;
   openMonthsForPicker: string[];
   reportRows: { month: string; status?: string; kind?: string | null }[];
   now: Date;
@@ -94,6 +108,22 @@ function monthShortLabel(monthIso: string): string {
   return names[title.month - 1] ?? String(title.month);
 }
 
+export type TrainerHubSurface = "reports" | "workshops";
+
+export async function loadRaportyHub(
+  trainerId: string,
+  searchParams: {
+    year?: string;
+    tile?: string;
+  },
+): Promise<MojeWarsztatyHubData> {
+  return loadMojeWarsztatyHub(
+    trainerId,
+    { year: searchParams.year, month: searchParams.tile },
+    "reports",
+  );
+}
+
 export async function loadMojeWarsztatyHub(
   trainerId: string,
   searchParams: {
@@ -101,12 +131,16 @@ export async function loadMojeWarsztatyHub(
     year?: string;
     month?: string;
     facility?: string;
+    workshop?: string;
+    calMonth?: string;
   },
+  surface: TrainerHubSurface = "workshops",
 ): Promise<MojeWarsztatyHubData> {
   const now = new Date();
   const currentYear = warsawCalendarDate(now).year;
-  const tab = parseMojeWarsztatyTab(searchParams.tab);
+  const tab: MojeWarsztatyTab = parseMojeWarsztatyTab(searchParams.tab, surface);
   const preferredTile = parseMonthTileParam(searchParams.month);
+  const workshopId = parseWorkshopDetailParam(searchParams.workshop);
   const facilityFilter =
     searchParams.facility && searchParams.facility.length > 0
       ? searchParams.facility
@@ -150,6 +184,7 @@ export async function loadMojeWarsztatyHub(
     ? currentYear
     : (yearOptions[0] ?? currentYear);
   const year = parseYearParam(searchParams.year, defaultYear);
+  const calendarMonthYm = parseCalendarMonthParam(searchParams.calMonth, year);
   const obligationInYear = obligationMonths.filter(
     (monthIso) => parseMonthStart(monthIso).year === year,
   );
@@ -230,6 +265,15 @@ export async function loadMojeWarsztatyHub(
     };
   }
 
+  type TrainerWorkshopRow = (typeof workshops)[number];
+  function hasWorkshopDocument(row: TrainerWorkshopRow): boolean {
+    const docs = row.workshop_documents as { workshop_id: string }[] | { workshop_id: string } | null;
+    if (Array.isArray(docs)) {
+      return docs.length > 0;
+    }
+    return Boolean(docs);
+  }
+
   const listInputs: TrainerWorkshopListRowInput[] = workshops.map((row) => ({
     id: row.id,
     reportMonth: row.report_month,
@@ -237,10 +281,58 @@ export async function loadMojeWarsztatyHub(
     facilityName: (row.facilities as { name: string } | null)?.name ?? "—",
     deliveryDate: row.delivery_date,
     deliveryEndDate: row.delivery_end_date,
+    organizer: row.organizer,
+    ownPricing: row.own_pricing,
     reportStatus: reportByMonth.get(row.report_month)?.status,
   }));
 
-  const listRows = filterWorkshopListRows(listInputs, year, facilityFilter).map(mapWorkshopListRow);
+  const filteredInputs = filterWorkshopListRows(listInputs, year, facilityFilter);
+  const listRows = filteredInputs.map(mapWorkshopListRow);
+
+  const calendarSources: WorkshopCalendarSource[] = filteredInputs.map((row) => ({
+    id: row.id,
+    deliveryDate: row.deliveryDate,
+    deliveryEndDate: row.deliveryEndDate,
+  }));
+  const calendarHighlightCount = highlightedDatesForWorkshops(calendarSources).length;
+
+  let selectedWorkshop: WorkshopDetailView | null = null;
+  if (workshopId) {
+    const match = workshops.find((row) => row.id === workshopId);
+    if (match) {
+      const inScope = filterWorkshopListRows(
+        [
+          {
+            id: match.id,
+            reportMonth: match.report_month,
+            facilityId: match.facility_id,
+            facilityName: (match.facilities as { name: string } | null)?.name ?? "—",
+            deliveryDate: match.delivery_date,
+            deliveryEndDate: match.delivery_end_date,
+            organizer: match.organizer,
+            ownPricing: match.own_pricing,
+            reportStatus: reportByMonth.get(match.report_month)?.status,
+          },
+        ],
+        year,
+        facilityFilter,
+      );
+      if (inScope.length === 1) {
+        selectedWorkshop = mapWorkshopDetail({
+          id: match.id,
+          reportMonth: match.report_month,
+          facilityName: (match.facilities as { name: string } | null)?.name ?? "—",
+          deliveryDate: match.delivery_date,
+          deliveryEndDate: match.delivery_end_date,
+          organizer: match.organizer,
+          ownPricing: match.own_pricing,
+          children: match.children,
+          reportStatus: reportByMonth.get(match.report_month)?.status,
+          hasConfirmationFile: hasWorkshopDocument(match),
+        });
+      }
+    }
+  }
 
   return {
     tab,
@@ -252,6 +344,10 @@ export async function loadMojeWarsztatyHub(
     monthTiles,
     selectedPanel,
     listRows,
+    calendarMonthYm,
+    calendarSources,
+    calendarHighlightCount,
+    selectedWorkshop,
     openMonthsForPicker,
     reportRows: reports.map((row) => ({
       month: row.month,

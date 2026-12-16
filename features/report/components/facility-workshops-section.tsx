@@ -29,59 +29,65 @@ export function FacilityWorkshopsSection({ data }: Props) {
   const countLabel = formatFacilityYearWorkshopCount(data.workshopCount, data.year);
 
   const listHref = buildMojeWarsztatyHubHref({
-    tab: "list",
     year: data.year,
     facilityId: data.facilityId,
   });
 
   return (
     <section
-      className="mb-5 rounded-lg border border-secondary bg-secondary px-5 py-4"
+      className="mb-5 overflow-hidden rounded-xl border border-secondary bg-primary shadow-xs"
       aria-labelledby={headingId}
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id={headingId} className="text-md font-bold text-primary">
-          {FACILITY_WORKSHOPS_SECTION_TITLE}
-        </h2>
-        <label className="grid gap-1 text-sm font-semibold">
-          {MOJE_WARSZTATY_YEAR_LABEL}
-          <select
-            className={cx(
-              focusRingClassName,
-              "min-h-11 rounded-lg border border-primary bg-primary px-3 text-md",
-            )}
-            value={data.year}
-            onChange={(event) => {
-              router.push(
-                buildTrainerFacilityDetailHref(
-                  data.facilityId,
-                  Number.parseInt(event.target.value, 10),
-                ),
-              );
-            }}
-          >
-            {data.yearOptions.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="border-b border-secondary bg-secondary/30 px-5 py-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id={headingId} className="text-md font-semibold text-primary">
+              {FACILITY_WORKSHOPS_SECTION_TITLE}
+            </h2>
+            <p className="mt-1 text-sm text-secondary">{countLabel}</p>
+          </div>
+          <label className="grid w-full gap-1 text-sm font-semibold sm:w-auto sm:min-w-[7rem]">
+            {MOJE_WARSZTATY_YEAR_LABEL}
+            <select
+              className={cx(
+                focusRingClassName,
+                "min-h-11 w-full rounded-lg border border-primary bg-primary px-3 text-md",
+              )}
+              value={data.year}
+              onChange={(event) => {
+                router.push(
+                  buildTrainerFacilityDetailHref(
+                    data.facilityId,
+                    Number.parseInt(event.target.value, 10),
+                  ),
+                );
+              }}
+            >
+              {data.yearOptions.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
-      <p className="mt-2 text-sm text-secondary">{countLabel}</p>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+      <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:flex-wrap sm:items-start">
         <AddWorkshopHeaderButton
           year={data.year}
           openMonths={data.openMonthsForPicker}
           reportByMonth={data.reportByMonth}
           facilityId={data.facilityId}
+          returnTo="months"
         />
-        <Button href={listHref} color="secondary" className="sm:shrink-0">
+        <Button href={listHref} color="secondary" className="w-full sm:w-auto sm:shrink-0">
           {FACILITY_WORKSHOPS_SEE_ALL_LABEL}
         </Button>
       </div>
       {data.facilityIncomplete && (
-        <p className="mt-3 text-sm text-secondary">{INCOMPLETE_FACILITY_ADD_WORKSHOP_HELPER}</p>
+        <p className="border-t border-secondary px-5 py-3 text-sm text-secondary">
+          {INCOMPLETE_FACILITY_ADD_WORKSHOP_HELPER}
+        </p>
       )}
     </section>
   );

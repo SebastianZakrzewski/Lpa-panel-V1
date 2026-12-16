@@ -4,6 +4,7 @@ import {
   formatLicencePln,
   isFacilityCompleteForSubmit,
   isLicenceLineApplicable,
+  mapOrganizerToModel,
   type WorkshopModelKey,
   type WorkshopV2SubmitInput,
 } from "@/features/report/domain/workshop-report";
@@ -92,19 +93,6 @@ export type MonthReportPageData = {
   submittedIsZero: boolean;
   monthTiming: MonthTiming;
 };
-
-function mapOrganizerToModel(
-  organizer: string | null,
-  ownPricing: string | null,
-): WorkshopModelKey {
-  if (organizer === "foundation") {
-    return "kf";
-  }
-  if (ownPricing === "paid") {
-    return "own_paid";
-  }
-  return "own_unpaid";
-}
 
 export async function loadMonthReportPage(
   trainerId: string,

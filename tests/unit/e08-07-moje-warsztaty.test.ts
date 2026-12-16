@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  expandWorkshopDeliveryDates,
+  highlightedDatesForWorkshops,
+} from "@/features/report/domain/moje-warsztaty-calendar";
+import { mapWorkshopDetail } from "@/features/report/domain/moje-warsztaty-workshop-detail";
+import {
   isMonthEditorRoute,
   buildMonthEditorHref,
   buildMojeWarsztatyHubHref,
+  buildRaportyHubHref,
+  parseMojeWarsztatyTab,
 } from "@/features/report/domain/moje-warsztaty-routing";
+import { openReportForMonthButtonLabel } from "@/features/report/domain/report-messages";
 import {
   isMonthOpenForWorkshopAdd,
   listOpenMonthsForPicker,
@@ -26,15 +34,56 @@ describe("E08-07 Moje warsztaty domain", () => {
     ["2026-05-01", { status: undefined }],
   ]);
 
+  it("workshops hub lists only (calendar tab disabled for now)", () => {
+    expect(parseMojeWarsztatyTab(undefined, "workshops")).toBe("list");
+    expect(parseMojeWarsztatyTab("calendar", "workshops")).toBe("list");
+    expect(buildMojeWarsztatyHubHref({ year: 2026, tab: "list", workshopId: "abc" })).toBe(
+      "/months?year=2026&workshop=abc",
+    );
+  });
+
+  it("calendar highlights each delivery day in a range", () => {
+    const dates = expandWorkshopDeliveryDates({
+      id: "w1",
+      deliveryDate: "2026-03-10",
+      deliveryEndDate: "2026-03-12",
+    });
+    expect(dates).toHaveLength(3);
+    expect(highlightedDatesForWorkshops([{ id: "w1", deliveryDate: "2026-03-10", deliveryEndDate: null }])).toHaveLength(
+      1,
+    );
+  });
+
+  it("workshop detail includes open-report label for the report month", () => {
+    const detail = mapWorkshopDetail({
+      id: "w1",
+      reportMonth: "2026-12-01",
+      facilityName: "A",
+      deliveryDate: "2026-12-08",
+      deliveryEndDate: null,
+      organizer: "foundation",
+      ownPricing: null,
+      children: 12,
+      reportStatus: "open",
+      hasConfirmationFile: false,
+    });
+    expect(detail.openReportLabel).toBe(openReportForMonthButtonLabel("2026-12-01"));
+    expect(detail.confirmationLabel).toContain("Nie dotyczy");
+  });
+
   it("hub vs editor routing keeps reminder month links on SCR-07 (E08-07-REQ-01)", () => {
     expect(isMonthEditorRoute({ month: "2026-04" })).toBe(true);
-    expect(isMonthEditorRoute({ month: "2026-04", tab: "month" })).toBe(false);
-    expect(buildMojeWarsztatyHubHref({ year: 2026, monthTile: "2026-04-01" })).toBe(
-      "/months?tab=month&year=2026&month=2026-04",
+    expect(isMonthEditorRoute({ month: "2026-04", year: "2026" })).toBe(false);
+    expect(buildRaportyHubHref({ year: 2026, monthTile: "2026-04-01" })).toBe(
+      "/reports?year=2026&tile=2026-04",
     );
+    expect(buildMojeWarsztatyHubHref({ year: 2026 })).toBe("/months?year=2026");
     expect(buildMonthEditorHref("2026-04", { newWorkshop: true })).toBe(
-      "/months?month=2026-04&newWorkshop=1",
+      "/reports?month=2026-04&newWorkshop=1",
     );
+    expect(
+      buildMonthEditorHref("2026-04", { newWorkshop: true, returnTo: "months" }),
+    ).toBe("/reports?month=2026-04&newWorkshop=1&returnTo=months");
   });
 
   it("open month picker lists only missing and open non-future months (E08-07-REQ-06/07)", () => {
@@ -64,6 +113,8 @@ describe("E08-07 Moje warsztaty domain", () => {
         facilityName: "A",
         deliveryDate: null,
         deliveryEndDate: null,
+        organizer: "own",
+        ownPricing: "unpaid",
         reportStatus: "open",
       },
       {
@@ -73,6 +124,8 @@ describe("E08-07 Moje warsztaty domain", () => {
         facilityName: "B",
         deliveryDate: "2025-12-03",
         deliveryEndDate: null,
+        organizer: "foundation",
+        ownPricing: null,
         reportStatus: "submitted",
       },
     ];
@@ -80,8 +133,8 @@ describe("E08-07 Moje warsztaty domain", () => {
     expect(filtered).toHaveLength(1);
     const view = mapWorkshopListRow(filtered[0]!);
     expect(view.statusLabel).toBe("Szkic");
-    expect(view.dateFromLabel).toBe("—");
-    expect(view.dateToLabel).toBe("—");
+    expect(view.terminLabel).toBe("— – —");
+    expect(view.modelLabel).toBe("Realizacja własna nieodpłatna");
   });
 
   it("year options omit calendar years without obligations (E04 obligation window)", () => {
@@ -91,9 +144,10 @@ describe("E08-07 Moje warsztaty domain", () => {
     expect(yearOptionsFromObligationAndWorkshops([], [])).toEqual([]);
   });
 
-  it("trainer shell exposes exactly four destinations (E08-07-REQ-10)", () => {
+  it("trainer shell exposes Raporty and Moje warsztaty separately (E08-07-REQ-10)", () => {
     expect(TRAINER_PANEL_NAV_ITEMS.map((item) => item.label)).toEqual([
       "Pulpit",
+      "Raporty",
       "Moje warsztaty",
       "Placówki",
       "Profil",

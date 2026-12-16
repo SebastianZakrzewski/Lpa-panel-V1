@@ -46,7 +46,7 @@ export function TrainerMonthsObligations({ classified, reportByMonth }: Props) {
               {classified.map(({ month: m, timing }) => {
                 const report = reportByMonth.get(m);
                 const stage = reportStage(report?.status);
-                const monthHref = `/months?month=${m.slice(0, 7)}`;
+                const monthHref = `/reports?month=${m.slice(0, 7)}`;
                 return (
                   <Table.Row key={m}>
                     <Table.Cell>{formatPolishMonthTitle(m)}</Table.Cell>
@@ -89,7 +89,7 @@ export function TrainerMonthsObligations({ classified, reportByMonth }: Props) {
         {classified.map(({ month: m, timing }) => {
           const report = reportByMonth.get(m);
           const stage = reportStage(report?.status);
-          const monthHref = `/months?month=${m.slice(0, 7)}`;
+          const monthHref = `/reports?month=${m.slice(0, 7)}`;
           return (
             <li key={m} className="rounded-xl border border-secondary bg-primary p-4">
               <Link href={monthHref} className="font-semibold text-primary underline">

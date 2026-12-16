@@ -109,7 +109,7 @@ test.describe("E08-12 design application", () => {
       await page.goto("/pulpit");
       await expectKeyboardFocusVisible(page);
 
-      await page.goto("/months?tab=month&year=2026");
+      await page.goto("/months?year=2026");
       await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectKeyboardFocusVisible(page);

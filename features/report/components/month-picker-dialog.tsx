@@ -12,7 +12,10 @@ import {
   MONTH_PICKER_TITLE,
   SUBMIT_DIALOG_CANCEL_LABEL,
 } from "@/features/report/domain/report-messages";
-import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-routing";
+import {
+  buildMonthEditorHref,
+  type MonthEditorReturnTo,
+} from "@/features/report/domain/moje-warsztaty-routing";
 import { parseMonthStart } from "@/lib/dates/warsaw";
 import { Button } from "@/components/base/buttons/button";
 import { Dialog, Modal, ModalOverlay } from "@/lib/ui/components/application/modals/modal";
@@ -33,6 +36,7 @@ type Props = {
   months: readonly PickerMonth[];
   initialMonthIso: string | null;
   facilityId?: string;
+  returnTo?: MonthEditorReturnTo;
 };
 
 function shortMonthLabel(monthIso: string): string {
@@ -81,6 +85,7 @@ export function MonthPickerDialog({
   months,
   initialMonthIso,
   facilityId,
+  returnTo,
 }: Props) {
   const defaultSelection = useMemo(() => {
     if (initialMonthIso && months.some((m) => m.monthIso === initialMonthIso && m.selectable)) {
@@ -96,6 +101,7 @@ export function MonthPickerDialog({
       ? buildMonthEditorHref(selected.slice(0, 7), {
           newWorkshop: true,
           facilityId,
+          returnTo,
         })
       : "#";
 

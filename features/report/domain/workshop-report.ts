@@ -53,6 +53,19 @@ export type WorkshopV2SubmitInput = {
   courseText: string | null;
 };
 
+export function mapOrganizerToModel(
+  organizer: string | null,
+  ownPricing: string | null,
+): WorkshopModelKey {
+  if (organizer === "foundation") {
+    return "kf";
+  }
+  if (ownPricing === "paid") {
+    return "own_paid";
+  }
+  return "own_unpaid";
+}
+
 export function mapModelToOrganizer(
   model: WorkshopModelKey,
 ): { organizer: "foundation" | "own"; ownPricing: "unpaid" | "paid" | null } {
@@ -140,6 +153,18 @@ export function normalizeOptionalDate(value: string | null | undefined): string 
     return null;
   }
   return trimmed.slice(0, 10);
+}
+
+/** Report month follows delivery start when set; otherwise the editor shell month from the URL. */
+export function resolveWorkshopReportMonth(
+  deliveryDate: string | null | undefined,
+  fallbackReportMonth: string,
+): string {
+  const normalized = normalizeOptionalDate(deliveryDate);
+  if (!normalized) {
+    return fallbackReportMonth;
+  }
+  return `${normalized.slice(0, 7)}-01`;
 }
 
 export type FacilityCompletenessInput = FacilityLaunchCompletenessInput;

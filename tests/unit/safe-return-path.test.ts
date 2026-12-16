@@ -11,6 +11,7 @@ const TRAINER_ROLES = [{ role: "trainer" as const }];
 describe("isSafeRelativeReturnPath", () => {
   it("accepts a same-origin relative path", () => {
     expect(isSafeRelativeReturnPath("/months")).toBe(true);
+    expect(isSafeRelativeReturnPath("/reports")).toBe(true);
   });
 
   it("rejects protocol-relative and absolute URLs", () => {

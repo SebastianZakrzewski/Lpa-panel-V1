@@ -1,8 +1,15 @@
 import {
   buildPulpitGapRows,
+  buildPulpitSidebarWorkshops,
+  computePulpitMonthCounts,
   computePulpitYearCounts,
+  formatPulpitGreeting,
+  formatPulpitTodayLine,
   mapWorkshopRowToGapInput,
+  resolvePulpitFeaturedReport,
+  type PulpitFeaturedReport,
   type PulpitGapRow,
+  type PulpitSidebarWorkshop,
   type PulpitYearCounts,
 } from "@/features/report/domain/pulpit";
 import { parseYearParam } from "@/features/report/domain/moje-warsztaty-routing";
@@ -10,6 +17,7 @@ import { yearOptionsFromObligationAndWorkshops } from "@/features/report/domain/
 import {
   listWorkshopsForTrainerPulpit,
 } from "@/features/report/repositories/workshops-repository";
+import { readOwnTrainerFirstName } from "@/features/account/repositories/trainer-profile-repository";
 import { classifyTrainerMonths } from "@/features/report/server/classify-trainer-months";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { warsawCalendarDate } from "@/lib/dates/warsaw";
@@ -19,8 +27,13 @@ import type { WorkshopV2SubmitInput } from "@/features/report/domain/workshop-re
 export type PulpitPageData = {
   year: number;
   yearOptions: number[];
+  greeting: string;
+  todayLine: string;
   counts: PulpitYearCounts;
+  featuredReport: PulpitFeaturedReport | null;
+  featuredMonthCounts: PulpitYearCounts | null;
   gapRows: PulpitGapRow[];
+  sidebarWorkshops: PulpitSidebarWorkshop[];
 };
 
 export async function loadPulpitPage(
@@ -31,8 +44,14 @@ export async function loadPulpitPage(
   const currentYear = warsawCalendarDate(now).year;
 
   const supabase = await createServerSupabaseClient();
-  const [classified, workshopsResult, reportsResult, facilitiesResult, documentsResult] =
-    await Promise.all([
+  const [
+    classified,
+    workshopsResult,
+    reportsResult,
+    facilitiesResult,
+    documentsResult,
+    trainerFirstName,
+  ] = await Promise.all([
       classifyTrainerMonths(trainerId),
       listWorkshopsForTrainerPulpit(supabase, trainerId),
       supabase
@@ -46,6 +65,7 @@ export async function loadPulpitPage(
         .is("archived_at", null)
         .order("name", { ascending: true }),
       supabase.from("workshop_documents").select("workshop_id"),
+      readOwnTrainerFirstName(supabase, trainerId),
     ]);
 
   const workshops = workshopsResult.data ?? [];
@@ -138,10 +158,46 @@ export async function loadPulpitPage(
     })),
   });
 
+  const featuredReport = resolvePulpitFeaturedReport(year, obligationMonths, reportByMonth);
+  const workshopCountInputs = workshops.map((row) => ({
+    reportMonth: row.report_month,
+    children: row.children,
+    facilityId: row.facility_id,
+  }));
+
+  const featuredMonthCounts = featuredReport
+    ? computePulpitMonthCounts(
+        featuredReport.monthIso,
+        workshopCountInputs,
+        reportByMonth,
+      )
+    : null;
+
+  const sidebarWorkshops = buildPulpitSidebarWorkshops(
+    year,
+    workshops.map((row) => {
+      const facility = row.facilities as { name: string; city: string | null } | null;
+      return {
+        id: row.id,
+        reportMonth: row.report_month,
+        deliveryDate: row.delivery_date,
+        children: row.children,
+        facilityName: facility?.name ?? "Placówka",
+        facilityCity: facility?.city ?? null,
+      };
+    }),
+    now,
+  );
+
   return {
     year,
     yearOptions,
+    greeting: formatPulpitGreeting(trainerFirstName),
+    todayLine: formatPulpitTodayLine(now),
     counts,
+    featuredReport,
+    featuredMonthCounts,
     gapRows,
+    sidebarWorkshops,
   };
 }
