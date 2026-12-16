@@ -5,7 +5,12 @@ export type FacilityFormState = {
   city: string;
   postalCode: string;
   street: string;
+  voivodeshipCode: string;
+  countyCode: string;
+  rspo: string;
+  website: string;
   contactPerson: string;
+  contactPosition: string;
   phone: string;
   email: string;
   note: string;
@@ -18,7 +23,12 @@ export function newFacilityFormState(): FacilityFormState {
     city: "",
     postalCode: "",
     street: "",
+    voivodeshipCode: "",
+    countyCode: "",
+    rspo: "",
+    website: "",
     contactPerson: "",
+    contactPosition: "",
     phone: "",
     email: "",
     note: "",

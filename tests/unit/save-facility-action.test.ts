@@ -42,9 +42,9 @@ describe("saveFacilityAction", () => {
     );
     const result = await saveFacilityAction({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       city: "Miasto",
-      postalCode: "00-000",
+      postalCode: "00-001",
       phone: "123",
     });
 
@@ -64,9 +64,9 @@ describe("saveFacilityAction", () => {
     );
     const result = await saveFacilityAction({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       city: "Miasto",
-      postalCode: "00-000",
+      postalCode: "00-001",
       phone: "123",
       owner_trainer_id: "00000000-0000-4000-8000-000000000099",
       archived_at: "2026-01-01T00:00:00.000Z",

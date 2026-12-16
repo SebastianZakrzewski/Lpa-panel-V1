@@ -6,6 +6,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FacilityList } from "@/features/facilities/components/facility-list";
 import type { FacilityRow } from "@/features/facilities/repositories/facilities-repository";
+import { mockVoivodeshipOptions } from "../support/facility-v2-fixtures";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 vi.mock("next/link", () => ({
   default: ({
@@ -51,10 +57,10 @@ describe("unit / FacilityList links", () => {
       website: null,
     };
 
-    render(<FacilityList rows={[row]} />);
+    render(<FacilityList rows={[row]} voivodeships={mockVoivodeshipOptions} />);
 
-    const link = screen.getByRole("link", { name: /Placówka przykładowa/i });
-    expect(link.getAttribute("href")).toBe(
+    const links = screen.getAllByRole("link", { name: /Placówka przykładowa/i });
+    expect(links[0]?.getAttribute("href")).toBe(
       "/facilities/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     );
   });

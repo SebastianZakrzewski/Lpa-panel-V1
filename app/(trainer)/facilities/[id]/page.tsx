@@ -6,6 +6,7 @@ import {
   mapFacilityRowToFormState,
   readOwnFacilityById,
 } from "@/features/facilities/repositories/facilities-repository";
+import { loadFacilityDictionaries } from "@/features/facilities/server/load-facility-dictionaries";
 import { guardTrainerFacilitiesPage } from "@/features/facilities/server/require-trainer-facilities-access";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -18,13 +19,23 @@ export default async function FacilityDetailPage({ params }: PageProps) {
   const session = await guardTrainerFacilitiesPage();
   const supabase = await createServerSupabaseClient();
 
-  const { row, error } = await readOwnFacilityById(supabase, session.userId, id);
-  if (error) {
+  const [{ row, error }, { dictionaries, error: dictError }] = await Promise.all([
+    readOwnFacilityById(supabase, session.userId, id),
+    loadFacilityDictionaries(),
+  ]);
+  if (error || dictError || !dictionaries) {
     return <FacilitiesReadError />;
   }
   if (!row) {
     notFound();
   }
 
-  return <FacilityForm initial={mapFacilityRowToFormState(row)} />;
+  return (
+    <FacilityForm
+      initial={mapFacilityRowToFormState(row)}
+      kinds={dictionaries.kinds}
+      voivodeships={dictionaries.voivodeships}
+      counties={dictionaries.counties}
+    />
+  );
 }

@@ -39,7 +39,7 @@ describe("unit / facility profile assessment", () => {
   it("empty phone passes digit check (E02-REQ-56)", () => {
     const result = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       phone: "",
     });
     expect(result.ok).toBe(true);
@@ -50,7 +50,7 @@ describe("unit / facility profile assessment", () => {
     const last = String(peselCheckDigit(body));
     const result = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       phone: body + last,
     });
     expect(result.ok).toBe(false);
@@ -62,7 +62,7 @@ describe("unit / facility profile assessment", () => {
   it("keeps a 9-digit phone (E02-REQ-54 assumption)", () => {
     const result = assessFacility({
       name: "A",
-      kind: "school",
+      kind: "primary_school",
       city: "Miasto",
       postalCode: "00-000",
       phone: "123456789",
@@ -73,23 +73,21 @@ describe("unit / facility profile assessment", () => {
     }
   });
 
-  it("invalid email does not count as contact (E02-REQ-23)", () => {
+  it("five launch fields complete without contact (AD-95)", () => {
     const completeness = assessFacilityCompleteness({
       name: "A",
-      kind: "school",
+      kind: "primary_school",
       city: "Miasto",
-      postalCode: "00-000",
-      phone: null,
-      email: "bad email",
-      emailShapeValid: false,
+      postalCode: "00-001",
+      voivodeshipCode: "mazowieckie",
     });
-    expect(completeness.isComplete).toBe(false);
+    expect(completeness.isComplete).toBe(true);
   });
 
   it("maps shape messages (E02-REQ-17, E02-REQ-19)", () => {
     const postal = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       postalCode: "00 000",
     });
     expect(postal.ok).toBe(false);
@@ -99,7 +97,7 @@ describe("unit / facility profile assessment", () => {
 
     const email = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       email: "a @b",
     });
     expect(email.ok).toBe(false);

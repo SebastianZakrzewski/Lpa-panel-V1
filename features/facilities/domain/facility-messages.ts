@@ -11,3 +11,13 @@ export const EMPTY_ADMIN_FACILITY_LIST_MESSAGE = "Brak placówek." as const;
 export const COMPANY_NAME_FALLBACK = "Profil bez nazwy firmy" as const;
 export const STREET_FALLBACK = "Bez ulicy" as const;
 export const INCOMPLETE_CHIP_LABEL = "Niekompletna" as const;
+export const FACILITY_FILTER_MISS = "Nic nie pasuje." as const;
+export const FACILITY_CLEAR_FILTER = "Wyczyść filtr" as const;
+export const FACILITY_SEARCH_LABEL = "Szukaj" as const;
+export const FACILITY_SEARCH_PLACEHOLDER = "Nazwa lub miejscowość" as const;
+export const FACILITY_VOIVODESHIP_FILTER_LABEL = "Województwo" as const;
+export const FACILITY_VOIVODESHIP_ALL = "Wszystkie" as const;
+export const FACILITY_VOIVODESHIP_PLACEHOLDER = "Wybierz województwo" as const;
+export const FACILITY_COUNTY_PLACEHOLDER_NO_VOIVODESHIP =
+  "Najpierw wybierz województwo" as const;
+export const FACILITY_COUNTY_PLACEHOLDER = "Wybierz powiat" as const;

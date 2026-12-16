@@ -1,7 +1,5 @@
 import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import { formatOwnerCompanyName } from "@/features/facilities/domain/format-company-name";
-import { FACILITY_KIND_LABELS } from "@/features/facilities/domain/facility-kind";
-import type { FacilityKind } from "@/features/facilities/domain/facility-kind";
 import {
   INCOMPLETE_CHIP_LABEL,
   STREET_FALLBACK,
@@ -11,6 +9,8 @@ import type { FacilityFormState } from "@/features/facilities/domain/facility-fo
 type FacilityReadOnlyPreviewProps = {
   form: FacilityFormState;
   companyName: string | null;
+  kindLabel?: string;
+  voivodeshipLabel?: string;
 };
 
 function displayValue(value: string): string {
@@ -18,16 +18,11 @@ function displayValue(value: string): string {
   return trimmed.length > 0 ? trimmed : "—";
 }
 
-function kindLabel(kind: string): string {
-  if (kind === "school" || kind === "organization") {
-    return FACILITY_KIND_LABELS[kind as FacilityKind];
-  }
-  return displayValue(kind);
-}
-
 export function FacilityReadOnlyPreview({
   form,
   companyName,
+  kindLabel,
+  voivodeshipLabel,
 }: FacilityReadOnlyPreviewProps) {
   const assessed = assessFacility(form);
   const incomplete = assessed.ok && !assessed.isComplete;
@@ -49,11 +44,19 @@ export function FacilityReadOnlyPreview({
       </div>
       <dl className="grid gap-3 text-sm">
         <PreviewField label="Nazwa" value={displayValue(form.name)} />
-        <PreviewField label="Rodzaj" value={kindLabel(form.kind)} />
+        <PreviewField label="Rodzaj" value={kindLabel ?? displayValue(form.kind)} />
         <PreviewField label="Miejscowość" value={displayValue(form.city)} />
         <PreviewField label="Kod pocztowy" value={displayValue(form.postalCode)} />
         <PreviewField label="Ulica i numer" value={streetLine} />
+        <PreviewField
+          label="Województwo"
+          value={voivodeshipLabel ?? displayValue(form.voivodeshipCode)}
+        />
+        <PreviewField label="Powiat" value={displayValue(form.countyCode)} />
+        <PreviewField label="Numer RSPO" value={displayValue(form.rspo)} />
+        <PreviewField label="Strona internetowa" value={displayValue(form.website)} />
         <PreviewField label="Osoba kontaktu" value={displayValue(form.contactPerson)} />
+        <PreviewField label="Stanowisko" value={displayValue(form.contactPosition)} />
         <PreviewField label="Telefon" value={displayValue(form.phone)} />
         <PreviewField label="E-mail" value={displayValue(form.email)} />
         <PreviewField label="Notatka" value={displayValue(form.note)} />

@@ -1,7 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ADMIN_FACILITY_PAGE_SIZE } from "@/features/facilities/domain/admin-facilities-paging";
-import { assessFacility } from "@/features/facilities/domain/facility-profile";
+import {
+  escapePostgrestIlikePattern,
+  type FacilityListFilterParams,
+} from "@/features/facilities/domain/facility-list-filters";
+import { isFacilityIncompleteForDisplay } from "@/features/facilities/domain/facility-profile";
 import type { NormalizedFacilityFields } from "@/features/facilities/domain/facility-profile";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -13,6 +17,7 @@ export type AdminFacilityListItem = {
   name: string;
   city: string | null;
   address: string | null;
+  voivodeshipCode: string | null;
   created_at: string;
   companyName: string | null;
   isIncomplete: boolean;
@@ -25,10 +30,10 @@ export type AdminFacilityRow = {
 type FacilityClient = SupabaseClient<Database, "lpa">;
 
 const ADMIN_LIST_SELECT =
-  "id, name, city, address, kind, postal_code, phone, email, contact_person, notes, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
+  "id, name, city, address, kind, postal_code, voivodeship_code, phone, email, contact_person, notes, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
 
 const ADMIN_PREVIEW_SELECT =
-  "id, name, city, address, kind, postal_code, phone, email, contact_person, notes, created_at, owner_trainer_id, archived_at, updated_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
+  "id, name, city, address, kind, postal_code, phone, email, contact_person, contact_position, notes, voivodeship_code, county_code, rspo, website, created_at, owner_trainer_id, archived_at, updated_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
 
 type FacilityListRowRaw = {
   id: string;
@@ -37,6 +42,7 @@ type FacilityListRowRaw = {
   address: string | null;
   kind: string;
   postal_code: string | null;
+  voivodeship_code: string | null;
   phone: string | null;
   email: string | null;
   contact_person: string | null;
@@ -49,20 +55,15 @@ type FacilityPreviewRowRaw = FacilityRow & {
   trainers: { company_name: string | null } | null;
 };
 
-/** Same chip verdict as trainer `FacilityList` (AD-39); list payload still omits PII fields (AD-41). */
+/** Same chip verdict as trainer `FacilityList` (AD-95, AD-39). */
 export function computeAdminFacilityIsIncomplete(row: FacilityListRowRaw): boolean {
-  const assessed = assessFacility({
+  return isFacilityIncompleteForDisplay({
     name: row.name,
     kind: row.kind,
-    city: row.city ?? "",
-    postalCode: row.postal_code ?? "",
-    street: row.address ?? "",
-    contactPerson: row.contact_person ?? "",
-    phone: row.phone ?? "",
-    email: row.email ?? "",
-    note: row.notes ?? "",
+    city: row.city,
+    postalCode: row.postal_code,
+    voivodeshipCode: row.voivodeship_code,
   });
-  return assessed.ok && !assessed.isComplete;
 }
 
 function mapAdminListRow(row: FacilityListRowRaw): AdminFacilityRow {
@@ -72,6 +73,7 @@ function mapAdminListRow(row: FacilityListRowRaw): AdminFacilityRow {
       name: row.name,
       city: row.city,
       address: row.address,
+      voivodeshipCode: row.voivodeship_code,
       created_at: row.created_at,
       companyName: row.trainers?.company_name ?? null,
       isIncomplete: computeAdminFacilityIsIncomplete(row),
@@ -97,11 +99,31 @@ function toRowPatch(fields: NormalizedFacilityFields) {
     city: fields.city,
     postal_code: fields.postalCode,
     address: fields.street,
+    voivodeship_code: fields.voivodeshipCode,
+    county_code: fields.countyCode,
+    rspo: fields.rspo,
+    website: fields.website,
     contact_person: fields.contactPerson,
+    contact_position: fields.contactPosition,
     phone: fields.phone,
     email: fields.email,
     notes: fields.note,
   };
+}
+
+function applyFacilityListFiltersToQuery<T extends { eq: Function; or: Function }>(
+  query: T,
+  filters: FacilityListFilterParams,
+): T {
+  let next = query;
+  if (filters.voivodeshipCode !== "") {
+    next = next.eq("voivodeship_code", filters.voivodeshipCode);
+  }
+  if (filters.search !== "") {
+    const escaped = escapePostgrestIlikePattern(filters.search);
+    next = next.or(`name.ilike.%${escaped}%,city.ilike.%${escaped}%`);
+  }
+  return next;
 }
 
 export async function listOwnActiveFacilities(
@@ -174,11 +196,16 @@ export async function updateOwnFacility(
 
 export async function countActiveFacilities(
   supabase: FacilityClient,
+  filters: FacilityListFilterParams = { search: "", voivodeshipCode: "" },
 ): Promise<{ count: number; error: unknown }> {
-  const { count, error } = await supabase
+  let query = supabase
     .from("facilities")
     .select("id", { count: "exact", head: true })
     .is("archived_at", null);
+
+  query = applyFacilityListFiltersToQuery(query, filters);
+
+  const { count, error } = await query;
 
   return { count: count ?? 0, error };
 }
@@ -187,14 +214,19 @@ export async function listAdminActiveFacilitiesPage(
   supabase: FacilityClient,
   offset: number,
   limit: number = ADMIN_FACILITY_PAGE_SIZE,
+  filters: FacilityListFilterParams = { search: "", voivodeshipCode: "" },
 ): Promise<{ rows: AdminFacilityRow[]; error: unknown }> {
-  const { data, error } = await supabase
+  let query = supabase
     .from("facilities")
     .select(ADMIN_LIST_SELECT)
     .is("archived_at", null)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
+
+  query = applyFacilityListFiltersToQuery(query, filters);
+
+  const { data, error } = await query;
 
   return {
     rows: (data ?? []).map((row) => mapAdminListRow(row as FacilityListRowRaw)),
@@ -224,11 +256,16 @@ export function mapFacilityRowToFormState(row: FacilityRow) {
   return {
     id: row.id,
     name: row.name,
-    kind: row.kind as "school" | "organization",
+    kind: row.kind,
     city: row.city ?? "",
     postalCode: row.postal_code ?? "",
     street: row.address ?? "",
+    voivodeshipCode: row.voivodeship_code ?? "",
+    countyCode: row.county_code ?? "",
+    rspo: row.rspo ?? "",
+    website: row.website ?? "",
     contactPerson: row.contact_person ?? "",
+    contactPosition: row.contact_position ?? "",
     phone: row.phone ?? "",
     email: row.email ?? "",
     note: row.notes ?? "",

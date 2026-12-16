@@ -1,8 +1,6 @@
 import { z } from "zod";
 
-import { FACILITY_KINDS } from "@/features/facilities/domain/facility-kind";
-
-const kindSchema = z
+const optionalText = z
   .string()
   .optional()
   .transform((v) => v ?? "");
@@ -11,19 +9,20 @@ export const saveFacilitySchema = z
   .object({
     id: z.string().uuid().optional(),
     name: z.string().optional(),
-    kind: kindSchema,
-    city: z.string().optional(),
-    postalCode: z.string().optional(),
-    street: z.string().optional(),
-    contactPerson: z.string().optional(),
-    phone: z.string().optional(),
-    email: z.string().optional(),
-    note: z.string().optional(),
+    kind: optionalText,
+    city: optionalText,
+    postalCode: optionalText,
+    street: optionalText,
+    voivodeshipCode: optionalText,
+    countyCode: optionalText,
+    rspo: optionalText,
+    website: optionalText,
+    contactPerson: optionalText,
+    contactPosition: optionalText,
+    phone: optionalText,
+    email: optionalText,
+    note: optionalText,
   })
   .strict();
 
 export type SaveFacilityFormInput = z.infer<typeof saveFacilitySchema>;
-
-export function isFacilityKindCode(value: string): value is (typeof FACILITY_KINDS)[number] {
-  return (FACILITY_KINDS as readonly string[]).includes(value);
-}

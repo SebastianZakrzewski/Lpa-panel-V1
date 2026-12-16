@@ -10,6 +10,11 @@ import {
   peselCheckDigit,
 } from "@/features/account/domain/pesel-digit-sequence";
 import { FacilityForm } from "@/features/facilities/components/facility-form";
+import { newFacilityFormState } from "@/features/facilities/domain/facility-form-state";
+import {
+  mockFacilityKindOptions,
+  mockVoivodeshipOptions,
+} from "../support/facility-v2-fixtures";
 
 const saveFacilityAction = vi.fn();
 
@@ -50,22 +55,15 @@ describe("unit / FacilityForm digit rejects (E02-REQ-33)", () => {
 
     render(
       <FacilityForm
-        initial={{
-          name: "",
-          kind: "",
-          city: "",
-          postalCode: "",
-          street: "",
-          contactPerson: "",
-          phone: "",
-          email: "",
-          note: "",
-        }}
+        initial={newFacilityFormState()}
+        kinds={mockFacilityKindOptions}
+        voivodeships={mockVoivodeshipOptions}
+        counties={[]}
       />,
     );
 
     await user.type(screen.getByLabelText(/^Nazwa/i), "Placówka");
-    await user.selectOptions(screen.getByLabelText(/Rodzaj/i), "school");
+    await user.selectOptions(screen.getByLabelText(/Rodzaj/i), "primary_school");
     await user.type(screen.getByLabelText(/Miejscowość/i), "Miasto");
     await user.type(screen.getByLabelText(/Kod pocztowy/i), "00-000");
     await user.type(screen.getByLabelText(/Telefon/i), phone);

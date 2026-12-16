@@ -3,8 +3,11 @@ import {
   containsPeselLikeDigitSequence,
 } from "@/features/account/domain/pesel-digit-sequence";
 
-import type { FacilityKind } from "./facility-kind";
-import { KIND_REQUIRED_MESSAGE } from "./facility-kind";
+import {
+  isActiveLaunchFacilityKindCode,
+  KIND_REQUIRED_MESSAGE,
+} from "./facility-kind";
+import { isFacilityLaunchComplete } from "./facility-launch-completeness";
 import {
   EMAIL_SHAPE_MESSAGE,
   NAME_REQUIRED_MESSAGE,
@@ -17,7 +20,12 @@ export type FacilityProfileInput = {
   city?: string;
   postalCode?: string;
   street?: string;
+  voivodeshipCode?: string;
+  countyCode?: string;
+  rspo?: string;
+  website?: string;
   contactPerson?: string;
+  contactPosition?: string;
   phone?: string;
   email?: string;
   note?: string;
@@ -25,11 +33,16 @@ export type FacilityProfileInput = {
 
 export type NormalizedFacilityFields = {
   name: string | null;
-  kind: FacilityKind | null;
+  kind: string | null;
   city: string | null;
   postalCode: string | null;
   street: string | null;
+  voivodeshipCode: string | null;
+  countyCode: string | null;
+  rspo: string | null;
+  website: string | null;
   contactPerson: string | null;
+  contactPosition: string | null;
   phone: string | null;
   email: string | null;
   note: string | null;
@@ -82,25 +95,17 @@ function isValidEmailShape(email: string | null): boolean {
   return atParts.length === 2 && atParts[0]!.length > 0 && atParts[1]!.length > 0;
 }
 
-function parseKind(raw: string | undefined): FacilityKind | null {
+function parseKind(raw: string | undefined): string | null {
   const trimmed = (raw ?? "").trim();
-  if (trimmed === "") {
-    return null;
-  }
-  if (trimmed === "school" || trimmed === "organization") {
-    return trimmed;
-  }
-  return null;
+  return trimmed === "" ? null : trimmed;
 }
 
 export type FacilityCompletenessInput = {
   name: string | null;
-  kind: FacilityKind | null;
+  kind: string | null;
   city: string | null;
   postalCode: string | null;
-  phone: string | null;
-  email: string | null;
-  emailShapeValid: boolean;
+  voivodeshipCode: string | null;
 };
 
 export type FacilityGapLabel =
@@ -108,17 +113,28 @@ export type FacilityGapLabel =
   | "rodzaju"
   | "miejscowości"
   | "kodu pocztowego"
-  | "kontaktu";
+  | "województwa";
 
 export function assessFacilityCompleteness(
   input: FacilityCompletenessInput,
 ): { isComplete: boolean; missingRequired: FacilityGapLabel[] } {
-  const missing: FacilityGapLabel[] = [];
+  const isComplete = isFacilityLaunchComplete({
+    name: input.name,
+    kind: input.kind,
+    city: input.city,
+    postalCode: input.postalCode,
+    voivodeshipCode: input.voivodeshipCode,
+  });
 
+  if (isComplete) {
+    return { isComplete: true, missingRequired: [] };
+  }
+
+  const missing: FacilityGapLabel[] = [];
   if (!input.name) {
     missing.push("nazwy");
   }
-  if (!input.kind) {
+  if (!isActiveLaunchFacilityKindCode(input.kind)) {
     missing.push("rodzaju");
   }
   if (!input.city) {
@@ -127,15 +143,11 @@ export function assessFacilityCompleteness(
   if (!input.postalCode) {
     missing.push("kodu pocztowego");
   }
-
-  const hasPhoneContact = Boolean(input.phone);
-  const hasEmailContact =
-    Boolean(input.email) && input.emailShapeValid;
-  if (!hasPhoneContact && !hasEmailContact) {
-    missing.push("kontaktu");
+  if (!input.voivodeshipCode) {
+    missing.push("województwa");
   }
 
-  return { isComplete: missing.length === 0, missingRequired: missing };
+  return { isComplete: false, missingRequired: missing };
 }
 
 export function formatFacilityGapList(labels: FacilityGapLabel[]): string {
@@ -151,7 +163,7 @@ export function formatFacilityGapList(labels: FacilityGapLabel[]): string {
 }
 
 /**
- * Pure facility assessment: trim, shape validation, digit check, completeness gaps.
+ * Pure facility assessment: trim, shape validation, digit check, completeness gaps (AD-95).
  */
 export function assessFacility(input: FacilityProfileInput): FacilityAssessment {
   const fieldErrors: Record<string, string> = {};
@@ -162,10 +174,19 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
   }
   const city = normalizeOptionalText(input.city);
   const street = normalizeOptionalText(input.street);
+  const voivodeshipCode = normalizeOptionalText(input.voivodeshipCode);
+  let countyCode = normalizeOptionalText(input.countyCode);
+  const rspo = normalizeOptionalText(input.rspo);
+  const website = normalizeOptionalText(input.website);
   const contactPerson = normalizeOptionalText(input.contactPerson);
+  const contactPosition = normalizeOptionalText(input.contactPosition);
   const phone = normalizeOptionalText(input.phone);
   const note = normalizeOptionalText(input.note);
   const kind = parseKind(input.kind);
+
+  if (voivodeshipCode === null) {
+    countyCode = null;
+  }
 
   const rawPostal = input.postalCode ?? "";
   const postalTrimmed = rawPostal.trim();
@@ -182,8 +203,7 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
   }
 
   const emailRaw = (input.email ?? "").trim();
-  const email =
-    emailRaw === "" ? null : emailRaw;
+  const email = emailRaw === "" ? null : emailRaw;
   const emailShapeValid = isValidEmailShape(email);
   if (email && !emailShapeValid) {
     fieldErrors.email = EMAIL_SHAPE_MESSAGE;
@@ -211,9 +231,7 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
     kind,
     city,
     postalCode,
-    phone,
-    email,
-    emailShapeValid,
+    voivodeshipCode,
   });
 
   return {
@@ -224,7 +242,12 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
       city,
       postalCode,
       street,
+      voivodeshipCode,
+      countyCode,
+      rspo,
+      website,
       contactPerson,
+      contactPosition,
       phone,
       email,
       note,
@@ -235,9 +258,9 @@ export function assessFacility(input: FacilityProfileInput): FacilityAssessment 
 }
 
 export function assertKindPresentForInsert(
-  kind: FacilityKind | null,
+  kind: string | null,
 ): { ok: true } | { ok: false; fieldErrors: Record<string, string> } {
-  if (kind === null) {
+  if (!isActiveLaunchFacilityKindCode(kind)) {
     return { ok: false, fieldErrors: { kind: KIND_REQUIRED_MESSAGE } };
   }
   return { ok: true };
@@ -250,4 +273,16 @@ export function assertNamePresentForSave(
     return { ok: false, fieldErrors: { name: NAME_REQUIRED_MESSAGE } };
   }
   return { ok: true };
+}
+
+export function isFacilityIncompleteForDisplay(
+  input: FacilityCompletenessInput,
+): boolean {
+  return !isFacilityLaunchComplete({
+    name: input.name,
+    kind: input.kind,
+    city: input.city,
+    postalCode: input.postalCode,
+    voivodeshipCode: input.voivodeshipCode,
+  });
 }
