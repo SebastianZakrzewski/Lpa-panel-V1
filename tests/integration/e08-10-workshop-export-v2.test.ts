@@ -143,12 +143,21 @@ describe("integration / E08-10 workshop export v2 cells", () => {
       );
       expect(submitError).toBeNull();
 
-      const { error: clearEndDateError } = await service
+      const { error: clearEndDateError } = await adminClient
         .schema("lpa")
         .from("workshops")
         .update({ delivery_end_date: null })
         .eq("id", workshopId);
       expect(clearEndDateError).toBeNull();
+
+      const { data: clearedRow, error: readBackError } = await adminClient
+        .schema("lpa")
+        .from("workshops")
+        .select("delivery_end_date")
+        .eq("id", workshopId)
+        .single();
+      expect(readBackError).toBeNull();
+      expect(clearedRow?.delivery_end_date).toBeNull();
 
       const workshopsBuilt = await buildAdminWorkshopsExportStream(adminClient, month);
       expect(workshopsBuilt.ok).toBe(true);
