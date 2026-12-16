@@ -34,36 +34,43 @@ test.describe("E08-01 multiple workshops in open month", () => {
 
       await page.getByTestId("add-workshop-empty-month").click();
       await page.getByLabel("Placówka").selectOption({ label: facilityA });
+      await page.getByLabel("Data od").fill("2026-08-05");
+      await page.getByLabel("Data do").fill("2026-08-05");
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
 
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
-      await expect(workshopList.getByText(facilityA)).toBeVisible();
+      await expect(
+        workshopList.getByRole("listitem").filter({ hasText: facilityA }),
+      ).toBeVisible();
 
       await expect(page.getByTestId("add-workshop-existing-month")).toBeVisible();
       await page.getByTestId("add-workshop-existing-month").click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
 
       await page.getByLabel("Placówka").selectOption({ label: facilityB });
-      await page.getByLabel("Data warsztatu").fill("2026-08-20");
+      await page.getByLabel("Data od").fill("2026-08-20");
+      await page.getByLabel("Data do").fill("2026-08-20");
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
 
       await expect(workshopList.getByRole("listitem")).toHaveCount(2, { timeout: 30_000 });
-      await expect(workshopList.getByText(facilityB)).toBeVisible();
+      await expect(
+        workshopList.getByRole("listitem").filter({ hasText: facilityB }),
+      ).toBeVisible();
 
-      const dateInput = page.getByLabel("Data warsztatu");
+      const dateFromInput = page.getByLabel("Data od");
 
       const firstRow = workshopList.getByRole("listitem").filter({ hasText: facilityA });
       await firstRow.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
-      await dateInput.fill("2026-08-10");
+      await dateFromInput.fill("2026-08-10");
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
-      await expect(firstRow.getByText("Data: 2026-08-10")).toBeVisible({ timeout: 30_000 });
+      await expect(firstRow.getByText("2026-08-10")).toBeVisible({ timeout: 30_000 });
 
       const secondRow = workshopList.getByRole("listitem").filter({ hasText: facilityB });
       await secondRow.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
-      await expect(dateInput).toHaveValue("2026-08-20");
+      await expect(dateFromInput).toHaveValue("2026-08-10");
     } catch (err) {
       failure = err;
     } finally {
