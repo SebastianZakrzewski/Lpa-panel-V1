@@ -30,6 +30,17 @@ export async function listWorkshopsForTrainer(client: Client, trainerId: string)
     .order("created_at", { ascending: true });
 }
 
+export async function listWorkshopsForTrainerPulpit(client: Client, trainerId: string) {
+  return client
+    .from("workshops")
+    .select(
+      "id, report_month, delivery_date, delivery_end_date, facility_id, children, created_at, organizer, own_pricing, teaching_periods, funding_source_code, funding_description, group_count, classes, age_from, age_to, course_text, facilities(name, kind, city, postal_code, voivodeship_code, archived_at)",
+    )
+    .eq("trainer_id", trainerId)
+    .order("report_month", { ascending: false })
+    .order("created_at", { ascending: true });
+}
+
 type WorkshopInsert = Database["lpa"]["Tables"]["workshops"]["Insert"];
 /** DB trigger can set report_month from delivery_date; Supabase Insert type still requires the column. */
 type WorkshopInsertRow = Omit<WorkshopInsert, "report_month"> & { report_month?: string };

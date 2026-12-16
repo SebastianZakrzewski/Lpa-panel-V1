@@ -33,6 +33,16 @@ export const MOJE_WARSZTATY_PAGE_SUBTITLE =
   "Raporty miesięczne i warsztaty w jednym miejscu.";
 export const MOJE_WARSZTATY_TAB_MONTH = "Widok miesięczny";
 export const MOJE_WARSZTATY_TAB_LIST = "Lista warsztatów";
+export const PULPIT_PAGE_TITLE = "Pulpit";
+export const PULPIT_GAPS_HEADING = "Do uzupełnienia";
+export const PULPIT_GAPS_EMPTY = "Brak pozycji do uzupełnienia.";
+export const PULPIT_MISSING_MONTH_PREFIX = "Brak raportu za";
+export const PULPIT_DRAFT_MONTH_PREFIX = "Szkic za";
+export const PULPIT_FIELD_GAPS_PREFIX = "Brakuje:";
+export const PULPIT_KPI_WORKSHOPS = "Warsztaty";
+export const PULPIT_KPI_CHILDREN = "Dzieci";
+export const PULPIT_KPI_FACILITIES = "Placówki";
+
 export const MOJE_WARSZTATY_YEAR_LABEL = "Rok";
 export const MOJE_WARSZTATY_FACILITY_FILTER_LABEL = "Placówka";
 export const MOJE_WARSZTATY_ALL_FACILITIES = "Wszystkie placówki";

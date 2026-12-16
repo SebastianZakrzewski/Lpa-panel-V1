@@ -27,7 +27,7 @@ test.describe("E03 month report mobile journey", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await page.waitForURL(/\/pulpit/);
 
       const month = "2026-07";
       await page.goto(`/months?month=${month}`);

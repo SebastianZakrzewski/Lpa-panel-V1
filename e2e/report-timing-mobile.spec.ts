@@ -23,7 +23,7 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await page.waitForURL(/\/pulpit/);
 
       const marchTile = page.getByRole("button", { name: /Marzec/ });
       await expect(marchTile).toBeVisible();
@@ -70,7 +70,7 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/months/);
+      await page.waitForURL(/\/pulpit/);
       await expect(page.getByRole("option", { name: "2026" })).toHaveCount(0);
     } catch (err) {
       failure = err;
