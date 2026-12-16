@@ -16,11 +16,14 @@ SELECT col_type_is(
   'company_phone is text'
 );
 
-SELECT col_is_null(
-  'lpa',
-  'trainers',
-  'company_phone',
-  'YES',
+SELECT ok(
+  (
+    SELECT is_nullable = 'YES'
+    FROM information_schema.columns
+    WHERE table_schema = 'lpa'
+      AND table_name = 'trainers'
+      AND column_name = 'company_phone'
+  ),
   'company_phone is nullable'
 );
 

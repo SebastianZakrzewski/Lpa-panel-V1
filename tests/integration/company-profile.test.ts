@@ -76,14 +76,14 @@ describe("integration / company profile under user JWT", () => {
     async () => {
       const admin = createServiceRoleAdmin();
       const { userClient, userId } = await createTrainerClient();
-      const billingSnapshot = { marker: "e08-04-unchanged", version: 1 };
 
-      const { error: billingSetError } = await admin
+      const { data: billingBefore, error: billingBeforeError } = await admin
         .schema("lpa")
         .from("trainers")
-        .update({ billing: billingSnapshot })
-        .eq("id", userId);
-      expect(billingSetError).toBeNull();
+        .select("billing")
+        .eq("id", userId)
+        .single();
+      expect(billingBeforeError).toBeNull();
 
       const emptyPhone = validateCompanyProfileInput({
         companyName: "Example sp. z o.o.",
@@ -122,7 +122,7 @@ describe("integration / company profile under user JWT", () => {
         .eq("id", userId)
         .single();
       expect(billingReadError).toBeNull();
-      expect(billingRow?.billing).toEqual(billingSnapshot);
+      expect(billingRow?.billing).toEqual(billingBefore?.billing);
     },
   );
 
