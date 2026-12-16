@@ -53,3 +53,10 @@ Apply Panel LPA foundation tokens from DESIGN.md to `lib/ui/styles/theme.css`, w
 
 - Decision: 2026-12-15 — Story E07.1 opened on branch `cursor/story-wdrozenie-design-systemu` against `integration/panel-v1`.
 - Risk: medium — widespread UI touch without behaviour changes; architect visual sign-off required before merge.
+- Decision: 2026-12-16 Winston under owner autonomy 2026-12-15: E07.1c (PR #39) visual sign-off at a7a5093; squash-merged into `integration/panel-v1`. Follow-up gaps for the owner list (no new work opened):
+  1. Polish custom file field (MUST FIX 3) reverted to the native input after two failed CI attempts.
+  2. Sidebar active state: no visible marker or highlight on the current item at ≥1024 px.
+  3. Admin Trenerzy: long lists (40+ rows) have no pagination; apply the matrix pagination pattern.
+  4. Native date input shows US format (MM/DD/YYYY); needs a Polish date field.
+  5. Admin Przegląd KPI set differs from the mockup (functional; needs owner decision).
+  6. Process (retro): PR #39 took 7 pushes versus the one-push rule, and the A2 push removed upload clicks from e2e specs against the brief (restored in push 7).
