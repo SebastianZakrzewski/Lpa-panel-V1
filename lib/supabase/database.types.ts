@@ -458,14 +458,14 @@ isOneToOne: false
                   ]
                 },"workshops": {
                   Row: {
-                    "agreement_rate_id": string | null,"children": number | null,"confirmation_status": string,"created_at": string,"delivery_date": string,"delivery_end_date": string | null,"facility_id": string | null,"foundation_hours": number | null,"frozen_amount_grosz": number | null,"id": string,"is_historical": boolean,"notes": string | null,"organizer": Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation": string | null,"own_pricing": string | null,"report_month": string | null,"state": string,"teaching_periods": number | null,"trainer_id": string,"updated_at": string,"version": number
+                    "age_from": number | null,"age_to": number | null,"agreement_rate_id": string | null,"children": number | null,"classes": string | null,"co_trainer_text": string | null,"confirmation_status": string,"course_text": string | null,"created_at": string,"delivery_date": string | null,"delivery_end_date": string | null,"facility_id": string | null,"foundation_hours": number | null,"foundation_order_number": string | null,"frozen_amount_grosz": number | null,"funding_description": string | null,"funding_source_code": string | null,"group_count": number | null,"id": string,"is_historical": boolean,"notes": string | null,"organizer": Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation": string | null,"own_pricing": string | null,"report_month": string,"state": string,"teaching_periods": number | null,"trainer_id": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "agreement_rate_id"?: string | null,"children"?: number | null,"confirmation_status"?: string,"created_at"?: string,"delivery_date": string,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"frozen_amount_grosz"?: number | null,"id": string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"own_pricing"?: string | null,"report_month"?: never,"state"?: string,"teaching_periods"?: number | null,"trainer_id": string,"updated_at"?: string,"version"?: number
+                    "age_from"?: number | null,"age_to"?: number | null,"agreement_rate_id"?: string | null,"children"?: number | null,"classes"?: string | null,"co_trainer_text"?: string | null,"confirmation_status"?: string,"course_text"?: string | null,"created_at"?: string,"delivery_date"?: string | null,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"foundation_order_number"?: string | null,"frozen_amount_grosz"?: number | null,"funding_description"?: string | null,"funding_source_code"?: string | null,"group_count"?: number | null,"id": string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"own_pricing"?: string | null,"report_month": string,"state"?: string,"teaching_periods"?: number | null,"trainer_id": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "agreement_rate_id"?: string | null,"children"?: number | null,"confirmation_status"?: string,"created_at"?: string,"delivery_date"?: string,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"frozen_amount_grosz"?: number | null,"id"?: string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"own_pricing"?: string | null,"report_month"?: never,"state"?: string,"teaching_periods"?: number | null,"trainer_id"?: string,"updated_at"?: string,"version"?: number
+                    "age_from"?: number | null,"age_to"?: number | null,"agreement_rate_id"?: string | null,"children"?: number | null,"classes"?: string | null,"co_trainer_text"?: string | null,"confirmation_status"?: string,"course_text"?: string | null,"created_at"?: string,"delivery_date"?: string | null,"delivery_end_date"?: string | null,"facility_id"?: string | null,"foundation_hours"?: number | null,"foundation_order_number"?: string | null,"frozen_amount_grosz"?: number | null,"funding_description"?: string | null,"funding_source_code"?: string | null,"group_count"?: number | null,"id"?: string,"is_historical"?: boolean,"notes"?: string | null,"organizer"?: Database["lpa"]['Enums']["workshop_organizer"] | null,"own_compensation"?: string | null,"own_pricing"?: string | null,"report_month"?: string,"state"?: string,"teaching_periods"?: number | null,"trainer_id"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -480,6 +480,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "facilities"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workshops_funding_source_code_fkey"
+      columns: ["funding_source_code"]
+isOneToOne: false
+      referencedRelation: "funding_sources"
+      referencedColumns: ["code"]
     },{
       foreignKeyName: "workshops_trainer_id_fkey"
       columns: ["trainer_id"]

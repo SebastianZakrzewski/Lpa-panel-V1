@@ -84,6 +84,7 @@ describe("integration / E05 reminder cron", () => {
       own_pricing: "unpaid",
       state: "draft",
       delivery_date: "2026-05-10",
+      report_month: "2026-05-01",
     });
     expect(workshopError).toBeNull();
 

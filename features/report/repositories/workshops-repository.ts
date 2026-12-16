@@ -19,8 +19,12 @@ export async function listWorkshopsForTrainerMonth(
     .order("created_at", { ascending: true });
 }
 
-export async function insertWorkshop(client: Client, row: Database["lpa"]["Tables"]["workshops"]["Insert"]) {
-  return client.from("workshops").insert(row).select("*").single();
+type WorkshopInsert = Database["lpa"]["Tables"]["workshops"]["Insert"];
+/** DB trigger can set report_month from delivery_date; Supabase Insert type still requires the column. */
+type WorkshopInsertRow = Omit<WorkshopInsert, "report_month"> & { report_month?: string };
+
+export async function insertWorkshop(client: Client, row: WorkshopInsertRow) {
+  return client.from("workshops").insert(row as WorkshopInsert).select("*").single();
 }
 
 export async function updateWorkshopIfVersion(

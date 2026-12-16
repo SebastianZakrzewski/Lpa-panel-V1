@@ -173,6 +173,7 @@ export async function saveWorkshopDraftAction(
     teaching_periods: input.teachingPeriods,
     delivery_date: dates.deliveryDate,
     delivery_end_date: dates.deliveryEndDate,
+    report_month: input.reportMonth,
     state: "draft",
   });
   if (insertError || !inserted) {

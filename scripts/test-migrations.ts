@@ -27,4 +27,5 @@ run("npx supabase db reset --no-seed");
 run("node scripts/verify-handle-new-lpa-user-unchanged.mjs");
 run("npx supabase db reset");
 run("node scripts/verify-handle-new-lpa-user-unchanged.mjs");
+run("bash scripts/test-e08-03-teaching-periods-guard.sh");
 console.log("test-migrations: empty and seeded resets passed");

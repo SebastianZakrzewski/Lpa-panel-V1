@@ -17,7 +17,7 @@ export type AdminSubmittedWorkshopView = {
   model: WorkshopModelKey;
   children: number | null;
   teachingPeriods: number | null;
-  deliveryDate: string;
+  deliveryDate: string | null;
   feeLine: string;
   documentName: string | null;
   objectKey: string | null;

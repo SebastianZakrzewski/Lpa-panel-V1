@@ -10,7 +10,7 @@ export type WorkshopExportDomainRow = {
   workshopId: string;
   companyName: string;
   facilityName: string;
-  deliveryDate: string;
+  deliveryDate: string | null;
   model: ReturnType<typeof mapOrganizerToModel>;
   children: number | null;
   teachingPeriods: number | null;
