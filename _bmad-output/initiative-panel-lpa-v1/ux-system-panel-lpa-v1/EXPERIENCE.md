@@ -89,7 +89,7 @@ Wszystkie trzy są w FR-114.
 
 Otwarty miesiąc to obowiązek nieprzyszły ze statusem **Do zaraportowania** lub **Szkic**; **Złożony** i przyszłe miesiące są niedostępne w SCR-22. Domyślny wybór w dialogu: najnowszy otwarty nieprzyszły miesiąc. Zero otwartych miesięcy wyłącza wejścia (2) i (3) ze wspólnym tekstem pomocy (FR-119); w panelu (1) przycisk jest dostępny tylko gdy wybrany kafel to otwarty miesiąc. Niekompletna placówka: (3) nadal działa; pod przyciskiem tekst, że złożenie raportu wymaga uzupełnienia danych placówki (FR-115). Administrator nie widzi **+ Dodaj warsztat** na detalu placówki (FR-116).
 
-**Warsztaty w tej placówce (SCR-06, trener).** Poniżej danych placówki: licznik warsztatów dla wybranego roku (np. „3 warsztaty w 2026”), **Zobacz wszystkie**, **+ Dodaj warsztat** (wejście 3). Lista placówek bez akcji per wiersz (bez zmian).
+**Warsztaty w tej placówce (SCR-06, trener).** Bezpośrednio pod tytułem placówki i badge kompletności, **nad** formularzem „Dane placówki”: zwarta karta z nagłówkiem, wyborem roku, licznikiem (np. „3 warsztaty w 2026”), przyciskami **+ Dodaj warsztat** (primary) i **Zobacz wszystkie** (secondary, obok na desktopie, pełna szerokość jeden pod drugim na 390 px) oraz tekstem pomocy przy niekompletnej placówce. Alert brakujących pól zostaje przy formularzu danych. **+ Dodaj warsztat** to wejście 3. Lista placówek bez akcji per wiersz (bez zmian).
 
 **Workshop form (within SCR-07).** Sections: „Termin i placówka” (data od, data do, placówka); „Model i finansowanie” (model, źródło finansowania; „Opis źródła” only when Źródło is Inne; „Numer zlecenia Fundacji” only when model is Zlecenie KF); „Uczestnicy” (liczba grup, liczba godzin z etykietą 45 min, klasy, wiek od–do, liczba dzieci, współprowadzący); „Opis” („Opis zajęć, obserwacje i wnioski” with counter to 2000). Draft gap list names each blocking field (FR-109). Lesson hours required on every model (FR-19).
 
@@ -494,7 +494,7 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 
 SCR-07 po złożeniu nie ma pól edycji, przycisku Zapisz szkic ani Złóż raport. Zostaje zdanie „Raport złożony. Poprawki przyjmuje Fundacja poza panelem.” Przycisk „Złóż raport” otwiera SCR-21; złożenie nie wymaga osobnego checkboxu na stronie raportu poza dialogiem.
 
-SCR-06 (v2 mockup `placowka-v2.html`): nazwa, rodzaj (słownik 10 wartości), miejscowość, kod pocztowy, ulica, województwo, powiat, RSPO, strona, notatka; sekcja **Kontakt**; sekcja **Warsztaty w tej placówce** (FR-112–FR-115). Komplet: nazwa, rodzaj, miejscowość, kod pocztowy, województwo (FR-07).
+SCR-06 (v2 mockup `placowka-v2.html`): karta **Warsztaty w tej placówce** pod tytułem (FR-112–FR-115); potem formularz: nazwa, rodzaj (słownik 10 wartości), miejscowość, kod pocztowy, ulica, województwo, powiat, RSPO, strona, notatka; sekcja **Kontakt**. Komplet: nazwa, rodzaj, miejscowość, kod pocztowy, województwo (FR-07).
 
 SCR-04 dodaje pole „Telefon kontaktowy” (opcjonalne). Makieta profilu v1 pozostaje; pole jest w specyfikacji i PRD UI copy — odświeżenie `miesiace-trenera` / profilu nastąpi przy implementacji.
 
@@ -539,6 +539,8 @@ Items below are not silent product choices. Binding FR sentences and owner decis
 | UX-F2 | Administrator facility list: show „Niekompletna” badge or completeness column? | FR-108 requires badge on **trainer** list only; admin mockup shows filters without mandating badge (read-only preview unchanged). |
 
 ## Changelog
+
+2026-12-16, owner visual. Karta warsztatów na górze detalu placówki (nad Dane placówki); pill „Dalej” w SCR-22.
 
 2026-12-16 04:22, owner. Terminologia: warsztat = rekord; „realizacja” tylko w nazwach modelu. Trzy wejścia „+ Dodaj warsztat” (FR-114, FR-122). Zakładka Lista warsztatów; sekcja Warsztaty w tej placówce.
 
