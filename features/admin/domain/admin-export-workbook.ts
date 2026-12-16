@@ -6,6 +6,61 @@ import { classifyMonths, type ClassifyMonthsReportInput } from "@/features/repor
 export const WORKSHOP_EXPORT_CAP = 10_000;
 export const WORKSHOP_EXPORT_PAGE_SIZE = 1000;
 
+export const WORKSHOP_EXPORT_V1_HEADERS = [
+  "Firma",
+  "Placówka",
+  "Data realizacji",
+  "Model",
+  "Liczba dzieci",
+  "Godziny",
+  "Opłata",
+] as const;
+
+/** PRD v2 export list (AD-100), appended after v1 headers. */
+export const WORKSHOP_EXPORT_V2_HEADERS = [
+  "Data od",
+  "Data do",
+  "Źródło finansowania",
+  "Opis źródła",
+  "Numer zlecenia Fundacji",
+  "Liczba grup",
+  "Klasy",
+  "Wiek od",
+  "Wiek do",
+  "Współprowadzący",
+  "Opis zajęć",
+  "Oświadczenie",
+  "Kto oświadczył",
+  "Kiedy oświadczył",
+  "Rodzaj",
+  "Miejscowość",
+  "Kod pocztowy",
+  "Województwo",
+  "Powiat",
+  "Numer RSPO",
+  "Strona internetowa",
+  "Osoba kontaktowa",
+  "Stanowisko",
+  "Telefon",
+  "E-mail",
+] as const;
+
+export const WORKSHOP_EXPORT_HEADERS = [
+  ...WORKSHOP_EXPORT_V1_HEADERS,
+  ...WORKSHOP_EXPORT_V2_HEADERS,
+] as const;
+
+export const WORKSHOP_EXPORT_V1_COLUMN_COUNT = WORKSHOP_EXPORT_V1_HEADERS.length;
+export const WORKSHOP_EXPORT_DATE_COLUMN_INDEXES = {
+  v1Delivery: 3,
+  v2Start: WORKSHOP_EXPORT_V1_COLUMN_COUNT + 1,
+  v2End: WORKSHOP_EXPORT_V1_COLUMN_COUNT + 2,
+  declarationWhen: WORKSHOP_EXPORT_V1_COLUMN_COUNT + 14,
+} as const;
+export const WORKSHOP_EXPORT_FEE_COLUMN_INDEX = 7;
+
+export const DECLARATION_YES_LABEL = "Tak";
+
 const ESCAPE_PREFIX = /^[=+\-@\t\r]/;
 
 export function escapeWorkbookText(value: string): string {
@@ -71,6 +126,99 @@ export function frozenGroszToFeeCell(
 }
 
 export const FEE_NUM_FMT = "0.00";
+export const DECLARATION_AT_NUM_FMT = "yyyy-mm-dd hh:mm";
+
+export function optionalExportText(value: string | null | undefined): string {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) {
+    return "";
+  }
+  return escapeWorkbookText(trimmed);
+}
+
+export function workshopHoursForExport(teachingPeriods: number | null): number | "" {
+  if (teachingPeriods === null || teachingPeriods === undefined) {
+    return "";
+  }
+  return teachingPeriods;
+}
+
+export function foundationOrderNumberForExport(
+  value: string | null | undefined,
+  model: WorkshopModelKey,
+): string {
+  if (model !== "kf") {
+    return "";
+  }
+  return optionalExportText(value);
+}
+
+export function fundingDescriptionForExport(
+  value: string | null | undefined,
+  fundingSourceCode: string | null | undefined,
+): string {
+  if (fundingSourceCode !== "other") {
+    return "";
+  }
+  return optionalExportText(value);
+}
+
+export type DeclarationExportCells = {
+  statement: string;
+  who: string;
+  when: Date | "";
+};
+
+export function declarationCellsForExport(
+  declarationAt: string | null | undefined,
+  companyNameForTrainerColumn: string,
+): DeclarationExportCells {
+  if (!declarationAt) {
+    return { statement: "", who: "", when: "" };
+  }
+  return {
+    statement: escapeWorkbookText(DECLARATION_YES_LABEL),
+    who: companyNameForTrainerColumn,
+    when: new Date(declarationAt),
+  };
+}
+
+export function dictionaryLabel(
+  map: ReadonlyMap<string, string>,
+  code: string | null | undefined,
+): string {
+  if (!code) {
+    return "";
+  }
+  const label = map.get(code);
+  if (!label) {
+    return escapeWorkbookText(code);
+  }
+  return escapeWorkbookText(label);
+}
+
+export function countyLabelForExport(
+  map: ReadonlyMap<string, string>,
+  voivodeshipCode: string | null | undefined,
+  countyCode: string | null | undefined,
+): string {
+  if (!countyCode) {
+    return "";
+  }
+  const key = voivodeshipCode ? `${voivodeshipCode}:${countyCode}` : countyCode;
+  const label = map.get(key) ?? map.get(countyCode);
+  if (!label) {
+    return escapeWorkbookText(countyCode);
+  }
+  return escapeWorkbookText(label);
+}
+
+export function optionalExportNumber(value: number | null | undefined): number | "" {
+  if (value === null || value === undefined) {
+    return "";
+  }
+  return value;
+}
 
 export type SubmittedReportContext = {
   status: string;

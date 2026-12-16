@@ -6,29 +6,28 @@ import {
   WORKSHOP_EXPORT_PAGE_SIZE,
   WORKSHOP_DATE_NUM_FMT,
   FEE_NUM_FMT,
+  DECLARATION_AT_NUM_FMT,
+  WORKSHOP_EXPORT_HEADERS,
+  WORKSHOP_EXPORT_DATE_COLUMN_INDEXES,
+  WORKSHOP_EXPORT_FEE_COLUMN_INDEX,
   deliveryDateCellValue,
   escapeWorkbookText,
   frozenGroszToFeeCell,
   modelLabelForExport,
+  workshopHoursForExport,
 } from "@/features/admin/domain/admin-export-workbook";
+import { loadWorkshopExportDictionaries } from "@/features/admin/repositories/admin-export-dictionaries";
 import {
   countSubmittedWorkshopRowsForMonth,
   listSubmittedWorkshopRowsPage,
 } from "@/features/admin/repositories/admin-export-read-repository";
-import { mapWorkshopRowForExport } from "@/features/admin/server/admin-export-map-row";
+import {
+  mapWorkshopRowForExport,
+  type WorkshopExportDomainRow,
+} from "@/features/admin/server/admin-export-map-row";
 import type { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createServerSupabaseClient>>;
-
-const HEADERS = [
-  "Firma",
-  "Placówka",
-  "Data realizacji",
-  "Model",
-  "Liczba dzieci",
-  "Godziny",
-  "Opłata",
-];
 
 export type WorkshopsExportBuildResult =
   | { ok: true; stream: PassThrough; rowCount: number }
@@ -37,6 +36,72 @@ export type WorkshopsExportBuildResult =
       reason: "cap_exceeded" | "read-error" | "page_mismatch" | "builder-error";
       rowCount: number;
     };
+
+function dateCellValue(isoDate: string | null): Date | "" {
+  if (!isoDate) {
+    return "";
+  }
+  return deliveryDateCellValue(isoDate.slice(0, 10));
+}
+
+export function workshopExportRowValues(mapped: WorkshopExportDomainRow): unknown[] {
+  return [
+    mapped.companyName,
+    mapped.facilityName,
+    dateCellValue(mapped.deliveryDate),
+    escapeWorkbookText(modelLabelForExport(mapped.model)),
+    mapped.children ?? "",
+    workshopHoursForExport(mapped.teachingPeriods),
+    frozenGroszToFeeCell(mapped.frozenGrosz, mapped.model),
+    dateCellValue(mapped.deliveryDate),
+    dateCellValue(mapped.deliveryEndDate),
+    mapped.fundingSourceLabel,
+    mapped.fundingDescription,
+    mapped.foundationOrderNumber,
+    mapped.groupCount,
+    mapped.classes,
+    mapped.ageFrom,
+    mapped.ageTo,
+    mapped.coTrainerText,
+    mapped.courseText,
+    mapped.declarationStatement,
+    mapped.declarationWho,
+    mapped.declarationWhen,
+    mapped.facilityKindLabel,
+    mapped.facilityCity,
+    mapped.facilityPostalCode,
+    mapped.facilityVoivodeshipLabel,
+    mapped.facilityCountyLabel,
+    mapped.facilityRspo,
+    mapped.facilityWebsite,
+    mapped.facilityContactPerson,
+    mapped.facilityContactPosition,
+    mapped.facilityPhone,
+    mapped.facilityEmail,
+  ];
+}
+
+function applyWorkshopRowFormats(row: ExcelJS.Row) {
+  const dateIndexes = [
+    WORKSHOP_EXPORT_DATE_COLUMN_INDEXES.v1Delivery,
+    WORKSHOP_EXPORT_DATE_COLUMN_INDEXES.v2Start,
+    WORKSHOP_EXPORT_DATE_COLUMN_INDEXES.v2End,
+  ];
+  for (const index of dateIndexes) {
+    const cell = row.getCell(index);
+    if (cell.value instanceof Date) {
+      cell.numFmt = WORKSHOP_DATE_NUM_FMT;
+    }
+  }
+  const declarationCell = row.getCell(WORKSHOP_EXPORT_DATE_COLUMN_INDEXES.declarationWhen);
+  if (declarationCell.value instanceof Date) {
+    declarationCell.numFmt = DECLARATION_AT_NUM_FMT;
+  }
+  const feeCell = row.getCell(WORKSHOP_EXPORT_FEE_COLUMN_INDEX);
+  if (typeof feeCell.value === "number") {
+    feeCell.numFmt = FEE_NUM_FMT;
+  }
+}
 
 export async function buildAdminWorkshopsExportStream(
   client: Client,
@@ -55,10 +120,15 @@ export async function buildAdminWorkshopsExportStream(
     return { ok: false, reason: "cap_exceeded", rowCount: count };
   }
 
+  const dictionaryLoad = await loadWorkshopExportDictionaries(client);
+  if (dictionaryLoad.error || !dictionaryLoad.maps) {
+    return { ok: false, reason: "read-error", rowCount: 0 };
+  }
+
   const stream = new PassThrough();
   const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({ stream, useStyles: true });
   const sheet = workbook.addWorksheet("Warsztaty");
-  sheet.addRow(HEADERS).commit();
+  sheet.addRow([...WORKSHOP_EXPORT_HEADERS]).commit();
 
   let written = 0;
   try {
@@ -74,22 +144,10 @@ export async function buildAdminWorkshopsExportStream(
         return { ok: false, reason: "read-error", rowCount: written };
       }
       for (const raw of data ?? []) {
-        const mapped = mapWorkshopRowForExport(raw, month);
-        const row = sheet.addRow([
-          mapped.companyName,
-          mapped.facilityName,
-          mapped.deliveryDate ? deliveryDateCellValue(mapped.deliveryDate) : "",
-          escapeWorkbookText(modelLabelForExport(mapped.model)),
-          mapped.children ?? "",
-          mapped.model === "kf" ? (mapped.teachingPeriods ?? "") : "",
-          frozenGroszToFeeCell(mapped.frozenGrosz, mapped.model),
-        ]);
-        row.getCell(3).numFmt = WORKSHOP_DATE_NUM_FMT;
-        const feeCell = row.getCell(7);
-        if (typeof feeCell.value === "number") {
-          feeCell.numFmt = FEE_NUM_FMT;
-        }
-        row.commit();
+        const mapped = mapWorkshopRowForExport(raw, month, dictionaryLoad.maps);
+        const excelRow = sheet.addRow(workshopExportRowValues(mapped));
+        applyWorkshopRowFormats(excelRow);
+        excelRow.commit();
         written += 1;
       }
     }

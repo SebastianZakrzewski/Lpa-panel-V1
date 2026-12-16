@@ -8,7 +8,10 @@ import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import { insertFacilityForOwner } from "@/features/facilities/repositories/facilities-repository";
 import { buildAdminWorkshopsExportStream } from "@/features/admin/server/build-admin-workshops-export";
 import { buildAdminSummaryExportStream } from "@/features/admin/server/build-admin-summary-export";
-import { WORKSHOP_EXPORT_PAGE_SIZE } from "@/features/admin/domain/admin-export-workbook";
+import {
+  WORKSHOP_EXPORT_HEADERS,
+  WORKSHOP_EXPORT_PAGE_SIZE,
+} from "@/features/admin/domain/admin-export-workbook";
 import {
   insertOpenWorkshopsReport,
 } from "@/features/report/repositories/monthly-reports-repository";
@@ -34,16 +37,6 @@ const url = resolveSupabaseUrl();
 const anon = resolveSupabaseAnonKey();
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
 
-const WORKSHOP_EXPORT_HEADERS = [
-  "Firma",
-  "Placówka",
-  "Data realizacji",
-  "Model",
-  "Liczba dzieci",
-  "Godziny",
-  "Opłata",
-] as const;
-
 const SUMMARY_EXPORT_HEADERS = [
   "Firma",
   "Godziny KF",
@@ -53,7 +46,9 @@ const SUMMARY_EXPORT_HEADERS = [
   "Status",
 ] as const;
 
-const FORBIDDEN_EXPORT_HEADER_PATTERNS = [
+const FORBIDDEN_WORKSHOP_EXPORT_HEADER_PATTERNS = [/^nip$/i, /stawka/i] as const;
+
+const FORBIDDEN_SUMMARY_EXPORT_HEADER_PATTERNS = [
   /^nip$/i,
   /telefon/i,
   /e-?mail/i,
@@ -79,9 +74,9 @@ function summaryHeaderCells(sheet: ExcelJS.Worksheet | undefined): string[] {
   return SUMMARY_EXPORT_HEADERS.map((_, index) => String(row.getCell(index + 1).value ?? ""));
 }
 
-function assertNoForbiddenHeaders(headers: string[]) {
+function assertNoForbiddenHeaders(headers: string[], patterns: readonly RegExp[]) {
   for (const header of headers) {
-    for (const pattern of FORBIDDEN_EXPORT_HEADER_PATTERNS) {
+    for (const pattern of patterns) {
       expect(header, `forbidden header ${header}`).not.toMatch(pattern);
     }
   }
@@ -175,8 +170,8 @@ describe("integration / E06 admin export", () => {
       const workshopWb = await readWorkbook(workshopsBuilt.stream);
       const workshopHeaders = headerCells(workshopWb.worksheets[0]);
       expect(workshopHeaders).toEqual([...WORKSHOP_EXPORT_HEADERS]);
-      expect(workshopHeaders).toHaveLength(7);
-      assertNoForbiddenHeaders(workshopHeaders);
+      expect(workshopHeaders).toHaveLength(WORKSHOP_EXPORT_HEADERS.length);
+      assertNoForbiddenHeaders(workshopHeaders, FORBIDDEN_WORKSHOP_EXPORT_HEADER_PATTERNS);
 
       const summaryBuilt = await buildAdminSummaryExportStream(adminClient, month, {
         reportingStartMonth: "2026-01-01",
@@ -190,7 +185,7 @@ describe("integration / E06 admin export", () => {
       const summaryHeaders = summaryHeaderCells(summaryWb.worksheets[0]);
       expect(summaryHeaders).toEqual([...SUMMARY_EXPORT_HEADERS]);
       expect(summaryHeaders).toHaveLength(6);
-      assertNoForbiddenHeaders(summaryHeaders);
+      assertNoForbiddenHeaders(summaryHeaders, FORBIDDEN_SUMMARY_EXPORT_HEADER_PATTERNS);
     },
   );
 

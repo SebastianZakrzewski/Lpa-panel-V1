@@ -41,6 +41,25 @@ export async function listActiveFacilityKindOptions(
   };
 }
 
+/** All kinds including legacy inactive rows (admin export labels, AD-100). */
+export async function listFacilityKindOptionsForExport(
+  supabase: DictClient,
+): Promise<{ rows: FacilityKindOption[]; error: unknown }> {
+  const { data, error } = await supabase
+    .from("facility_kinds")
+    .select("code, label, sort_order")
+    .order("sort_order", { ascending: true });
+
+  return {
+    rows: (data ?? []).map((row) => ({
+      code: row.code,
+      label: row.label,
+      sortOrder: row.sort_order,
+    })),
+    error,
+  };
+}
+
 export async function listVoivodeshipOptions(
   supabase: DictClient,
 ): Promise<{ rows: VoivodeshipOption[]; error: unknown }> {

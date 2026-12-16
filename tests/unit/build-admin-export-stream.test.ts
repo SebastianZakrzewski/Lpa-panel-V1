@@ -27,6 +27,18 @@ vi.mock("@/features/admin/repositories/admin-export-read-repository", () => ({
     listMonthlyReportsForExportMonth(...args),
 }));
 
+vi.mock("@/features/admin/repositories/admin-export-dictionaries", () => ({
+  loadWorkshopExportDictionaries: vi.fn().mockResolvedValue({
+    maps: {
+      facilityKindByCode: new Map(),
+      voivodeshipByCode: new Map(),
+      countyByKey: new Map(),
+      fundingSourceByCode: new Map(),
+    },
+    error: null,
+  }),
+}));
+
 function submittedRow(id: string): SubmittedWorkshopExportRow {
   return {
     id,
@@ -37,7 +49,17 @@ function submittedRow(id: string): SubmittedWorkshopExportRow {
     children: 1,
     teaching_periods: 1,
     delivery_date: "2026-06-10",
+    delivery_end_date: "2026-06-10",
     frozen_amount_grosz: null,
+    funding_source_code: null,
+    funding_description: null,
+    foundation_order_number: null,
+    group_count: null,
+    classes: null,
+    age_from: null,
+    age_to: null,
+    co_trainer_text: null,
+    course_text: null,
     trainers: {
       company_name: "Firma",
       created_at: "2026-01-01T00:00:00Z",
@@ -47,10 +69,24 @@ function submittedRow(id: string): SubmittedWorkshopExportRow {
           kind: "workshops",
           month: "2026-06-01",
           trainer_id: "t1",
+          declaration_at: null,
         },
       ],
     },
-    facilities: { name: "Placówka" },
+    facilities: {
+      name: "Placówka",
+      kind: null,
+      city: null,
+      postal_code: null,
+      voivodeship_code: null,
+      county_code: null,
+      rspo: null,
+      website: null,
+      contact_person: null,
+      contact_position: null,
+      phone: null,
+      email: null,
+    },
   };
 }
 
