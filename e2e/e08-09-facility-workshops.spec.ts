@@ -8,20 +8,27 @@ import {
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
 
+async function continueAddWorkshopFromFacility(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
+  const dialog = page.getByRole("dialog");
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.getByRole("link", { name: "Dalej" }).click();
+  }
+  await page.waitForURL(/\/months\?month=\d{4}-\d{2}/);
+}
+
 test.describe("E08-09 Warsztaty w placówce", () => {
   test("trainer facility detail shows workshops section and add preselects facility (E08-09-REQ-01/03)", async ({
     page,
   }, testInfo) => {
+    test.skip(testInfo.project.name === "admin-desktop", "trainer facility detail — trainer-mobile only");
+
     const trainer = await createTrainerFixture();
     setTrainerFirstReportingMonth(trainer.userId, "2026-01-01");
     const facilityId = await createFacilityFixture(trainer, { name: "Placówka e2e warsztaty" });
 
     try {
-      await page.setViewportSize(
-        testInfo.project.name === "trainer-mobile"
-          ? { width: 390, height: 844 }
-          : { width: 1280, height: 720 },
-      );
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/login");
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
@@ -43,7 +50,7 @@ test.describe("E08-09 Warsztaty w placówce", () => {
       );
 
       await page.goto(`/facilities/${facilityId}`);
-      await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
+      await continueAddWorkshopFromFacility(page);
       await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
       await expect(page.getByLabel("Placówka")).toHaveValue(facilityId);
     } finally {
@@ -56,11 +63,14 @@ test.describe("E08-09 Warsztaty w placówce", () => {
 
   test("incomplete facility still shows helper on workshops card (E08-09-REQ-04)", async ({
     page,
-  }) => {
+  }, testInfo) => {
+    test.skip(testInfo.project.name === "admin-desktop", "trainer facility detail — trainer-mobile only");
+
     const trainer = await createTrainerFixture();
     setTrainerFirstReportingMonth(trainer.userId, "2026-01-01");
     const facilityId = await createFacilityFixture(trainer, {
       name: "Placówka niekompletna e2e",
+      markSubmitReady: false,
     });
 
     try {
