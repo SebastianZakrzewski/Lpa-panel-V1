@@ -13,6 +13,7 @@ import { attachWorkshopDocumentAction } from "@/features/report/actions/attach-w
 import { KindChip, StageChip, TimingChip } from "@/features/report/components/report-chips";
 import {
   ADD_WORKSHOP_LABEL,
+  EDIT_WORKSHOP_LABEL,
   CHILDREN_LABEL,
   COMPANY_REMINDER_MESSAGE,
   FILE_TYPE_MESSAGE,
@@ -41,6 +42,40 @@ type Props = {
   facilities: Array<{ id: string; name: string }>;
 };
 
+type WorkshopDraftState = {
+  facilityId: string;
+  model: WorkshopModelKey;
+  children: string;
+  teachingPeriods: string;
+  deliveryDate: string;
+  file: File | null;
+};
+
+function emptyWorkshopDraft(defaultFacility: string, month: string): WorkshopDraftState {
+  return {
+    facilityId: defaultFacility,
+    model: "own_unpaid",
+    children: "1",
+    teachingPeriods: "1",
+    deliveryDate: month.slice(0, 8) + "15",
+    file: null,
+  };
+}
+
+function draftFromWorkshop(
+  workshop: MonthReportPageData["workshops"][number],
+  defaultFacility: string,
+): WorkshopDraftState {
+  return {
+    facilityId: workshop.facilityId || defaultFacility,
+    model: workshop.model,
+    children: String(workshop.children ?? 1),
+    teachingPeriods: String(workshop.teachingPeriods ?? 1),
+    deliveryDate: workshop.deliveryDate,
+    file: null,
+  };
+}
+
 export function MonthReportEditor({ data, facilities }: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -50,31 +85,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
   const [clientReportId, setClientReportId] = useState(data.reportId);
   const [clientReportVersion, setClientReportVersion] = useState(data.reportVersion);
   const [clientReportKind, setClientReportKind] = useState(data.reportKind);
-  const [showWorkshopComposer, setShowWorkshopComposer] = useState(data.workshops.length > 0);
-  const [workshopId, setWorkshopId] = useState<string | undefined>(
-    data.workshops[0]?.id,
-  );
-  const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(
-    data.workshops[0]?.version,
-  );
-
   const defaultFacility = facilities[0]?.id ?? "";
 
-  const [draft, setDraft] = useState<{
-    facilityId: string;
-    model: WorkshopModelKey;
-    children: string;
-    teachingPeriods: string;
-    deliveryDate: string;
-    file: File | null;
-  }>({
-    facilityId: defaultFacility,
-    model: "own_unpaid",
-    children: "1",
-    teachingPeriods: "1",
-    deliveryDate: data.month.slice(0, 8) + "15",
-    file: null as File | null,
-  });
+  const [showWorkshopComposer, setShowWorkshopComposer] = useState(false);
+  const [workshopId, setWorkshopId] = useState<string | undefined>(undefined);
+  const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(undefined);
+
+  const [draft, setDraft] = useState<WorkshopDraftState>(() =>
+    emptyWorkshopDraft(defaultFacility, data.month),
+  );
 
   const gapList = useMemo(
     () =>
@@ -155,6 +174,26 @@ export function MonthReportEditor({ data, facilities }: Props) {
 
   const isZeroDraft = clientReportKind === "zero";
   const showZeroAction = data.workshops.length === 0 && !isZeroDraft;
+  const showAddWorkshopWhenMonthHasWorkshops =
+    data.workshops.length >= 1 && !isZeroDraft;
+
+  function beginNewWorkshopComposer() {
+    setWorkshopId(undefined);
+    setWorkshopVersion(undefined);
+    setDraft(emptyWorkshopDraft(defaultFacility, data.month));
+    setShowWorkshopComposer(true);
+    setFormError(null);
+    setFieldErrors(null);
+  }
+
+  function beginEditWorkshopComposer(workshop: MonthReportPageData["workshops"][number]) {
+    setWorkshopId(workshop.id);
+    setWorkshopVersion(workshop.version);
+    setDraft(draftFromWorkshop(workshop, defaultFacility));
+    setShowWorkshopComposer(true);
+    setFormError(null);
+    setFieldErrors(null);
+  }
 
   function applySaveResult(
     result: Extract<Awaited<ReturnType<typeof saveWorkshopDraftAction>>, { ok: true }>,
@@ -293,8 +332,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
       setClientReportKind("workshops");
       setClientReportVersion(result.reportVersion);
     }
-    setShowWorkshopComposer(true);
-    router.refresh();
+    beginNewWorkshopComposer();
   }
 
   async function handleDeleteWorkshop(id: string) {
@@ -309,6 +347,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
     if (workshopId === id) {
       setWorkshopId(undefined);
       setWorkshopVersion(undefined);
+      setShowWorkshopComposer(false);
     }
     router.refresh();
   }
@@ -366,6 +405,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
             color="secondary"
             isDisabled={pending || uploading}
             onClick={() => void handleAddWorkshop()}
+            data-testid="add-workshop-empty-month"
           >
             {ADD_WORKSHOP_LABEL}
           </Button>
@@ -408,8 +448,12 @@ export function MonthReportEditor({ data, facilities }: Props) {
       )}
 
       {showWorkshopComposer && !isZeroDraft && (
-      <section className="space-y-3 rounded-lg border border-secondary p-4">
-        <h2 className="text-lg font-semibold">Warsztat</h2>
+      <section
+        className="space-y-3 rounded-lg border border-secondary p-4"
+        aria-label={workshopId ? "Edycja warsztatu" : "Nowy warsztat"}
+        data-testid="workshop-composer"
+      >
+        <h2 className="text-lg font-semibold">{workshopId ? "Edycja warsztatu" : "Nowy warsztat"}</h2>
         <NativeSelect
           label="Model"
           value={draft.model}
@@ -483,22 +527,54 @@ export function MonthReportEditor({ data, facilities }: Props) {
 
       <ul className="space-y-4" aria-label="Warsztaty w miesiącu">
         {data.workshops.map((w) => (
-          <li key={w.id} className="rounded-lg border border-secondary p-3 text-sm">
-            <p className="font-medium">{w.facilityName}</p>
-            {w.documentName && <p>Plik: {w.documentName}</p>}
-            {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
-            <Button
-              type="button"
-              color="secondary"
-              className="mt-2"
-              isDisabled={pending || uploading}
-              onClick={() => void handleDeleteWorkshop(w.id)}
-            >
-              Usuń warsztat
-            </Button>
+          <li
+            key={w.id}
+            className={`rounded-lg border p-3 text-sm ${
+              workshopId === w.id ? "border-brand ring-2 ring-brand" : "border-secondary"
+            }`}
+            data-testid={`workshop-row-${w.id}`}
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="font-medium">{w.facilityName}</p>
+                <p>Data: {w.deliveryDate}</p>
+                {w.documentName && <p>Plik: {w.documentName}</p>}
+                {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
+              </div>
+              <div className="flex flex-col gap-2 sm:shrink-0">
+                <Button
+                  type="button"
+                  color="secondary"
+                  isDisabled={pending || uploading}
+                  onClick={() => beginEditWorkshopComposer(w)}
+                >
+                  {EDIT_WORKSHOP_LABEL}
+                </Button>
+                <Button
+                  type="button"
+                  color="secondary"
+                  isDisabled={pending || uploading}
+                  onClick={() => void handleDeleteWorkshop(w.id)}
+                >
+                  Usuń warsztat
+                </Button>
+              </div>
+            </div>
           </li>
         ))}
       </ul>
+
+      {showAddWorkshopWhenMonthHasWorkshops && (
+        <Button
+          type="button"
+          color="secondary"
+          isDisabled={pending || uploading}
+          onClick={() => void handleAddWorkshop()}
+          data-testid="add-workshop-existing-month"
+        >
+          {ADD_WORKSHOP_LABEL}
+        </Button>
+      )}
 
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-secondary bg-primary px-4 py-4 lg:-mx-0">
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">

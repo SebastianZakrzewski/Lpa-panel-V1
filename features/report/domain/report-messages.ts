@@ -20,6 +20,7 @@ export const CHILDREN_LABEL =
   "Podaj liczbę dzieci, które wzięły udział w warsztacie (bez imion i nazwisk).";
 export const ZERO_MONTHLY_ACTION_LABEL = "Brak warsztatów w tym miesiącu";
 export const ADD_WORKSHOP_LABEL = "Dodaj warsztat";
+export const EDIT_WORKSHOP_LABEL = "Edytuj";
 export const ZERO_REPORT_CHIP = "Zerowy";
 export const WORKSHOPS_REPORT_CHIP = "Z warsztatami";
 export const STAGE_MISSING_CHIP = "Brak";
