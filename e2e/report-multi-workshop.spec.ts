@@ -49,9 +49,10 @@ test.describe("E08-01 multiple workshops in open month", () => {
       await page.getByTestId("add-workshop-existing-month").click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
 
-      await page.getByLabel("Placówka").selectOption({ label: facilityB });
-      await page.getByLabel("Data od").fill("2026-08-20");
-      await page.getByLabel("Data do").fill("2026-08-20");
+      await fillOwnUnpaidWorkshopV2Draft(page, {
+        facilityLabel: facilityB,
+        dateFrom: "2026-08-20",
+      });
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
 
       await expect(workshopList.getByRole("listitem")).toHaveCount(2, { timeout: 30_000 });
@@ -63,7 +64,8 @@ test.describe("E08-01 multiple workshops in open month", () => {
 
       const rows = workshopList.locator('[data-testid^="workshop-row-"]');
       await rows.nth(0).getByRole("button", { name: "Edytuj" }).click();
-      await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
+      await expect(rows.nth(0).getByTestId("workshop-v2-form")).toBeVisible();
+      const dateFromInput = rows.nth(0).getByLabel("Data od");
       await dateFromInput.fill("2026-08-10");
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
       await expect(rows.nth(0).getByText("2026-08-10")).toBeVisible({ timeout: 30_000 });
