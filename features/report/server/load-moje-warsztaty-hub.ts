@@ -4,6 +4,7 @@ import {
   listCalendarMonthsInYear,
   listOpenMonthsForPicker,
   reportStageFromStatus,
+  yearOptionsFromObligationAndWorkshops,
   type ReportStage,
 } from "@/features/report/domain/moje-warsztaty-months";
 import {
@@ -105,7 +106,6 @@ export async function loadMojeWarsztatyHub(
   const now = new Date();
   const currentYear = warsawCalendarDate(now).year;
   const tab = parseMojeWarsztatyTab(searchParams.tab);
-  const year = parseYearParam(searchParams.year, currentYear);
   const preferredTile = parseMonthTileParam(searchParams.month);
   const facilityFilter =
     searchParams.facility && searchParams.facility.length > 0
@@ -141,14 +141,16 @@ export async function loadMojeWarsztatyHub(
     reports.map((row) => [row.month, { status: row.status, kind: row.kind }] as const),
   );
 
-  const yearOptions = [
-    ...new Set([
-      currentYear,
-      ...obligationMonths.map((monthIso) => parseMonthStart(monthIso).year),
-      ...workshops.map((row) => parseMonthStart(row.report_month).year),
-    ]),
-  ].sort((left, right) => right - left);
+  const yearOptions = yearOptionsFromObligationAndWorkshops(
+    obligationMonths,
+    workshops.map((row) => row.report_month),
+    currentYear,
+  );
 
+  const defaultYear = yearOptions.includes(currentYear)
+    ? currentYear
+    : (yearOptions[0] ?? currentYear);
+  const year = parseYearParam(searchParams.year, defaultYear);
   const obligationInYear = obligationMonths.filter(
     (monthIso) => parseMonthStart(monthIso).year === year,
   );

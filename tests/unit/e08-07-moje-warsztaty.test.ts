@@ -9,6 +9,7 @@ import {
   isMonthOpenForWorkshopAdd,
   listOpenMonthsForPicker,
   monthTileChipLabel,
+  yearOptionsFromObligationAndWorkshops,
 } from "@/features/report/domain/moje-warsztaty-months";
 import {
   filterWorkshopListRows,
@@ -81,6 +82,12 @@ describe("E08-07 Moje warsztaty domain", () => {
     expect(view.statusLabel).toBe("Szkic");
     expect(view.dateFromLabel).toBe("—");
     expect(view.dateToLabel).toBe("—");
+  });
+
+  it("year options omit calendar years without obligations (E04 obligation window)", () => {
+    expect(
+      yearOptionsFromObligationAndWorkshops(["2027-03-01"], [], 2026),
+    ).toEqual([2027]);
   });
 
   it("trainer shell exposes exactly four destinations (E08-07-REQ-10)", () => {
