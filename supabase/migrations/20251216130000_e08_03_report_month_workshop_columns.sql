@@ -106,15 +106,17 @@ SECURITY DEFINER
 SET search_path = lpa, public
 AS $function$
 BEGIN
-  IF TG_OP = 'UPDATE' AND NOT lpa.is_admin() THEN
-    IF NEW.report_month IS DISTINCT FROM OLD.report_month THEN
+  IF TG_OP = 'UPDATE' THEN
+    IF lpa.is_admin() THEN
+      IF NEW.delivery_date IS NOT NULL THEN
+        NEW.report_month := date_trunc('month', NEW.delivery_date::timestamp)::date;
+      END IF;
+    ELSIF NEW.report_month IS DISTINCT FROM OLD.report_month THEN
       RAISE EXCEPTION 'workshops: report month cannot change';
-    END IF;
-    IF NEW.delivery_date IS NOT NULL
+    ELSIF NEW.delivery_date IS NOT NULL
        AND date_trunc('month', NEW.delivery_date::timestamp)::date IS DISTINCT FROM NEW.report_month THEN
       RAISE EXCEPTION 'workshops: report month cannot change';
-    END IF;
-    IF NEW.delivery_end_date IS NOT NULL
+    ELSIF NEW.delivery_end_date IS NOT NULL
        AND date_trunc('month', NEW.delivery_end_date::timestamp)::date IS DISTINCT FROM NEW.report_month THEN
       RAISE EXCEPTION 'workshops: report month cannot change';
     END IF;
