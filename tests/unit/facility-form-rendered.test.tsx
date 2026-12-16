@@ -11,6 +11,11 @@ import {
 } from "@/features/account/domain/pesel-digit-sequence";
 import { FacilityForm } from "@/features/facilities/components/facility-form";
 import { NAME_REQUIRED_MESSAGE } from "@/features/facilities/domain/facility-messages";
+import {
+  completeFacilityFormState,
+  mockFacilityKindOptions,
+  mockVoivodeshipOptions,
+} from "../support/facility-v2-fixtures";
 
 const saveFacilityAction = vi.fn();
 
@@ -38,17 +43,15 @@ vi.mock("@/features/facilities/actions/save-facility-action", () => ({
   saveFacilityAction: (...args: unknown[]) => saveFacilityAction(...args),
 }));
 
-const baseInitial = {
-  name: "Placówka",
-  kind: "school",
-  city: "Miasto",
-  postalCode: "00-000",
-  street: "",
-  contactPerson: "",
-  phone: "",
-  email: "",
-  note: "",
-} as const;
+const formProps = {
+  kinds: mockFacilityKindOptions,
+  voivodeships: mockVoivodeshipOptions,
+  counties: [] as import("@/features/facilities/repositories/facility-dictionaries-repository").CountyOption[],
+};
+
+function renderForm(initial = completeFacilityFormState({ id: undefined })) {
+  return render(<FacilityForm initial={initial} {...formProps} />);
+}
 
 function peselLike(): string {
   const body = "4405140135";
@@ -65,17 +68,17 @@ describe("unit / FacilityForm rendered validation (E02-REQ-33/34)", () => {
     const user = userEvent.setup();
     const digit = peselLike();
 
-    render(<FacilityForm initial={{ ...baseInitial, id: undefined }} />);
+    renderForm();
 
-    await user.type(screen.getByLabelText(/Osoba kontaktu/i), digit);
+    await user.type(screen.getByLabelText(/Osoba kontaktowa/i), digit);
     await user.type(screen.getByLabelText(/Telefon/i), digit);
     await user.click(screen.getByRole("button", { name: "Zapisz placówkę" }));
 
     await waitFor(() => {
       expect(screen.getByRole("alert").textContent).toBe(DIGIT_SEQUENCE_FIELD_MESSAGE);
-      expect(document.activeElement).toBe(screen.getByLabelText(/Osoba kontaktu/i));
+      expect(document.activeElement).toBe(screen.getByLabelText(/Osoba kontaktowa/i));
     });
-    expect(screen.getByLabelText(/Osoba kontaktu/i).getAttribute("aria-invalid")).not.toBe(
+    expect(screen.getByLabelText(/Osoba kontaktowa/i).getAttribute("aria-invalid")).not.toBe(
       "true",
     );
     expect(screen.getByLabelText(/Telefon/i).getAttribute("aria-invalid")).not.toBe("true");
@@ -86,15 +89,15 @@ describe("unit / FacilityForm rendered validation (E02-REQ-33/34)", () => {
     const user = userEvent.setup();
     const digit = peselLike();
 
-    const { unmount } = render(<FacilityForm initial={{ ...baseInitial, id: undefined }} />);
-    await user.type(screen.getByLabelText(/Osoba kontaktu/i), digit);
+    const { unmount } = renderForm();
+    await user.type(screen.getByLabelText(/Osoba kontaktowa/i), digit);
     await user.click(screen.getByRole("button", { name: "Zapisz placówkę" }));
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByLabelText(/Osoba kontaktu/i));
+      expect(document.activeElement).toBe(screen.getByLabelText(/Osoba kontaktowa/i));
     });
     unmount();
 
-    render(<FacilityForm initial={{ ...baseInitial, id: undefined }} />);
+    renderForm();
     await user.type(screen.getByLabelText(/Telefon/i), digit);
     await user.click(screen.getByRole("button", { name: "Zapisz placówkę" }));
     await waitFor(() => {
@@ -102,7 +105,7 @@ describe("unit / FacilityForm rendered validation (E02-REQ-33/34)", () => {
     });
     cleanup();
 
-    render(<FacilityForm initial={{ ...baseInitial, id: undefined }} />);
+    renderForm();
     await user.type(screen.getByLabelText(/Notatka/i), digit);
     await user.click(screen.getByRole("button", { name: "Zapisz placówkę" }));
     await waitFor(() => {
@@ -114,7 +117,7 @@ describe("unit / FacilityForm rendered validation (E02-REQ-33/34)", () => {
     const user = userEvent.setup();
     const digit = peselLike();
 
-    render(<FacilityForm initial={{ ...baseInitial, id: undefined }} />);
+    renderForm();
     await user.clear(screen.getByLabelText(/Kod pocztowy/i));
     await user.type(screen.getByLabelText(/Kod pocztowy/i), "00 000");
     await user.type(screen.getByLabelText(/E-mail/i), "a @b");
@@ -131,15 +134,7 @@ describe("unit / FacilityForm rendered validation (E02-REQ-33/34)", () => {
 
     cleanup();
 
-    render(
-      <FacilityForm
-        initial={{
-          ...baseInitial,
-          name: "",
-          id: undefined,
-        }}
-      />,
-    );
+    renderForm(completeFacilityFormState({ id: undefined, name: "" }));
     await user.click(screen.getByRole("button", { name: "Zapisz placówkę" }));
     await waitFor(() => {
       expect(screen.getByRole("alert").textContent).toBe(NAME_REQUIRED_MESSAGE);

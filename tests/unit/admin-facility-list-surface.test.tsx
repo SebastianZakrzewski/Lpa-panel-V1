@@ -12,6 +12,15 @@ import {
   NOT_FOUND_MESSAGE,
 } from "@/features/facilities/domain/facility-messages";
 import type { AdminFacilityRow } from "@/features/facilities/repositories/facilities-repository";
+import {
+  completeFacilityFormState,
+  mockVoivodeshipOptions,
+} from "../support/facility-v2-fixtures";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 vi.mock("@/features/facilities/actions/load-admin-facility-preview-action", () => ({
   loadAdminFacilityPreviewAction: vi.fn(),
@@ -57,6 +66,7 @@ function row(overrides: Partial<AdminFacilityRow["facility"]> = {}): AdminFacili
       address: null,
       created_at: new Date().toISOString(),
       companyName: "Firma przykładowa A",
+      voivodeshipCode: null,
       isIncomplete: true,
       ...overrides,
     },
@@ -72,6 +82,7 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
         ]}
         page={1}
         totalCount={1}
+        voivodeships={mockVoivodeshipOptions}
       />,
     );
     expect(listTable().getByText(INCOMPLETE_CHIP_LABEL)).toBeTruthy();
@@ -80,7 +91,14 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
   });
 
   it("shows empty admin copy without an add action", () => {
-    render(<AdminFacilityList rows={[]} page={1} totalCount={0} />);
+    render(
+      <AdminFacilityList
+        rows={[]}
+        page={1}
+        totalCount={0}
+        voivodeships={mockVoivodeshipOptions}
+      />,
+    );
     expect(screen.getByText("Brak placówek.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Dodaj placówkę" })).toBeNull();
     expect(screen.queryByText("Sortuj")).toBeNull();
@@ -89,7 +107,14 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
 
   it("shows Nie znaleziono. when preview returns not-found", async () => {
     loadPreview.mockResolvedValue({ ok: false, reason: "not-found" });
-    render(<AdminFacilityList rows={[row()]} page={1} totalCount={1} />);
+    render(
+      <AdminFacilityList
+        rows={[row()]}
+        page={1}
+        totalCount={1}
+        voivodeships={mockVoivodeshipOptions}
+      />,
+    );
     fireEvent.click(listTable().getByRole("button", { name: /Placówka przykładowa A/ }));
     await waitFor(() => {
       expect(previewRoot().getByText(NOT_FOUND_MESSAGE)).toBeTruthy();
@@ -110,6 +135,7 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
         ]}
         page={1}
         totalCount={2}
+        voivodeships={mockVoivodeshipOptions}
       />,
     );
     fireEvent.click(listTable().getByRole("button", { name: /Placówka przykładowa A/ }));
@@ -130,18 +156,7 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
       }
       return {
         ok: true,
-        form: {
-          id,
-          name: "Placówka B",
-          kind: "school",
-          city: "B",
-          postalCode: "",
-          street: "",
-          contactPerson: "",
-          phone: "",
-          email: "",
-          note: "",
-        },
+        form: completeFacilityFormState({ id, name: "Placówka B", city: "B" }),
         companyName: "Firma B",
       };
     });
@@ -157,6 +172,7 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
         ]}
         page={1}
         totalCount={2}
+        voivodeships={mockVoivodeshipOptions}
       />,
     );
 
@@ -170,18 +186,11 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
 
     resolveA({
       ok: true,
-      form: {
+      form: completeFacilityFormState({
         id: "f0000001-0001-4001-8001-000000000001",
         name: "Placówka przykładowa A",
-        kind: "school",
         city: "A",
-        postalCode: "",
-        street: "",
-        contactPerson: "",
-        phone: "",
-        email: "",
-        note: "",
-      },
+      }),
       companyName: "Firma przykładowa A",
     });
     await new Promise((r) => setTimeout(r, 0));

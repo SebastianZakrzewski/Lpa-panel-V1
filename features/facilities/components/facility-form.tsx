@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useCompanyLeave } from "@/features/account/components/company-leave-context";
 import { saveFacilityAction } from "@/features/facilities/actions/save-facility-action";
-import { FACILITY_KIND_LABELS, FACILITY_KINDS } from "@/features/facilities/domain/facility-kind";
+import { isActiveLaunchFacilityKindCode } from "@/features/facilities/domain/facility-kind";
 import {
   assessFacility,
   formatFacilityGapList,
@@ -16,27 +16,47 @@ import {
   firstFacilityFieldErrorMessage,
   facilityShapeAriaInvalid,
 } from "@/features/facilities/domain/facility-field-errors";
+import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
 import {
+  FACILITY_COUNTY_PLACEHOLDER,
+  FACILITY_COUNTY_PLACEHOLDER_NO_VOIVODESHIP,
   FACILITY_OFFLINE_MESSAGE,
   FACILITY_SAVE_FAILED,
   FACILITY_SAVED_MESSAGE,
+  FACILITY_VOIVODESHIP_PLACEHOLDER,
   INCOMPLETE_CHIP_LABEL,
 } from "@/features/facilities/domain/facility-messages";
+import type {
+  CountyOption,
+  FacilityKindOption,
+  VoivodeshipOption,
+} from "@/features/facilities/repositories/facility-dictionaries-repository";
 import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { NativeSelect } from "@/components/base/select/select-native";
-import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
 import { TextArea } from "@/components/base/textarea/textarea";
 
 export type { FacilityFormState };
 
+const focusRingClassName =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid";
+
 type FacilityFormProps = {
   initial: FacilityFormState;
   title?: string;
+  kinds: FacilityKindOption[];
+  voivodeships: VoivodeshipOption[];
+  counties: CountyOption[];
 };
 
-export function FacilityForm({ initial, title }: FacilityFormProps) {
+export function FacilityForm({
+  initial,
+  title,
+  kinds,
+  voivodeships,
+  counties,
+}: FacilityFormProps) {
   const router = useRouter();
   const {
     setLeaveDirty,
@@ -44,7 +64,6 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
     beginConfirmedNavigation,
     resetLeaveSuppress,
     releaseBackGuard,
-    attemptNavigate,
   } = useCompanyLeave();
 
   const pendingReplaceFacilityIdRef = useRef<string | null>(null);
@@ -65,13 +84,33 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
   const phoneRef = useRef<HTMLInputElement>(null);
   const noteRef = useRef<HTMLTextAreaElement | null>(null);
 
+  const countiesByVoivodeship = useMemo(() => {
+    const map = new Map<string, CountyOption[]>();
+    for (const county of counties) {
+      const list = map.get(county.voivodeshipCode) ?? [];
+      list.push(county);
+      map.set(county.voivodeshipCode, list);
+    }
+    return map;
+  }, [counties]);
+
+  const countyOptions =
+    form.voivodeshipCode !== ""
+      ? (countiesByVoivodeship.get(form.voivodeshipCode) ?? [])
+      : [];
+
   const isDirty =
     form.name !== saved.name ||
     form.kind !== saved.kind ||
     form.city !== saved.city ||
     form.postalCode !== saved.postalCode ||
     form.street !== saved.street ||
+    form.voivodeshipCode !== saved.voivodeshipCode ||
+    form.countyCode !== saved.countyCode ||
+    form.rspo !== saved.rspo ||
+    form.website !== saved.website ||
     form.contactPerson !== saved.contactPerson ||
+    form.contactPosition !== saved.contactPosition ||
     form.phone !== saved.phone ||
     form.email !== saved.email ||
     form.note !== saved.note;
@@ -108,6 +147,19 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [isDirty]);
 
+  function onVoivodeshipChange(code: string) {
+    setForm((prev) => {
+      const nextCountyOptions =
+        code !== "" ? (countiesByVoivodeship.get(code) ?? []) : [];
+      const countyStillValid = nextCountyOptions.some((c) => c.code === prev.countyCode);
+      return {
+        ...prev,
+        voivodeshipCode: code,
+        countyCode: countyStillValid ? prev.countyCode : "",
+      };
+    });
+  }
+
   function focusFirstFieldError(errors: Record<string, string>) {
     const order = [
       "postalCode",
@@ -137,6 +189,9 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
       if (key === "kind") {
         document.querySelector<HTMLSelectElement>('select[name="kind"]')?.focus();
       }
+    }
+    if (errors.voivodeshipCode) {
+      document.querySelector<HTMLSelectElement>('select[name="voivodeshipCode"]')?.focus();
     }
   }
 
@@ -211,8 +266,18 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
   const assessed = assessFacility(form);
   const showIncomplete = assessed.ok && !assessed.isComplete;
 
+  const kindSelectOptions = [
+    { label: "Wybierz…", value: "" },
+    ...kinds.map((row) => ({ label: row.label, value: row.code })),
+  ];
+
+  const voivodeshipSelectOptions = [
+    { label: FACILITY_VOIVODESHIP_PLACEHOLDER, value: "" },
+    ...voivodeships.map((row) => ({ label: row.label, value: row.code })),
+  ];
+
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4">
       <PanelBreadcrumb
         items={[
           { label: "Placówki", href: "/facilities" },
@@ -240,10 +305,12 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         </p>
       )}
       {gapMessage && (
-        <p role="status" className="text-sm text-warning-700">
+        <p role="status" className="rounded-lg bg-warning-primary px-4 py-3 text-sm text-warning-primary">
           {gapMessage}
         </p>
       )}
+
+      <h2 className="text-lg font-bold text-primary">Dane placówki</h2>
 
       <Input
         ref={nameRef}
@@ -253,26 +320,23 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         onChange={(value) => setForm((f) => ({ ...f, name: value }))}
         isInvalid={facilityShapeAriaInvalid("name") && Boolean(fieldErrors.name)}
         hint={fieldErrors.name}
+        inputClassName={focusRingClassName}
       />
       <NativeSelect
         label="Rodzaj"
         name="kind"
-        value={form.kind}
+        value={isActiveLaunchFacilityKindCode(form.kind) ? form.kind : ""}
         onChange={(event) => setForm((f) => ({ ...f, kind: event.target.value }))}
         hint={fieldErrors.kind}
-        options={[
-          { label: "Wybierz…", value: "" },
-          ...FACILITY_KINDS.map((code) => ({
-            label: FACILITY_KIND_LABELS[code],
-            value: code,
-          })),
-        ]}
+        options={kindSelectOptions}
+        selectClassName={focusRingClassName}
       />
       <Input
         label="Miejscowość"
         name="city"
         value={form.city}
         onChange={(value) => setForm((f) => ({ ...f, city: value }))}
+        inputClassName={focusRingClassName}
       />
       <Input
         ref={postalRef}
@@ -282,42 +346,57 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         onChange={(value) => setForm((f) => ({ ...f, postalCode: value }))}
         isInvalid={Boolean(fieldErrors.postalCode)}
         hint={fieldErrors.postalCode}
+        inputClassName={focusRingClassName}
       />
       <Input
         label="Ulica i numer (nieobowiązkowe)"
         name="street"
         value={form.street}
         onChange={(value) => setForm((f) => ({ ...f, street: value }))}
+        inputClassName={focusRingClassName}
+      />
+      <NativeSelect
+        label="Województwo"
+        name="voivodeshipCode"
+        value={form.voivodeshipCode}
+        onChange={(event) => onVoivodeshipChange(event.target.value)}
+        hint={fieldErrors.voivodeshipCode}
+        options={voivodeshipSelectOptions}
+        selectClassName={focusRingClassName}
+      />
+      <NativeSelect
+        label="Powiat (nieobowiązkowe)"
+        name="countyCode"
+        value={form.countyCode}
+        disabled={form.voivodeshipCode === ""}
+        onChange={(event) => setForm((f) => ({ ...f, countyCode: event.target.value }))}
+        options={[
+          {
+            label:
+              form.voivodeshipCode === ""
+                ? FACILITY_COUNTY_PLACEHOLDER_NO_VOIVODESHIP
+                : FACILITY_COUNTY_PLACEHOLDER,
+            value: "",
+          },
+          ...countyOptions.map((row) => ({ label: row.label, value: row.code })),
+        ]}
+        selectClassName={focusRingClassName}
       />
       <Input
-        label="Osoba kontaktu (nieobowiązkowe)"
-        name="contactPerson"
-        value={form.contactPerson}
-        onChange={(value) => setForm((f) => ({ ...f, contactPerson: value }))}
-        ref={contactPersonRef}
-        isInvalid={
-          facilityShapeAriaInvalid("contactPerson") &&
-          Boolean(fieldErrors.contactPerson)
-        }
-        hint={fieldErrors.contactPerson}
+        label="Numer RSPO (nieobowiązkowe)"
+        name="rspo"
+        value={form.rspo}
+        onChange={(value) => setForm((f) => ({ ...f, rspo: value }))}
+        inputClassName={focusRingClassName}
       />
       <Input
-        label="Telefon (nieobowiązkowe)"
-        name="phone"
-        value={form.phone}
-        onChange={(value) => setForm((f) => ({ ...f, phone: value }))}
-        ref={phoneRef}
-        isInvalid={facilityShapeAriaInvalid("phone") && Boolean(fieldErrors.phone)}
-        hint={fieldErrors.phone}
-      />
-      <Input
-        ref={emailRef}
-        label="E-mail (nieobowiązkowe)"
-        name="email"
-        value={form.email}
-        onChange={(value) => setForm((f) => ({ ...f, email: value }))}
-        isInvalid={Boolean(fieldErrors.email)}
-        hint={fieldErrors.email}
+        label="Strona internetowa (nieobowiązkowe)"
+        name="website"
+        type="url"
+        placeholder="https://example.com"
+        value={form.website}
+        onChange={(value) => setForm((f) => ({ ...f, website: value }))}
+        inputClassName={focusRingClassName}
       />
       <TextArea
         label="Notatka (nieobowiązkowe)"
@@ -327,6 +406,51 @@ export function FacilityForm({ initial, title }: FacilityFormProps) {
         textAreaRef={noteRef}
         isInvalid={facilityShapeAriaInvalid("note") && Boolean(fieldErrors.note)}
         hint={fieldErrors.note}
+      />
+
+      <h2 className="text-lg font-bold text-primary">Kontakt</h2>
+
+      <Input
+        label="Osoba kontaktowa (nieobowiązkowe)"
+        name="contactPerson"
+        value={form.contactPerson}
+        onChange={(value) => setForm((f) => ({ ...f, contactPerson: value }))}
+        ref={contactPersonRef}
+        isInvalid={
+          facilityShapeAriaInvalid("contactPerson") &&
+          Boolean(fieldErrors.contactPerson)
+        }
+        hint={fieldErrors.contactPerson}
+        inputClassName={focusRingClassName}
+      />
+      <Input
+        label="Stanowisko (nieobowiązkowe)"
+        name="contactPosition"
+        value={form.contactPosition}
+        onChange={(value) => setForm((f) => ({ ...f, contactPosition: value }))}
+        inputClassName={focusRingClassName}
+      />
+      <Input
+        label="Telefon (nieobowiązkowe)"
+        name="phone"
+        value={form.phone}
+        onChange={(value) => setForm((f) => ({ ...f, phone: value }))}
+        ref={phoneRef}
+        isInvalid={facilityShapeAriaInvalid("phone") && Boolean(fieldErrors.phone)}
+        hint={fieldErrors.phone}
+        inputClassName={focusRingClassName}
+      />
+      <Input
+        ref={emailRef}
+        label="E-mail (nieobowiązkowe)"
+        name="email"
+        type="email"
+        placeholder="kontakt@example.com"
+        value={form.email}
+        onChange={(value) => setForm((f) => ({ ...f, email: value }))}
+        isInvalid={Boolean(fieldErrors.email)}
+        hint={fieldErrors.email}
+        inputClassName={focusRingClassName}
       />
       <Button type="submit" isDisabled={pending}>
         Zapisz placówkę

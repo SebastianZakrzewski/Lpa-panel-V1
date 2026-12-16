@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { loadAdminFacilityPreviewAction } from "@/features/facilities/actions/load-admin-facility-preview-action";
+import { FacilityListFilters } from "@/features/facilities/components/facility-list-filters";
 import { FacilityReadOnlyPreview } from "@/features/facilities/components/facility-read-only-preview";
+import {
+  buildAdminFacilitiesListQuery,
+  hasActiveFacilityListFilters,
+  parseFacilityListFilterParams,
+} from "@/features/facilities/domain/facility-list-filters";
 import {
   ADMIN_FACILITY_PAGE_SIZE,
   formatAdminPagerLabel,
@@ -12,11 +19,14 @@ import {
 import { formatOwnerCompanyName } from "@/features/facilities/domain/format-company-name";
 import {
   EMPTY_ADMIN_FACILITY_LIST_MESSAGE,
+  FACILITY_CLEAR_FILTER,
+  FACILITY_FILTER_MISS,
   FACILITY_READ_FAILED,
   INCOMPLETE_CHIP_LABEL,
   NOT_FOUND_MESSAGE,
   STREET_FALLBACK,
 } from "@/features/facilities/domain/facility-messages";
+import type { VoivodeshipOption } from "@/features/facilities/repositories/facility-dictionaries-repository";
 import type { AdminFacilityRow } from "@/features/facilities/repositories/facilities-repository";
 import type { FacilityFormState } from "@/features/facilities/domain/facility-form-state";
 import { Button } from "@/components/base/buttons/button";
@@ -26,6 +36,7 @@ type AdminFacilityListProps = {
   rows: AdminFacilityRow[];
   page: number;
   totalCount: number;
+  voivodeships: VoivodeshipOption[];
 };
 
 type PreviewState =
@@ -42,7 +53,21 @@ type PreviewState =
 
 const DESKTOP_PREVIEW_MIN = 1024;
 
-export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListProps) {
+export function AdminFacilityList({
+  rows,
+  page,
+  totalCount,
+  voivodeships,
+}: AdminFacilityListProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const filters = parseFacilityListFilterParams({
+    q: searchParams.get("q") ?? undefined,
+    voivodeship: searchParams.get("voivodeship") ?? undefined,
+  });
+  const [search, setSearch] = useState(filters.search);
+  const [voivodeshipCode, setVoivodeshipCode] = useState(filters.voivodeshipCode);
+
   const totalPages = Math.max(1, Math.ceil(totalCount / ADMIN_FACILITY_PAGE_SIZE));
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
   const [isDesktop, setIsDesktop] = useState(true);
@@ -119,7 +144,15 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [preview.status, closePreview]);
 
-  if (rows.length === 0 && totalCount === 0) {
+  function syncFilters(next: { search: string; voivodeshipCode: string }) {
+    const query = buildAdminFacilitiesListQuery({ filters: next });
+    router.push(`/admin/facilities${query}`);
+  }
+
+  const pagerQuery = (targetPage: number) =>
+    buildAdminFacilitiesListQuery({ page: targetPage, filters: { search, voivodeshipCode } });
+
+  if (totalCount === 0 && !hasActiveFacilityListFilters({ search, voivodeshipCode })) {
     return (
       <div>
         <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
@@ -133,8 +166,8 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
       <nav className="mt-4 flex flex-wrap items-center gap-3" aria-label="Paginacja">
         {page > 1 ? (
           <Link
-            href={`/admin/facilities?page=${page - 1}`}
-            className="inline-flex min-h-10 items-center rounded-full border border-secondary px-3 text-sm font-semibold text-primary no-underline"
+            href={`/admin/facilities${pagerQuery(page - 1)}`}
+            className="inline-flex min-h-10 items-center rounded-full border border-secondary px-3 text-sm font-semibold text-primary no-underline focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
           >
             Poprzednia
           </Link>
@@ -146,8 +179,8 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
         <span>{formatAdminPagerLabel(page, totalPages)}</span>
         {page < totalPages ? (
           <Link
-            href={`/admin/facilities?page=${page + 1}`}
-            className="inline-flex min-h-10 items-center rounded-full border border-secondary px-3 text-sm font-semibold text-primary no-underline"
+            href={`/admin/facilities${pagerQuery(page + 1)}`}
+            className="inline-flex min-h-10 items-center rounded-full border border-secondary px-3 text-sm font-semibold text-primary no-underline focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
           >
             Następna
           </Link>
@@ -180,6 +213,48 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
         <div className="min-w-0 px-4 py-8 lg:px-6">
           <h1 className="text-display-xs font-semibold text-primary">Placówki</h1>
 
+          <div className="mt-4">
+            <FacilityListFilters
+              search={search}
+              voivodeshipCode={voivodeshipCode}
+              voivodeships={voivodeships}
+              onSearchChange={(value) => {
+                setSearch(value);
+                syncFilters({ search: value, voivodeshipCode });
+              }}
+              onVoivodeshipChange={(code) => {
+                setVoivodeshipCode(code);
+                syncFilters({ search, voivodeshipCode: code });
+              }}
+              hideToolbarClear={
+                rows.length === 0 &&
+                hasActiveFacilityListFilters({ search, voivodeshipCode })
+              }
+              onClearFilters={() => {
+                setSearch("");
+                setVoivodeshipCode("");
+                router.push("/admin/facilities");
+              }}
+            />
+          </div>
+
+          {rows.length === 0 && hasActiveFacilityListFilters({ search, voivodeshipCode }) ? (
+            <div className="mt-8 py-8 text-center text-secondary" role="status">
+              <p>{FACILITY_FILTER_MISS}</p>
+              <button
+                type="button"
+                className="mt-3 inline-flex min-h-11 items-center rounded-full border border-secondary bg-primary px-4 text-sm font-semibold text-primary focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-solid"
+                onClick={() => {
+                  setSearch("");
+                  setVoivodeshipCode("");
+                  router.push("/admin/facilities");
+                }}
+              >
+                {FACILITY_CLEAR_FILTER}
+              </button>
+            </div>
+          ) : (
+            <>
           <TableCard.Root className="mt-4 hidden ring-1 ring-secondary lg:block">
             <Table aria-label="Lista placówek" size="sm" className="text-left text-sm">
               <Table.Header>
@@ -228,6 +303,8 @@ export function AdminFacilityList({ rows, page, totalCount }: AdminFacilityListP
           </ul>
 
           {pager}
+            </>
+          )}
         </div>
 
         {isDesktop && preview.status !== "idle" && (

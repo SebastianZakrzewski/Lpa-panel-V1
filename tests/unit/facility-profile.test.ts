@@ -9,7 +9,13 @@ import {
   assessFacility,
   assessFacilityCompleteness,
 } from "@/features/facilities/domain/facility-profile";
-import { EMAIL_SHAPE_MESSAGE, POSTAL_CODE_MESSAGE } from "@/features/facilities/domain/facility-messages";
+import {
+  CONTACT_POSITION_MAX_LENGTH_MESSAGE,
+  EMAIL_SHAPE_MESSAGE,
+  POSTAL_CODE_MESSAGE,
+  RSPO_MAX_LENGTH_MESSAGE,
+  WEBSITE_MAX_LENGTH_MESSAGE,
+} from "@/features/facilities/domain/facility-messages";
 
 describe("unit / facility profile assessment", () => {
   it.each(FACILITY_COMPLETENESS_CASE_TABLE)(
@@ -39,7 +45,7 @@ describe("unit / facility profile assessment", () => {
   it("empty phone passes digit check (E02-REQ-56)", () => {
     const result = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       phone: "",
     });
     expect(result.ok).toBe(true);
@@ -50,7 +56,7 @@ describe("unit / facility profile assessment", () => {
     const last = String(peselCheckDigit(body));
     const result = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       phone: body + last,
     });
     expect(result.ok).toBe(false);
@@ -62,7 +68,7 @@ describe("unit / facility profile assessment", () => {
   it("keeps a 9-digit phone (E02-REQ-54 assumption)", () => {
     const result = assessFacility({
       name: "A",
-      kind: "school",
+      kind: "primary_school",
       city: "Miasto",
       postalCode: "00-000",
       phone: "123456789",
@@ -73,23 +79,53 @@ describe("unit / facility profile assessment", () => {
     }
   });
 
-  it("invalid email does not count as contact (E02-REQ-23)", () => {
+  it("five launch fields complete without contact (AD-95)", () => {
     const completeness = assessFacilityCompleteness({
       name: "A",
-      kind: "school",
+      kind: "primary_school",
       city: "Miasto",
-      postalCode: "00-000",
-      phone: null,
-      email: "bad email",
-      emailShapeValid: false,
+      postalCode: "00-001",
+      voivodeshipCode: "mazowieckie",
     });
-    expect(completeness.isComplete).toBe(false);
+    expect(completeness.isComplete).toBe(true);
+  });
+
+  it("rejects E08-02 CHECK-bound field lengths with dedicated messages", () => {
+    const rspo = assessFacility({
+      name: "Placówka",
+      kind: "primary_school",
+      rspo: "x".repeat(33),
+    });
+    expect(rspo.ok).toBe(false);
+    if (!rspo.ok) {
+      expect(rspo.fieldErrors.rspo).toBe(RSPO_MAX_LENGTH_MESSAGE);
+    }
+
+    const website = assessFacility({
+      name: "Placówka",
+      kind: "primary_school",
+      website: "w".repeat(501),
+    });
+    expect(website.ok).toBe(false);
+    if (!website.ok) {
+      expect(website.fieldErrors.website).toBe(WEBSITE_MAX_LENGTH_MESSAGE);
+    }
+
+    const position = assessFacility({
+      name: "Placówka",
+      kind: "primary_school",
+      contactPosition: "p".repeat(201),
+    });
+    expect(position.ok).toBe(false);
+    if (!position.ok) {
+      expect(position.fieldErrors.contactPosition).toBe(CONTACT_POSITION_MAX_LENGTH_MESSAGE);
+    }
   });
 
   it("maps shape messages (E02-REQ-17, E02-REQ-19)", () => {
     const postal = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       postalCode: "00 000",
     });
     expect(postal.ok).toBe(false);
@@ -99,7 +135,7 @@ describe("unit / facility profile assessment", () => {
 
     const email = assessFacility({
       name: "Placówka",
-      kind: "school",
+      kind: "primary_school",
       email: "a @b",
     });
     expect(email.ok).toBe(false);
