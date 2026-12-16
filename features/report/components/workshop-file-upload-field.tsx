@@ -12,8 +12,7 @@ type Props = {
   disabled: boolean;
   attachedName: string | null;
   typeError: boolean;
-  onPick: (file: File) => void;
-  onUpload: (file: File) => void;
+  onFileChange: (file: File) => void;
 };
 
 export function WorkshopFileUploadField({
@@ -21,12 +20,9 @@ export function WorkshopFileUploadField({
   disabled,
   attachedName,
   typeError,
-  onPick,
-  onUpload,
+  onFileChange,
 }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const replaceInputRef = useRef<HTMLInputElement | null>(null);
-  const autoUploadNextPick = useRef(false);
 
   const statusLabel = uploading
     ? "Wgrywanie"
@@ -36,41 +32,21 @@ export function WorkshopFileUploadField({
         ? "Błąd typu lub rozmiaru"
         : "Brak pliku";
 
-  function clearAndOpenPicker(target: React.RefObject<HTMLInputElement | null>) {
-    const el = target.current;
-    if (el?.value) {
-      el.value = "";
-    }
-    el?.click();
-  }
-
-  function handleChooseClick() {
-    const staged = inputRef.current?.files?.[0];
-    if (staged && !attachedName && !uploading) {
-      onUpload(staged);
+  function openPicker() {
+    const input = inputRef.current;
+    if (!input) {
       return;
     }
-    autoUploadNextPick.current = true;
-    clearAndOpenPicker(inputRef);
+    if (input.value) {
+      input.value = "";
+    }
+    input.click();
   }
 
-  function handlePrimaryChange(files: FileList | null) {
-    const file = files?.[0];
-    if (!file) {
-      return;
-    }
-    onPick(file);
-    if (autoUploadNextPick.current) {
-      autoUploadNextPick.current = false;
-      onUpload(file);
-    }
-  }
-
-  function handleReplaceChange(files: FileList | null) {
+  function handleInputChange(files: FileList | null) {
     const file = files?.[0];
     if (file) {
-      onPick(file);
-      onUpload(file);
+      onFileChange(file);
     }
   }
 
@@ -94,7 +70,7 @@ export function WorkshopFileUploadField({
         className="sr-only"
         aria-labelledby="workshop-file-status"
         disabled={disabled || uploading}
-        onChange={(e) => handlePrimaryChange(e.target.files)}
+        onChange={(e) => handleInputChange(e.target.files)}
       />
       <div className="flex flex-wrap gap-2">
         {attachedName && !uploading ? (
@@ -102,21 +78,12 @@ export function WorkshopFileUploadField({
             <Button type="button" color="link-gray" size="sm" isDisabled={disabled}>
               Podgląd
             </Button>
-            <input
-              ref={replaceInputRef}
-              type="file"
-              accept={ACCEPT}
-              className="sr-only"
-              tabIndex={-1}
-              disabled={disabled || uploading}
-              onChange={(e) => handleReplaceChange(e.target.files)}
-            />
             <Button
               type="button"
               color="secondary"
               size="sm"
               isDisabled={disabled}
-              onClick={() => clearAndOpenPicker(replaceInputRef)}
+              onClick={openPicker}
             >
               Zamień
             </Button>
@@ -127,7 +94,7 @@ export function WorkshopFileUploadField({
             color="secondary"
             size="sm"
             isDisabled={disabled || uploading}
-            onClick={handleChooseClick}
+            onClick={openPicker}
           >
             {uploading ? "Wgrywanie…" : "Wybierz plik"}
           </Button>

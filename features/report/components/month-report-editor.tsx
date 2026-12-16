@@ -475,8 +475,10 @@ export function MonthReportEditor({ data, facilities }: Props) {
               disabled={pending}
               attachedName={attachedDocument}
               typeError={fileTypeError}
-              onPick={(file) => setDraft((d) => ({ ...d, file }))}
-              onUpload={(file) => void handleFileUpload(file)}
+              onFileChange={(file) => {
+                setDraft((d) => ({ ...d, file }));
+                void handleFileUpload(file);
+              }}
             />
           </div>
         )}
