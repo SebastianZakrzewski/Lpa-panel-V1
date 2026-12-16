@@ -65,13 +65,14 @@ function emptyWorkshopDraft(defaultFacility: string, month: string): WorkshopDra
 function draftFromWorkshop(
   workshop: MonthReportPageData["workshops"][number],
   defaultFacility: string,
+  reportMonth: string,
 ): WorkshopDraftState {
   return {
     facilityId: workshop.facilityId || defaultFacility,
     model: workshop.model,
     children: String(workshop.children ?? 1),
     teachingPeriods: String(workshop.teachingPeriods ?? 1),
-    deliveryDate: workshop.deliveryDate,
+    deliveryDate: workshop.deliveryDate ?? reportMonth.slice(0, 8) + "15",
     file: null,
   };
 }
@@ -189,7 +190,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
   function beginEditWorkshopComposer(workshop: MonthReportPageData["workshops"][number]) {
     setWorkshopId(workshop.id);
     setWorkshopVersion(workshop.version);
-    setDraft(draftFromWorkshop(workshop, defaultFacility));
+    setDraft(draftFromWorkshop(workshop, defaultFacility, data.month));
     setShowWorkshopComposer(true);
     setFormError(null);
     setFieldErrors(null);

@@ -78,7 +78,7 @@ export async function buildAdminWorkshopsExportStream(
         const row = sheet.addRow([
           mapped.companyName,
           mapped.facilityName,
-          deliveryDateCellValue(mapped.deliveryDate),
+          mapped.deliveryDate ? deliveryDateCellValue(mapped.deliveryDate) : "",
           escapeWorkbookText(modelLabelForExport(mapped.model)),
           mapped.children ?? "",
           mapped.model === "kf" ? (mapped.teachingPeriods ?? "") : "",

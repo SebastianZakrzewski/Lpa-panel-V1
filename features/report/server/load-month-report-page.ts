@@ -59,7 +59,7 @@ export type WorkshopViewModel = {
   model: WorkshopModelKey;
   children: number | null;
   teachingPeriods: number | null;
-  deliveryDate: string;
+  deliveryDate: string | null;
   licenceLine: string | null;
   documentName: string | null;
 };

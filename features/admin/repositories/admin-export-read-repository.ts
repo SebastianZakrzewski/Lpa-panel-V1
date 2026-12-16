@@ -39,7 +39,7 @@ export type SubmittedWorkshopExportRow = {
   own_pricing: string | null;
   children: number | null;
   teaching_periods: number | null;
-  delivery_date: string;
+  delivery_date: string | null;
   frozen_amount_grosz: number | null;
   trainers: {
     company_name: string | null;
