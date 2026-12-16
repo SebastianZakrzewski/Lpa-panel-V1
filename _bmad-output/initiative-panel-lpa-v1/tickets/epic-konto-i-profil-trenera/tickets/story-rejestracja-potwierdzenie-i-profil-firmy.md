@@ -127,6 +127,7 @@ Verify: On a mobile viewport a new `osoba@example.com` account reaches „Sprawd
 
 ## Notes
 
+- Decision: 2026-12-16 — Registration **behaviour** stays in this story. Signup **full-bleed chrome** (SCR-02) is story **3** (`story-brama-auth-full-bleed.md`).
 - Decision: 2026-12-14 04:38 Europe/Warsaw — Owner approved this story. `refined: true`.
 - Decision: 2026-12-14 04:38 Europe/Warsaw — Epic UX wording wins. The password label includes „co najmniej 8 znaków”. A rejected digit sequence shows „To pole nie przyjmuje tego ciągu cyfr.” and does not name PESEL.
 - Decision: 2026-12-14 — The owner, before the production and Preview ship, sets `auth.email.otp_expiry` to 3600 seconds, sets the minimum password length to 8, turns Confirm email on, sets Turnstile as the Auth captcha, and pastes the confirmation HTML template. The same four Auth settings apply in Preview. The public host placeholder is `panel.<foundation-domain>`.

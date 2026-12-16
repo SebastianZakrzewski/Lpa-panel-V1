@@ -110,4 +110,5 @@ Verify: A seeded confirmed trainer signs in, resets the password through the 1-h
 - Decision: 2026-12-14 — The owner pastes the recovery HTML template into Auth for production and for Preview. Link lifetime and the 8-character minimum are the story 1 Auth settings.
 - Decision: 2026-12-15 — No admin update path added in E01 (baseline `trainers_update_admin` policy unchanged; dropping it is an owner decision, not this story).
 - Assumption: The gate mock shows login and recovery without SCR-16, the 8-character label, or the role-home ending. The epic EXPERIENCE.md and the parent DESIGN.md win where that file differs.
+- Decision: 2026-12-16 — Login and recovery **behaviour** stays in this story. Auth **full-bleed chrome** (SCR-01, SCR-11) is implemented under story **3** (`story-brama-auth-full-bleed.md`).
 - High-risk check: a seeded existing trainer signs in with the original password after the migration.

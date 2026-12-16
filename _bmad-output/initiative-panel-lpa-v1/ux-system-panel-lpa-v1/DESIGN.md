@@ -8,6 +8,7 @@ sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md
   - ../../../docs/engineering/integrations/ux-design-policy.md
 updated: 2026-12-16
+auth_gate_exception: 2026-12-16
 colors:
   brand-50: '#FFFDF2'
   brand-100: '#FFF8D6'
@@ -181,6 +182,27 @@ Cienie są z `theme.css`: `shadow-xs` na karcie wskaźnika, `shadow-lg` na dialo
 
 Pole, menu, karta i dialog mają promień `rounded.md` (8 px). To jest gęstość kontroli z pomiaru Linear i zwykły `rounded-lg` komponentów Untitled UI. Przycisk główny i drugorzędny oraz badge są `rounded.full`, bo tak jest przycisk Fundacji. Karta marketingowa 26 px nie wchodzi.
 
+## Auth gate — full-bleed (SCR-01, SCR-02, SCR-11)
+
+Decyzja właściciela **2026-12-16**: logowanie, rejestracja i **żądanie linku resetu hasła** w układzie **split** (bez szyny) mają **osobny skin wizualny**, utrzymany **1:1** w kodzie. Nie mapujemy tych ekranów na domyślny `input` / `button` z § Components ani na żółty primary `bg-brand-solid` powłoki po zalogowaniu.
+
+| Aspekt | Zasada |
+| --- | --- |
+| Trasy | `/login`, `/signup`, `/forgot-password` w grupie `(auth-full)` |
+| Kod | `lib/ui/components/ui/` — `auth-split-shell`, `login-page`, `signup-page`, `forgot-password-page`, `ribbon-field-gradient`, `google-oauth-button`, `auth-view` |
+| Układ | Lewa kolumna: wash `#E8F7FB` + `RibbonFieldGradient` (paleta marki: `#FFD803`, `#F8B322`, `#54C0DA` w gradiencie). Prawa kolumna: białe tło, formularz `max-w-md` |
+| Pola | Natywne `<input>` + etykiety; `rounded-xl`, obramowanie szare Tailwind, focus `ring-blue-500` — **celowo** inne niż `rounded.md` i `focus-ring` z tokenów |
+| CTA główne | Pełna szerokość, **czarne** tło (`bg-black`), hover ciemnoszary — **nie** żółta pigułka |
+| Linki w formularzu | Niebieski Tailwind (`blue-600`) — **nie** `text-link` (`#32758F`) |
+| Google | Tylko SCR-01 / SCR-02: secondary w stylu bramy (obramowanie szare, `rounded-xl`). SCR-11 bez OAuth |
+| Przełączanie widoków | `auth-view`: login ↔ signup ↔ forgot-password przez `history.pushState` w tym samym shellu (bez pełnego fetcha trasy) |
+| Zachowanie i copy | PRD i `EXPERIENCE.md` epiku E01 (flow, Turnstile, SCR-16, martwy link, UJ-7 żądanie linku). Stanów brzegowych nie upraszczać |
+| Po zalogowaniu | Od pierwszej klatki powłoki z szyną obowiązuje ten dokument bez wyjątku |
+
+**Nie rób** na bramie: automatycznej podmiany na `Input` / `Button` z `lib/ui/components/base/` „dla spójności”, bez nowej decyzji właściciela. Audyt UX traktuje ten blok jako **zamierzony wyjątek**, nie dług. Umiejscowienie w repo (warstwa UI vs `features/account`): [decision-auth-full-bleed-ui-placement-2026-12-16.md](../tickets/epic-konto-i-profil-trenera/decision-auth-full-bleed-ui-placement-2026-12-16.md); implementacja: [auth-full-bleed-gate-implementation.md](../../../docs/engineering/implementation/auth-full-bleed-gate-implementation.md).
+
+Ekrany konta **poza** tym układem: **SCR-12 / SCR-13** (`/reset-password` w `(auth)` — nagłówek „Kamiński Foundation”, parent `input` / `button`, żółty primary tam gdzie spec). `ForgotPasswordForm` w `features/account` nie jest ścieżką produkcyjną po wejściu SCR-11 do `(auth-full)`.
+
 ## Components
 
 Inwentarz jest tylko pod ekrany v1. Nazwy sprawdzone 2026-12-13 w MCP Untitled UI, bez klucza, więc widać warstwę publiczną. Polecenie instalacji z odpowiedzi MCP nie było uruchamiane.
@@ -231,6 +253,7 @@ PRO, odczyt MCP 2026-12-13, kodu nie ma i nie składamy go od zera:
 - Nie maluj pierścienia fokusu żółcią.
 - Nie dawaj przycisku Akceptuj, Odeślij, Zablokuj ani Ustaw stawkę.
 - Nie rób trybu ciemnego w v1.
+- Nie podmieniaj skinu bramy SCR-01 / SCR-02 / SCR-11 na domyślny `input` / `button` bez decyzji właściciela (patrz § Auth gate).
 
 ## UX v2 mockups (PRD delta 2026-12-16)
 

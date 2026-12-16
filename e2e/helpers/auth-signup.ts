@@ -51,6 +51,7 @@ export async function submitSignup(page: Page, email: string, password: string) 
   await page.goto("/signup");
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
+  await page.locator('input[name="passwordConfirm"]').fill(password);
   const signupPost = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" && response.url().includes("/signup"),

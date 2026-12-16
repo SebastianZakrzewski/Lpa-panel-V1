@@ -146,6 +146,8 @@ pgTAP for this migration: another trainer cannot read the row; an anonymous call
 
 Routes stay the spine list: `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/company`, `/months`, `/admin`. The confirm handler is `/auth/confirm`. `proxy.ts` redirects from the session cookie only. Each action checks the session again. Redirect targets are the panel origin (OD-6). The cookie is host-only (AD-16).
 
+Public gate routes `/login`, `/signup`, and `/forgot-password` render in `app/(auth-full)/` with UI in `lib/ui/components/ui/` (owner decision 2026-12-16). `/reset-password` stays on `app/(auth)/` for SCR-12 and SCR-13. Server Actions and shared Turnstile or check-mail widgets remain in `features/account/`.
+
 ```mermaid
 stateDiagram-v2
   [*] --> Signup

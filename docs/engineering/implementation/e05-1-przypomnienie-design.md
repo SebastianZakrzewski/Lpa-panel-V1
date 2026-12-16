@@ -67,7 +67,7 @@ Baseline pgTAP table count: 17 (`000_lpa_baseline.sql`).
 | Repositories | `notification-sends-repository.ts`, `cron-trainer-reporting-repository.ts` |
 | Domain | `features/notices/domain/` (`reminder-send-rules.ts`, `technical-emails.ts`, …) |
 | Mail | `lib/mail/*` |
-| Return path | `lib/auth/is-safe-relative-return-path.ts`, `proxy.ts`, `login-form.tsx`, `sign-in-action.ts` |
+| Return path | `lib/auth/is-safe-relative-return-path.ts`, `proxy.ts`, `lib/ui/components/ui/login-page.tsx`, `sign-in-action.ts` |
 | Schedule | `vercel.json` |
 
 ## REQ-43 / AD-72 — return path
