@@ -53,7 +53,7 @@ County seed, workshop columns, company phone, screens, submit signature.
 | --- | --- | --- | --- |
 | E08-02-REQ-01, E08-02-REQ-02 | Role `authenticated` on each dictionary | SELECT succeeds. INSERT, UPDATE, and DELETE fail. | pgTAP |
 | E08-02-REQ-03, E08-02-REQ-05 | A facility with the five fields and an active kind, then one missing field, then kind `school` | Complete, then incomplete, then incomplete | pgTAP |
-| E08-02-REQ-04 | RSPO longer than 32, website longer than 500, position longer than 200 | The check rejects the row | pgTAP |
+| E08-02-REQ-04 | `contact_position` at 200 and at 201. `rspo` at 32 and at 33. `website` at 500 and at 501. | Each ceiling length is stored. Each over-limit length is rejected. | pgTAP |
 | E08-02-REQ-06 | A trainer updates `declaration_at` outside submit context | The trigger rejects the update | pgTAP |
 | E08-02-REQ-07 | The migration file | No county inserts and no `report_month` rebuild | Migration test |
 

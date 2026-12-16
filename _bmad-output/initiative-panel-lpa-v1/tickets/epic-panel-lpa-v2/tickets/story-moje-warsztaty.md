@@ -16,7 +16,7 @@ risk: medium
 
 ## Description
 
-The trainer nav label for `/months` becomes „Moje warsztaty”. The screen has the month grid and the cross-month list, and the three add-workshop rules that do not need the facility page.
+The trainer nav label for `/months` becomes „Moje warsztaty”. The screen has the month grid and the cross-month list, and two of the three „+ Dodaj warsztat” entry points (selected month panel and header). The facility-detail entry is story 9.
 
 ## User path
 
@@ -33,6 +33,7 @@ A trainer opens Moje warsztaty, filters the workshop list by year and facility, 
 - **E08-07-REQ-07:** SCR-22 shall title „Za który miesiąc?”. Złożony and future months shall be disabled. The default selection shall be the newest open non-future month.
 - **E08-07-REQ-08:** The control shall not appear on Pulpit, facility list rows, or navigation. This story does not add the facility-detail control.
 - **E08-07-REQ-09:** A keyboard user shall reach the tabs, year, filters, and row links without a pointer.
+- **E08-07-REQ-10:** The trainer navigation shall have exactly four destinations: Pulpit, Moje warsztaty, Placówki, and Profil, on the rail and on the mobile bar.
 
 ## Dependencies
 
@@ -54,7 +55,8 @@ Pulpit counters, the facility-detail section, export.
 | --- | --- | --- | --- |
 | E08-07-REQ-01, E08-07-REQ-02, E08-07-REQ-03, E08-07-REQ-04 | Two years of workshops and two facilities | The list filters by year and facility. Status matches the month. A row opens the editor. | Vitest integration and Playwright at 1280 and 390 against moje-warsztaty.html |
 | E08-07-REQ-05, E08-07-REQ-06, E08-07-REQ-07 | Zero, one, and many open months | The header control disables, skips the dialog, or opens SCR-22. The selected-month control skips the dialog. | Vitest unit and Playwright |
-| E08-07-REQ-08 | Pulpit route and facility list, even if Pulpit is not built yet | Those surfaces do not render „+ Dodaj warsztat” | Playwright |
+| E08-07-REQ-08 | Pulpit route and facility list, even if Pulpit is not built yet | Those surfaces do not render „+ Dodaj warsztat”. This story does not add the facility-detail control. | Playwright |
+| E08-07-REQ-10 | Trainer rail and the mobile bar | Exactly four destinations: Pulpit, Moje warsztaty, Placówki, Profil | Playwright at 1280 and 390 |
 
 Verify: A trainer filters Moje warsztaty and adds a workshop from the header through the month picker.
 

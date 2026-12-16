@@ -33,6 +33,7 @@ A draft workshop can be stored without dates and still belong to one month. A tr
 - **E08-03-REQ-07:** The migration shall add `workshops (facility_id, report_month)` where `facility_id` is not null.
 - **E08-03-REQ-08:** The file comment shall say the generated column cannot be restored after a null `delivery_date` exists.
 - **E08-03-REQ-09:** `co_trainer_text` shall have no foreign key to a user.
+- **E08-03-REQ-10:** pgTAP shall accept a value at each AD-93 workshop ceiling and reject one character over it: `classes` 2000, `course_text` 2000, `foundation_order_number` 100, `co_trainer_text` 200. The order-number case uses organizer `foundation`.
 
 ## Dependencies
 
@@ -55,6 +56,7 @@ Submit gates, the form, Pulpit, export cells.
 | E08-03-REQ-01, E08-03-REQ-02 | An insert with only `delivery_date`, then an insert with an explicit month and null dates | The trigger fills the month. The null-date row keeps the explicit month. | pgTAP |
 | E08-03-REQ-03, E08-03-REQ-04 | A non-admin changes `report_month`. A date falls outside the month. End is before start. | Each write fails. A same-month end equal to the start succeeds. | pgTAP |
 | E08-03-REQ-05, E08-03-REQ-09 | Order number with organizer `own`. Co-trainer text. | The order number is rejected. Co-trainer text stores with no user foreign key. | pgTAP |
+| E08-03-REQ-10 | `classes` and `course_text` at 2000 and at 2001. `foundation_order_number` at 100 and at 101 with organizer `foundation`. `co_trainer_text` at 200 and at 201. | Each ceiling length is stored. Each over-limit length is rejected. | pgTAP |
 | E08-03-REQ-06 | A row with `teaching_periods` 0, if the fixture has one | The migration stops before tightening the check. The empty-database path tightens it. | Migration test |
 
 Verify: pgTAP proves the stored month, null dates, and the new checks.

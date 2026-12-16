@@ -55,6 +55,7 @@ Workshop section on the facility, submit block UI beyond the existing gap, count
 | E08-05-REQ-03, E08-05-REQ-04, E08-05-REQ-05 | Five fields set and optionals empty, then one required field cleared | Complete with no badge, then „Niekompletna”, and the save still succeeds | Vitest unit and integration |
 | E08-05-REQ-01, E08-05-REQ-02 | Kind and county controls | Ten launch labels. County choices follow the voivodeship. A stale county clears. | Vitest unit |
 | E08-05-REQ-06, E08-05-REQ-07 | Trainer list and admin list with text and voivodeship | Combined filter. Admin stays read-only and paged at 25. Empty state copy is „Nic nie pasuje.” | Vitest integration and Playwright at 1280 and 390 |
+| E08-05-REQ-08 | Keyboard only, on the trainer facility form and on both facility lists | Every filter, field, and save control is reachable. Focus stays visible. | Playwright |
 | E08-05-REQ-09 | Import graph of `features/facilities` | No import from `features/report/repositories` | Vitest unit |
 
 Verify: A trainer saves a five-field facility, sees the badge rules, and filters the list from the keyboard.

@@ -301,7 +301,7 @@ No SQL file is part of the architecture change. The story that owns the migratio
 | 3 — report month and workshop columns | `report_month` rebuild, nullable dates, workshop columns, guard trigger, facility-month index, `teaching_periods` preflight |
 | 4 — company phone | `trainers.company_phone` |
 | 5 — facility form and filters | None |
-| 6 — workshop form and submit | `submit_monthly_report` signature, snapshot fields, two-argument function fails |
+| 6 — workshop form and submit | Replace `submit_monthly_report` with the 3-argument form `(uuid, integer, p_declared boolean)` and no default on `p_declared`. Keep the 2-argument overload and make it always fail. Extend the revision snapshot with the new workshop fields and the declaration pair. Rollback comment: drop the 3-argument function and restore the previous 2-argument body. |
 | 7 — Moje warsztaty | None |
 | 8 — Pulpit | None |
 | 9 — facility workshops section | None |
@@ -321,7 +321,7 @@ Owner accepted this order on 2026-12-16. Stories are drafted. They still need Sa
 4. Company phone. Low.
 5. Facility form v2 and list filters. High.
 6. Workshop form v2 and submit gates, including the declaration. High.
-7. Moje warsztaty, three add entry points, month picker. Medium.
+7. Moje warsztaty: two of the three „+ Dodaj warsztat” entry points (selected-month panel and header) and the month picker. Facility detail is story 9. Medium.
 8. Pulpit and role home. Medium.
 9. Workshops section on trainer facility detail. Medium.
 10. Workshop `.xlsx` columns. High.
