@@ -12,6 +12,7 @@ import {
   type MonthEditorReturnTo,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import { Button } from "@/components/base/buttons/button";
+import { cx } from "@/utils/cx";
 import { primaryActionPillClassName } from "@/lib/ui/focus-ring";
 
 type Props = {
@@ -38,7 +39,7 @@ export function AddWorkshopHeaderButton({
 
   if (openMonths.length === 0) {
     return (
-      <div className="flex flex-col items-stretch gap-2">
+      <div className="flex w-full flex-col items-stretch gap-2 lg:w-auto lg:min-w-[12rem]">
         <Button
           isDisabled
           aria-disabled="true"
@@ -68,11 +69,11 @@ export function AddWorkshopHeaderButton({
   }
 
   return (
-    <>
+    <div className="w-full lg:w-auto">
       <Button
         type="button"
         onClick={() => setPickerOpen(true)}
-        className={primaryActionPillClassName}
+        className={cx(primaryActionPillClassName, "w-full sm:w-auto")}
       >
         {`+ ${ADD_WORKSHOP_LABEL}`}
       </Button>
@@ -85,6 +86,6 @@ export function AddWorkshopHeaderButton({
         facilityId={facilityId}
         returnTo={returnTo}
       />
-    </>
+    </div>
   );
 }

@@ -69,34 +69,35 @@ export function WorkshopDetailDialog({ detail, onOpenChange }: Props) {
                   </dd>
                 </div>
               </dl>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link
-                  href={buildMonthEditorHref(detail.reportMonthYm)}
-                  className={cx(
-                    primaryActionPillClassName,
-                    focusRingClassName,
-                    "inline-flex min-h-11 items-center justify-center px-4 text-center no-underline",
-                  )}
-                >
-                  {detail.openReportLabel}
-                </Link>
-                <Link
-                  href={buildMonthEditorHref(detail.reportMonthYm)}
-                  className={cx(
-                    focusRingClassName,
-                    "inline-flex min-h-11 items-center justify-center rounded-full border border-primary px-4 text-center font-semibold text-primary no-underline",
-                  )}
-                >
-                  {EDIT_WORKSHOP_LABEL}
-                </Link>
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
                 <Button
                   color="secondary"
+                  className="w-full sm:w-auto"
                   onClick={() => {
                     onOpenChange(false);
                   }}
                 >
                   {SUBMIT_DIALOG_CANCEL_LABEL}
                 </Button>
+                <Link
+                  href={buildMonthEditorHref(detail.reportMonthYm)}
+                  className={cx(
+                    focusRingClassName,
+                    "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary px-4 text-center font-semibold text-primary no-underline sm:w-auto",
+                  )}
+                >
+                  {EDIT_WORKSHOP_LABEL}
+                </Link>
+                <Link
+                  href={buildMonthEditorHref(detail.reportMonthYm)}
+                  className={cx(
+                    primaryActionPillClassName,
+                    focusRingClassName,
+                    "inline-flex min-h-11 w-full items-center justify-center px-4 text-center no-underline sm:w-auto",
+                  )}
+                >
+                  {detail.openReportLabel}
+                </Link>
               </div>
             </>
           ) : null}
