@@ -27,6 +27,7 @@ import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
   markFacilitySqlSubmitReady,
+  markWorkshopV2SubmitReady,
 } from "../support/fixtures";
 
 const url = resolveSupabaseUrl();
@@ -151,8 +152,9 @@ describe("integration / E06 admin export", () => {
         month,
       );
       expect(report).toBeTruthy();
+      const workshopId = crypto.randomUUID();
       await insertWorkshop(trainer.client, {
-        id: crypto.randomUUID(),
+        id: workshopId,
         trainer_id: trainer.userId,
         facility_id: facility!.id,
         organizer: "foundation",
@@ -162,7 +164,8 @@ describe("integration / E06 admin export", () => {
         delivery_end_date: "2026-10-15",
         state: "draft",
       });
-      await callSubmitMonthlyReport(trainer.client, report!.id, report!.version);
+      markWorkshopV2SubmitReady(workshopId);
+      await callSubmitMonthlyReport(trainer.client, report!.id, report!.version, true);
 
       const workshopsBuilt = await buildAdminWorkshopsExportStream(adminClient, month);
       expect(workshopsBuilt.ok).toBe(true);
@@ -243,10 +246,12 @@ describe("integration / E06 admin export", () => {
           state: "draft",
         });
         if (submit) {
+          markWorkshopV2SubmitReady(workshopId);
           const { error } = await callSubmitMonthlyReport(
             trainer.client,
             report!.id,
             report!.version,
+            true,
           );
           expect(error).toBeNull();
         }
@@ -357,8 +362,9 @@ describe("integration / E06 admin export", () => {
       );
       expect(report).toBeTruthy();
       for (let index = 0; index < 3; index += 1) {
+        const loopWorkshopId = crypto.randomUUID();
         await insertWorkshop(trainer.client, {
-          id: crypto.randomUUID(),
+          id: loopWorkshopId,
           trainer_id: trainer.userId,
           facility_id: facility!.id,
           organizer: "foundation",
@@ -368,8 +374,9 @@ describe("integration / E06 admin export", () => {
           delivery_end_date: `2026-09-${10 + index}`,
           state: "draft",
         });
+        markWorkshopV2SubmitReady(loopWorkshopId);
       }
-      await callSubmitMonthlyReport(trainer.client, report!.id, report!.version);
+      await callSubmitMonthlyReport(trainer.client, report!.id, report!.version, true);
 
       const built = await buildAdminWorkshopsExportStream(adminClient, month, { pageSize: 2 });
       expect(built.ok).toBe(true);

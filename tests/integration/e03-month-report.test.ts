@@ -19,6 +19,7 @@ import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
   markFacilitySqlSubmitReady,
+  markWorkshopV2SubmitReady,
 } from "../support/fixtures";
 
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
@@ -117,11 +118,13 @@ describe("integration / E03 month report", () => {
         state: "draft",
       });
       expect(insertWorkshopError).toBeNull();
+      markWorkshopV2SubmitReady(workshopId);
 
       const { data: submitted, error } = await callSubmitMonthlyReport(
         trainer.client,
         report!.id,
         report!.version,
+        true,
       );
       expect(error).toBeNull();
       const rowResult = Array.isArray(submitted) ? submitted[0] : submitted;
@@ -234,11 +237,13 @@ describe("integration / E03 month report", () => {
         delivery_end_date: "2026-11-14",
         state: "draft",
       });
+      markWorkshopV2SubmitReady(workshopId);
 
       const { error: submitError } = await callSubmitMonthlyReport(
         trainer.client,
         report!.id,
         report!.version,
+        true,
       );
       expect(submitError).toBeNull();
 
@@ -422,7 +427,7 @@ describe("integration / E03 month report", () => {
       const row = Array.isArray(chosen.data) ? chosen.data[0] : chosen.data;
       expect(row?.kind).toBe("zero");
 
-      const submit = await callSubmitMonthlyReport(trainer.client, row!.id, row!.version);
+      const submit = await callSubmitMonthlyReport(trainer.client, row!.id, row!.version, true);
       expect(submit.error).toBeNull();
       const submitted = Array.isArray(submit.data) ? submit.data[0] : submit.data;
       expect(submitted?.status).toBe("submitted");

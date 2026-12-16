@@ -3,7 +3,22 @@ import {
   isFacilityLaunchComplete,
 } from "@/features/facilities/domain/facility-launch-completeness";
 
-import { LICENCE_UNAVAILABLE_MESSAGE } from "./report-messages";
+import {
+  CHILDREN_LABEL,
+  CLASSES_LABEL,
+  COURSE_TEXT_LABEL,
+  FUNDING_DESCRIPTION_LABEL,
+  FUNDING_SOURCE_LABEL,
+  GAP_ADD_WORKSHOP_OR_ZERO,
+  GAP_FILE_MESSAGE,
+  GAP_INCOMPLETE_FACILITY_SUFFIX,
+  GAP_TRUTH_DECLARATION,
+  GROUPS_LABEL,
+  LICENCE_UNAVAILABLE_MESSAGE,
+  TRUTH_CHECKBOX_LABEL,
+  WORKSHOP_DATE_END_LABEL,
+  WORKSHOP_DATE_START_LABEL,
+} from "./report-messages";
 
 export type WorkshopModelKey = "kf" | "own_unpaid" | "own_paid";
 
@@ -16,6 +31,26 @@ export type WorkshopModelFields = {
 export type WorkshopGap = {
   workshopLabel: string;
   missing: string;
+  kind: "field" | "facility" | "file" | "declaration" | "month";
+};
+
+export type WorkshopV2SubmitInput = {
+  label: string;
+  model: WorkshopModelKey;
+  hasFile: boolean;
+  facility: FacilityCompletenessInput;
+  facilityName: string;
+  teachingPeriods: number | null;
+  deliveryDate: string | null;
+  deliveryEndDate: string | null;
+  fundingSourceCode: string | null;
+  fundingDescription: string | null;
+  groupCount: number | null;
+  classes: string | null;
+  ageFrom: number | null;
+  ageTo: number | null;
+  children: number | null;
+  courseText: string | null;
 };
 
 export function mapModelToOrganizer(
@@ -61,6 +96,13 @@ export function formatLicencePln(amountGrosz: number | null): string {
   }).format(amountGrosz / 100);
 }
 
+export function formatWorkshopDate(isoDate: string | null | undefined): string {
+  if (isoDate === null || isoDate === undefined || isoDate.trim() === "") {
+    return "—";
+  }
+  return isoDate.slice(0, 10);
+}
+
 export function isDateInReportMonth(
   isoDate: string,
   reportMonthIso: string,
@@ -70,12 +112,27 @@ export function isDateInReportMonth(
   return d.startsWith(month);
 }
 
-export function normalizeOneDayDates(deliveryDate: string): {
-  deliveryDate: string;
-  deliveryEndDate: string;
-} {
-  const day = deliveryDate.slice(0, 10);
-  return { deliveryDate: day, deliveryEndDate: day };
+export function normalizeCoTrainerText(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+}
+
+export function normalizeOptionalText(value: string | null | undefined): string | null {
+  return normalizeCoTrainerText(value);
+}
+
+export function normalizeOptionalDate(value: string | null | undefined): string | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  return trimmed.slice(0, 10);
 }
 
 export type FacilityCompletenessInput = FacilityLaunchCompletenessInput;
@@ -84,49 +141,157 @@ export function isFacilityCompleteForSubmit(input: FacilityCompletenessInput): b
   return isFacilityLaunchComplete(input);
 }
 
+function trimmedLength(value: string | null): number {
+  if (value === null) {
+    return 0;
+  }
+  return value.trim().length;
+}
+
+export function collectWorkshopSubmitFieldGaps(workshop: WorkshopV2SubmitInput): WorkshopGap[] {
+  const gaps: WorkshopGap[] = [];
+  const label = workshop.label;
+
+  if (!isFacilityCompleteForSubmit(workshop.facility)) {
+    gaps.push({
+      workshopLabel: label,
+      missing: `${workshop.facilityName} ${GAP_INCOMPLETE_FACILITY_SUFFIX}`,
+      kind: "facility",
+    });
+  }
+
+  if (modelRequiresFile(workshop.model) && !workshop.hasFile) {
+    gaps.push({
+      workshopLabel: label,
+      missing: GAP_FILE_MESSAGE,
+      kind: "file",
+    });
+  }
+
+  if (workshop.deliveryDate === null) {
+    gaps.push({ workshopLabel: label, missing: WORKSHOP_DATE_START_LABEL, kind: "field" });
+  }
+  if (workshop.deliveryEndDate === null) {
+    gaps.push({ workshopLabel: label, missing: WORKSHOP_DATE_END_LABEL, kind: "field" });
+  }
+
+  if (workshop.fundingSourceCode === null || workshop.fundingSourceCode.trim() === "") {
+    gaps.push({ workshopLabel: label, missing: FUNDING_SOURCE_LABEL, kind: "field" });
+  } else if (workshop.fundingSourceCode === "other" && trimmedLength(workshop.fundingDescription) < 1) {
+    gaps.push({ workshopLabel: label, missing: FUNDING_DESCRIPTION_LABEL, kind: "field" });
+  }
+
+  if (workshop.teachingPeriods === null || workshop.teachingPeriods < 1) {
+    gaps.push({
+      workshopLabel: label,
+      missing: "Liczba godzin (1 godzina = lekcja 45 minut)",
+      kind: "field",
+    });
+  }
+
+  if (workshop.groupCount === null || workshop.groupCount < 1) {
+    gaps.push({ workshopLabel: label, missing: GROUPS_LABEL, kind: "field" });
+  }
+
+  if (trimmedLength(workshop.classes) < 1) {
+    gaps.push({ workshopLabel: label, missing: CLASSES_LABEL, kind: "field" });
+  }
+
+  if (workshop.ageFrom === null || workshop.ageFrom < 1 || workshop.ageFrom > 99) {
+    gaps.push({ workshopLabel: label, missing: "Wiek od", kind: "field" });
+  }
+  if (workshop.ageTo === null || workshop.ageTo < 1 || workshop.ageTo > 99) {
+    gaps.push({ workshopLabel: label, missing: "Wiek do", kind: "field" });
+  }
+  if (
+    workshop.ageFrom !== null &&
+    workshop.ageTo !== null &&
+    workshop.ageFrom > workshop.ageTo
+  ) {
+    gaps.push({ workshopLabel: label, missing: "Wiek od", kind: "field" });
+  }
+
+  if (modelRequiresChildren(workshop.model) && (workshop.children === null || workshop.children < 1)) {
+    gaps.push({ workshopLabel: label, missing: CHILDREN_LABEL, kind: "field" });
+  }
+
+  const courseLen = trimmedLength(workshop.courseText);
+  if (courseLen < 1 || courseLen > 2000) {
+    gaps.push({ workshopLabel: label, missing: COURSE_TEXT_LABEL, kind: "field" });
+  }
+
+  return gaps;
+}
+
 export function buildSubmitGaps(input: {
-  workshops: Array<{
-    id: string;
-    label: string;
-    model: WorkshopModelKey;
-    hasFile: boolean;
-    facility: FacilityCompletenessInput;
-  }>;
+  workshops: WorkshopV2SubmitInput[];
   hasZeroChoice: boolean;
   hasAnyWorkshop: boolean;
+  includeDeclarationGap?: boolean;
 }): WorkshopGap[] {
   const gaps: WorkshopGap[] = [];
 
   if (!input.hasAnyWorkshop && !input.hasZeroChoice) {
     gaps.push({
       workshopLabel: "Raport",
-      missing: "dodaj warsztat lub wybierz brak warsztatów w tym miesiącu",
+      missing: GAP_ADD_WORKSHOP_OR_ZERO,
+      kind: "month",
     });
     return gaps;
   }
 
   for (const w of input.workshops) {
-    if (!isFacilityCompleteForSubmit(w.facility)) {
-      gaps.push({
-        workshopLabel: w.label,
-        missing: "uzupełnij placówkę",
-      });
-    }
-    if (modelRequiresFile(w.model) && !w.hasFile) {
-      gaps.push({
-        workshopLabel: w.label,
-        missing: "dodaj plik potwierdzenia",
-      });
-    }
+    gaps.push(...collectWorkshopSubmitFieldGaps(w));
+  }
+
+  if (input.includeDeclarationGap !== false) {
+    gaps.push({
+      workshopLabel: "Raport",
+      missing: GAP_TRUTH_DECLARATION,
+      kind: "declaration",
+    });
   }
 
   return gaps;
 }
 
 export function canSubmitReport(gaps: WorkshopGap[]): boolean {
-  return gaps.length === 0;
+  return gaps.filter((g) => g.kind !== "declaration").length === 0;
 }
 
+export function validateWorkshopDraftDates(input: {
+  deliveryDate: string | null;
+  deliveryEndDate: string | null;
+  reportMonth: string;
+}):
+  | { ok: true; deliveryDate: string | null; deliveryEndDate: string | null }
+  | { ok: false; fieldErrors: Record<string, string> } {
+  const fieldErrors: Record<string, string> = {};
+  const deliveryDate = normalizeOptionalDate(input.deliveryDate);
+  const deliveryEndDate = normalizeOptionalDate(input.deliveryEndDate);
+
+  if (deliveryDate !== null && !isDateInReportMonth(deliveryDate, input.reportMonth)) {
+    fieldErrors.deliveryDate = "Data musi mieścić się w miesiącu raportu.";
+  }
+  if (deliveryEndDate !== null && !isDateInReportMonth(deliveryEndDate, input.reportMonth)) {
+    fieldErrors.deliveryEndDate = "Data musi mieścić się w miesiącu raportu.";
+  }
+
+  if (
+    deliveryDate !== null &&
+    deliveryEndDate !== null &&
+    deliveryEndDate < deliveryDate
+  ) {
+    fieldErrors.deliveryEndDate = "Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { ok: false, fieldErrors };
+  }
+  return { ok: true, deliveryDate, deliveryEndDate };
+}
+
+/** @deprecated Use validateWorkshopDraftDates — kept for transitional tests naming */
 export function validateWorkshopFields(input: {
   model: WorkshopModelKey;
   children: number | null;
@@ -137,32 +302,22 @@ export function validateWorkshopFields(input: {
 }):
   | { ok: true }
   | { ok: false; fieldErrors: Record<string, string> } {
-  const fieldErrors: Record<string, string> = {};
-
-  if (!isDateInReportMonth(input.deliveryDate, input.reportMonth)) {
-    fieldErrors.deliveryDate = "Data musi mieścić się w miesiącu raportu.";
-  }
-  if (!isDateInReportMonth(input.deliveryEndDate, input.reportMonth)) {
-    fieldErrors.deliveryEndDate = "Data musi mieścić się w miesiącu raportu.";
-  }
-
-  if (input.model === "kf") {
-    if (input.teachingPeriods === null || input.teachingPeriods < 1) {
-      fieldErrors.teachingPeriods = "Podaj liczbę lekcji.";
-    }
-    if (input.children === null || input.children < 1) {
-      fieldErrors.children = "Podaj liczbę dzieci (co najmniej 1).";
-    }
-  }
-
-  if (modelRequiresChildren(input.model) && input.model !== "kf") {
-    if (input.children === null || input.children < 1) {
-      fieldErrors.children = "Podaj liczbę dzieci (co najmniej 1).";
-    }
-  }
-
-  if (Object.keys(fieldErrors).length > 0) {
-    return { ok: false, fieldErrors };
+  const dates = validateWorkshopDraftDates({
+    deliveryDate: input.deliveryDate,
+    deliveryEndDate: input.deliveryEndDate,
+    reportMonth: input.reportMonth,
+  });
+  if (!dates.ok) {
+    return dates;
   }
   return { ok: true };
 }
+
+export const MODEL_SELECT_LABELS: Record<WorkshopModelKey, string> = {
+  kf: "Zlecenie KF",
+  own_unpaid: "Realizacja własna nieodpłatna",
+  own_paid: "Realizacja własna odpłatna",
+};
+
+/** Label shown in submit dialog gap copy; same text as checkbox (FR-91). */
+export { TRUTH_CHECKBOX_LABEL };

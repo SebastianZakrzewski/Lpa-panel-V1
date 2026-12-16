@@ -24,6 +24,7 @@ import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
   markFacilitySqlSubmitReady,
+  markWorkshopV2SubmitReady,
 } from "../support/fixtures";
 
 const url = resolveSupabaseUrl();
@@ -117,6 +118,7 @@ describe("integration / E06 admin matrix reads", () => {
         state: "draft",
       });
       expect(insertWorkshopError).toBeNull();
+      markWorkshopV2SubmitReady(workshopId);
 
       const objectKey = await attachPdfDocument(trainer, workshopId);
 
@@ -135,6 +137,7 @@ describe("integration / E06 admin matrix reads", () => {
         trainer.client,
         report!.id,
         report!.version,
+        true,
       );
       expect(submitError).toBeNull();
       const submittedRow = Array.isArray(submitted) ? submitted[0] : submitted;
@@ -233,11 +236,13 @@ describe("integration / E06 admin matrix reads", () => {
         created_by: owner.userId,
         trainer_id: owner.userId,
       });
+      markWorkshopV2SubmitReady(workshopId);
 
       const { error: submitError } = await callSubmitMonthlyReport(
         owner.client,
         report!.id,
         report!.version,
+        true,
       );
       expect(submitError).toBeNull();
 

@@ -39,8 +39,8 @@ SELECT ok(
 );
 
 SELECT ok(
-  has_function_privilege('authenticated', 'lpa.submit_monthly_report(uuid, integer)', 'EXECUTE'),
-  'authenticated can execute submit_monthly_report'
+  has_function_privilege('authenticated', 'lpa.submit_monthly_report(uuid, integer, boolean)', 'EXECUTE'),
+  'authenticated can execute submit_monthly_report (3-arg)'
 );
 
 SELECT ok(
@@ -175,6 +175,22 @@ SELECT lives_ok($$
   END
   $do$;
 $$, 'E03 submit fixtures with FK rows');
+
+SELECT lives_ok(
+  $$
+    UPDATE lpa.workshops
+    SET
+      teaching_periods = COALESCE(teaching_periods, 2),
+      funding_source_code = COALESCE(funding_source_code, 'school'),
+      group_count = COALESCE(group_count, 1),
+      classes = COALESCE(NULLIF(btrim(classes), ''), '3a'),
+      age_from = COALESCE(age_from, 8),
+      age_to = COALESCE(age_to, 10),
+      course_text = COALESCE(NULLIF(btrim(course_text), ''), 'Opis pgTAP.')
+    WHERE trainer_id = (SELECT trainer_a FROM e03_ctx);
+  $$,
+  'E08-06: v2 workshop columns for submit fixtures'
+);
 
 SET LOCAL role authenticated;
 SELECT set_config(
@@ -359,7 +375,7 @@ SELECT ok(
       'lpa.replace_workshop_document(uuid, text, text, bigint, text)',
       'EXECUTE'
     )
-    AND has_function_privilege('authenticated', 'lpa.submit_monthly_report(uuid, integer)', 'EXECUTE'),
+    AND has_function_privilege('authenticated', 'lpa.submit_monthly_report(uuid, integer, boolean)', 'EXECUTE'),
   'INV-6 panel submit RPCs are EXECUTE-granted to authenticated'
 );
 
@@ -393,7 +409,8 @@ SELECT lives_ok(
   $$
     SELECT lpa.submit_monthly_report(
       (SELECT report_id FROM e03_ctx),
-      1
+      1,
+      true
     );
   $$,
   'submit_monthly_report succeeds with complete facility and document'
@@ -417,7 +434,7 @@ SELECT is(
 
 SELECT is(
   (
-    SELECT (lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 1)).version
+    SELECT (lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 1, true)).version
   ),
   (
     SELECT version FROM lpa.monthly_reports WHERE id = (SELECT report_id FROM e03_ctx)
@@ -437,7 +454,7 @@ SELECT is(
 
 SELECT is(
   (
-    SELECT (lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 999)).status
+    SELECT (lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 999, true)).status
   ),
   'submitted',
   'stale report version on submitted row succeeds without write (S2 / AD-50)'
@@ -515,7 +532,8 @@ SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
       (SELECT open_stale_report FROM e03_ctx),
-      1
+      1,
+      true
     );
   $$,
   'stale_version',
@@ -533,7 +551,7 @@ SELECT set_config(
 
 SELECT throws_ok(
   $$
-    SELECT lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 1);
+    SELECT lpa.submit_monthly_report((SELECT report_id FROM e03_ctx), 1, true);
   $$,
   'not_found',
   'other trainer cannot submit report (INV-10 isolation)'
@@ -606,9 +624,21 @@ SELECT set_config(
 
 SELECT throws_ok(
   $$
+    UPDATE lpa.workshops
+    SET
+      teaching_periods = 2,
+      funding_source_code = 'school',
+      group_count = 1,
+      classes = '3a',
+      age_from = 8,
+      age_to = 10,
+      course_text = 'Opis pgTAP.'
+    WHERE trainer_id = (SELECT missing_doc_trainer FROM e03_ctx);
+
     SELECT lpa.submit_monthly_report(
       (SELECT missing_doc_report FROM e03_ctx),
-      1
+      1,
+      true
     );
   $$,
   'missing_document',
@@ -671,9 +701,21 @@ SELECT set_config(
 
 SELECT throws_ok(
   $$
+    UPDATE lpa.workshops
+    SET
+      teaching_periods = 2,
+      funding_source_code = 'school',
+      group_count = 1,
+      classes = '3a',
+      age_from = 8,
+      age_to = 10,
+      course_text = 'Opis pgTAP.'
+    WHERE trainer_id = (SELECT incomplete_trainer FROM e03_ctx);
+
     SELECT lpa.submit_monthly_report(
       (SELECT incomplete_report FROM e03_ctx),
-      1
+      1,
+      true
     );
   $$,
   'incomplete_facility',
@@ -737,7 +779,8 @@ SELECT throws_ok(
   $$
     SELECT lpa.submit_monthly_report(
       (SELECT zero_report FROM e03_ctx),
-      1
+      1,
+      true
     );
   $$,
   'zero_report_has_workshops',

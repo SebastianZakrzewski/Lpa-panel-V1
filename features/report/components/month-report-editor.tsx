@@ -7,100 +7,73 @@ import { chooseZeroMonthlyReportAction } from "@/features/report/actions/choose-
 import { deleteWorkshopAction } from "@/features/report/actions/delete-workshop-action";
 import { reopenWorkshopsMonthlyReportAction } from "@/features/report/actions/reopen-workshops-monthly-report-action";
 import { saveWorkshopDraftAction } from "@/features/report/actions/save-workshop-draft-action";
-import { submitMonthlyReportAction } from "@/features/report/actions/submit-monthly-report-action";
 import { signedUploadUrlAction } from "@/features/report/actions/signed-upload-url-action";
 import { attachWorkshopDocumentAction } from "@/features/report/actions/attach-workshop-document-action";
 import { KindChip, StageChip, TimingChip } from "@/features/report/components/report-chips";
+import { MonthReportSubmitDialog } from "@/features/report/components/month-report-submit-dialog";
+import {
+  buildSavePayload,
+  draftFromWorkshopView,
+  emptyWorkshopDraft,
+  WorkshopV2Form,
+  type WorkshopDraftState,
+} from "@/features/report/components/workshop-v2-form";
 import {
   ADD_WORKSHOP_LABEL,
-  EDIT_WORKSHOP_LABEL,
-  CHILDREN_LABEL,
   COMPANY_REMINDER_MESSAGE,
+  EDIT_WORKSHOP_LABEL,
   FILE_TYPE_MESSAGE,
   FILE_UPLOAD_RETRY_MESSAGE,
-  HOURS_LABEL,
+  LICENCE_UNAVAILABLE_MESSAGE,
   REPORT_OFFLINE_MESSAGE,
   REPORT_SAVE_FAILED,
+  SUBMIT_MONTH_BUTTON_LABEL,
   SUBMITTED_SUCCESS_MESSAGE,
-  UPLOAD_HINT,
   ZERO_MONTHLY_ACTION_LABEL,
-} from "@/features/report/domain/report-messages";
-import { trainerTimingMessage } from "@/features/report/domain/month-timing-messages";
-import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
-import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
-import { Button } from "@/components/base/buttons/button";
-import { Input } from "@/components/base/input/input";
-import { NativeSelect } from "@/components/base/select/select-native";
-import {
-  LICENCE_UNAVAILABLE_MESSAGE,
   ZERO_REPORT_CHIP,
   WORKSHOPS_REPORT_CHIP,
 } from "@/features/report/domain/report-messages";
+import { trainerTimingMessage } from "@/features/report/domain/month-timing-messages";
+import {
+  formatWorkshopDate,
+  MODEL_SELECT_LABELS,
+} from "@/features/report/domain/workshop-report";
+import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
+import { Button } from "@/components/base/buttons/button";
+
+type FacilityOption = { id: string; name: string; incomplete?: boolean };
+type FundingOption = { code: string; label: string; requiresDescription: boolean };
 
 type Props = {
   data: MonthReportPageData;
-  facilities: Array<{ id: string; name: string }>;
+  facilities: FacilityOption[];
+  fundingSources: FundingOption[];
 };
 
-type WorkshopDraftState = {
-  facilityId: string;
-  model: WorkshopModelKey;
-  children: string;
-  teachingPeriods: string;
-  deliveryDate: string;
-  file: File | null;
-};
-
-function emptyWorkshopDraft(defaultFacility: string, month: string): WorkshopDraftState {
-  return {
-    facilityId: defaultFacility,
-    model: "own_unpaid",
-    children: "1",
-    teachingPeriods: "1",
-    deliveryDate: month.slice(0, 8) + "15",
-    file: null,
-  };
-}
-
-function draftFromWorkshop(
-  workshop: MonthReportPageData["workshops"][number],
-  defaultFacility: string,
-  reportMonth: string,
-): WorkshopDraftState {
-  return {
-    facilityId: workshop.facilityId || defaultFacility,
-    model: workshop.model,
-    children: String(workshop.children ?? 1),
-    teachingPeriods: String(workshop.teachingPeriods ?? 1),
-    deliveryDate: workshop.deliveryDate ?? reportMonth.slice(0, 8) + "15",
-    file: null,
-  };
-}
-
-export function MonthReportEditor({ data, facilities }: Props) {
+export function MonthReportEditor({ data, facilities, fundingSources }: Props) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string> | null>(null);
   const [pending, setPending] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [submitDialogOpen, setSubmitDialogOpen] = useState(false);
   const [clientReportId, setClientReportId] = useState(data.reportId);
   const [clientReportVersion, setClientReportVersion] = useState(data.reportVersion);
   const [clientReportKind, setClientReportKind] = useState(data.reportKind);
   const defaultFacility = facilities[0]?.id ?? "";
 
-  const [showWorkshopComposer, setShowWorkshopComposer] = useState(false);
-  const [workshopId, setWorkshopId] = useState<string | undefined>(undefined);
+  const [activeWorkshopId, setActiveWorkshopId] = useState<string | undefined>(undefined);
   const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(undefined);
-
-  const [draft, setDraft] = useState<WorkshopDraftState>(() =>
-    emptyWorkshopDraft(defaultFacility, data.month),
-  );
+  const [draft, setDraft] = useState<WorkshopDraftState>(() => emptyWorkshopDraft(defaultFacility));
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const gapList = useMemo(
     () =>
       data.gaps.map((g) => (
-        <li key={`${g.workshopLabel}-${g.missing}`}>
-          {g.workshopLabel}: {g.missing}
+        <li key={`${g.workshopLabel}-${g.missing}-${g.kind}`}>
+          {g.workshopLabel && g.workshopLabel !== "Raport"
+            ? `${g.workshopLabel}: ${g.missing}`
+            : g.missing}
         </li>
       )),
     [data.gaps],
@@ -160,9 +133,13 @@ export function MonthReportEditor({ data, facilities }: Props) {
           <ul className="space-y-6">
             {data.workshops.map((w) => (
               <li key={w.id} className="rounded-lg border border-secondary p-4">
-                <p className="font-medium">{w.facilityName}</p>
-                <p>Model: {w.model}</p>
-                <p>Data: {w.deliveryDate}</p>
+                <p className="font-medium">{w.stackLabel}</p>
+                <p>{w.facilityName}</p>
+                <p>Model: {MODEL_SELECT_LABELS[w.model]}</p>
+                <p>
+                  Termin: {formatWorkshopDate(w.deliveryDate)} –{" "}
+                  {formatWorkshopDate(w.deliveryEndDate)}
+                </p>
                 {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
                 {w.documentName && <p>Plik: {w.documentName}</p>}
               </li>
@@ -177,21 +154,24 @@ export function MonthReportEditor({ data, facilities }: Props) {
   const showZeroAction = data.workshops.length === 0 && !isZeroDraft;
   const showAddWorkshopWhenMonthHasWorkshops =
     data.workshops.length >= 1 && !isZeroDraft;
+  const showFile = draft.model === "own_unpaid" || draft.model === "own_paid";
+  const timingMessage = trainerTimingMessage(data.monthTiming);
+  const reportKindForSubmit = clientReportKind === "zero" ? "zero" : "workshops";
 
   function beginNewWorkshopComposer() {
-    setWorkshopId(undefined);
+    setActiveWorkshopId(undefined);
     setWorkshopVersion(undefined);
-    setDraft(emptyWorkshopDraft(defaultFacility, data.month));
-    setShowWorkshopComposer(true);
+    setDraft(emptyWorkshopDraft(defaultFacility));
+    setComposerOpen(true);
     setFormError(null);
     setFieldErrors(null);
   }
 
   function beginEditWorkshopComposer(workshop: MonthReportPageData["workshops"][number]) {
-    setWorkshopId(workshop.id);
+    setActiveWorkshopId(workshop.id);
     setWorkshopVersion(workshop.version);
-    setDraft(draftFromWorkshop(workshop, defaultFacility, data.month));
-    setShowWorkshopComposer(true);
+    setDraft(draftFromWorkshopView(workshop, defaultFacility));
+    setComposerOpen(true);
     setFormError(null);
     setFieldErrors(null);
   }
@@ -201,7 +181,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
   ) {
     setClientReportId(result.reportId);
     setClientReportVersion(result.reportVersion);
-    setWorkshopId(result.workshopId);
+    setActiveWorkshopId(result.workshopId);
     setWorkshopVersion(result.workshopVersion);
   }
 
@@ -213,19 +193,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
     setPending(true);
     setFormError(null);
     setFieldErrors(null);
-    const result = await saveWorkshopDraftAction({
-      reportMonth: data.month,
-      reportId: clientReportId ?? undefined,
-      reportVersion: clientReportVersion ?? undefined,
-      workshopId,
-      version: workshopVersion,
-      facilityId: draft.facilityId,
-      model: draft.model,
-      children: Number(draft.children),
-      teachingPeriods: draft.model === "kf" ? Number(draft.teachingPeriods) : null,
-      deliveryDate: draft.deliveryDate,
-      deliveryEndDate: draft.deliveryDate,
-    });
+    const result = await saveWorkshopDraftAction(
+      buildSavePayload(draft, {
+        reportMonth: data.month,
+        reportId: clientReportId ?? undefined,
+        reportVersion: clientReportVersion ?? undefined,
+        workshopId: activeWorkshopId,
+        version: workshopVersion,
+      }),
+    );
     setPending(false);
     if (!result.ok) {
       if (result.fieldErrors) {
@@ -245,19 +221,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
     setUploading(true);
     setFormError(null);
     setFieldErrors(null);
-    const saveFirst = await saveWorkshopDraftAction({
-      reportMonth: data.month,
-      reportId: clientReportId ?? undefined,
-      reportVersion: clientReportVersion ?? undefined,
-      workshopId,
-      version: workshopVersion,
-      facilityId: draft.facilityId,
-      model: draft.model,
-      children: Number(draft.children),
-      teachingPeriods: draft.model === "kf" ? Number(draft.teachingPeriods) : null,
-      deliveryDate: draft.deliveryDate,
-      deliveryEndDate: draft.deliveryDate,
-    });
+    const saveFirst = await saveWorkshopDraftAction(
+      buildSavePayload(draft, {
+        reportMonth: data.month,
+        reportId: clientReportId ?? undefined,
+        reportVersion: clientReportVersion ?? undefined,
+        workshopId: activeWorkshopId,
+        version: workshopVersion,
+      }),
+    );
     if (!saveFirst.ok) {
       setUploading(false);
       if (saveFirst.fieldErrors) {
@@ -292,11 +264,15 @@ export function MonthReportEditor({ data, facilities }: Props) {
       originalName: draft.file.name,
       mimeType: draft.file.type,
       sizeBytes: draft.file.size,
-      replaceExisting: Boolean(data.workshops.find((w) => w.id === saveFirst.workshopId)?.documentName),
+      replaceExisting: Boolean(
+        data.workshops.find((w) => w.id === saveFirst.workshopId)?.documentName,
+      ),
     });
     setUploading(false);
     if (!attach.ok) {
-      setFormError(attach.formError === FILE_TYPE_MESSAGE ? FILE_TYPE_MESSAGE : FILE_UPLOAD_RETRY_MESSAGE);
+      setFormError(
+        attach.formError === FILE_TYPE_MESSAGE ? FILE_TYPE_MESSAGE : FILE_UPLOAD_RETRY_MESSAGE,
+      );
       return;
     }
     router.refresh();
@@ -314,7 +290,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
     setClientReportId(result.reportId);
     setClientReportVersion(result.reportVersion);
     setClientReportKind("zero");
-    setShowWorkshopComposer(false);
+    setComposerOpen(false);
     router.refresh();
   }
 
@@ -345,33 +321,13 @@ export function MonthReportEditor({ data, facilities }: Props) {
       setFormError(result.formError ?? REPORT_SAVE_FAILED);
       return;
     }
-    if (workshopId === id) {
-      setWorkshopId(undefined);
+    if (activeWorkshopId === id) {
+      setActiveWorkshopId(undefined);
       setWorkshopVersion(undefined);
-      setShowWorkshopComposer(false);
+      setComposerOpen(false);
     }
     router.refresh();
   }
-
-  async function handleSubmit() {
-    if (!clientReportId || !clientReportVersion) {
-      return;
-    }
-    setPending(true);
-    const result = await submitMonthlyReportAction({
-      reportId: clientReportId,
-      version: clientReportVersion,
-    });
-    setPending(false);
-    if (!result.ok) {
-      setFormError(result.formError ?? REPORT_SAVE_FAILED);
-      return;
-    }
-    router.refresh();
-  }
-
-  const showFile = draft.model === "own_unpaid" || draft.model === "own_paid";
-  const timingMessage = trainerTimingMessage(data.monthTiming);
 
   return (
     <div className="space-y-6 pb-32">
@@ -448,97 +404,23 @@ export function MonthReportEditor({ data, facilities }: Props) {
         </div>
       )}
 
-      {showWorkshopComposer && !isZeroDraft && (
-      <section
-        className="space-y-3 rounded-lg border border-secondary p-4"
-        aria-label={workshopId ? "Edycja warsztatu" : "Nowy warsztat"}
-        data-testid="workshop-composer"
-      >
-        <h2 className="text-lg font-semibold">{workshopId ? "Edycja warsztatu" : "Nowy warsztat"}</h2>
-        <NativeSelect
-          label="Model"
-          value={draft.model}
-          options={[
-            { label: "Zlecenie KF", value: "kf" },
-            { label: "Własna realizacja — nieodpłatnie", value: "own_unpaid" },
-            { label: "Własna realizacja — odpłatnie", value: "own_paid" },
-          ]}
-          onChange={(e) =>
-            setDraft((d) => ({
-              ...d,
-              model: e.target.value as WorkshopModelKey,
-            }))
-          }
-        />
-
-        <NativeSelect
-          label="Placówka"
-          value={draft.facilityId}
-          options={facilities.map((f) => ({ label: f.name, value: f.id }))}
-          onChange={(e) => setDraft((d) => ({ ...d, facilityId: e.target.value }))}
-        />
-
-        <Input
-          label="Data warsztatu"
-          type="date"
-          value={draft.deliveryDate}
-          onChange={(value) => setDraft((d) => ({ ...d, deliveryDate: value }))}
-        />
-
-        {draft.model === "kf" && (
-          <Input
-            label={HOURS_LABEL}
-            type="number"
-            value={draft.teachingPeriods}
-            onChange={(value) => setDraft((d) => ({ ...d, teachingPeriods: value }))}
-          />
-        )}
-
-        {(draft.model === "kf" || showFile) && (
-          <Input
-            label={CHILDREN_LABEL}
-            type="number"
-            value={draft.children}
-            onChange={(value) => setDraft((d) => ({ ...d, children: value }))}
-          />
-        )}
-
-        {showFile && (
-          <div className="space-y-2">
-            <p className="text-sm text-secondary">{UPLOAD_HINT}</p>
-            <input
-              type="file"
-              accept="application/pdf,image/jpeg,image/png"
-              disabled={uploading || pending}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, file: e.target.files?.[0] ?? null }))
-              }
-            />
-            <Button
-              type="button"
-              isDisabled={!draft.file || uploading || pending}
-              onClick={() => void handleFileUpload()}
-            >
-              Wybierz plik
-            </Button>
-          </div>
-        )}
-      </section>
-      )}
-
       <ul className="space-y-4" aria-label="Warsztaty w miesiącu">
         {data.workshops.map((w) => (
           <li
             key={w.id}
-            className={`rounded-lg border p-3 text-sm ${
-              workshopId === w.id ? "border-brand ring-2 ring-brand" : "border-secondary"
+            className={`rounded-lg border p-4 text-sm ${
+              activeWorkshopId === w.id ? "border-brand ring-2 ring-brand" : "border-secondary"
             }`}
             data-testid={`workshop-row-${w.id}`}
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="font-medium">{w.facilityName}</p>
-                <p>Data: {w.deliveryDate}</p>
+                <h2 className="text-md font-semibold text-primary">{w.stackLabel}</h2>
+                <p className="text-secondary">
+                  Termin: {formatWorkshopDate(w.deliveryDate)} – {formatWorkshopDate(w.deliveryEndDate)}
+                </p>
+                <p>{w.facilityName}</p>
+                <p>Model: {MODEL_SELECT_LABELS[w.model]}</p>
                 {w.documentName && <p>Plik: {w.documentName}</p>}
                 {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
               </div>
@@ -561,9 +443,44 @@ export function MonthReportEditor({ data, facilities }: Props) {
                 </Button>
               </div>
             </div>
+            {composerOpen && activeWorkshopId === w.id && !isZeroDraft && (
+              <div className="mt-4 border-t border-secondary pt-4">
+                <WorkshopV2Form
+                  draft={draft}
+                  setDraft={setDraft}
+                  facilities={facilities}
+                  fundingSources={fundingSources}
+                  showFile={showFile}
+                  uploading={uploading}
+                  pending={pending}
+                  onUpload={() => void handleFileUpload()}
+                  existingDocumentName={w.documentName}
+                />
+              </div>
+            )}
           </li>
         ))}
       </ul>
+
+      {composerOpen && !activeWorkshopId && !isZeroDraft && (
+        <section
+          className="space-y-3 rounded-lg border border-secondary p-4"
+          aria-label="Nowy warsztat"
+          data-testid="workshop-composer"
+        >
+          <h2 className="text-lg font-semibold">Nowy warsztat</h2>
+          <WorkshopV2Form
+            draft={draft}
+            setDraft={setDraft}
+            facilities={facilities}
+            fundingSources={fundingSources}
+            showFile={showFile}
+            uploading={uploading}
+            pending={pending}
+            onUpload={() => void handleFileUpload()}
+          />
+        </section>
+      )}
 
       {showAddWorkshopWhenMonthHasWorkshops && (
         <Button
@@ -579,7 +496,7 @@ export function MonthReportEditor({ data, facilities }: Props) {
 
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-secondary bg-primary px-4 py-4 lg:-mx-0">
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-          {showWorkshopComposer && !isZeroDraft && (
+          {composerOpen && !isZeroDraft && (
             <Button
               type="button"
               color="secondary"
@@ -594,12 +511,24 @@ export function MonthReportEditor({ data, facilities }: Props) {
             type="button"
             className="sm:min-w-[10rem]"
             isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
-            onClick={() => void handleSubmit()}
+            onClick={() => setSubmitDialogOpen(true)}
           >
-            Złóż raport
+            {SUBMIT_MONTH_BUTTON_LABEL}
           </Button>
         </div>
       </div>
+
+      {clientReportId && clientReportVersion && (
+        <MonthReportSubmitDialog
+          isOpen={submitDialogOpen}
+          onOpenChange={setSubmitDialogOpen}
+          reportId={clientReportId}
+          reportVersion={clientReportVersion}
+          month={data.month}
+          reportKind={reportKindForSubmit}
+          onSubmitted={() => router.refresh()}
+        />
+      )}
     </div>
   );
 }

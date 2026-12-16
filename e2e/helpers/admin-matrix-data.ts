@@ -14,6 +14,7 @@ import {
   cleanupTrainerAndFacilities,
   createTrainerFixture,
   markFacilitySqlSubmitReady,
+  markWorkshopV2SubmitReady,
   resolveLocalDatabaseUrl,
   type TrainerFixture,
 } from "../../tests/support/fixtures";
@@ -107,11 +108,13 @@ async function seedSubmittedTrainer(
   if (workshopError) {
     throw new Error(`insertWorkshop: ${workshopError.message}`);
   }
+  markWorkshopV2SubmitReady(workshopId);
 
   const { data: submitted, error: submitError } = await callSubmitMonthlyReport(
     trainer.client,
     report.id,
     report.version,
+    true,
   );
   if (submitError) {
     throw new Error(`callSubmitMonthlyReport: ${submitError.message}`);

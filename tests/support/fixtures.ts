@@ -177,6 +177,32 @@ export function markFacilitySqlSubmitReady(facilityId: string): void {
   );
 }
 
+/** Fills E08 v2 workshop columns so lpa.submit_monthly_report accepts the row. */
+export function markWorkshopV2SubmitReady(workshopId: string): void {
+  const id = assertUuid(workshopId);
+  const dbUrl = resolveLocalDatabaseUrl();
+  assertLocalDatabaseUrl(dbUrl);
+  execPsql(
+    dbUrl,
+    `
+      UPDATE lpa.workshops
+      SET
+        teaching_periods = COALESCE(teaching_periods, 2),
+        delivery_date = COALESCE(delivery_date, report_month + 14),
+        delivery_end_date = COALESCE(delivery_end_date, report_month + 14),
+        funding_source_code = COALESCE(funding_source_code, 'school'),
+        group_count = COALESCE(group_count, 1),
+        classes = COALESCE(NULLIF(btrim(classes), ''), '3a'),
+        age_from = COALESCE(age_from, 8),
+        age_to = COALESCE(age_to, 10),
+        children = COALESCE(children, 12),
+        course_text = COALESCE(NULLIF(btrim(course_text), ''), 'Opis testowy.')
+      WHERE id = :'id'::uuid;
+    `,
+    { id },
+  );
+}
+
 export function setTrainerFirstReportingMonth(
   userId: string,
   month: string = E2E_FIRST_REPORTING_MONTH,

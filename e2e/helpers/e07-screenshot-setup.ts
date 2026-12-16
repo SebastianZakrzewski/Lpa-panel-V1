@@ -188,7 +188,7 @@ export async function ensureScreenshotTrainerWithReports(): Promise<{
     if (!row?.id) {
       throw new Error("Failed to seed zero report: no row");
     }
-    const submit = await callSubmitMonthlyReport(trainer.client, row.id, row.version);
+    const submit = await callSubmitMonthlyReport(trainer.client, row.id, row.version, true);
     if (submit.error) {
       throw new Error(`Failed to submit zero report: ${submit.error.message}`);
     }

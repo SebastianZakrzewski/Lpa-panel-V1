@@ -41,11 +41,15 @@ export async function submitMonthlyReportAction(
     supabase,
     parsed.data.reportId,
     parsed.data.version,
+    parsed.data.declared,
   );
 
   if (error) {
     if (error.message.includes("stale_version")) {
       return { ok: false, formError: STALE_VERSION_MESSAGE };
+    }
+    if (error.message.includes("declaration_required")) {
+      return { ok: false, formError: NOT_FOUND_MESSAGE };
     }
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }

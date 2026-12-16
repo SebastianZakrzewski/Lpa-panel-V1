@@ -11,6 +11,7 @@ import {
   TIMING_LATE_TRAINER_MESSAGE,
 } from "@/features/report/domain/report-messages";
 import { buildSubmitGaps } from "@/features/report/domain/workshop-report";
+import { completeWorkshopGapInput } from "../support/workshop-gap-fixture";
 import { timingLabel } from "@/features/report/components/report-chips";
 import { warsawInstant } from "@/lib/dates/warsaw";
 
@@ -50,21 +51,7 @@ describe("month report submit gate (E04.2 INV-8)", () => {
 
   it("file gap still disables submit (E04-REQ-48)", () => {
     const gaps = buildSubmitGaps({
-      workshops: [
-        {
-          id: "w1",
-          label: "W",
-          model: "own_unpaid",
-          hasFile: false,
-          facility: {
-            name: "N",
-            kind: "primary_school",
-            city: "C",
-            postalCode: "00-001",
-            voivodeshipCode: "mazowieckie",
-          },
-        },
-      ],
+      workshops: [completeWorkshopGapInput({ model: "own_unpaid", hasFile: false })],
       hasZeroChoice: false,
       hasAnyWorkshop: true,
     });
@@ -74,11 +61,7 @@ describe("month report submit gate (E04.2 INV-8)", () => {
   it("incomplete facility still disables submit (E04-REQ-49)", () => {
     const gaps = buildSubmitGaps({
       workshops: [
-        {
-          id: "w1",
-          label: "W",
-          model: "kf",
-          hasFile: true,
+        completeWorkshopGapInput({
           facility: {
             name: null,
             kind: null,
@@ -86,7 +69,7 @@ describe("month report submit gate (E04.2 INV-8)", () => {
             postalCode: null,
             voivodeshipCode: null,
           },
-        },
+        }),
       ],
       hasZeroChoice: false,
       hasAnyWorkshop: true,
