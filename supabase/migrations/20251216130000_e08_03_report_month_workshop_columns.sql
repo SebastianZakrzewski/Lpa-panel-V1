@@ -12,6 +12,9 @@ ALTER TABLE lpa.workshops
 
 DROP INDEX lpa.workshops_trainer_report_month_idx;
 
+DROP POLICY settlement_items_insert_owner ON lpa.settlement_items;
+DROP POLICY lpa_workshop_files_select_admin_submitted ON storage.objects;
+
 ALTER TABLE lpa.workshops
   DROP COLUMN report_month;
 
@@ -23,6 +26,39 @@ ALTER TABLE lpa.workshops
 
 CREATE INDEX workshops_trainer_report_month_idx
   ON lpa.workshops USING btree (trainer_id, report_month);
+
+CREATE POLICY settlement_items_insert_owner ON lpa.settlement_items
+  AS PERMISSIVE FOR INSERT TO authenticated
+  WITH CHECK (
+    trainer_id = auth.uid()
+    AND lpa.in_submit_ctx()
+    AND EXISTS (
+      SELECT 1
+      FROM lpa.monthly_reports mr
+      JOIN lpa.workshops w ON w.id = settlement_items.workshop_id
+      WHERE mr.id = settlement_items.report_id
+        AND mr.trainer_id = auth.uid()
+        AND w.trainer_id = auth.uid()
+        AND w.report_month = mr.month
+    )
+  );
+
+CREATE POLICY lpa_workshop_files_select_admin_submitted ON storage.objects
+  AS PERMISSIVE FOR SELECT TO authenticated
+  USING (
+    bucket_id = 'lpa-workshop-files'
+    AND lpa.is_admin()
+    AND EXISTS (
+      SELECT 1
+      FROM lpa.workshop_documents d
+      JOIN lpa.workshops w ON w.id = d.workshop_id
+      JOIN lpa.monthly_reports mr
+        ON mr.trainer_id = w.trainer_id
+       AND mr.month = w.report_month
+      WHERE d.object_key = objects.name
+        AND mr.status = 'submitted'
+    )
+  );
 
 ALTER TABLE lpa.workshops
   DROP CONSTRAINT workshops_delivery_end_date_check;
