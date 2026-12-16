@@ -48,6 +48,8 @@ These rules apply to every agent (Cursor, Codex, Claude Code). The detail is in 
 
 ## Implementation
 
+Owner workflow entry points (one role per chat): **`lpa-workflow`** (status: co dalej / jaki etap) i **`feature-development`** (start i orkiestracja nowej pracy) w `.agents/skills/`; proces w `workflows/feature-development/`.
+
 LPA Delivery (Sofia plus `.agents/skills/lpa-delivery/`) manages implementation: [`docs/engineering/implementation/implementation-management.md`](docs/engineering/implementation/implementation-management.md).
 
 ## Policy
