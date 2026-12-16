@@ -133,6 +133,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     scheduleCleanup({ userIds: [trainer.userId], facilityIds: [facilityId] });
 
     await loginTrainer(page, trainer.email);
+    await page.goto("/months?tab=month&year=2026");
 
     await expect(page.getByRole("button", { name: /Styczeń/ })).toBeVisible();
     await page.goto("/months?month=2026-01");

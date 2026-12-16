@@ -92,7 +92,7 @@ test.describe("E06 admin export @desktop", () => {
       await page.locator('input[name="email"]').fill(trainer.email);
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/(months|company)/, { timeout: 30_000 });
+      await page.waitForURL(/\/(months|company|pulpit)/, { timeout: 30_000 });
       const response = await page.request.get("/api/exports/workshops?month=2026-04-01");
       expect(response.status()).toBe(404);
       expect((await response.body()).length).toBe(0);

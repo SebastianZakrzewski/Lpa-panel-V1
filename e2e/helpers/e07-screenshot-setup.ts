@@ -197,7 +197,7 @@ export async function ensureScreenshotTrainerWithReports(): Promise<{
   return { draftMonth, submittedMonth, facilityId };
 }
 
-const POST_LOGIN_URL = /\/(months|company|admin)/;
+const POST_LOGIN_URL = /\/(months|company|admin|pulpit)/;
 
 export async function loginWithPassword(
   page: Page,

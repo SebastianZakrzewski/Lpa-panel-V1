@@ -24,6 +24,7 @@ test.describe("E04 obligation window and timing chips", () => {
       await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
+      await page.goto("/months?tab=month&year=2026");
 
       const marchTile = page.getByRole("button", { name: /Marzec/ });
       await expect(marchTile).toBeVisible();
