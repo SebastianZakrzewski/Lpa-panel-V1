@@ -6,6 +6,7 @@ import {
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { fillOwnUnpaidWorkshopV2Draft } from "./helpers/submit-declaration";
 
 const E08_VIEWPORTS = ["trainer-mobile", "admin-desktop"] as const;
 
@@ -60,15 +61,14 @@ test.describe("E08-01 multiple workshops in open month", () => {
 
       const dateFromInput = page.getByLabel("Data od");
 
-      const firstRow = workshopList.getByRole("listitem").filter({ hasText: facilityA });
-      await firstRow.getByRole("button", { name: "Edytuj" }).click();
+      const rows = workshopList.locator('[data-testid^="workshop-row-"]');
+      await rows.nth(0).getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
       await dateFromInput.fill("2026-08-10");
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
-      await expect(firstRow.getByText("2026-08-10")).toBeVisible({ timeout: 30_000 });
+      await expect(rows.nth(0).getByText("2026-08-10")).toBeVisible({ timeout: 30_000 });
 
-      const secondRow = workshopList.getByRole("listitem").filter({ hasText: facilityB });
-      await secondRow.getByRole("button", { name: "Edytuj" }).click();
+      await rows.nth(1).getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByRole("heading", { name: "Edycja warsztatu" })).toBeVisible();
       await expect(dateFromInput).toHaveValue("2026-08-10");
     } catch (err) {

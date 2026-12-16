@@ -67,7 +67,10 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
 
       const submitDialog = page.getByRole("button", { name: "Prześlij raport" });
       await expect(submitDialog).toBeDisabled();
-      await page.getByRole("checkbox").click();
+      await page
+        .getByRole("dialog")
+        .getByText("Oświadczam, że dane w tym raporcie są zgodne z prawdą.")
+        .click();
       await expect(submitDialog).toBeEnabled();
       await submitDialog.click();
 

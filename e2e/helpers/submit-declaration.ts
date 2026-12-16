@@ -1,11 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 import path from "node:path";
 
+const TRUTH_LABEL = "Oświadczam, że dane w tym raporcie są zgodne z prawdą.";
+
 /** SCR-21: accept truth statement and confirm submit in the open dialog. */
 export async function completeSubmitDeclaration(page: Page) {
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("checkbox").click();
-  await page.getByRole("button", { name: "Prześlij raport" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByText(TRUTH_LABEL).click();
+  await dialog.getByRole("button", { name: "Prześlij raport" }).click();
 }
 
 /** Minimal SCR-07 v2 draft for own unpaid + school funding (upload PDF separately). */

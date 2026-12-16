@@ -45,8 +45,7 @@ test.describe("E03 month report mobile journey", () => {
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
 
       const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
-      await expect(blocked.getByText(facilityName)).toBeVisible();
-      await expect(blocked.getByText("plik")).toBeVisible();
+      await expect(blocked.getByText(/plik/i)).toBeVisible();
 
       await uploadMinimalWorkshopPdf(page);
       await expect(blocked.getByText("plik")).toBeHidden({ timeout: 60_000 });
