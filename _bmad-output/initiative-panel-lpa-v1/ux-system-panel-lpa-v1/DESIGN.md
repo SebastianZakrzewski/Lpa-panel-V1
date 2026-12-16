@@ -6,7 +6,7 @@ accepted: 2026-12-14
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../../../docs/engineering/integrations/ux-design-policy.md
-updated: 2026-12-14
+updated: 2026-12-16
 colors:
   brand-50: '#FFFDF2'
   brand-100: '#FFF8D6'
@@ -148,6 +148,30 @@ Odstępy są krokami 4 px z Tailwind, jak w dyskusji mapowania `theme.css` (2026
 
 Trener jest mobile-first. Poniżej 640 px szyna znika, a te same cele są w dolnej belce. Administrator od 1024 px ma stół i panel boczny. Węziej szyna zwija się do nagłówka, a wiersze stają się kartami.
 
+## Szyna nawigacji (sidebar-navigation-base)
+
+Decyzja właściciela 2026-12-16 na follow-up E07: szyna po zalogowaniu korzysta z warstwy FREE **`sidebar-navigation-base`** (prymitywy `NavItemBase`, `NavList`; opcjonalnie `MobileNavigationHeader` tylko tam, gdzie EXPERIENCE już przewiduje panel z nagłówka), a nie z gotowego demo **`sidebar-simple`** (wyszukiwarka, logo Untitled, karta konta z danymi marketingowymi).
+
+Makieta odniesienia: `mockups/szyna-navigation-base.html` (SCR-RAIL-01). Pozostałe dziesięć makiet ekranu zachowują treść główną; chrom szyny na desktopie ma być zgodny z SCR-RAIL-01 i z tą sekcją.
+
+| Element | Token / miara | Uwagi |
+| --- | --- | --- |
+| Szerokość szyny | `sidebar-width` 244 px | Bez rozszerzenia do 280 px z demo Untitled |
+| Tło szyny | `bg-tertiary` (`neutral-100` `#F4F5F6`) | Jak `--shell` w makietach HTML |
+| Krawędź | `border-secondary` | Bez cienia na szynie (Elevation & Depth) |
+| Nagłówek szyny | copy „Panel LPA”, `text-sm` semibold, `text-primary` | Margines dolny 24 px (`spacing-6`), padding poziomy 12 px |
+| Pozycja nawigacji | `NavItemBase` wariant **LPA** | Bez ikon w v1 |
+| Padding pozycji | 12 px (`spacing-3`) | W pionie i poziomie |
+| Promień pozycji | 12 px (`rounded-xl`) | Większy niż domyślny `rounded-md` kontrolek |
+| Typ pozycji | `text-sm` semibold, `text-primary` | Linki z `aria-current="page"` dla bieżącego celu |
+| Stan bieżący | tło `neutral-200` (`#E8EAED`, token `bg-quaternary`) | Wypełnienie aktywnej pozycji |
+| Wskaźnik bieżący | `box-shadow: inset 2px 0 0` `brand-500` | Widoczny przy ≥1024 px; zamyka lukę E07.1c #2 |
+| Stan hover | `bg-primary` (`white`) na szynie | Krótki transition jak w Untitled |
+| Trener &lt; 640 px | dolna belka z EXPERIENCE | Ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
+| Administrator | zwijanie szyny bez zmian zachowania | Chrom pozycji jak trener; SCR-18 na dole szyny / w nagłówku |
+
+Odświeżenie plików z CLI: tylko na polecenie właściciela, pakiet `sidebar-navigation-base`, katalog docelowy `lib/ui/components`, bez komponentów PRO i bez dokładania marketingowych zależności spoza istniejącego zestawu FREE. Wspólne pliki (`button`, `avatar`) wymagają przeglądu diffu przed merge.
+
 ## Elevation & Depth
 
 Cienie są z `theme.css`: `shadow-xs` na karcie wskaźnika, `shadow-lg` na dialogu i na menu poleceń administratora. Szyna, tabela i panel boczny mają tylko `border-secondary`. Cienia hero strony nie kopiujemy.
@@ -171,7 +195,8 @@ Inwentarz jest tylko pod ekrany v1. Nazwy sprawdzone 2026-12-13 w MCP Untitled U
 | `file-upload-base` | FREE | plik warsztatu | Cztery stany z `EXPERIENCE.md`. Jeden plik |
 | `table` | FREE | miesiące, macierz, trenerzy, placówki | Wiersz 40 px (`spacing-10`). Sortowanie z przykładu MCP nie jest wymaganiem PRD |
 | `badges` | FREE | etap, rodzaj, termin | Kolor z par statusu, nie z `brand` |
-| `sidebar-simple` | FREE | powłoka po zalogowaniu | Na telefonie trenera belka dolna, nie druga szyna |
+| `sidebar-navigation-base` | FREE | powłoka po zalogowaniu (szyna) | `NavItemBase` + `NavList`, wariant LPA; patrz § Szyna nawigacji. Telefon trenera: belka dolna |
+| `sidebar-simple` | FREE | nie dla powłoki LPA v1 | Demo Untitled (search, logo). Nie montować jako całości |
 | `slideout-menu` | FREE | podgląd trenera i placówki | Szerokość `detail-width` |
 | `modal` | FREE | usunięcie warsztatu | Jeden dialog |
 | `dropdown-context-menu-simple` | FREE | akcje wiersza | Bez edycji i bez akcji masowej |
@@ -200,7 +225,7 @@ PRO, odczyt MCP 2026-12-13, kodu nie ma i nie składamy go od zera:
 **Nie rób**
 
 - Nie wkładaj kodu PRO do publicznego repozytorium.
-- Nie uruchamiaj `npx untitledui add` w tej fazie.
+- Nie uruchamiaj `npx untitledui add` poza jednym, zatwierdzonym przez właściciela odświeżeniem `sidebar-navigation-base` do `lib/ui/components` (patrz § Szyna nawigacji).
 - Nie bierz Inter z `theme.css`. Krój jest Poppins.
 - Nie maluj pierścienia fokusu żółcią.
 - Nie dawaj przycisku Akceptuj, Odeślij, Zablokuj ani Ustaw stawkę.
