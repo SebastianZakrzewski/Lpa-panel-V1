@@ -23,14 +23,8 @@
 ### Risks and seams
 
 - Facility contact fields now appear in admin-only workshop file (AD-100 amends AD-84).
-- Dictionary load once per export stream; paging unchanged.
+- Dictionary load once per **workshop** export stream; paging unchanged. Summary export does not load dictionaries.
 
 ### Out of scope
 
 - Summary column changes; `trainers.company_phone` column (not in PRD export list).
-
-### Agent instructions (verbatim line)
-
-Run every `bmad-code-review` lens sequentially in the session (no subagents). Coder and reviewer use **composer-2.5** with `{"fast":"false"}`.
-
-**Before push:** `bash scripts/prepush-gate.sh` (report summary in PR body).

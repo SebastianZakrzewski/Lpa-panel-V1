@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { WorkshopExportDictionaryMaps } from "@/features/admin/repositories/admin-export-dictionaries";
 import type { SubmittedWorkshopExportRow } from "@/features/admin/repositories/admin-export-read-repository";
-import { mapWorkshopRowForExport } from "@/features/admin/server/admin-export-map-row";
+import {
+  mapWorkshopRowForExport,
+  mapWorkshopRowForSummaryAggregate,
+} from "@/features/admin/server/admin-export-map-row";
 
 const dictionaries: WorkshopExportDictionaryMaps = {
   facilityKindByCode: new Map(),
@@ -58,5 +61,11 @@ describe("mapWorkshopRowForExport (INV-7c/d)", () => {
 
   it("mutation: open embed must throw (filter removal)", () => {
     expect(() => mapWorkshopRowForExport(rowWithEmbed("open"), "2026-06-01", dictionaries)).toThrow();
+  });
+
+  it("summary aggregate mapper needs no dictionary embed", () => {
+    const mapped = mapWorkshopRowForSummaryAggregate(rowWithEmbed("submitted"), "2026-06-01");
+    expect(mapped.model).toBe("kf");
+    expect(mapped.teachingPeriods).toBe(1);
   });
 });

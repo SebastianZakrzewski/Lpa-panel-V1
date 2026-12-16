@@ -15,12 +15,11 @@ import {
   listAdminTrainersOrdered,
   listMonthlyReportsForTrainers,
 } from "@/features/admin/repositories/admin-matrix-repository";
-import { loadWorkshopExportDictionaries } from "@/features/admin/repositories/admin-export-dictionaries";
 import {
   listAllSubmittedWorkshopRowsForMonth,
   listMonthlyReportsForExportMonth,
 } from "@/features/admin/repositories/admin-export-read-repository";
-import { mapWorkshopRowForExport } from "@/features/admin/server/admin-export-map-row";
+import { mapWorkshopRowForSummaryAggregate } from "@/features/admin/server/admin-export-map-row";
 import type { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createServerSupabaseClient>>;
@@ -69,11 +68,6 @@ export async function buildAdminSummaryExportStream(
     return { ok: false, reason: "page_mismatch", rowCount: 0 };
   }
 
-  const dictionaryLoad = await loadWorkshopExportDictionaries(client);
-  if (dictionaryLoad.error || !dictionaryLoad.maps) {
-    return { ok: false, reason: "read-error", rowCount: 0 };
-  }
-
   const workshopsByTrainer = new Map<
     string,
     Array<{
@@ -86,7 +80,7 @@ export async function buildAdminSummaryExportStream(
 
   try {
     for (const raw of workshopBundle.rows) {
-      const mapped = mapWorkshopRowForExport(raw, month, dictionaryLoad.maps);
+      const mapped = mapWorkshopRowForSummaryAggregate(raw, month);
       const list = workshopsByTrainer.get(raw.trainer_id) ?? [];
       list.push({
         model: mapped.model,

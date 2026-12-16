@@ -14,6 +14,39 @@ import type { WorkshopExportDictionaryMaps } from "@/features/admin/repositories
 import type { SubmittedWorkshopExportRow } from "@/features/admin/repositories/admin-export-read-repository";
 import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
 
+export type WorkshopSummaryAggregateRow = {
+  model: WorkshopModelKey;
+  children: number | null;
+  teachingPeriods: number | null;
+  frozenGrosz: number | null;
+};
+
+export function mapWorkshopRowForSummaryAggregate(
+  row: SubmittedWorkshopExportRow,
+  reportMonth: string,
+): WorkshopSummaryAggregateRow {
+  const embed = row.trainers.monthly_reports[0];
+  if (!embed) {
+    throw new Error("export: missing monthly_reports embed");
+  }
+  assertSubmittedWorkshopReportContext(
+    {
+      status: embed.status,
+      kind: embed.kind,
+      month: embed.month,
+      trainerId: embed.trainer_id,
+    },
+    reportMonth,
+  );
+
+  return {
+    model: mapOrganizerToModel(row.organizer, row.own_pricing),
+    children: row.children,
+    teachingPeriods: row.teaching_periods,
+    frozenGrosz: row.frozen_amount_grosz,
+  };
+}
+
 export type WorkshopExportDomainRow = {
   workshopId: string;
   companyName: string;

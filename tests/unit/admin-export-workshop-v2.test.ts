@@ -51,7 +51,7 @@ function baseRow(overrides: Partial<SubmittedWorkshopExportRow> = {}): Submitted
     classes: "4a",
     age_from: 9,
     age_to: 11,
-    co_trainer_text: "Jan Kowalski",
+    co_trainer_text: "Współprowadzący testowy",
     course_text: "Opis zajęć",
     trainers: {
       company_name: "Firma ABC",
@@ -177,5 +177,30 @@ describe("E08 workshop export v2 (E08-10-REQ-01..05)", () => {
   it("does not expose rate header in builder module", () => {
     expect(WORKSHOP_EXPORT_HEADERS.join("|")).not.toMatch(/stawka/i);
     expect(typeof buildAdminWorkshopsExportStream).toBe("function");
+  });
+
+  it("escapes formula-leading v2 text through workshopExportRowValues (E06-REQ-110)", () => {
+    const mapped = mapWorkshopRowForExport(
+      baseRow({
+        co_trainer_text: "=sum(A1)",
+        facilities: {
+          ...baseRow().facilities!,
+          contact_person: "+alias",
+          phone: "-123",
+          email: "@user@example.com",
+        },
+      }),
+      "2026-06-01",
+      dictionaries,
+    );
+    const cells = workshopExportRowValues(mapped);
+    const coTrainerIndex = WORKSHOP_EXPORT_HEADERS.indexOf("Współprowadzący");
+    const contactPersonIndex = WORKSHOP_EXPORT_HEADERS.indexOf("Osoba kontaktowa");
+    const phoneIndex = WORKSHOP_EXPORT_HEADERS.indexOf("Telefon");
+    const emailIndex = WORKSHOP_EXPORT_HEADERS.indexOf("E-mail");
+    expect(cells[coTrainerIndex]).toBe("'=sum(A1)");
+    expect(cells[contactPersonIndex]).toBe("'+alias");
+    expect(cells[phoneIndex]).toBe("'-123");
+    expect(cells[emailIndex]).toBe("'@user@example.com");
   });
 });
