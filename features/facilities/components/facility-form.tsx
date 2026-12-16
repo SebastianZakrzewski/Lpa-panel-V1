@@ -26,6 +26,10 @@ import {
   FACILITY_VOIVODESHIP_PLACEHOLDER,
   INCOMPLETE_CHIP_LABEL,
 } from "@/features/facilities/domain/facility-messages";
+import {
+  countiesForVoivodeship,
+  groupCountiesByVoivodeship,
+} from "@/features/facilities/domain/facility-county-options";
 import type {
   CountyOption,
   FacilityKindOption,
@@ -86,20 +90,9 @@ export function FacilityForm({
   const phoneRef = useRef<HTMLInputElement>(null);
   const noteRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const countiesByVoivodeship = useMemo(() => {
-    const map = new Map<string, CountyOption[]>();
-    for (const county of counties) {
-      const list = map.get(county.voivodeshipCode) ?? [];
-      list.push(county);
-      map.set(county.voivodeshipCode, list);
-    }
-    return map;
-  }, [counties]);
+  const countiesByVoivodeship = useMemo(() => groupCountiesByVoivodeship(counties), [counties]);
 
-  const countyOptions =
-    form.voivodeshipCode !== ""
-      ? (countiesByVoivodeship.get(form.voivodeshipCode) ?? [])
-      : [];
+  const countyOptions = countiesForVoivodeship(countiesByVoivodeship, form.voivodeshipCode);
 
   const isDirty =
     form.name !== saved.name ||
