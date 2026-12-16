@@ -19,8 +19,8 @@ import {
   e07ScreenshotTargets,
 } from "./e07-screenshot-setup";
 
-export const E08_12_VERIFICATION_ROOT =
-  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/verification/e08-12";
+/** CI artifact root (see quality-gates e2e job); not committed. */
+export const E08_12_SCREENSHOT_ROOT = ".screenshot-e08-12";
 
 export type E0812ScreenshotContext = {
   draftMonth: string;

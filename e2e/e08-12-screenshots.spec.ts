@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 import {
-  E08_12_VERIFICATION_ROOT,
+  E08_12_SCREENSHOT_ROOT,
   ensureE0812Admin,
   ensureE0812ScreenshotContext,
   loginE0812Admin,
@@ -154,7 +154,7 @@ test.describe("E08-12 verification screenshots", () => {
       test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-12-REQ-01: requires service role for local Supabase");
 
       for (const width of WIDTHS) {
-        const outDir = path.join(process.cwd(), E08_12_VERIFICATION_ROOT, screen.slug);
+        const outDir = path.join(process.cwd(), E08_12_SCREENSHOT_ROOT, screen.slug);
         mkdirSync(outDir, { recursive: true });
 
         const context = await browser.newContext({
