@@ -1,5 +1,5 @@
 ---
-id: 7.2
+id: 2
 type: story
 title: "Signed-in navigation rail"
 parent: epic-design-system
@@ -11,7 +11,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-design-system/decision-sidebar-navigation-base-2026-12-16.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
 after:
-  - 7.1
+  - 1
 refined: true
 hitl: false
 risk: medium

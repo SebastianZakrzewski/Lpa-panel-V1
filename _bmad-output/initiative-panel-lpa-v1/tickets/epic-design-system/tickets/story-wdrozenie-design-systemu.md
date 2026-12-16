@@ -1,5 +1,5 @@
 ---
-id: 7.1
+id: 1
 type: story
 title: "Wdrożenie design systemu"
 parent: epic-design-system
@@ -60,4 +60,4 @@ Apply Panel LPA foundation tokens from DESIGN.md to `lib/ui/styles/theme.css`, w
   4. Native date input shows US format (MM/DD/YYYY); needs a Polish date field.
   5. Admin Przegląd KPI set differs from the mockup (functional; needs owner decision).
   6. Process (retro): PR #39 took 7 pushes versus the one-push rule, and the A2 push removed upload clicks from e2e specs against the brief (restored in push 7).
-- Decision: 2026-12-16 — Gap #2 (signed-in rail active marker and SCR-RAIL-01 chrome) moves to story **7.2** (`tickets/story-signed-in-navigation-rail.md`). Do not reopen E07.1 requirements.
+- Decision: 2026-12-16 — Gap #2 (signed-in rail active marker and SCR-RAIL-01 chrome) moves to story **2** / E07.2 (`tickets/story-signed-in-navigation-rail.md`). Do not reopen E07.1 requirements.
