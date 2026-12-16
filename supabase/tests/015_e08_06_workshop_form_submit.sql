@@ -173,17 +173,6 @@ SELECT ok(
   'co_trainer_text check rejects whitespace-only (E08-06 carry-over)'
 );
 
-SELECT throws_ok(
-  $$
-    UPDATE lpa.workshops
-    SET co_trainer_text = '   '
-    WHERE id = (SELECT workshop_id FROM e08_06_ctx);
-  $$,
-  '23514',
-  NULL,
-  'co_trainer_text rejects whitespace-only after migration normalize path (E08-06 review)'
-);
-
 SELECT is(
   lpa.facility_is_complete((SELECT facility FROM e08_06_ctx)),
   true,
