@@ -577,7 +577,26 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "submit_monthly_report":
-{ Args: { "p_declared": boolean,"p_report_id": string,"p_version": number }; Returns: {
+| { Args: { "p_report_id": string,"p_version": number }; Returns: {
+              "created_at": string,
+"declaration_at": string | null,
+"declaration_by": string | null,
+"id": string,
+"kind": string,
+"month": string,
+"status": string,
+"submitted_at": string | null,
+"trainer_id": string,
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "monthly_reports"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
+| { Args: { "p_declared": boolean,"p_report_id": string,"p_version": number }; Returns: {
               "created_at": string,
 "declaration_at": string | null,
 "declaration_by": string | null,

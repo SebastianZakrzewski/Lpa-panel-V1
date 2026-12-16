@@ -130,9 +130,11 @@ SELECT throws_ok(
     SET declaration_at = now()
     WHERE id = (SELECT report_id FROM e08_06_ctx);
   $$,
-  'monthly_reports: declaration columns require submit context',
+  'monthly_reports: updates require submit context',
   'direct declaration update blocked outside submit (E08-06-REQ-10)'
 );
+
+RESET role;
 
 SELECT ok(
   (
@@ -163,7 +165,7 @@ SELECT ok(
 SELECT is(
   lpa.facility_is_complete((SELECT facility FROM e08_06_ctx)),
   true,
-  'facility with five fields and null RSPO/county still complete (E08-06-REQ-15)'
+  'facility with five fields and null optional fields still complete (E08-06-REQ-15)'
 );
 
 SELECT * FROM finish();

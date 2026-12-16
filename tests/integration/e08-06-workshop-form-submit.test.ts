@@ -89,7 +89,6 @@ describe("integration / E08-06 workshop form and submit", () => {
       const twoArg = await callSubmitMonthlyReport(trainer.client, row!.id, row!.version, false);
       expect(twoArg.error).toBeTruthy();
 
-      // @ts-expect-error — exercise retired two-parameter RPC overload at runtime
       const legacy = await trainer.client.rpc("submit_monthly_report", {
         p_report_id: row!.id,
         p_version: row!.version,
