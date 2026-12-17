@@ -85,7 +85,7 @@ test.describe("signup and company profile", () => {
     await page.goto(confirmUrl);
     await expect(page).toHaveURL(/\/company/);
 
-    await page.getByRole("radio", { name: /faktur/ }).click();
+    await page.getByRole("radio", { name: /Prowadzę działalność gospodarczą/i }).click();
     await page.locator('input[name="firstName"]').fill("Anna");
     await page.locator('input[name="lastName"]').fill("Nowak");
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
@@ -97,7 +97,7 @@ test.describe("signup and company profile", () => {
     );
     await page.getByRole("button", { name: "Zapisz" }).click();
     await saveProfile;
-    await expect(page).toHaveURL(/\/months/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/(months|reports|pulpit)/, { timeout: 30_000 });
 
     await page.goto("/company");
     await expect(page.locator('input[name="companyName"]')).toHaveValue("Example sp. z o.o.");
@@ -165,8 +165,7 @@ test.describe("signup and company profile", () => {
     await page.goto(confirmUrl);
     await openTrainerMenu(page);
     await expect(page.getByRole("navigation").getByRole("link", { name: "Pulpit" })).toHaveCount(1);
-    await expect(page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" })).toHaveCount(0);
-    await expect(page.getByText("Moje warsztaty (link)")).toHaveCount(0);
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
   });
 
   test("blank profile opens months from shell without a dirty warning", async ({ page }) => {
@@ -277,7 +276,7 @@ test.describe("signup and company profile", () => {
     await expect(page.locator('input[name="billingEmail"]')).toHaveCount(1);
     await expect(page.locator('input[name="avatar"]')).toHaveCount(1);
     await expect(page.locator('input[name="companyName"]')).toHaveCount(0);
-    await page.getByRole("radio", { name: /faktur/ }).click();
+    await page.getByRole("radio", { name: /Prowadzę działalność gospodarczą/i }).click();
     await expect(page.locator('input[name="companyName"]')).toHaveCount(1);
     await expect(page.locator('input[name="companyTaxId"]')).toHaveCount(1);
     await expect(page.locator('input[name="companyAddress"]')).toHaveCount(1);
@@ -291,7 +290,7 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await page.getByRole("radio", { name: /faktur/ }).click();
+    await page.getByRole("radio", { name: /Prowadzę działalność gospodarczą/i }).click();
     await page.locator('input[name="companyTaxId"]').fill("123456789");
     await page.getByRole("button", { name: "Zapisz" }).click();
     await expect(page.getByText("NIP ma 10 cyfr.")).toBeVisible();
@@ -325,7 +324,7 @@ test.describe("signup and company profile", () => {
     );
     await page.getByRole("button", { name: "Zapisz" }).click();
     await saveProfile;
-    await expect(page).toHaveURL(/\/months/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/(months|reports|pulpit)/, { timeout: 30_000 });
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 

@@ -1,6 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import path from "node:path";
 
+import { chooseHubDropdown } from "./choose-hub-dropdown";
+
 const TRUTH_LABEL = "Oświadczam, że dane w tym raporcie są zgodne z prawdą.";
 
 /** SCR-21: accept truth statement and confirm submit in the open dialog. */
@@ -21,10 +23,10 @@ export async function fillOwnUnpaidWorkshopV2Draft(
   },
 ) {
   if (options.facilityLabel) {
-    await page.getByLabel("Placówka").selectOption({ label: options.facilityLabel });
+    await chooseHubDropdown(page, "Placówka", options.facilityLabel);
   }
-  await page.getByLabel("Model").selectOption("own_unpaid");
-  await page.getByLabel("Źródło finansowania").selectOption("school");
+  await chooseHubDropdown(page, "Model", /Realizacja własna nieodpłatna/i);
+  await chooseHubDropdown(page, "Źródło finansowania", /^Szkoła$/i);
   const dateTo = options.dateTo ?? options.dateFrom;
   await page.getByLabel("Data od").fill(options.dateFrom);
   await page.getByLabel("Data do").fill(dateTo);

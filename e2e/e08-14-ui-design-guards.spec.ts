@@ -64,9 +64,9 @@ test.describe("E08-14 UI design route guards and hubs", () => {
     const trainer = await createTrainerFixture();
     const tagline = "Każdy warsztat to początek nowej drogi.";
     try {
+      await loginTrainer(page, trainer.email);
       for (const width of [1280, 390] as const) {
         await page.setViewportSize({ width, height: 900 });
-        await loginTrainer(page, trainer.email);
         await page.goto("/pulpit?year=2026");
         await expect(page.getByText(tagline)).toBeVisible();
         await page.goto("/reports?year=2026");
@@ -83,9 +83,10 @@ test.describe("E08-14 UI design route guards and hubs", () => {
     const trainer = await createTrainerFixture();
     try {
       await loginTrainer(page, trainer.email);
+      await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto("/pulpit?year=2026");
-      const hero = page.locator('img[src*="hero-12.webp"]');
-      await expect(hero.first()).toBeVisible();
+      const hero = page.locator('.md\\:block img[src*="hero-12.webp"]');
+      await expect(hero).toBeVisible();
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }

@@ -1,18 +1,22 @@
-import path from "node:path";
-
 import { expect, type Page } from "@playwright/test";
+
+import {
+  chooseHubDropdown,
+  openAddWorkshopForm,
+} from "./choose-hub-dropdown";
+import { uploadMinimalWorkshopPdf } from "./submit-declaration";
 
 /** Opens SCR-21 on a draft month (adds a workshop if the month has none). */
 export async function openSubmitDialogOnMonth(page: Page, monthYm: string): Promise<void> {
   await page.goto(`/months?month=${monthYm}`);
+  await page.waitForURL(/\/reports\?month=/);
 
   const workshopHeading = page.getByRole("heading", { name: "Warsztat 1", exact: true });
   if (!(await workshopHeading.isVisible().catch(() => false))) {
-    await page.getByRole("button", { name: "Dodaj warsztat" }).click();
-    await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
+    await openAddWorkshopForm(page);
 
-    await page.getByLabel("Model").selectOption("own_unpaid");
-    await page.getByLabel("Źródło finansowania").selectOption("school");
+    await chooseHubDropdown(page, "Model", /Realizacja własna nieodpłatna/i);
+    await chooseHubDropdown(page, "Źródło finansowania", /^Szkoła$/i);
     await page.getByLabel("Data od").fill(`${monthYm}-10`);
     await page.getByLabel("Data do").fill(`${monthYm}-10`);
     await page.getByLabel("Liczba grup").fill("1");
@@ -23,9 +27,7 @@ export async function openSubmitDialogOnMonth(page: Page, monthYm: string): Prom
     await page.getByLabel(/liczbę dzieci/).fill("12");
     await page.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
 
-    const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-    await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-    await page.getByRole("button", { name: "Wybierz plik" }).click();
+    await uploadMinimalWorkshopPdf(page);
     await page.getByRole("button", { name: "Zapisz szkic" }).click();
     await expect(workshopHeading).toBeVisible({ timeout: 60_000 });
   }

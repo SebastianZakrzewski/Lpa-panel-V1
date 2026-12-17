@@ -24,6 +24,8 @@ export default async function TrainerLayout({
 
   const pathname = (await headers()).get("x-pathname") ?? "";
   const isFacilitiesRoute = pathname.startsWith("/facilities");
+  const isAdminForbiddenTrainerSurface =
+    isFacilitiesRoute || pathname === "/settlements";
   const isTrainerHubRoute =
     pathname === "/pulpit" ||
     pathname === "/months" ||
@@ -32,7 +34,7 @@ export default async function TrainerLayout({
 
   if (!trainerShellAllowed(auth.session.roles)) {
     if (adminShellAllowed(auth.session.roles)) {
-      if (isFacilitiesRoute) {
+      if (isAdminForbiddenTrainerSurface) {
         return <>{children}</>;
       }
       redirect("/admin");

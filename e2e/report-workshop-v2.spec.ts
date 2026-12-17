@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import path from "node:path";
 
 import {
   cleanupTrainerAndFacilities,
@@ -7,6 +6,11 @@ import {
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import {
+  chooseHubDropdown,
+  openAddWorkshopForm,
+} from "./helpers/choose-hub-dropdown";
+import { uploadMinimalWorkshopPdf } from "./helpers/submit-declaration";
 
 test.describe("E08-06 workshop v2 and submit dialog", () => {
   test("SCR-07 labels and SCR-21 truth checkbox", async ({ page }, testInfo) => {
@@ -24,9 +28,9 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
 
       const month = "2026-08";
       await page.goto(`/months?month=${month}`);
+      await page.waitForURL(/\/reports\?month=/);
 
-      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
-      await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
+      await openAddWorkshopForm(page);
       await expect(page.getByText("Termin i placówka")).toBeVisible();
       await expect(page.getByText("Model i finansowanie")).toBeVisible();
       await expect(page.getByText("Realizacja własna nieodpłatna")).toBeVisible();
@@ -34,8 +38,8 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await expect(page.getByLabel("Data od")).toBeVisible();
       await expect(page.getByRole("checkbox")).toHaveCount(0);
 
-      await page.getByLabel("Model").selectOption("own_unpaid");
-      await page.getByLabel("Źródło finansowania").selectOption("school");
+      await chooseHubDropdown(page, "Model", /Realizacja własna nieodpłatna/i);
+      await chooseHubDropdown(page, "Źródło finansowania", /^Szkoła$/i);
       await page.getByLabel("Data od").fill("2026-08-10");
       await page.getByLabel("Data do").fill("2026-08-10");
       await page.getByLabel("Liczba grup").fill("1");
@@ -46,9 +50,7 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await page.getByLabel(/liczbę dzieci/).fill("12");
       await page.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
 
-      const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-      await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-      await page.getByRole("button", { name: "Wybierz plik" }).click();
+      await uploadMinimalWorkshopPdf(page);
 
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
 

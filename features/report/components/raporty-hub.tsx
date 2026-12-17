@@ -39,6 +39,7 @@ import {
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 import { Button } from "@/components/base/buttons/button";
+import { AddWorkshopHeaderButton } from "@/features/report/components/add-workshop-header-button";
 import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub-filter-controls";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
@@ -118,6 +119,7 @@ export function RaportyHub({ data }: Props) {
           {RAPORTY_YEAR_LABEL}
         </h2>
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <AddWorkshopHeaderButton openMonths={data.openMonthsForPicker} />
           <TrainerHubFilterSelect
             label={RAPORTY_YEAR_LABEL}
             value={String(data.year)}

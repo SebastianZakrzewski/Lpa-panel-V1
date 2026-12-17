@@ -59,7 +59,9 @@ const SCREENS: ScreenCapture[] = [
     render: async (page, { draftMonth }) => {
       await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
       await page.goto(`/months?month=${draftMonth}`);
-      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await page.waitForURL(/\/reports\?month=/);
+      const { openAddWorkshopForm } = await import("./helpers/choose-hub-dropdown");
+      await openAddWorkshopForm(page);
     },
     assert: async (page) => {
       await expect(page.getByRole("button", { name: "Zapisz szkic" })).toBeVisible();
@@ -71,7 +73,9 @@ const SCREENS: ScreenCapture[] = [
     render: async (page, { draftMonth }) => {
       await loginWithPassword(page, e07ScreenshotTargets.trainerEmail);
       await page.goto(`/months?month=${draftMonth}`);
-      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await page.waitForURL(/\/reports\?month=/);
+      const { openAddWorkshopForm } = await import("./helpers/choose-hub-dropdown");
+      await openAddWorkshopForm(page);
     },
     assert: async (page) => {
       await expect(page.getByRole("button", { name: "Zapisz szkic" })).toBeVisible();

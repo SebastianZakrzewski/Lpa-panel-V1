@@ -33,6 +33,7 @@ test.describe("E08-01 multiple workshops in open month", () => {
 
       const month = "2026-08";
       await page.goto(`/months?month=${month}`);
+      await page.waitForURL(/\/reports\?month=/);
 
       await page.getByTestId("add-workshop-empty-month").click();
       await fillOwnUnpaidWorkshopV2Draft(page, {

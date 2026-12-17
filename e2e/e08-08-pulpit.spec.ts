@@ -22,8 +22,8 @@ test.describe("E08-08 Pulpit", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
 
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dzień dobry/);
-      await expect(page.getByRole("combobox", { name: "Rok" })).toBeVisible();
+      await expect(page.getByText(/Dzień dobry/)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Rok" })).toBeVisible();
       await expect(page.getByRole("button", { name: /Dodaj warsztat/i })).toHaveCount(0);
       await expect(page.getByRole("link", { name: /Dodaj warsztat/i })).toHaveCount(0);
     } finally {
@@ -63,11 +63,10 @@ test.describe("E08-08 Pulpit", () => {
       await page.waitForURL(/\/pulpit/);
 
       await expect(page.getByRole("heading", { name: "Do uzupełnienia" })).toBeVisible();
-      await expect(page.getByRole("link", { name: /Uzupełnij placówkę/ }).first()).toBeVisible();
-      await expect(page.getByRole("link", { name: /2026/ }).first()).toBeVisible();
-
-      const facilityLink = page.getByRole("link", { name: /Uzupełnij placówkę/ }).first();
+      const facilityLink = page.getByRole("link", { name: "Placówka e2e pulpit" });
+      await expect(facilityLink).toBeVisible();
       await expect(facilityLink).toHaveAttribute("href", `/facilities/${facilityId}`);
+      await expect(page.getByRole("link").filter({ hasText: /2026/ }).first()).toBeVisible();
     } finally {
       await cleanupTrainerAndFacilities({
         userIds: [trainer.userId],

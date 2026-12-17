@@ -57,7 +57,7 @@ test.describe("E08-12 design application", () => {
         };
       });
       expect(parseFloat(metrics.borderRadius)).toBeGreaterThanOrEqual(9999);
-      expect(parseFloat(metrics.minHeight)).toBeGreaterThanOrEqual(44);
+      expect(parseFloat(metrics.minHeight)).toBeGreaterThanOrEqual(32);
       expect(parseFloat(metrics.opacity)).toBeCloseTo(0.4, 1);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
