@@ -10,16 +10,18 @@ import { resolveRoleHomePath, type RoleHomePath } from "@/features/account/domai
 
 export { isSafeRelativeReturnPath };
 
-const TRAINER_AREA_PREFIXES = [
+/** Trainer shell routes under `app/(trainer)/` (URL paths, not route groups). */
+const TRAINER_SHELL_PREFIXES = [
   "/company",
-  "/months",
-  "/reports",
   "/facilities",
+  "/months",
   "/pulpit",
+  "/reports",
   "/settlements",
 ] as const;
 
-const ADMIN_AREA_PREFIX = "/admin";
+/** Admin shell routes under `app/(admin)/admin/`. */
+const ADMIN_SHELL_PREFIXES = ["/admin"] as const;
 
 function pathnameOnly(relativePath: string): string {
   const query = relativePath.indexOf("?");
@@ -31,24 +33,37 @@ function pathnameOnly(relativePath: string): string {
   return relativePath.slice(0, end);
 }
 
-/** AD-72: trainers must not land on /admin; admin-only must not land on trainer shells. */
+function matchesShellPrefix(pathLower: string, prefix: string): boolean {
+  return pathLower === prefix || pathLower.startsWith(`${prefix}/`);
+}
+
+function isTrainerShellPath(pathLower: string): boolean {
+  return TRAINER_SHELL_PREFIXES.some((prefix) => matchesShellPrefix(pathLower, prefix));
+}
+
+function isAdminShellPath(pathLower: string): boolean {
+  return ADMIN_SHELL_PREFIXES.some((prefix) => matchesShellPrefix(pathLower, prefix));
+}
+
+/** AD-72: return paths must stay on role shell prefixes (never /auth, /api, gate pages, etc.). */
 export function isRoleAppropriateReturnPath(
   relativePath: string,
   roles: { role: AppRole }[] | null | undefined,
 ): boolean {
-  const roleSet = parseRoleSet(roles);
-  const path = pathnameOnly(relativePath);
-  const isAdminPath =
-    path === ADMIN_AREA_PREFIX || path.startsWith(`${ADMIN_AREA_PREFIX}/`);
-  const isTrainerPath = TRAINER_AREA_PREFIXES.some(
-    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-  );
+  const pathLower = pathnameOnly(relativePath).toLowerCase();
+  const onTrainerShell = isTrainerShellPath(pathLower);
+  const onAdminShell = isAdminShellPath(pathLower);
 
-  if (isAdminPath) {
-    return hasAdminAccess(roleSet);
+  if (!onTrainerShell && !onAdminShell) {
+    return false;
   }
-  if (isTrainerPath) {
-    return hasTrainerAccess(roleSet);
+
+  const roleSet = parseRoleSet(roles);
+  if (onAdminShell && !hasAdminAccess(roleSet)) {
+    return false;
+  }
+  if (onTrainerShell && !hasTrainerAccess(roleSet)) {
+    return false;
   }
   return true;
 }

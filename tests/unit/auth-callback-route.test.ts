@@ -48,6 +48,11 @@ function expectClearsOAuthCookie(response: Response) {
   expect(raw.toLowerCase()).toMatch(/max-age=0/);
 }
 
+function expectLocalSignOut() {
+  expect(signOut).toHaveBeenCalledTimes(1);
+  expect(signOut).toHaveBeenCalledWith({ scope: "local" });
+}
+
 describe("GET /auth/callback", () => {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
 
@@ -85,7 +90,7 @@ describe("GET /auth/callback", () => {
     const response = await GET(new Request(callbackUrl("?error=server_error")));
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=oauth_failed`);
     expectClearsOAuthCookie(response);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signOut).not.toHaveBeenCalled();
   });
 
   it("redirects missing code to login with oauth_failed", async () => {
@@ -95,6 +100,7 @@ describe("GET /auth/callback", () => {
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=oauth_failed`);
     expectClearsOAuthCookie(response);
     expect(exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
   });
 
   it("redirects when exchangeCodeForSession fails", async () => {
@@ -103,7 +109,7 @@ describe("GET /auth/callback", () => {
     const { GET } = await import("@/app/auth/callback/route");
     const response = await GET(new Request(callbackUrl("?code=bad")));
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=oauth_failed`);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signOut).not.toHaveBeenCalled();
     expectClearsOAuthCookie(response);
   });
 
@@ -148,7 +154,7 @@ describe("GET /auth/callback", () => {
     const { GET } = await import("@/app/auth/callback/route");
     const response = await GET(new Request(callbackUrl("?code=pkce-code")));
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=no_access`);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expectLocalSignOut();
     expectClearsOAuthCookie(response);
   });
 
@@ -170,7 +176,8 @@ describe("GET /auth/callback", () => {
     const { GET } = await import("@/app/auth/callback/route");
     const response = await GET(new Request(callbackUrl("?code=pkce-code")));
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=no_access`);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expectLocalSignOut();
+    expectClearsOAuthCookie(response);
   });
 
   it("does not provision a role-less non-Google user", async () => {
@@ -189,7 +196,8 @@ describe("GET /auth/callback", () => {
     const response = await GET(new Request(callbackUrl("?code=pkce-code")));
     expect(rpc).not.toHaveBeenCalled();
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=no_access`);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expectLocalSignOut();
+    expectClearsOAuthCookie(response);
   });
 
   it("returns a returning trainer to a safe returnPath cookie", async () => {
@@ -217,6 +225,9 @@ describe("GET /auth/callback", () => {
     "https://evil.example.com",
     "//evil.example.com",
     "/admin/matrix",
+    "/auth/callback",
+    "/auth/confirm",
+    "/api/cron/notices",
   ])(
     "falls back to /pulpit for unsafe returnPath cookie %s",
     async (unsafeReturnPath) => {
@@ -286,7 +297,7 @@ describe("GET /auth/callback", () => {
     const { GET } = await import("@/app/auth/callback/route");
     const response = await GET(new Request(callbackUrl("?code=pkce-code")));
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=oauth_failed`);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expectLocalSignOut();
     expectClearsOAuthCookie(response);
   });
 
@@ -308,7 +319,8 @@ describe("GET /auth/callback", () => {
     const { GET } = await import("@/app/auth/callback/route");
     const response = await GET(new Request(callbackUrl("?code=pkce-code")));
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=oauth_failed`);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expectLocalSignOut();
+    expectClearsOAuthCookie(response);
   });
 
   it("signs out when provision RPC fails", async () => {
@@ -327,6 +339,7 @@ describe("GET /auth/callback", () => {
     const { GET } = await import("@/app/auth/callback/route");
     const response = await GET(new Request(callbackUrl("?code=pkce-code")));
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=oauth_failed`);
-    expect(signOut).toHaveBeenCalledTimes(1);
+    expectLocalSignOut();
+    expectClearsOAuthCookie(response);
   });
 });

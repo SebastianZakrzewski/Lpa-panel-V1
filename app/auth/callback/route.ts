@@ -51,14 +51,19 @@ function redirectWithClearedOAuthCookie(siteUrl: string, targetPath: string): Ne
   return response;
 }
 
-async function failOAuth(
+function redirectOAuthFailure(
+  siteUrl: string,
+  reason: "oauth_failed" | "oauth_cancelled",
+): NextResponse {
+  return redirectWithClearedOAuthCookie(siteUrl, `/login?reason=${reason}`);
+}
+
+async function failAfterExchange(
   siteUrl: string,
   supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
-  reason: "oauth_failed" | "oauth_cancelled" | "no_access",
+  reason: "oauth_failed" | "no_access",
 ): Promise<NextResponse> {
-  if (reason !== "oauth_cancelled") {
-    await supabase.auth.signOut();
-  }
+  await supabase.auth.signOut({ scope: "local" });
   return redirectWithClearedOAuthCookie(siteUrl, `/login?reason=${reason}`);
 }
 
@@ -67,35 +72,34 @@ export async function GET(request: Request) {
   const siteUrl = resolveSiteUrl() || url.origin;
 
   const oauthError = url.searchParams.get("error");
-  const supabase = await createServerSupabaseClient();
-
   if (oauthError === "access_denied") {
-    return failOAuth(siteUrl, supabase, "oauth_cancelled");
+    return redirectOAuthFailure(siteUrl, "oauth_cancelled");
   }
   if (oauthError) {
-    return failOAuth(siteUrl, supabase, "oauth_failed");
+    return redirectOAuthFailure(siteUrl, "oauth_failed");
   }
 
   const code = url.searchParams.get("code");
   if (!code) {
-    return failOAuth(siteUrl, supabase, "oauth_failed");
+    return redirectOAuthFailure(siteUrl, "oauth_failed");
   }
 
+  const supabase = await createServerSupabaseClient();
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   if (exchangeError) {
-    return failOAuth(siteUrl, supabase, "oauth_failed");
+    return redirectOAuthFailure(siteUrl, "oauth_failed");
   }
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return failOAuth(siteUrl, supabase, "oauth_failed");
+    return failAfterExchange(siteUrl, supabase, "oauth_failed");
   }
 
   let { roles, error: rolesError } = await fetchUserRoles(supabase, user.id);
   if (rolesError) {
-    return failOAuth(siteUrl, supabase, "oauth_failed");
+    return failAfterExchange(siteUrl, supabase, "oauth_failed");
   }
 
   let newlyProvisioned = false;
@@ -104,7 +108,7 @@ export async function GET(request: Request) {
       "provision_google_trainer",
     );
     if (provisionError) {
-      return failOAuth(siteUrl, supabase, "oauth_failed");
+      return failAfterExchange(siteUrl, supabase, "oauth_failed");
     }
     if (provisionResult === "created") {
       newlyProvisioned = true;
@@ -112,13 +116,13 @@ export async function GET(request: Request) {
 
     const refetch = await fetchUserRoles(supabase, user.id);
     if (refetch.error) {
-      return failOAuth(siteUrl, supabase, "oauth_failed");
+      return failAfterExchange(siteUrl, supabase, "oauth_failed");
     }
     roles = refetch.roles;
   }
 
   if (roles.length === 0) {
-    return failOAuth(siteUrl, supabase, "no_access");
+    return failAfterExchange(siteUrl, supabase, "no_access");
   }
 
   if (newlyProvisioned) {
