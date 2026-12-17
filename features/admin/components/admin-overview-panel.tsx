@@ -1,59 +1,70 @@
-import Link from "next/link";
-
-import { AdminExportButtons } from "@/features/admin/components/admin-export-buttons";
-import { ADMIN_EMPTY_MONTH_DATA, ADMIN_NAV_MATRIX, ADMIN_NAV_TRAINERS } from "@/features/admin/domain/admin-messages";
-import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
+import {
+  ADMIN_COUNT_DRAFT,
+  ADMIN_COUNT_MISSING,
+  ADMIN_COUNT_SUBMITTED,
+  ADMIN_EMPTY_MONTH_DATA,
+  ADMIN_OVERVIEW_TITLE,
+} from "@/features/admin/domain/admin-messages";
 import type { AdminOverviewCounts } from "@/features/admin/server/load-admin-overview";
+import {
+  TRAINER_HUB_BODY_TEXT_CLASS,
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_SURFACE_CLASS,
+  TRAINER_HUB_MAIN_CLASS,
+  TRAINER_HUB_MUTED_TEXT_CLASS,
+  TRAINER_HUB_PAGE_TITLE_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { cx } from "@/utils/cx";
 
 type Props = {
   selectedMonth: string;
   counts: AdminOverviewCounts;
   totalTrainers: number;
-  monthInUrl: boolean;
 };
+
+const countCards = [
+  { label: ADMIN_COUNT_DRAFT, key: "szkic" },
+  { label: ADMIN_COUNT_SUBMITTED, key: "zlozony" },
+  { label: ADMIN_COUNT_MISSING, key: "brak" },
+] as const;
 
 export function AdminOverviewPanel({
   selectedMonth,
   counts,
   totalTrainers,
-  monthInUrl,
 }: Props) {
-  const monthQs = formatAdminMonthSearchParam(selectedMonth);
   const hasData = totalTrainers > 0;
 
   return (
-    <div className="flex flex-col gap-6 px-6 py-8">
-      <h1 className="text-display-xs font-semibold text-primary">Przegląd miesiąca</h1>
+    <div className={cx(TRAINER_HUB_MAIN_CLASS, "flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
+      <header className="space-y-1">
+        <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>{ADMIN_OVERVIEW_TITLE}</h1>
+        <p className={TRAINER_HUB_BODY_TEXT_CLASS}>
+          Raporty trenerów w wybranym miesiącu.
+        </p>
+      </header>
+
       {!hasData ? (
-        <p role="status">{ADMIN_EMPTY_MONTH_DATA}</p>
+        <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+          {ADMIN_EMPTY_MONTH_DATA}
+        </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-3">
-          <li className="rounded-xl border border-secondary p-4">
-            <p className="text-sm text-secondary">Szkic</p>
-            <p className="text-display-xs font-semibold">{counts.szkic}</p>
-          </li>
-          <li className="rounded-xl border border-secondary p-4">
-            <p className="text-sm text-secondary">Złożony</p>
-            <p className="text-display-xs font-semibold">{counts.zlozony}</p>
-          </li>
-          <li className="rounded-xl border border-secondary p-4">
-            <p className="text-sm text-secondary">Brak</p>
-            <p className="text-display-xs font-semibold">{counts.brak}</p>
-          </li>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {countCards.map((card) => (
+            <li
+              key={card.key}
+              className={cx(TRAINER_HUB_CARD_SURFACE_CLASS, TRAINER_HUB_CARD_PADDING_CLASS)}
+            >
+              <p className={TRAINER_HUB_MUTED_TEXT_CLASS}>{card.label}</p>
+              <p className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-primary">
+                {counts[card.key]}
+              </p>
+            </li>
+          ))}
         </ul>
       )}
-      <AdminExportButtons
-        selectedMonth={monthInUrl ? selectedMonth : null}
-        layout="overview"
-      />
-      <nav className="flex flex-wrap gap-3 text-sm">
-        <Link className="underline" href={`/admin/matrix?month=${monthQs}`}>
-          {ADMIN_NAV_MATRIX}
-        </Link>
-        <Link className="underline" href={`/admin/trainers?month=${monthQs}`}>
-          {ADMIN_NAV_TRAINERS}
-        </Link>
-      </nav>
+
     </div>
   );
 }

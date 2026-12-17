@@ -1,18 +1,14 @@
 "use client";
 
-import type { ComponentType } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
   AlertCircle,
-  Building07,
-  Calendar,
   ChevronRight,
   File05,
   MarkerPin01,
-  Users01,
 } from "@untitledui/icons";
 
 import { Button } from "@/components/base/buttons/button";
@@ -23,6 +19,7 @@ import {
   pulpitCountUnit,
   PULPIT_INCOMPLETE_CHIP_LABEL,
   resolvePulpitHeroArt,
+  type PulpitFeaturedReport,
   type PulpitGapRow,
   type PulpitSidebarWorkshop,
 } from "@/features/report/domain/pulpit";
@@ -40,8 +37,9 @@ import {
   PULPIT_KPI_WORKSHOPS,
   PULPIT_KPI_WORKSHOPS_UNIT,
   PULPIT_MONTHLY_REPORT_LABEL,
-  PULPIT_OPEN_REPORT_ARROW_LABEL,
+  PULPIT_OPEN_REPORT_LABEL,
   PULPIT_PAGE_TITLE,
+  TRAINER_HUB_PROMO_TAGLINE,
   PULPIT_WORKSHOPS_EMPTY,
   PULPIT_WORKSHOPS_SEE_ALL,
   PULPIT_WORKSHOPS_SIDEBAR_TITLE,
@@ -49,6 +47,18 @@ import {
   PULPIT_YEAR_SUMMARY_HEADING,
   STAGE_OPEN_CHIP,
 } from "@/features/report/domain/report-messages";
+import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub-filter-controls";
+import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
+import {
+  TRAINER_HUB_BODY_TEXT_CLASS,
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_RADIUS_CLASS,
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_MUTED_TEXT_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+  TRAINER_HUB_SECTION_TITLE_CLASS,
+  TRAINER_HUB_UI_TEXT_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import type { PulpitPageData } from "@/features/report/server/load-pulpit";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
@@ -70,54 +80,57 @@ function gapRowMonthIso(row: PulpitGapRow): string | null {
   return row.monthIso;
 }
 
-const pulpitCardClassName =
-  "rounded-2xl border border-secondary bg-primary p-5 shadow-xs sm:p-6";
+/** Claude window fill sampled from the model card (#f7f7f7), used on every Pulpit surface. */
+const PULPIT_WINDOW_BG_CLASS = "bg-[#f7f7f7]";
 
-function MiniBarSparkline({ accentClass, seed }: { accentClass: string; seed: number }) {
-  const heights = [35, 58, 42, 72, 48, 65, 40].map(
-    (base, index) => base + ((seed + index * 7) % 18),
-  );
-  return (
-    <div className="mt-4 flex h-10 items-end gap-1.5" aria-hidden>
-      {heights.map((height, index) => (
-        <div
-          key={index}
-          className={cx("flex-1 rounded-sm opacity-85", accentClass)}
-          style={{ height: `${Math.min(height, 100)}%` }}
-        />
-      ))}
-    </div>
-  );
-}
+const pulpitCardClassName = cx(
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_RADIUS_CLASS,
+  PULPIT_WINDOW_BG_CLASS,
+);
 
-function PulpitKpiCard({
-  value,
+/** Fades month illustration into the white report card — narrow band so more art stays visible. */
+const pulpitMonthHeroArtFadeClassName =
+  "bg-linear-to-r from-primary from-[2%] via-primary/45 via-[18%] to-transparent to-[42%]";
+const pulpitMonthHeroArtFadeMobileClassName =
+  "bg-linear-to-t from-primary from-[8%] via-primary/35 via-[28%] to-transparent";
+const pulpitMonthHeroArtObjectClassName = "object-cover object-[58%_50%]";
+
+const pulpitWorkshopsWindowArtSrc = "/images/pulpit/warsztat-window-2.png";
+const pulpitChildrenWindowArtSrc = "/images/pulpit/dzieci_window.png";
+const pulpitFacilitiesWindowArtSrc = "/images/pulpit/placowki_window.png";
+
+/** Claude model card: art flush to the top edge, 12 px radius, shared Pulpit window fill. */
+const pulpitClaudeWindowClassName = cx(
+  "flex h-full flex-col overflow-hidden rounded-xl shadow-none",
+  PULPIT_WINDOW_BG_CLASS,
+);
+
+function PulpitKpiArtWindow({
+  artSrc,
   label,
+  value,
   unit,
-  icon: Icon,
-  sparkSeed,
-  sparkClass,
 }: {
-  value: number;
+  artSrc: string;
   label: string;
+  value: number;
   unit: string;
-  icon: ComponentType<{ className?: string }>;
-  sparkSeed: number;
-  sparkClass: string;
 }) {
   return (
-    <div className={pulpitCardClassName}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-secondary">
-          <Icon className="size-5 text-fg-brand-secondary" aria-hidden />
-        </div>
+    <div className={pulpitClaudeWindowClassName}>
+      <img
+        src={artSrc}
+        alt=""
+        className="h-[6.75rem] w-full shrink-0 object-cover object-center"
+      />
+      <div className="px-4 py-3.5">
+        <dt className="text-[15px] font-semibold text-primary">{label}</dt>
+        <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
+          {value}{" "}
+          <span className="text-md font-medium text-tertiary">{unit}</span>
+        </dd>
       </div>
-      <dt className="mt-4 text-sm font-medium text-tertiary">{label}</dt>
-      <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
-        {value}{" "}
-        <span className="text-md font-medium text-tertiary">{unit}</span>
-      </dd>
-      <MiniBarSparkline accentClass={sparkClass} seed={sparkSeed} />
     </div>
   );
 }
@@ -132,15 +145,15 @@ function gapRowIconClass(row: PulpitGapRow): string {
   return "text-warning-600 bg-warning-50";
 }
 
-function GapRowIcon({ row }: { row: PulpitGapRow }) {
-  const iconClassName = "size-5";
+function GapRowLeadingIcon({ row }: { row: PulpitGapRow }) {
+  const className = "size-5";
   if (row.kind === "facility") {
-    return <MarkerPin01 className={iconClassName} aria-hidden />;
+    return <MarkerPin01 className={className} aria-hidden />;
   }
   if (row.kind === "month-missing") {
-    return <AlertCircle className={iconClassName} aria-hidden />;
+    return <AlertCircle className={className} aria-hidden />;
   }
-  return <File05 className={iconClassName} aria-hidden />;
+  return <File05 className={className} aria-hidden />;
 }
 
 function GapRowLink({ row }: { row: PulpitGapRow }) {
@@ -151,7 +164,7 @@ function GapRowLink({ row }: { row: PulpitGapRow }) {
       href={row.href}
       className={cx(
         focusRingClassName,
-        "flex items-center gap-3 px-4 py-3.5 font-medium text-primary no-underline hover:bg-secondary",
+        "flex items-center gap-3 px-4 py-3 no-underline hover:bg-[#f7f7f7]",
       )}
     >
       <span
@@ -160,34 +173,69 @@ function GapRowLink({ row }: { row: PulpitGapRow }) {
           gapRowIconClass(row),
         )}
       >
-        <GapRowIcon row={row} />
+        <GapRowLeadingIcon row={row} />
       </span>
       <span className="min-w-0 flex-1">
         {monthIso && row.kind === "draft-fields" ? (
           <>
-            <span className="block font-semibold text-primary">
+            <span className={cx("block font-medium text-primary", TRAINER_HUB_UI_TEXT_CLASS)}>
               {formatPolishMonthTitle(monthIso)} · {STAGE_OPEN_CHIP}
             </span>
-            <span className="mt-0.5 block text-sm font-normal text-secondary">
+            <span className={cx("mt-0.5 block", TRAINER_HUB_MUTED_TEXT_CLASS)}>
               {formatPulpitFieldGapLead(row.fieldLabels)}
               <span className="sr-only"> {row.primaryText}</span>
             </span>
           </>
         ) : monthIso && (row.kind === "month-missing" || row.kind === "month-draft") ? (
-          <span className="block text-sm font-semibold text-primary">{row.primaryText}</span>
+          <span className={cx("block font-medium text-primary", TRAINER_HUB_UI_TEXT_CLASS)}>
+            {row.primaryText}
+          </span>
         ) : row.kind === "facility" ? (
           <>
-            <span className="block font-semibold text-primary">{row.primaryText}</span>
-            <span className="mt-0.5 block text-sm font-normal text-secondary">
+            <span className={cx("block font-medium text-primary", TRAINER_HUB_UI_TEXT_CLASS)}>
+              {row.primaryText}
+            </span>
+            <span className={cx("mt-0.5 block", TRAINER_HUB_MUTED_TEXT_CLASS)}>
               {PULPIT_FACILITY_GAP_HINT}
             </span>
           </>
         ) : (
-          <span className="block text-sm text-primary">{row.primaryText}</span>
+          <span className={cx("block font-medium text-primary", TRAINER_HUB_UI_TEXT_CLASS)}>
+            {row.primaryText}
+          </span>
         )}
       </span>
       <ChevronRight className="size-5 shrink-0 text-fg-quaternary" aria-hidden />
     </Link>
+  );
+}
+
+function FeaturedReportCardCopy({
+  featured,
+  featuredSummary,
+}: {
+  featured: PulpitFeaturedReport;
+  featuredSummary: string | null;
+}) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs font-semibold tracking-widest text-tertiary uppercase">
+          {PULPIT_MONTHLY_REPORT_LABEL}
+        </p>
+        <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-secondary shadow-xs ring-1 ring-secondary">
+          {featured.statusLabel}
+        </span>
+      </div>
+      <p className="text-display-sm font-semibold text-primary">
+        {formatPolishMonthTitle(featured.monthIso)}
+      </p>
+      {featuredSummary ? (
+        <p className={cx("font-medium text-secondary", TRAINER_HUB_BODY_TEXT_CLASS)}>
+          {featuredSummary}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -244,100 +292,122 @@ export function PulpitPanel({ data }: Props) {
   const gapBadgeCount = currentGapRows.length + earlierMissingRows.length;
 
   return (
-    <section className="space-y-8">
-      <header className="space-y-1">
-        <p className="sr-only">{PULPIT_PAGE_TITLE}</p>
-        <h1 className="text-display-sm font-semibold text-primary">{data.greeting}</h1>
-        <p className="text-md text-secondary">{data.todayLine}</p>
+    <section className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
+      <TrainerHubPromoBanner
+        headingId="pulpit-promo-heading"
+        title={PULPIT_PAGE_TITLE}
+        tagline={TRAINER_HUB_PROMO_TAGLINE}
+        size="compact"
+        desktopArtSrc="/images/pulpit/pulpit.png"
+        desktopArtObjectClassName="object-cover object-center -scale-x-100"
+        mobileArtSrc="/images/pulpit/pulpit-mobile.png"
+        mobileArtObjectClassName="object-cover object-center -scale-x-100"
+      />
+
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-2xl font-bold text-primary">{data.greeting}</p>
+          <p className={cx("text-secondary", TRAINER_HUB_BODY_TEXT_CLASS)}>{data.todayLine}</p>
+        </div>
+        {featured ? (
+          <Button href={featured.actionHref} className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}>
+            {PULPIT_OPEN_REPORT_LABEL}
+          </Button>
+        ) : null}
       </header>
 
       {featured ? (
         <div
           className={cx(
-            "relative min-h-[260px] overflow-hidden rounded-3xl border border-secondary shadow-xs",
-            featuredHeroArt
-              ? "bg-[#FFF8D6]"
-              : "bg-linear-to-br from-[#FFD803]/35 via-[#FFF8D6] to-primary",
+            "relative overflow-hidden",
+            TRAINER_HUB_CARD_RADIUS_CLASS,
+            PULPIT_WINDOW_BG_CLASS,
           )}
         >
           {featuredHeroArt ? (
-            <Image
-              src={featuredHeroArt.src}
-              alt={featuredHeroArt.alt}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          ) : (
-            <div className="absolute inset-0" aria-hidden>
-              <RibbonFieldGradient />
-            </div>
-          )}
-          <div
-            className={cx(
-              "relative z-10 flex min-h-[260px] flex-col justify-center gap-4 p-8 md:max-w-xl md:p-10",
-              featuredHeroArt &&
-                "bg-linear-to-r from-[#FFF8D6]/95 via-[#FFF8D6]/75 to-transparent md:from-[#FFF8D6]/90 md:via-[#FFF8D6]/55",
-            )}
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-semibold tracking-widest text-tertiary uppercase">
-                {PULPIT_MONTHLY_REPORT_LABEL}
-              </p>
-              <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-secondary shadow-xs ring-1 ring-secondary">
-                {featured.statusLabel}
-              </span>
-            </div>
-            <p className="text-display-sm font-semibold text-primary">
-              {formatPolishMonthTitle(featured.monthIso)}
-            </p>
-            {featuredSummary ? (
-              <p className="text-md font-medium text-secondary">{featuredSummary}</p>
-            ) : null}
-            <div>
-              <Button
-                href={featured.actionHref}
-                color="secondary"
-                size="lg"
-                className="min-h-11 rounded-full! border-0 bg-[#1B2D4A] px-5 text-white hover:bg-[#152438] hover:text-white"
-                iconTrailing={ChevronRight}
+            <div className="relative flex min-h-40 flex-col md:grid md:min-h-44 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
+              <div
+                className="relative aspect-[4/3] w-full shrink-0 overflow-hidden sm:aspect-[5/3] md:hidden"
+                aria-hidden
               >
-                {PULPIT_OPEN_REPORT_ARROW_LABEL}
-              </Button>
+                <Image
+                  src={featuredHeroArt.src}
+                  alt=""
+                  fill
+                  priority
+                  quality={90}
+                  sizes="(max-width: 767px) 200vw, 100vw"
+                  className={pulpitMonthHeroArtObjectClassName}
+                />
+                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeMobileClassName)} />
+              </div>
+
+              <div
+                className={cx(
+                  "relative z-10 flex flex-col justify-center gap-4",
+                  TRAINER_HUB_CARD_PADDING_CLASS,
+                )}
+              >
+                <FeaturedReportCardCopy
+                  featured={featured}
+                  featuredSummary={featuredSummary}
+                />
+              </div>
+
+              <div className="relative hidden min-h-44 md:block" aria-hidden>
+                <Image
+                  src={featuredHeroArt.src}
+                  alt={featuredHeroArt.alt}
+                  fill
+                  priority
+                  quality={90}
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className={pulpitMonthHeroArtObjectClassName}
+                />
+                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeClassName)} />
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="absolute inset-0 min-h-40" aria-hidden>
+                <RibbonFieldGradient />
+              </div>
+              <div
+                className={cx(
+                  "relative z-10 flex min-h-40 flex-col justify-center gap-4",
+                  TRAINER_HUB_CARD_PADDING_CLASS,
+                )}
+              >
+                <FeaturedReportCardCopy
+                  featured={featured}
+                  featuredSummary={featuredSummary}
+                />
+              </div>
+            </>
+          )}
         </div>
       ) : null}
 
       <section aria-labelledby="pulpit-year-heading">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="pulpit-year-heading" className="text-lg font-semibold text-primary">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <h2 id="pulpit-year-heading" className={TRAINER_HUB_SECTION_TITLE_CLASS}>
             {PULPIT_YEAR_SUMMARY_HEADING}
           </h2>
-          <label className="grid gap-1 text-sm font-semibold text-primary">
-            <span className="sr-only">{MOJE_WARSZTATY_YEAR_LABEL}</span>
-            <select
-              className={cx(
-                focusRingClassName,
-                "min-h-11 min-w-[7.5rem] rounded-lg border border-primary bg-primary px-3 text-md",
-              )}
-              aria-label={MOJE_WARSZTATY_YEAR_LABEL}
-              value={data.year}
-              onChange={(event) => {
-                router.push(buildPulpitHref(Number.parseInt(event.target.value, 10)));
-              }}
-            >
-              {data.yearOptions.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
+          <TrainerHubFilterSelect
+            label={MOJE_WARSZTATY_YEAR_LABEL}
+            value={String(data.year)}
+            options={data.yearOptions.map((year) => ({
+              value: String(year),
+              label: String(year),
+            }))}
+            onChange={(value) => {
+              router.push(buildPulpitHref(Number.parseInt(value, 10)));
+            }}
+          />
         </div>
-        <dl className="grid gap-4 sm:grid-cols-3">
-          <PulpitKpiCard
+        <dl className="grid items-stretch gap-4 sm:grid-cols-3">
+          <PulpitKpiArtWindow
+            artSrc={pulpitWorkshopsWindowArtSrc}
             label={PULPIT_KPI_WORKSHOPS}
             value={data.counts.workshops}
             unit={pulpitCountUnit(
@@ -346,11 +416,9 @@ export function PulpitPanel({ data }: Props) {
               "warsztaty",
               PULPIT_KPI_WORKSHOPS_UNIT,
             )}
-            icon={Calendar}
-            sparkSeed={data.counts.workshops}
-            sparkClass="bg-[#F8B322]/70"
           />
-          <PulpitKpiCard
+          <PulpitKpiArtWindow
+            artSrc={pulpitChildrenWindowArtSrc}
             label={PULPIT_KPI_CHILDREN}
             value={data.counts.children}
             unit={pulpitCountUnit(
@@ -359,11 +427,9 @@ export function PulpitPanel({ data }: Props) {
               "dzieci",
               PULPIT_KPI_CHILDREN_UNIT,
             )}
-            icon={Users01}
-            sparkSeed={data.counts.children}
-            sparkClass="bg-[#54C0DA]/70"
           />
-          <PulpitKpiCard
+          <PulpitKpiArtWindow
+            artSrc={pulpitFacilitiesWindowArtSrc}
             label={PULPIT_KPI_FACILITIES}
             value={data.counts.facilities}
             unit={pulpitCountUnit(
@@ -372,9 +438,6 @@ export function PulpitPanel({ data }: Props) {
               "placówki",
               PULPIT_KPI_FACILITIES_UNIT,
             )}
-            icon={Building07}
-            sparkSeed={data.counts.facilities}
-            sparkClass="bg-[#A78BFA]/70"
           />
         </dl>
       </section>
@@ -382,17 +445,17 @@ export function PulpitPanel({ data }: Props) {
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <section aria-labelledby="pulpit-gaps-heading" className={pulpitCardClassName}>
           <div className="mb-3 flex items-center gap-2">
-            <h2 id="pulpit-gaps-heading" className="text-lg font-semibold text-primary">
+            <h2 id="pulpit-gaps-heading" className={TRAINER_HUB_SECTION_TITLE_CLASS}>
               {PULPIT_GAPS_HEADING}
             </h2>
             {gapBadgeCount > 0 ? (
-              <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-[#F8B322] px-2 py-0.5 text-xs font-bold text-primary">
+              <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-[#F8B322] px-2 py-0.5 text-[12px] font-medium leading-5 text-primary">
                 {gapBadgeCount}
               </span>
             ) : null}
           </div>
           {gapRows.length === 0 ? (
-            <p className="text-secondary" role="status">
+            <p className={TRAINER_HUB_MUTED_TEXT_CLASS} role="status">
               {PULPIT_GAPS_EMPTY}
             </p>
           ) : (
@@ -411,7 +474,8 @@ export function PulpitPanel({ data }: Props) {
                   <summary
                     className={cx(
                       focusRingClassName,
-                      "cursor-pointer px-2 py-2 text-sm font-semibold text-secondary",
+                      "cursor-pointer px-2 py-2 font-medium text-tertiary",
+                      TRAINER_HUB_UI_TEXT_CLASS,
                     )}
                   >
                     {PULPIT_EARLIER_MONTHS_LABEL} ({earlierMissingRows.length})
@@ -436,7 +500,11 @@ export function PulpitPanel({ data }: Props) {
             </h2>
             <Link
               href={buildMojeWarsztatyHubHref({ year: data.year, tab: "list" })}
-              className={cx(focusRingClassName, "text-sm font-semibold text-utility-blue-600")}
+              className={cx(
+                focusRingClassName,
+                TRAINER_HUB_UI_TEXT_CLASS,
+                "font-medium text-[#F8B322] no-underline hover:text-[#DF9418]",
+              )}
             >
               {PULPIT_WORKSHOPS_SEE_ALL} →
             </Link>

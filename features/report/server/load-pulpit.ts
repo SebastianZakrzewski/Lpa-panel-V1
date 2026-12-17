@@ -17,7 +17,6 @@ import { yearOptionsFromObligationAndWorkshops } from "@/features/report/domain/
 import {
   listWorkshopsForTrainerPulpit,
 } from "@/features/report/repositories/workshops-repository";
-import { readOwnTrainerFirstName } from "@/features/account/repositories/trainer-profile-repository";
 import { classifyTrainerMonths } from "@/features/report/server/classify-trainer-months";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { warsawCalendarDate } from "@/lib/dates/warsaw";
@@ -50,7 +49,7 @@ export async function loadPulpitPage(
     reportsResult,
     facilitiesResult,
     documentsResult,
-    trainerFirstName,
+    trainerResult,
   ] = await Promise.all([
       classifyTrainerMonths(trainerId),
       listWorkshopsForTrainerPulpit(supabase, trainerId),
@@ -65,7 +64,7 @@ export async function loadPulpitPage(
         .is("archived_at", null)
         .order("name", { ascending: true }),
       supabase.from("workshop_documents").select("workshop_id"),
-      readOwnTrainerFirstName(supabase, trainerId),
+      supabase.from("trainers").select("first_name").eq("id", trainerId).maybeSingle(),
     ]);
 
   const workshops = workshopsResult.data ?? [];
@@ -192,7 +191,7 @@ export async function loadPulpitPage(
   return {
     year,
     yearOptions,
-    greeting: formatPulpitGreeting(trainerFirstName),
+    greeting: formatPulpitGreeting(trainerResult.data?.first_name ?? null),
     todayLine: formatPulpitTodayLine(now),
     counts,
     featuredReport,

@@ -331,10 +331,10 @@ export function validateWorkshopDraftDates(input: {
   const deliveryEndDate = normalizeOptionalDate(input.deliveryEndDate);
 
   if (deliveryDate !== null && !isDateInReportMonth(deliveryDate, input.reportMonth)) {
-    fieldErrors.deliveryDate = "Data musi mieścić się w miesiącu raportu.";
+    fieldErrors.deliveryDate = REPORT_MONTH_MISMATCH_MESSAGE;
   }
   if (deliveryEndDate !== null && !isDateInReportMonth(deliveryEndDate, input.reportMonth)) {
-    fieldErrors.deliveryEndDate = "Data musi mieścić się w miesiącu raportu.";
+    fieldErrors.deliveryEndDate = REPORT_MONTH_MISMATCH_MESSAGE;
   }
 
   if (

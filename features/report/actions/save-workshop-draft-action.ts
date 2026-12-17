@@ -114,7 +114,6 @@ export async function saveWorkshopDraftAction(
   } else {
     reportMonth = resolveWorkshopReportMonth(input.deliveryDate, input.reportMonth);
   }
-
   const validation = validateWorkshopDraftDates({
     deliveryDate: input.deliveryDate,
     deliveryEndDate: input.deliveryEndDate,

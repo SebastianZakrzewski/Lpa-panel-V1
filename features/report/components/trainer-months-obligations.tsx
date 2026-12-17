@@ -6,6 +6,8 @@ import { KindChip, StageChip, TimingChip } from "@/features/report/components/re
 import type { ClassifiedMonth } from "@/features/report/domain/classify-months";
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 import { Button } from "@/components/base/buttons/button";
+import { TRAINER_HUB_BUTTON_SECONDARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
+import { cx } from "@/utils/cx";
 import { Table, TableCard } from "@/components/application/table/table";
 
 type ReportRow = {
@@ -65,7 +67,11 @@ export function TrainerMonthsObligations({ classified, reportByMonth }: Props) {
                     </Table.Cell>
                     <Table.Cell>
                       {stage === "open" && (
-                        <Button href={monthHref} color="secondary" size="sm">
+                        <Button
+                          href={monthHref}
+                          color="secondary"
+                          className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+                        >
                           Otwórz szkic
                         </Button>
                       )}
@@ -105,7 +111,11 @@ export function TrainerMonthsObligations({ classified, reportByMonth }: Props) {
               </div>
               <div className="mt-3 text-sm">
                 {stage === "open" && (
-                  <Button href={monthHref} color="secondary" size="sm">
+                  <Button
+                    href={monthHref}
+                    color="secondary"
+                    className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+                  >
                     Otwórz szkic
                   </Button>
                 )}

@@ -7,7 +7,12 @@ import {
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
-import { completeSubmitDeclaration } from "./helpers/submit-declaration";
+import { openAddWorkshopForm } from "./helpers/choose-hub-dropdown";
+import {
+  completeSubmitDeclaration,
+  fillOwnUnpaidWorkshopV2Draft,
+  uploadMinimalWorkshopPdf,
+} from "./helpers/submit-declaration";
 
 test.describe("E03 zero month report mobile journey", () => {
   test.beforeEach(({}, testInfo) => {
@@ -31,6 +36,7 @@ test.describe("E03 zero month report mobile journey", () => {
 
       const month = "2026-08";
       await page.goto(`/months?month=${month}`);
+      await page.waitForURL(/\/reports\?month=/);
 
       await expect(
         page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
@@ -40,7 +46,7 @@ test.describe("E03 zero month report mobile journey", () => {
       const timingChipSlot = page.getByLabel("Miejsce na chip terminu");
       await expect(timingChipSlot.getByText(/W terminie|Spóźniony|Zaległy/)).toBeVisible();
       await expect(timingChipSlot).not.toContainText(/Zwykły/i);
-      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await openAddWorkshopForm(page);
       await expect(page.getByRole("button", { name: "Zapisz szkic" })).toBeVisible();
       await expect(page.getByText("Zerowy")).toBeHidden();
       // REQ-129: zero CTA hides when a workshop remains in the list (asserted after Zapisz szkic on 2026-09).
@@ -64,12 +70,18 @@ test.describe("E03 zero month report mobile journey", () => {
 
       const monthWorkshop = "2026-09";
       await page.goto(`/months?month=${monthWorkshop}`);
-      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await page.waitForURL(/\/reports\?month=/);
+      await openAddWorkshopForm(page);
       await expect(page.getByRole("button", { name: "Zapisz szkic" })).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
       ).toBeVisible();
 
+      await fillOwnUnpaidWorkshopV2Draft(page, {
+        facilityLabel: facilityName,
+        dateFrom: "2026-09-10",
+      });
+      await uploadMinimalWorkshopPdf(page);
       await page.getByRole("button", { name: "Zapisz szkic" }).click();
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);

@@ -1,54 +1,84 @@
 "use client";
 
+import { Calendar } from "@untitledui/icons";
+
 import { WorkshopListStatusChip } from "@/features/report/components/moje-warsztaty-chips";
 import {
+  TrainerHubEmptyState,
+  TrainerHubListFrame,
+} from "@/features/report/components/trainer-hub-empty-state";
+import {
+  ADD_WORKSHOP_LABEL,
   MOJE_WARSZTATY_EMPTY_YEAR,
+  MOJE_WARSZTATY_EMPTY_YEAR_HINT,
   MOJE_WARSZTATY_FACILITY_FILTER_LABEL,
   MOJE_WARSZTATY_LIST_MODEL_HEADER,
   MOJE_WARSZTATY_LIST_STATUS_HEADER,
   MOJE_WARSZTATY_LIST_TERMIN_HEADER,
-  MOJE_WARSZTATY_TAB_LIST,
 } from "@/features/report/domain/report-messages";
+import { TRAINER_HUB_BUTTON_SECONDARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
 import type { TrainerWorkshopListRowView } from "@/features/report/domain/moje-warsztaty-workshop-list";
-import { Table, TableCard } from "@/components/application/table/table";
+import { Button } from "@/components/base/buttons/button";
+import { Table } from "@/components/application/table/table";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type Props = {
   listRows: TrainerWorkshopListRowView[];
+  addWorkshopHref?: string | null;
   onOpenWorkshop: (workshopId: string) => void;
 };
 
-export function MojeWarsztatyWorkshopsSection({ listRows, onOpenWorkshop }: Props) {
+export function MojeWarsztatyWorkshopsSection({
+  listRows,
+  addWorkshopHref = null,
+  onOpenWorkshop,
+}: Props) {
   return (
-    <TableCard.Root className="ring-1 ring-secondary">
-      <TableCard.Header title={MOJE_WARSZTATY_TAB_LIST} badge={listRows.length} />
-      <div className="px-4 py-4 sm:px-6 sm:py-5">
-        <WorkshopListPanel rows={listRows} onOpenWorkshop={onOpenWorkshop} />
-      </div>
-    </TableCard.Root>
+    <TrainerHubListFrame>
+      <WorkshopListPanel
+        rows={listRows}
+        addWorkshopHref={addWorkshopHref}
+        onOpenWorkshop={onOpenWorkshop}
+      />
+    </TrainerHubListFrame>
   );
 }
 
 function WorkshopListPanel({
   rows,
+  addWorkshopHref,
   onOpenWorkshop,
 }: {
   rows: TrainerWorkshopListRowView[];
+  addWorkshopHref: string | null;
   onOpenWorkshop: (workshopId: string) => void;
 }) {
   if (rows.length === 0) {
     return (
-      <p className="text-md text-secondary" role="status">
-        {MOJE_WARSZTATY_EMPTY_YEAR}
-      </p>
+      <TrainerHubEmptyState
+        icon={Calendar}
+        title={MOJE_WARSZTATY_EMPTY_YEAR}
+        description={MOJE_WARSZTATY_EMPTY_YEAR_HINT}
+        action={
+          addWorkshopHref ? (
+            <Button
+              href={addWorkshopHref}
+              color="secondary"
+              className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+            >
+              {`+ ${ADD_WORKSHOP_LABEL}`}
+            </Button>
+          ) : null
+        }
+      />
     );
   }
 
   return (
     <>
       <div className="hidden md:block">
-        <Table aria-label="Lista warsztatów" className="-mx-4 sm:-mx-6">
+        <Table aria-label="Lista warsztatów">
           <Table.Header>
             <Table.Head id="termin" label={MOJE_WARSZTATY_LIST_TERMIN_HEADER} isRowHeader />
             <Table.Head id="facility" label={MOJE_WARSZTATY_FACILITY_FILTER_LABEL} />
@@ -78,14 +108,14 @@ function WorkshopListPanel({
           </Table.Body>
         </Table>
       </div>
-      <ul className="space-y-3 md:hidden" aria-label="Lista warsztatów">
+      <ul className="divide-y divide-black/10 md:hidden" aria-label="Lista warsztatów">
         {rows.map((row) => (
           <li key={row.id}>
             <button
               type="button"
               className={cx(
                 focusRingClassName,
-                "flex w-full flex-col gap-2 rounded-lg border border-secondary bg-primary p-4 text-left",
+                "flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-[#f7f7f7]",
               )}
               onClick={() => {
                 onOpenWorkshop(row.id);

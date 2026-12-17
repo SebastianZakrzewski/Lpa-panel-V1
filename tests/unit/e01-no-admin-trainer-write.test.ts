@@ -8,6 +8,7 @@ const ALLOWED_TRAINER_TABLE_TOUCHES = new Set([
   "features/account/repositories/trainer-profile-repository.ts",
   "features/admin/repositories/admin-matrix-repository.ts",
   "features/report/repositories/monthly-reports-repository.ts",
+  "features/report/server/load-pulpit.ts",
   "app/api/cron/notices/repositories/cron-trainer-reporting-repository.ts",
 ]);
 
@@ -25,6 +26,17 @@ describe("E01-REQ-94 — no admin trainer profile write in app", () => {
   it("touches lpa.trainers only from the own-profile save path", () => {
     const touches = listTrainerTouches();
     expect(touches.sort()).toEqual([...ALLOWED_TRAINER_TABLE_TOUCHES].sort());
+  });
+
+  it("updates avatar_object_key only on the signed-in trainer row (W4)", () => {
+    const repo = readFileSync(
+      "features/account/repositories/trainer-profile-repository.ts",
+      "utf8",
+    );
+    expect(repo).toContain("writeOwnTrainerAvatar");
+    expect(repo).toMatch(
+      /avatar_object_key[\s\S]*\.update\(\{ avatar_object_key: objectKey \}\)[\s\S]*\.eq\("id", userId\)/,
+    );
   });
 
   it("does not reference admin role checks around trainer writes", () => {

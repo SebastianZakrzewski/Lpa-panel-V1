@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CalendarDate } from "@internationalized/date";
+import { I18nProvider } from "react-aria-components";
 
 import { CalendarDayWorkshopsDialog } from "@/features/report/components/calendar-day-workshops-dialog";
 import {
@@ -68,29 +69,31 @@ export function MojeWarsztatyCalendarPanel({
       <p className="max-w-prose text-sm text-secondary">{MOJE_WARSZTATY_CALENDAR_INTRO}</p>
       <div className="flex justify-start overflow-x-auto pb-1">
         <div className="rounded-lg border border-secondary bg-secondary/40 p-4">
-          <Calendar
-            aria-label={`Kalendarz warsztatów ${year}`}
-            defaultFocusedValue={defaultFocusedValue}
-            highlightedDates={highlightedDates}
-            onChange={(value) => {
-              if (!value || Array.isArray(value)) {
-                return;
-              }
-              const calendarDate = value as CalendarDate;
-              const ids = workshopIdsOnCalendarDate(sources, calendarDate);
-              if (ids.length === 0) {
-                return;
-              }
-              if (ids.length === 1) {
-                onSelectWorkshop(ids[0]!);
-                return;
-              }
-              setDayPick({
-                dateLabel: formatCalendarDayLabel(calendarDate),
-                workshopIds: ids,
-              });
-            }}
-          />
+          <I18nProvider locale="pl-PL">
+            <Calendar
+              aria-label={`Kalendarz warsztatów ${year}`}
+              defaultFocusedValue={defaultFocusedValue}
+              highlightedDates={highlightedDates}
+              onChange={(value) => {
+                if (!value || Array.isArray(value)) {
+                  return;
+                }
+                const calendarDate = value as CalendarDate;
+                const ids = workshopIdsOnCalendarDate(sources, calendarDate);
+                if (ids.length === 0) {
+                  return;
+                }
+                if (ids.length === 1) {
+                  onSelectWorkshop(ids[0]!);
+                  return;
+                }
+                setDayPick({
+                  dateLabel: formatCalendarDayLabel(calendarDate),
+                  workshopIds: ids,
+                });
+              }}
+            />
+          </I18nProvider>
         </div>
       </div>
       <CalendarDayWorkshopsDialog

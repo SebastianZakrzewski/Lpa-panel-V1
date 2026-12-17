@@ -9,11 +9,7 @@ import {
 } from "../tests/support/fixtures";
 
 async function continueAddWorkshopFromFacility(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
-  const dialog = page.getByRole("dialog");
-  if (await dialog.isVisible().catch(() => false)) {
-    await page.getByRole("link", { name: "Dalej" }).click();
-  }
+  await page.getByRole("link", { name: /Dodaj warsztat/i }).click();
   await page.waitForURL(/\/reports\?month=\d{4}-\d{2}(&|$)/);
 }
 
@@ -40,19 +36,19 @@ test.describe("E08-09 Warsztaty w placówce", () => {
         page.getByRole("heading", { name: "Warsztaty w tej placówce", level: 2 }),
       ).toBeVisible();
       await expect(page.getByText(/warsztat(y|ów)? w 2026/)).toBeVisible();
-      await expect(page.getByRole("button", { name: /Dodaj warsztat/i })).toHaveCount(1);
+      await expect(page.getByRole("link", { name: /Dodaj warsztat/i })).toHaveCount(1);
 
       const seeAll = page.getByRole("link", { name: "Zobacz wszystkie" });
       await expect(seeAll).toBeVisible();
       await seeAll.click();
       await page.waitForURL(
-        new RegExp(`/months\\?year=\\d{4}&facility=${facilityId}`),
+        new RegExp(`/reports\\?year=\\d{4}.*facility=${facilityId}|/months\\?year=\\d{4}.*facility=${facilityId}`),
       );
 
       await page.goto(`/facilities/${facilityId}`);
       await continueAddWorkshopFromFacility(page);
       await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
-      await expect(page.getByLabel("Placówka")).toHaveValue(facilityId);
+      await expect(page.getByTestId("workshop-v2-form")).toContainText("Placówka e2e warsztaty");
     } finally {
       await cleanupTrainerAndFacilities({
         userIds: [trainer.userId],
@@ -82,7 +78,7 @@ test.describe("E08-09 Warsztaty w placówce", () => {
 
       await page.goto(`/facilities/${facilityId}`);
       await expect(page.getByText(/Placówka jest niekompletna/)).toBeVisible();
-      await expect(page.getByRole("button", { name: /Dodaj warsztat/i })).toBeEnabled();
+      await expect(page.getByRole("link", { name: /Dodaj warsztat/i })).toBeVisible();
     } finally {
       await cleanupTrainerAndFacilities({
         userIds: [trainer.userId],

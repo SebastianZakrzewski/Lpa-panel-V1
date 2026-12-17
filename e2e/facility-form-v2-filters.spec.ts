@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 import { latestConfirmationLink, submitSignup } from "./helpers/auth-signup";
+import {
+  chooseFacilityKindPrimarySchool,
+  chooseVoivodeshipMazowieckie,
+} from "./helpers/choose-hub-dropdown";
 
 async function loginTrainer(page: import("@playwright/test").Page) {
   const email = `trainer-v2-${crypto.randomUUID()}@example.com`;
@@ -20,10 +24,10 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka przykładowa B");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await chooseFacilityKindPrimarySchool(page);
     await page.locator('input[name="city"]').fill("Miasto przykładowe");
     await page.locator('input[name="postalCode"]').fill("00-001");
-    await page.locator('select[name="voivodeshipCode"]').selectOption("mazowieckie");
+    await chooseVoivodeshipMazowieckie(page);
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
     await expect(page.getByText("Niekompletna")).not.toBeVisible();
@@ -34,7 +38,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Alfa placówka");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await chooseFacilityKindPrimarySchool(page);
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
 
@@ -50,7 +54,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Filter focus placówka");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await chooseFacilityKindPrimarySchool(page);
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
 
@@ -59,7 +63,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await search.focus();
     await expect(search).toBeFocused();
     await page.keyboard.press("Tab");
-    const voivodeship = page.locator('select[name="voivodeship"]');
+    const voivodeship = page.getByRole("button", { name: "Województwo" });
     await expect(voivodeship).toBeFocused();
     await search.fill("Filter");
     const clearFilter = page

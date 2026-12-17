@@ -19,7 +19,11 @@ import {
 import { parseMonthStart } from "@/lib/dates/warsaw";
 import { Button } from "@/components/base/buttons/button";
 import { Dialog, Modal, ModalOverlay } from "@/lib/ui/components/application/modals/modal";
-import { focusRingClassName, primaryActionPillClassName } from "@/lib/ui/focus-ring";
+import {
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type PickerMonth = {
@@ -159,14 +163,19 @@ export function MonthPickerDialog({
             ))}
           </div>
           <div className="mt-6 flex flex-wrap justify-end gap-3">
-            <Button type="button" color="secondary" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              color="secondary"
+              className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+              onClick={() => onOpenChange(false)}
+            >
               {SUBMIT_DIALOG_CANCEL_LABEL}
             </Button>
             <Button
               href={continueHref}
               isDisabled={selected === null}
               aria-disabled={selected === null}
-              className={primaryActionPillClassName}
+              className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
               onClick={(event) => {
                 if (selected === null) {
                   event.preventDefault();

@@ -5,6 +5,7 @@ import {
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { openAddWorkshopForm } from "./helpers/choose-hub-dropdown";
 import {
   completeSubmitDeclaration,
   fillOwnUnpaidWorkshopV2Draft,
@@ -31,8 +32,9 @@ test.describe("E03 month report mobile journey", () => {
 
       const month = "2026-07";
       await page.goto(`/months?month=${month}`);
+      await page.waitForURL(/\/reports\?month=/);
 
-      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await openAddWorkshopForm(page);
       await fillOwnUnpaidWorkshopV2Draft(page, {
         facilityLabel: facilityName,
         dateFrom: "2026-07-15",

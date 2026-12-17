@@ -1,0 +1,162 @@
+.stage {
+  container-type: size;
+}
+
+.art {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Same cover box as the desktop hero: object-fit cover, object-position 50% 32%. */
+.artDesktop {
+  top: 32%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * 2 / 3));
+  height: max(100cqh, calc(100cqw * 3 / 2));
+  transform: translate(-50%, -32%);
+}
+
+/* Same plate, cropped to the mobile banner: object-fit cover, object-position 50% 36%. */
+.artMobile {
+  top: 36%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * 2 / 3));
+  height: max(100cqh, calc(100cqw * 3 / 2));
+  transform: translate(-50%, -36%);
+}
+
+.svg {
+  --paint-ms: 6400ms;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stroke {
+  fill: none;
+  stroke: #f99b00;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.finish {
+  opacity: 0;
+}
+
+.playing .spiral {
+  animation: paint-spiral var(--paint-ms) linear forwards;
+}
+
+.torsoGate {
+  transform-box: fill-box;
+  transform-origin: top center;
+  transform: scaleY(0);
+}
+
+.playing .torsoGate {
+  animation: paint-torso-gate var(--paint-ms) linear forwards;
+}
+
+.playing .arms {
+  animation: paint-arms var(--paint-ms) linear forwards;
+}
+
+.playing .arc {
+  animation: paint-arc var(--paint-ms) linear forwards;
+}
+
+.playing .finish {
+  animation: paint-finish var(--paint-ms) linear forwards;
+}
+
+@keyframes paint-spiral {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  5% {
+    stroke-dashoffset: 0.97;
+    opacity: 1;
+  }
+  22% {
+    stroke-dashoffset: 0.55;
+  }
+  40%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes paint-arms {
+  0%,
+  36% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  37% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  64%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes paint-torso-gate {
+  0%,
+  46% {
+    transform: scaleY(0);
+  }
+  86%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes paint-arc {
+  0%,
+  52% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  53% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  76%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes paint-finish {
+  0%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .stroke {
+    animation: none;
+    opacity: 0;
+  }
+
+  .playing .finish,
+  .finish {
+    animation: none;
+    opacity: 1;
+  }
+}

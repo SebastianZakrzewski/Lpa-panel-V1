@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 import { latestConfirmationLink, submitSignup } from "./helpers/auth-signup";
+import {
+  chooseFacilityKindPrimarySchool,
+} from "./helpers/choose-hub-dropdown";
 
 const MOBILE = { width: 390, height: 844 };
 
@@ -77,7 +80,7 @@ test.describe("E02 trainer facilities @mobile", () => {
 
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka przykładowa A");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await chooseFacilityKindPrimarySchool(page);
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
     await expect(page).toHaveURL(/\/facilities\/[0-9a-f-]{36}$/);
@@ -101,7 +104,7 @@ test.describe("E02 trainer facilities @mobile", () => {
 
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka A");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await chooseFacilityKindPrimarySchool(page);
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
     await expect(page).toHaveURL(/\/facilities\/[0-9a-f-]{36}$/);
