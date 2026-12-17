@@ -20,7 +20,7 @@ import {
 } from "@/features/report/components/workshop-v2-form";
 import {
   buildMonthEditorHref,
-  buildMojeWarsztatyHubHref,
+  buildMojeWarsztatyListaWarsztatowHref,
   type MonthEditorReturnTo,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import {
@@ -52,23 +52,19 @@ import {
   TrainerHubEmptyState,
   TrainerHubListFrame,
 } from "@/features/report/components/trainer-hub-empty-state";
-import { ListRowDeleteButton } from "@/features/report/components/list-row-delete-button";
 import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
+import { WorkshopList } from "@/features/report/components/workshop-list";
 import { mapWorkshopDetail } from "@/features/report/domain/moje-warsztaty-workshop-detail";
 import {
   TRAINER_HUB_BUTTON_PRIMARY_CLASS,
   TRAINER_HUB_BUTTON_SECONDARY_CLASS,
-  TRAINER_HUB_LIST_HEADER_CELL_CLASS,
-  TRAINER_HUB_LIST_HEADER_ROW_CLASS,
   TRAINER_HUB_LIST_PRIMARY_CLASS,
-  TRAINER_HUB_LIST_ROW_CLASS,
   TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_PAGE_TITLE_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
   TRAINER_HUB_UI_TEXT_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import { Calendar } from "@untitledui/icons";
-import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type FacilityOption = { id: string; name: string; incomplete?: boolean };
@@ -317,7 +313,7 @@ function MonthReportEditorBody({
       return;
     }
     const year = parseMonthStart(data.month).year;
-    router.push(`${buildMojeWarsztatyHubHref({ year })}#lista-warsztatow`);
+    router.push(buildMojeWarsztatyListaWarsztatowHref({ year }));
   }
 
   async function handleSaveDraft() {
@@ -467,6 +463,20 @@ function MonthReportEditorBody({
     beginNewWorkshopComposer();
   }
 
+  function afterWorkshopDeleteSuccess(id: string) {
+    if (activeWorkshopId === id) {
+      setActiveWorkshopId(undefined);
+      setWorkshopVersion(undefined);
+      setComposerOpen(false);
+    }
+    if (returnTo === "months") {
+      const year = parseMonthStart(data.month).year;
+      router.push(buildMojeWarsztatyListaWarsztatowHref({ year }));
+      return;
+    }
+    router.refresh();
+  }
+
   async function handleDeleteWorkshop(id: string) {
     setPending(true);
     setFormError(null);
@@ -476,17 +486,7 @@ function MonthReportEditorBody({
       setFormError(result.formError ?? REPORT_SAVE_FAILED);
       return;
     }
-    if (activeWorkshopId === id) {
-      setActiveWorkshopId(undefined);
-      setWorkshopVersion(undefined);
-      setComposerOpen(false);
-    }
-    if (returnTo === "months") {
-      const year = parseMonthStart(data.month).year;
-      router.push(`${buildMojeWarsztatyHubHref({ year })}#lista-warsztatow`);
-      return;
-    }
-    router.refresh();
+    afterWorkshopDeleteSuccess(id);
   }
 
   const deferMonthlySubmit = returnTo === "months";
@@ -681,48 +681,51 @@ function MonthReportEditorBody({
 
       {data.workshops.length > 0 ? (
         <TrainerHubListFrame>
-          <div
-            className={cx(
-              TRAINER_HUB_LIST_HEADER_ROW_CLASS,
-              "sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]",
-            )}
-            aria-hidden
-          >
-            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Warsztat</span>
-            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Termin</span>
-            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Placówka</span>
-            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Model</span>
-          </div>
-          <ul className="divide-y divide-black/10" aria-label="Warsztaty w miesiącu">
-            {data.workshops.map((w) => (
-              <li key={w.id} data-testid={`workshop-row-${w.id}`} className="relative">
-                <button
-                  type="button"
-                  className={cx(
-                    focusRingClassName,
-                    TRAINER_HUB_LIST_ROW_CLASS,
-                    "w-full pr-12 text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]",
-                  )}
-                  onClick={() => setOpenWorkshopId(w.id)}
-                >
+          <WorkshopList
+            rows={data.workshops}
+            gridColumnsClass="sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]"
+            listAriaLabel="Warsztaty w miesiącu"
+            rowTestId={(w) => `workshop-row-${w.id}`}
+            columns={[
+              {
+                header: "Warsztat",
+                render: (w) => (
                   <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{w.stackLabel}</span>
+                ),
+              },
+              {
+                header: "Termin",
+                render: (w) => (
                   <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>
                     {formatWorkshopDate(w.deliveryDate)} – {formatWorkshopDate(w.deliveryEndDate)}
                   </span>
+                ),
+              },
+              {
+                header: "Placówka",
+                render: (w) => (
                   <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{w.facilityName}</span>
-                  <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{MODEL_SELECT_LABELS[w.model]}</span>
-                </button>
-                {!data.submittedMessage ? (
-                  <span className="absolute inset-y-0 right-2 flex items-center">
-                    <ListRowDeleteButton
-                      label={`Usuń ${w.stackLabel}`}
-                      onDelete={() => handleDeleteWorkshop(w.id)}
-                    />
+                ),
+              },
+              {
+                header: "Model",
+                render: (w) => (
+                  <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+                    {MODEL_SELECT_LABELS[w.model]}
                   </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+                ),
+              },
+            ]}
+            showDeleteForRow={() => !data.submittedMessage}
+            deleteAriaLabel={(w) => `Usuń ${w.stackLabel}`}
+            onOpenRow={(w) => {
+              setOpenWorkshopId(w.id);
+            }}
+            onDeleteRow={async (w) => deleteWorkshopAction({ workshopId: w.id })}
+            onDeleteSuccess={(w) => {
+              afterWorkshopDeleteSuccess(w.id);
+            }}
+          />
         </TrainerHubListFrame>
       ) : null}
 
@@ -748,6 +751,7 @@ function MonthReportEditorBody({
             setOpenWorkshopId(null);
           }
         }}
+        editReturnTo={returnTo ?? undefined}
         onEdit={
           openWorkshop
             ? () => {

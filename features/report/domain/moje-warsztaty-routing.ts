@@ -101,6 +101,13 @@ export function buildMojeWarsztatyHubHref(input: {
   return `/months?${params.toString()}`;
 }
 
+export function buildMojeWarsztatyListaWarsztatowHref(input: {
+  year: number;
+  facilityId?: string | null;
+}): string {
+  return `${buildMojeWarsztatyHubHref({ year: input.year, facilityId: input.facilityId, tab: "list" })}#lista-warsztatow`;
+}
+
 export type MonthEditorReturnTo = "months";
 
 export function parseMonthEditorReturnTo(
