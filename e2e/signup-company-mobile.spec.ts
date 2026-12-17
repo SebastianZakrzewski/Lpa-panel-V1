@@ -278,16 +278,17 @@ test.describe("signup and company profile", () => {
     await expect(page).toHaveURL(/\/company/);
   });
 
-  test("restoring a dirty company name leaves on the first Back without a dialog", async ({
+  test("restoring a dirty first name leaves on the first Back without a dialog", async ({
     page,
   }) => {
     const email = `osoba-${Date.now()}@example.com`;
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await fillTrainerProfileBasics(page);
-    await page.locator('input[name="companyName"]').fill("Tymczasowa nazwa");
-    await page.locator('input[name="companyName"]').fill("");
+    const firstNameInput = page.locator('input[name="firstName"]');
+    const initialFirstName = await firstNameInput.inputValue();
+    await firstNameInput.fill("Tymczasowe imię");
+    await firstNameInput.fill(initialFirstName);
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).not.toHaveURL(/\/company/);
