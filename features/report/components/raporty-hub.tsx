@@ -108,6 +108,8 @@ export function RaportyHub({ data }: Props) {
         headingId="raporty-promo-heading"
         title={RAPORTY_PAGE_TITLE}
         tagline={TRAINER_HUB_PROMO_TAGLINE}
+        desktopArtSrc="/images/raporty/raporty.webp"
+        mobileArtSrc="/images/raporty/raporty.webp"
         size="compact"
       />
 

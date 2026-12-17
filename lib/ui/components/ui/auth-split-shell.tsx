@@ -13,7 +13,7 @@ import glowStyles from "@/components/ui/login-logo-glow.module.css";
 import { LoginPage } from "@/components/ui/login-page";
 import { SignupPage } from "@/components/ui/signup-page";
 
-const authGateHeroArtSrc = "/images/login/login-panel-bez-logo.png";
+const authGateHeroArtSrc = "/images/login/login-panel-bez-logo.webp";
 const authGateHeroPanelClassName =
   "relative w-full shrink-0 overflow-hidden bg-[#E8F7FB] aspect-[3/2] max-h-[min(40vh,280px)] min-h-[200px] sm:aspect-[5/3] sm:max-h-[min(42vh,300px)] lg:aspect-auto lg:max-h-none lg:min-h-0 lg:flex-1";
 const authGateHeroImageMobileClassName = "object-cover object-[50%_36%] lg:hidden";
@@ -106,7 +106,6 @@ export function AuthSplitShell() {
             alt=""
             fill
             priority
-            unoptimized
             sizes="100vw"
             className={authGateHeroImageMobileClassName}
             onLoad={armGlow}
@@ -116,7 +115,6 @@ export function AuthSplitShell() {
             alt=""
             fill
             priority
-            unoptimized
             sizes="50vw"
             className={authGateHeroImageDesktopClassName}
             onLoad={armGlow}

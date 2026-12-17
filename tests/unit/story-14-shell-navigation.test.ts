@@ -61,7 +61,7 @@ describe("story 14 shell and navigation", () => {
       join(process.cwd(), "lib/ui/components/ui/auth-split-shell.tsx"),
       "utf8",
     );
-    expect(authShell).toContain("login-panel-bez-logo.png");
+    expect(authShell).toContain("login-panel-bez-logo.webp");
     expect(authShell).toContain("LoginLogoGlow");
   });
 
