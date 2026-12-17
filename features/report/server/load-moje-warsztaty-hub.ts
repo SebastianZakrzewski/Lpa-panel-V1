@@ -67,6 +67,7 @@ export type MojeWarsztatyHubPanelWorkshop = {
   terminLabel: string;
   modelLabel: string;
   editorMonthYm: string;
+  detail: WorkshopDetailView;
 };
 
 export type MojeWarsztatyHubData = {

@@ -79,7 +79,7 @@ export const TRAINER_HUB_BUTTON_PRIMARY_CLASS = [
 
 export const TRAINER_HUB_BUTTON_SECONDARY_CLASS = [
   TRAINER_HUB_BUTTON_BASE_CLASS,
-  "!rounded-full !bg-tertiary !text-primary !shadow-none !ring-0 hover:!bg-black/[0.06]",
+  "!rounded-full !bg-tertiary !text-primary !shadow-none !ring-0 hover:!bg-black/[0.06] disabled:!opacity-40",
 ].join(" ");
 
 /** Detail dialogs: light overlay, hairline panel, 13 px rows. */

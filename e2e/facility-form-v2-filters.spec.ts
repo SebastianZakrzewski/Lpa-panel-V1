@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { latestConfirmationLink, submitSignup } from "./helpers/auth-signup";
+import { facilityListOn, facilityRowOpenButton } from "./helpers/trainer-hub-list-locators";
 
 async function loginTrainer(page: import("@playwright/test").Page) {
   const email = `trainer-v2-${crypto.randomUUID()}@example.com`;
@@ -28,7 +29,8 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await page.getByRole("option", { name: "mazowieckie", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await page.waitForURL(/\/facilities$/);
-    await expect(page.getByRole("button", { name: /Placówka przykładowa B/ })).toBeVisible();
+    const facilityList = facilityListOn(page);
+    await expect(facilityRowOpenButton(facilityList, "Placówka przykładowa B")).toBeVisible();
     await expect(page.getByText("Niekompletna")).not.toBeVisible();
   });
 
@@ -60,12 +62,10 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await search.focus();
     await expect(search).toBeFocused();
     await page.keyboard.press("Tab");
-    const voivodeship = page.locator('select[name="voivodeship"]');
-    await expect(voivodeship).toBeFocused();
+    const voivodeshipPill = page.getByRole("button", { name: "Województwo", exact: true });
+    await expect(voivodeshipPill).toBeFocused();
     await search.fill("Filter");
-    const clearFilter = page
-      .locator(".flex.flex-wrap.items-end")
-      .getByRole("button", { name: "Wyczyść filtr" });
+    const clearFilter = page.getByRole("button", { name: "Wyczyść filtr" });
     await expect(clearFilter).toBeVisible();
     await clearFilter.focus();
     await expect(clearFilter).toBeFocused();

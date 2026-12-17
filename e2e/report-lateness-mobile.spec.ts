@@ -17,6 +17,7 @@ import {
   saveWorkshopDraftFromComposer,
   uploadMinimalWorkshopPdf,
 } from "./helpers/submit-declaration";
+import { workshopListOn, workshopRowOpenButton } from "./helpers/trainer-hub-list-locators";
 
 type CleanupJob = { userIds: string[]; facilityIds: string[] };
 
@@ -165,8 +166,8 @@ test.describe("E04.2 lateness and backlog submit", () => {
       dateFrom: "2026-02-12",
     });
     await saveWorkshopDraftFromComposer(page);
-    const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
-    await workshopList.getByRole("listitem").getByRole("button").click();
+    const workshopList = workshopListOn(page);
+    await workshopRowOpenButton(workshopList, 1).click();
     await page.getByRole("button", { name: "Edytuj" }).click();
     await uploadMinimalWorkshopPdf(page);
     await expect(

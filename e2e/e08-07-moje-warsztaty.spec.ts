@@ -23,15 +23,30 @@ test.describe("E08-07 Moje warsztaty", () => {
       if (isMobile) {
         await page.getByRole("button", { name: "Menu", exact: true }).click();
       }
-      const nav = isMobile
-        ? page.getByRole("dialog", { name: "Menu", exact: true })
+      const mainNav = isMobile
+        ? page
+            .getByRole("dialog", { name: "Menu", exact: true })
+            .getByRole("navigation", { name: "Trener", exact: true })
         : page.getByRole("navigation", { name: "Trener", exact: true });
-      await expect(nav.getByRole("link", { name: "Pulpit", exact: true })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Raporty", exact: true })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Moje warsztaty", exact: true })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Placówki", exact: true })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Rozliczenia", exact: true })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Profil", exact: true })).toHaveCount(0);
+      await expect(mainNav.getByRole("link", { name: "Pulpit", exact: true })).toHaveCount(1);
+      await expect(mainNav.getByRole("link", { name: "Raporty", exact: true })).toHaveCount(1);
+      await expect(mainNav.getByRole("link", { name: "Moje warsztaty", exact: true })).toHaveCount(1);
+      await expect(mainNav.getByRole("link", { name: "Placówki", exact: true })).toHaveCount(1);
+      await expect(mainNav.getByRole("link", { name: "Rozliczenia", exact: true })).toHaveCount(1);
+      await expect(
+        page.getByRole("navigation", { name: "Trener, telefon" }).getByRole("link", {
+          name: "Profil",
+          exact: true,
+        }),
+      ).toHaveCount(0);
+      if (isMobile) {
+        await expect(
+          page.getByRole("dialog", { name: "Menu", exact: true }).getByRole("link", {
+            name: "Profil",
+            exact: true,
+          }),
+        ).toHaveCount(1);
+      }
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
