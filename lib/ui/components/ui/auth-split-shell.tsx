@@ -13,11 +13,10 @@ import glowStyles from "@/components/ui/login-logo-glow.module.css";
 import { LoginPage } from "@/components/ui/login-page";
 import { SignupPage } from "@/components/ui/signup-page";
 
-const authGateHeroArtDesktopSrc = "/images/login/login.webp";
-const authGateHeroArtMobileSrc = "/images/login/login-mobile.png";
+const authGateHeroArtSrc = "/images/login/login-panel-bez-logo.png";
 const authGateHeroPanelClassName =
   "relative w-full shrink-0 overflow-hidden bg-[#E8F7FB] aspect-[3/2] max-h-[min(40vh,280px)] min-h-[200px] sm:aspect-[5/3] sm:max-h-[min(42vh,300px)] lg:aspect-auto lg:max-h-none lg:min-h-0 lg:flex-1";
-const authGateHeroImageMobileClassName = "object-cover object-center lg:hidden";
+const authGateHeroImageMobileClassName = "object-cover object-[50%_36%] lg:hidden";
 const authGateHeroImageDesktopClassName =
   "hidden object-cover object-[50%_32%] lg:block";
 
@@ -103,7 +102,7 @@ export function AuthSplitShell() {
       <div className="flex min-h-screen w-full flex-col bg-[#E8F7FB] lg:h-screen lg:flex-row">
         <div ref={stageRef} className={`${authGateHeroPanelClassName} ${glowStyles.stage}`}>
           <Image
-            src={authGateHeroArtMobileSrc}
+            src={authGateHeroArtSrc}
             alt=""
             fill
             priority
@@ -113,7 +112,7 @@ export function AuthSplitShell() {
             onLoad={armGlow}
           />
           <Image
-            src={authGateHeroArtDesktopSrc}
+            src={authGateHeroArtSrc}
             alt=""
             fill
             priority
