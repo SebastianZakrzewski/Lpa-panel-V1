@@ -4,6 +4,7 @@ template: arch-spine
 status: draft
 created: 2026-12-17
 updated: 2026-12-17
+reviewed: 2026-12-17
 sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md
   - ../ux-system-panel-lpa-v1/EXPERIENCE.md
@@ -19,7 +20,7 @@ companions:
 
 Change contract for the owner UI branch `cursor/ui-design`. Product rules are in [prd-panel-lpa-v3-delta.md](../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md). v1 and v2 spine rules not amended here stay binding.
 
-**Review status.** Draft for story 14. No migration is applied to live databases by agents. Migration `20251217010000_trainer_profile_settlement_avatar.sql` on the prototype branch is the reference shape; renumber pgTAP `015` duplicate before merge (W7).
+**Review status.** Owner-approved 2026-12-17 for W1–W7. Architecture review against `origin/cursor/ui-design` at `b2bcb0c` is in [ui-design-arch-review.md](../../../docs/engineering/implementation/ui-design-arch-review.md). No agent applies a migration to a live database. Migration `20251217010000_trainer_profile_settlement_avatar.sql` on the prototype branch is the reference shape, with the W3 constraint removed before merge. pgTAP ids: `017_trainer_profile_settlement_avatar.sql` and `018_settlements_trainer_read.sql` (W7). `016_e08_11_county_seed.sql` already occupies 016.
 
 New decision ids: **AD-102** through **AD-108**.
 
@@ -37,53 +38,54 @@ New decision ids: **AD-102** through **AD-108**.
 
 ## AD-102 — Trainer profile columns and settlement kind
 
-- **Status:** For owner review (W3, W4)
-- **Binds:** E01, story 14
-- **Rule:** Add to `lpa.trainers`: `billing_email text`, `settlement_kind text` with `CHECK (settlement_kind IS NULL OR settlement_kind IN ('invoice','contract'))`, `avatar_object_key text` (nullable, max length 512). Invoice kind requires non-empty `company_name`, `company_tax_id`, `company_address`. Contract kind does **not** force null company columns on update (drop or relax `trainers_settlement_contract_clears_company` from the prototype migration — W3). `company_phone` from AD-91 remains the contact phone field.
+- **Status:** Owner-approved 2026-12-17 (W3, W4)
+- **Binds:** E01, story 16
+- **Rule:** Add to `lpa.trainers`: `billing_email text`, `settlement_kind text` with `CHECK (settlement_kind IS NULL OR settlement_kind IN ('invoice','contract'))`, `avatar_object_key text` (nullable, max length 512). Invoice kind requires non-empty `company_name`, `company_tax_id`, `company_address`. Contract kind does **not** null company columns. Drop `trainers_settlement_contract_clears_company` from the prototype migration. The profile action must not write nulls into stored company columns when kind is `contract` (the branch action does this today; story 16 removes that write). `company_phone` from AD-91 remains the contact phone field.
+- **Column grants (reviewed at `b2bcb0c`):** there is no column-level GRANT. `authenticated` has table UPDATE. RLS `trainers_update_own` allows `id = auth.uid()`. RLS `trainers_update_admin` allows `lpa.is_admin()`. `trainers_guard_profile_only` returns immediately for admins, so an admin can change `billing_email`, `settlement_kind`, and `avatar_object_key` on any row. A non-admin can change those three columns on their own row. **W4 requires a trigger exception:** if `lpa.is_admin()` and `avatar_object_key` changes, the trigger raises. `billing_email` and `settlement_kind` stay admin-writable unless the owner says otherwise (open question in the readiness check; default is unchanged).
 - **Why:** Branch profile UI; billing email separate from login email.
 
 ## AD-103 — Private profile photos
 
-- **Status:** For owner review (W4, W5)
-- **Binds:** E01, storage
-- **Rule:** Bucket `lpa-profile-photos`: `public = false`, `file_size_limit` 2 MiB, `allowed_mime_types` jpeg/png/webp. Object path: `{auth.uid()}/{uuid}` or `{trainer_id}/…` consistent with policy `(storage.foldername(name))[1] = auth.uid()::text` (match prototype; document chosen shape in implementation). Trainer reads via **signed URL** from server action or route handler; `next/image` for display. Upload and `avatar_object_key` update are **trainer-self only**; extend `e01-no-admin-trainer-write` — never grant admin UPDATE on these columns.
+- **Status:** Owner-approved 2026-12-17 (W4)
+- **Binds:** E01, storage, story 16
+- **Rule:** Bucket `lpa-profile-photos`: `public = false`, `file_size_limit` 2097152 (2 MB), `allowed_mime_types` `image/jpeg`, `image/png`, `image/webp`. Object key is `{trainerId}/avatar` where `trainerId` is `lpa.trainers.id` and that id equals `auth.uid()`. Storage policies keep `(storage.foldername(name))[1] = auth.uid()::text` for INSERT, SELECT, UPDATE, and DELETE, role `authenticated` only. The server action checks size and MIME. It must not trust the browser `File.type` alone: reject a body whose sniffed type is outside jpeg/png/webp (same idea as the workshop byte sniff). Display uses `createSignedUrl` with TTL **3600 seconds** (the branch value). Do not publish a public object URL. Upload and `avatar_object_key` update are **trainer-self only**. Extend `e01-no-admin-trainer-write`. Do not grant admin UPDATE on `avatar_object_key`.
 - **Why:** INV-1 and trainer isolation; no public URLs for faces.
 
 ## AD-104 — Trainer settlements read model
 
-- **Status:** For owner review
-- **Binds:** E03, settlements feature module
+- **Status:** Owner-approved 2026-12-17
+- **Binds:** E03, settlements feature module, story 17
 - **Prevents:** service-role leakage of other trainers' rates
-- **Rule:** Reuse baseline RLS: `settlement_items_select_owner` (`trainer_id = auth.uid()`), `settlement_item_versions_select_owner` (exists item owned by uid). App module `features/settlements/` reads via user-scoped Supabase client only; repository joins item to `current_version` amounts. No INSERT/UPDATE from panel at launch. Admin paths unchanged.
-- **pgTAP required:** Assert policy names and owner read path; trainer B cannot read trainer A rows. Add `supabase/tests/016_settlements_trainer_read.sql` (or renumber — W7). Story 14 delivers tests.
-- **Why:** FR-123; baseline already had owner SELECT policies.
+- **Rule:** Reuse baseline RLS already present in `20251214060000_lpa_baseline.sql`: `settlement_items_select_owner` (`trainer_id = auth.uid()`), `settlement_item_versions_select_owner` (EXISTS item with `trainer_id = auth.uid()`). Admin policies `settlement_items_select_admin`, `settlement_items_all_admin`, and the matching version policies allow `lpa.is_admin()` to read every row. The panel module `features/settlements/` reads with the user-scoped client only, filters `trainer_id` to the session, and keeps the current version. No INSERT/UPDATE from the panel at launch. The repository must not rely on the admin policies.
+- **pgTAP required:** `supabase/tests/018_settlements_trainer_read.sql`. Assert the owner policy names and predicates, and assert that trainer B's session cannot SELECT trainer A's item or version rows. A policy-name check alone does not meet this rule. Story 17 delivers the test. Integration at `ca564ea` has no settlement pgTAP file.
+- **Why:** FR-123. Baseline already had owner SELECT policies. The branch adds no new settlement policy.
 
 ## AD-105 — Protected routes
 
-- **Status:** For owner review
-- **Binds:** proxy / middleware, story 14
-- **Rule:** Trainer-only prefixes include `/reports`, `/settlements`, `/months`, `/pulpit`, `/facilities`, `/company`. Administrator prefix `/admin/export` requires admin role; trainer receives not-found. Dual-role users follow existing home routing (Pulpit for trainer path).
-- **Why:** Branch routes must fail closed like existing panel guards.
+- **Status:** Owner-approved 2026-12-17
+- **Binds:** `proxy.ts`, trainer layout, admin guard, stories 14 and 17
+- **Rule:** `proxy.ts` on the branch treats `/company`, `/months`, `/reports`, `/facilities`, `/settlements`, `/pulpit`, and `/admin` as signed-in pages. Anonymous users go to `/login`. Role checks are not in the proxy. The trainer layout redirects an admin-only session to `/admin` (facility routes stay the existing exception) and redirects a session with neither role to `/login`. `/reports` and `/pulpit` call `guardTrainerMonthsPage` (`notFound` when the session is signed in and is not a trainer). `/settlements` on the branch calls only `requireSessionUser` and relies on the layout redirect. Story 17 makes `/settlements` call the same trainer guard. `/admin/export` calls `guardAdminRoute`: a trainer without admin receives not-found; anonymous users go to `/login`. Dual-role users keep the existing trainer home (Pulpit).
+- **Why:** Branch routes fail closed. The admin-on-`/settlements` result is a redirect to `/admin`, not not-found.
 
 ## AD-106 — Server-owned report month on update
 
-- **Status:** For owner review (W1)
-- **Binds:** E03, `save-workshop-draft-action`
-- **Rule:** On workshop update, load `report_month` with `fetchWorkshopForTrainer` and reject client attempts to change month via `validateStoredReportMonthOnUpdate`. AD-92, INV-11, FR-61 unchanged. UI does not expose month move.
+- **Status:** Owner-approved 2026-12-17 (W1)
+- **Binds:** E03, story 15
+- **Rule:** On workshop update, load `report_month` with `fetchWorkshopForTrainer` and reject client attempts to change month via `validateStoredReportMonthOnUpdate`. AD-92, INV-11, FR-61 unchanged. UI does not expose month move. The branch at `b2bcb0c` uses the client `reportMonth` when `workshopId` is set. That write is not adopted. Restore the integration (PR #60) check.
 - **Why:** PR #60 hardening; invisible to user so branch UX stands.
 
 ## AD-107 — Server-derived report month on insert without picker
 
-- **Status:** For owner review (W2)
-- **Binds:** E03
-- **Rule:** On insert from entries (2)/(3), server sets `report_month` to newest open non-future obligation month. If the trainer later sets `delivery_start` in another open month before first save completes, insert path may use `date_trunc(month, delivery_start)` when that month is open. FR-25 validation on save with Polish messages. SCR-22 not mounted.
-- **Why:** Owner prototype removes picker; obligation logic stays server-side.
+- **Status:** Owner-approved 2026-12-17 (W2)
+- **Binds:** E03, story 15
+- **Rule:** On insert from entries (2)/(3), server sets `report_month` to `date_trunc(month, delivery_start)` when that month is an open obligation month, otherwise the newest open non-future obligation month. FR-25 validation on save with Polish messages. SCR-22 is not mounted.
+- **Why:** Owner prototype removes the picker; obligation logic stays server-side.
 
 ## AD-108 — Contract trainer naming in admin read paths
 
-- **Status:** For owner review (W3)
-- **Binds:** E06 exports/lists
-- **Rule:** When `settlement_kind = 'contract'`, display `first_name` + `last_name` in trainer columns; else company name with existing „Profil bez nazwy firmy” fallback for invoice without name.
+- **Status:** Owner-approved 2026-12-17 (W3)
+- **Binds:** E06 exports and lists, story 17
+- **Rule:** When `settlement_kind = 'contract'`, display trimmed `first_name` and `last_name` in trainer name cells. If both are empty, the fallback label is „Profil bez danych rozliczeniowych”. Otherwise keep the company name, with „Profil bez nazwy firmy” when that name is empty. The branch export still uses only the company name. Story 17 changes the formatter. Do not put literal rates or amounts in tests.
 
 ## Schema map amendments
 
@@ -104,16 +106,17 @@ New decision ids: **AD-102** through **AD-108**.
 | `app/(admin)/admin/export/` | Admin export list page |
 | `app/(trainer)/settlements/` | Trainer page shell |
 
-## Quality gates (story 14)
+## Quality gates (stories 14–18)
 
-- pgTAP: avatar bucket policies; trainer columns CHECKs; settlements RLS owner read (W7 renumber).
-- Unit: report month validation, settlement ledger formatting (no literal rates in tests — use fixtures).
-- Integration: save workshop rejects client month tamper.
-- E2E: `/settlements` and `/admin/export` role guards; add-workshop without picker (open months seed); design screenshot check vs branch baselines.
-- Extend `e01-no-admin-trainer-write` for avatar column (W4).
+- pgTAP: avatar bucket policies and MIME/size; trainer column CHECKs; contract constraint absent; `avatar_object_key` not writable by an admin session; settlements RLS so trainer B cannot read trainer A (files `017_` and `018_`).
+- Unit: report month validation, settlement ledger formatting (no literal rates in tests — use fixtures), profile photo sniff, contract save keeps company columns.
+- Integration: save workshop rejects a client month change.
+- E2E: `/settlements` and `/admin/export` role guards; add-workshop without a picker; design screenshot check against the branch.
+- Extend `e01-no-admin-trainer-write` for the avatar column (W4).
 
 ## Operational
 
-- **W6:** Calendar components use Polish locale (`pl-PL`) for month names and week layout.
-- **W7:** Do not apply `20251217010000` on owner-listed live projects; rename duplicate `supabase/tests/015_trainer_profile_settlement.sql` to next free id before CI merge.
-- **W5:** Hero and hub images: WebP via `next/image`, drop unused PNGs, no spaces in filenames, target under 400 KB per asset where feasible.
+- **W4:** Bucket, path prefix, 2 MB, jpeg/png/webp, signed URL TTL 3600 seconds, trainer-self avatar column. See AD-103.
+- **W5:** Hero and hub images: WebP via `next/image`, each committed file under 400 KB, drop unused files, no spaces in filenames. The branch still has multi-megabyte PNGs and `warsztat-window (2).png`. Story 18 applies W5. `package.json` is unchanged versus `integration/panel-v1` at `ca564ea`.
+- **W6:** The workshop calendar uses locale `pl-PL`. The week starts on Monday. Month and weekday labels are Polish. The branch `Calendar` does not pass a locale and still renders English „Today” and „Date”. Story 15 applies W6.
+- **W7:** Apply `20251217010000` on a live project only after the owner says so. Ship it for local and CI. Renumber the duplicate `015_` profile test to `017_`. Add settlements coverage as `018_`. Do not use `016_` (county seed).

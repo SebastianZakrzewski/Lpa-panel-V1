@@ -53,7 +53,7 @@ No new numeric band. This epic adds no rate and no amount to git.
 Parent clauses live in the PRD delta. Story files hold the journeys. Architecture is AD-88 through AD-101.
 
 - **FR-14 — Many workshops:** The month editor accepts 1..N workshops. Story 1 only. The product rule does not change.
-- **FR-03, FR-73 — Profile:** Company profile gains an optional phone and shows no invoice fields. Story 4.
+- **FR-03, FR-73 — Profile:** Story 4 adds the optional phone on the company profile that shipped before v3. PRD v3 FR-03 and FR-126 replace that screen for story 16 (photo, names, billing email, settlement kind, company fields on invoice).
 - **FR-05 through FR-09, FR-57, FR-75 through FR-80, FR-106 through FR-110, INV-4, INV-13 — Facilities:** Stories 2, 5, and 11.
 - **FR-19, FR-81 through FR-96, FR-109, FR-111, INV-12 — Workshop draft and submit:** Stories 3 and 6.
 - **FR-97 through FR-105, FR-112 through FR-122, NFR-08 — Pulpit, Moje warsztaty, facility workshops:** Stories 7, 8, and 9.
@@ -71,5 +71,6 @@ Parent clauses live in the PRD delta. Story files hold the journeys. Architectur
 
 ## Notes
 
-- Decision: 2026-12-16 — Owner accepted D-V2-1 through D-V2-9, the `report_month` rebuild, the RLS plan, the AD-84 amendment, and this twelve-story order.
+- Decision: 2026-12-16 — Owner accepted D-V2-1 through D-V2-9, the `report_month` rebuild, the RLS plan, the AD-84 amendment, and the original twelve-story order.
+- Decision: 2026-12-17 — Owner approved W1–W7 and replaced story 14 with stories 14–18, one user path each, in that build order. The old single integration story is superseded. `refined` stays false. This note is not an epic sign-off.
 - Status: drafted. `refined: false` until Sally, Winston, and the owner accept the epic.
