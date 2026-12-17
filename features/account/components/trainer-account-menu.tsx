@@ -61,24 +61,41 @@ export function TrainerAccountMenu({ account, roles, placement = "top", onNaviga
   const dualRole = showRoleSwitcher(new Set(roles));
   const inRail = placement === "rail";
 
+  const identityLine = account.email || account.displayName;
+
   if (onNavigate) {
     return (
-      <div className="flex flex-col gap-1 px-1">
-        <MenuLink href="/company" current={pathname.startsWith("/company")} onNavigate={onNavigate}>
-          <User01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
-          Profil
-        </MenuLink>
-        <a
-          href="/auth/sign-out"
-          className={cx(
-            focusRingClassName,
-            "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
-          )}
-          onClick={() => onNavigate()}
-        >
-          <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
-          Wyloguj
-        </a>
+      <div className="flex flex-col">
+        <p className="truncate px-2.5 pt-1 pb-1.5 text-[13px] leading-5 text-tertiary">{identityLine}</p>
+        <div className="flex flex-col gap-1 px-1">
+          <MenuLink href="/company" current={pathname.startsWith("/company")} onNavigate={onNavigate}>
+            <User01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+            Profil
+          </MenuLink>
+          {dualRole ? (
+            <>
+              <MenuLink href="/months" current={!onAdminShell} onNavigate={onNavigate}>
+                Mój raport
+              </MenuLink>
+              <MenuLink href="/admin" current={onAdminShell} onNavigate={onNavigate}>
+                Administracja
+              </MenuLink>
+            </>
+          ) : null}
+        </div>
+        <div className="mt-1 border-t border-black/10 px-1 pt-1">
+          <a
+            href="/auth/sign-out"
+            className={cx(
+              focusRingClassName,
+              "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
+            )}
+            onClick={() => onNavigate()}
+          >
+            <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+            Wyloguj
+          </a>
+        </div>
       </div>
     );
   }
@@ -120,9 +137,7 @@ export function TrainerAccountMenu({ account, roles, placement = "top", onNaviga
         }
       >
         <AriaDialog className="outline-hidden">
-          <p className="truncate px-3.5 pt-3 pb-1.5 text-[13px] leading-5 text-tertiary">
-            {account.email || account.displayName}
-          </p>
+          <p className="truncate px-3.5 pt-3 pb-1.5 text-[13px] leading-5 text-tertiary">{identityLine}</p>
           <div className="flex flex-col px-1.5 pb-1">
             <MenuLink href="/company" current={pathname.startsWith("/company")}>
               <User01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
