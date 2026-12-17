@@ -60,6 +60,9 @@ function insertSettlementFixture(input: {
         INSERT INTO lpa.facilities (id, owner_trainer_id, kind, name, city)
         VALUES (fac, p_trainer_id, 'school', 'Placówka izolacja', 'Miasto');
 
+        ALTER TABLE lpa.monthly_reports DISABLE TRIGGER USER;
+        ALTER TABLE lpa.workshops DISABLE TRIGGER USER;
+
         INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
         VALUES (rep, p_trainer_id, p_month, 'workshops', 'submitted', 1);
 
@@ -87,6 +90,9 @@ function insertSettlementFixture(input: {
           1,
           1
         );
+
+        ALTER TABLE lpa.monthly_reports ENABLE TRIGGER USER;
+        ALTER TABLE lpa.workshops ENABLE TRIGGER USER;
 
         INSERT INTO lpa.agreements (id, code, name, valid)
         VALUES (ag, 'story17-' || substring(gen_random_uuid()::text, 1, 8), 'Story 17 agreement', daterange('2020-01-01', NULL));
