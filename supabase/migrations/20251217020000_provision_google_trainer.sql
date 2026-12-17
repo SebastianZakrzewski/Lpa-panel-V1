@@ -20,14 +20,6 @@ BEGIN
     RETURN 'ineligible';
   END IF;
 
-  IF EXISTS (
-    SELECT 1
-    FROM lpa.user_roles ur
-    WHERE ur.user_id = v_uid
-  ) THEN
-    RETURN 'existing';
-  END IF;
-
   IF NOT EXISTS (
     SELECT 1
     FROM auth.identities i
@@ -35,6 +27,18 @@ BEGIN
       AND i.provider = 'google'
   ) THEN
     RETURN 'ineligible';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM lpa.user_roles ur
+    WHERE ur.user_id = v_uid
+  ) OR EXISTS (
+    SELECT 1
+    FROM lpa.trainers t
+    WHERE t.id = v_uid
+  ) THEN
+    RETURN 'existing';
   END IF;
 
   SELECT
