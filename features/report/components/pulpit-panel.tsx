@@ -96,10 +96,6 @@ const pulpitMonthHeroArtFadeMobileClassName =
   "bg-linear-to-t from-primary from-[8%] via-primary/35 via-[28%] to-transparent";
 const pulpitMonthHeroArtObjectClassName = "object-cover object-[58%_50%]";
 
-const pulpitWorkshopsWindowArtSrc = "/images/pulpit/warsztat-window%20(2).png";
-const pulpitChildrenWindowArtSrc = "/images/pulpit/dzieci_window.png";
-const pulpitFacilitiesWindowArtSrc = "/images/pulpit/placowki_window.png";
-
 /** Claude model card: art flush to the top edge, 12 px radius, shared Pulpit window fill. */
 const pulpitClaudeWindowClassName = cx(
   "flex h-full flex-col overflow-hidden rounded-xl shadow-none",
@@ -107,23 +103,16 @@ const pulpitClaudeWindowClassName = cx(
 );
 
 function PulpitKpiArtWindow({
-  artSrc,
   label,
   value,
   unit,
 }: {
-  artSrc: string;
   label: string;
   value: number;
   unit: string;
 }) {
   return (
     <div className={pulpitClaudeWindowClassName}>
-      <img
-        src={artSrc}
-        alt=""
-        className="h-[6.75rem] w-full shrink-0 object-cover object-center"
-      />
       <div className="px-4 py-3.5">
         <dt className="text-[15px] font-semibold text-primary">{label}</dt>
         <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
@@ -298,10 +287,6 @@ export function PulpitPanel({ data }: Props) {
         title={PULPIT_PAGE_TITLE}
         tagline={TRAINER_HUB_PROMO_TAGLINE}
         size="compact"
-        desktopArtSrc="/images/pulpit/pulpit.png"
-        desktopArtObjectClassName="object-cover object-center -scale-x-100"
-        mobileArtSrc="/images/pulpit/pulpit-mobile.png"
-        mobileArtObjectClassName="object-cover object-center -scale-x-100"
       />
 
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -407,7 +392,6 @@ export function PulpitPanel({ data }: Props) {
         </div>
         <dl className="grid items-stretch gap-4 sm:grid-cols-3">
           <PulpitKpiArtWindow
-            artSrc={pulpitWorkshopsWindowArtSrc}
             label={PULPIT_KPI_WORKSHOPS}
             value={data.counts.workshops}
             unit={pulpitCountUnit(
@@ -418,7 +402,6 @@ export function PulpitPanel({ data }: Props) {
             )}
           />
           <PulpitKpiArtWindow
-            artSrc={pulpitChildrenWindowArtSrc}
             label={PULPIT_KPI_CHILDREN}
             value={data.counts.children}
             unit={pulpitCountUnit(
@@ -429,7 +412,6 @@ export function PulpitPanel({ data }: Props) {
             )}
           />
           <PulpitKpiArtWindow
-            artSrc={pulpitFacilitiesWindowArtSrc}
             label={PULPIT_KPI_FACILITIES}
             value={data.counts.facilities}
             unit={pulpitCountUnit(

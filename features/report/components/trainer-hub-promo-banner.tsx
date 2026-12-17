@@ -11,8 +11,6 @@ import {
 } from "@/features/report/components/trainer-hub-page-layout";
 import { cx } from "@/utils/cx";
 
-const hubPromoArtDesktopDefaultSrc = "/images/warsztaty/warsztaty.png";
-const hubPromoArtMobileDefaultSrc = "/images/warsztaty/warsztaty-mobile.png";
 const hubPromoBannerAspectClassName = "md:aspect-[10/3]";
 const hubPromoBannerCompactClassName = "md:h-[300px] md:max-h-[320px]";
 const hubPromoMobileArtFrameCompactClassName =
@@ -44,9 +42,9 @@ export function TrainerHubPromoBanner({
   title,
   tagline,
   actions,
-  desktopArtSrc = hubPromoArtDesktopDefaultSrc,
+  desktopArtSrc,
   desktopArtObjectClassName = hubPromoArtObjectDesktopDefaultClassName,
-  mobileArtSrc = hubPromoArtMobileDefaultSrc,
+  mobileArtSrc,
   mobileArtObjectClassName = hubPromoArtObjectMobileDefaultClassName,
   "data-testid": dataTestId,
   size = "default",
@@ -63,33 +61,37 @@ export function TrainerHubPromoBanner({
         isCompact && hubPromoBannerCompactClassName,
       )}
     >
-      <Image
-        src={desktopArtSrc}
-        alt=""
-        fill
-        priority
-        quality={90}
-        sizes="(min-width: 1600px) 1600px, (min-width: 768px) calc(100vw - 16rem), 100vw"
-        className={cx("hidden md:block", desktopArtObjectClassName)}
-      />
+      {desktopArtSrc ? (
+        <Image
+          src={desktopArtSrc}
+          alt=""
+          fill
+          priority
+          quality={90}
+          sizes="(min-width: 1600px) 1600px, (min-width: 768px) calc(100vw - 16rem), 100vw"
+          className={cx("hidden md:block", desktopArtObjectClassName)}
+        />
+      ) : null}
       <div className="relative flex flex-col md:grid md:h-full md:grid-cols-2">
-        <div
-          className={cx(
-            "shrink-0 md:hidden",
-            isCompact ? hubPromoMobileArtFrameCompactClassName : hubPromoMobileArtFrameClassName,
-          )}
-          aria-hidden
-        >
-          <Image
-            src={mobileArtSrc}
-            alt=""
-            fill
-            priority
-            quality={90}
-            sizes="(max-width: 767px) 200vw, 100vw"
-            className={mobileArtObjectClassName}
-          />
-        </div>
+        {mobileArtSrc ? (
+          <div
+            className={cx(
+              "shrink-0 md:hidden",
+              isCompact ? hubPromoMobileArtFrameCompactClassName : hubPromoMobileArtFrameClassName,
+            )}
+            aria-hidden
+          >
+            <Image
+              src={mobileArtSrc}
+              alt=""
+              fill
+              priority
+              quality={90}
+              sizes="(max-width: 767px) 200vw, 100vw"
+              className={mobileArtObjectClassName}
+            />
+          </div>
+        ) : null}
 
         <div
           className={cx(

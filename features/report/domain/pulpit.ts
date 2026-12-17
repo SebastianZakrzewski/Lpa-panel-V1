@@ -195,7 +195,7 @@ export function resolvePulpitHeroArt(monthIso: string): PulpitHeroArt | null {
   const { month } = parseMonthStart(monthIso);
   if (month === 12) {
     return {
-      src: "/miesiace/grudzien.png",
+      src: "/images/pulpit/hero-12.webp",
       alt: "Ilustracja zimowego krajobrazu górskiego z turystą — grudzień",
     };
   }

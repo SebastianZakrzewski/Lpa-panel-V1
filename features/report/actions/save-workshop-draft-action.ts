@@ -97,6 +97,12 @@ export async function saveWorkshopDraftAction(
 
   const input = parsed.data;
 
+  const hasWorkshopId = Boolean(input.workshopId);
+  const hasVersion = input.version !== undefined;
+  if (hasWorkshopId !== hasVersion) {
+    return { ok: false, formError: NOT_FOUND_MESSAGE };
+  }
+
   let reportMonth: string;
   if (input.workshopId && input.version) {
     const { data: existing, error: existingError } = await fetchWorkshopForTrainer(
@@ -114,11 +120,11 @@ export async function saveWorkshopDraftAction(
     }
   } else {
     const openMonths = await listOpenObligationMonthIsosForTrainer(user.id);
-    reportMonth = resolveWorkshopInsertReportMonth(
-      input.deliveryDate,
-      openMonths,
-      input.reportMonth,
-    );
+    const insertMonth = resolveWorkshopInsertReportMonth(input.deliveryDate, openMonths);
+    if (!insertMonth.ok) {
+      return { ok: false, fieldErrors: insertMonth.fieldErrors };
+    }
+    reportMonth = insertMonth.reportMonth;
   }
 
   const validation = validateWorkshopDraftDates({

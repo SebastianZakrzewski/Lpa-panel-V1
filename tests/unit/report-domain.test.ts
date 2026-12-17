@@ -93,10 +93,34 @@ describe("report domain / draft date validation", () => {
 
   it("resolveWorkshopInsertReportMonth uses delivery month when that month is open (W2)", () => {
     const open = ["2026-12-01", "2026-11-01", "2026-10-01"];
-    expect(resolveWorkshopInsertReportMonth("2026-11-15", open, "2026-10-01")).toBe("2026-11-01");
-    expect(resolveWorkshopInsertReportMonth("", open, "2026-10-01")).toBe("2026-10-01");
-    expect(resolveWorkshopInsertReportMonth("2026-09-12", open, "2026-10-01")).toBe("2026-12-01");
-    expect(resolveWorkshopInsertReportMonth("", open, "2026-09-01")).toBe("2026-12-01");
+    expect(resolveWorkshopInsertReportMonth("2026-11-15", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-11-01",
+    });
+    expect(resolveWorkshopInsertReportMonth("", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-12-01",
+    });
+    expect(resolveWorkshopInsertReportMonth("2026-09-12", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-12-01",
+    });
+  });
+
+  it("resolveWorkshopInsertReportMonth ignores client shell when it is open but not newest (W2)", () => {
+    const open = ["2026-12-01", "2026-10-01"];
+    expect(resolveWorkshopInsertReportMonth("", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-12-01",
+    });
+  });
+
+  it("resolveWorkshopInsertReportMonth rejects insert when no month is open (W2)", () => {
+    const rejected = resolveWorkshopInsertReportMonth("", []);
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.fieldErrors.reportMonth).toMatch(/otwartego miesiąca obowiązku/);
+    }
   });
 
   it("resolveWorkshopReportMonth delegates to insert rule for transitional callers", () => {

@@ -112,6 +112,8 @@ export const MONTH_PICKER_INTRO = (year: number) =>
   `Rok ${year}. Wybierz miesiąc raportu dla nowego warsztatu.`;
 export const NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER =
   "Nie ma otwartego miesiąca raportu. Wszystkie obowiązki są złożone albo miesiące jeszcze nie nadeszły.";
+export const INSERT_NO_OPEN_OBLIGATION_MONTH_MESSAGE =
+  "Nie ma otwartego miesiąca obowiązku. Nie można zapisać nowego warsztatu.";
 export const FACILITY_WORKSHOPS_SECTION_TITLE = "Warsztaty w tej placówce";
 export const FACILITY_WORKSHOPS_SEE_ALL_LABEL = "Zobacz wszystkie";
 export const INCOMPLETE_FACILITY_ADD_WORKSHOP_HELPER =

@@ -6,6 +6,7 @@ import {
   setTrainerFirstReportingMonth,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { buildMonthEditorHref } from "../features/report/domain/moje-warsztaty-routing";
 import { seedTrainerWithNoOpenMonths } from "./helpers/e08-12-screenshot-setup";
 
 async function loginTrainer(page: import("@playwright/test").Page, email: string) {
@@ -40,11 +41,14 @@ test.describe("E08-13 add workshop open months (W2, no SCR-22)", () => {
     setTrainerFirstReportingMonth(trainer.userId, "2026-12-01");
     try {
       await loginTrainer(page, trainer.email);
+      const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
+
       await page.goto("/months?year=2026");
       await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
-      const addMonths = page.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      const monthsControls = page.locator('section[aria-labelledby="moje-warsztaty-controls"]');
+      const addMonths = monthsControls.getByRole("link", { name: /\+ Dodaj warsztat/i });
       await expect(addMonths).toBeVisible();
-      await expect(addMonths).toHaveAttribute("href", /\/reports\?month=2026-12/);
+      await expect(addMonths).toHaveAttribute("href", expectedHref);
       await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
 
       await page.goto("/reports?year=2026");
@@ -62,11 +66,14 @@ test.describe("E08-13 add workshop open months (W2, no SCR-22)", () => {
     setTrainerFirstReportingMonth(trainer.userId, "2026-10-01");
     try {
       await loginTrainer(page, trainer.email);
+      const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
+
       await page.goto("/months?year=2026");
       await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
-      const addLink = page.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      const monthsControls = page.locator('section[aria-labelledby="moje-warsztaty-controls"]');
+      const addLink = monthsControls.getByRole("link", { name: /\+ Dodaj warsztat/i });
       await expect(addLink).toBeVisible();
-      await expect(addLink).toHaveAttribute("href", /\/reports\?month=2026-/);
+      await expect(addLink).toHaveAttribute("href", expectedHref);
       await expect(page.getByRole("dialog", { name: /Za który miesiąc/i })).toHaveCount(0);
 
       await page.goto("/reports?year=2026");

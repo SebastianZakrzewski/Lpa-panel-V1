@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { resolveRoleHomePath } from "@/features/account/domain/role-home";
@@ -168,7 +171,7 @@ describe("E08-08 Pulpit", () => {
     expect(pulpitCountUnit(0, "dziecko", "dzieci", "dzieci")).toBe("dzieci");
 
     expect(formatPulpitGreeting("Anna")).toBe("Dzień dobry, Anna!");
-    expect(resolvePulpitHeroArt("2026-12-01")?.src).toBe("/miesiace/grudzien.png");
+    expect(resolvePulpitHeroArt("2026-12-01")?.src).toBe("/images/pulpit/hero-12.webp");
     expect(resolvePulpitHeroArt("2026-04-01")).toBeNull();
     expect(
       formatPulpitFeaturedSummary({
@@ -224,5 +227,13 @@ describe("E08-08 Pulpit", () => {
       facilities: [],
     });
     expect(empty).toEqual([]);
+  });
+
+  it("Pulpit panel UI does not show money totals (E08-08)", () => {
+    const src = readFileSync(
+      join(process.cwd(), "features/report/components/pulpit-panel.tsx"),
+      "utf8",
+    );
+    expect(src).not.toMatch(/\bzł\b/);
   });
 });

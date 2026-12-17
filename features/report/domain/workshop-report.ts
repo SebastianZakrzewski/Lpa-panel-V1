@@ -14,6 +14,7 @@ import {
   GAP_INCOMPLETE_FACILITY_SUFFIX,
   GAP_TRUTH_DECLARATION,
   GROUPS_LABEL,
+  INSERT_NO_OPEN_OBLIGATION_MONTH_MESSAGE,
   LICENCE_UNAVAILABLE_MESSAGE,
   TRUTH_CHECKBOX_LABEL,
   WORKSHOP_DATE_END_LABEL,
@@ -178,32 +179,40 @@ export function resolveWorkshopReportMonth(
   deliveryDate: string | null | undefined,
   fallbackReportMonth: string,
 ): string {
-  return resolveWorkshopInsertReportMonth(deliveryDate, [fallbackReportMonth], fallbackReportMonth);
+  const resolved = resolveWorkshopInsertReportMonth(deliveryDate, [fallbackReportMonth]);
+  if (resolved.ok) {
+    return resolved.reportMonth;
+  }
+  return fallbackReportMonth;
 }
 
 /**
  * W2 — on insert: delivery-start month when that month is open for obligation,
- * else the editor shell month when it is open, else the newest open non-future month.
+ * else the newest open non-future obligation month (server-side list only).
  * `openObligationMonthIsos` must be sorted newest-first (see listOpenMonthsForPicker).
  */
 export function resolveWorkshopInsertReportMonth(
   deliveryDate: string | null | undefined,
   openObligationMonthIsos: readonly string[],
-  editorShellMonth: string,
-): string {
-  const newestOpen = openObligationMonthIsos[0] ?? editorShellMonth;
+):
+  | { ok: true; reportMonth: string }
+  | { ok: false; fieldErrors: Record<string, string> } {
+  if (openObligationMonthIsos.length === 0) {
+    return {
+      ok: false,
+      fieldErrors: { reportMonth: INSERT_NO_OPEN_OBLIGATION_MONTH_MESSAGE },
+    };
+  }
+  const newestOpen = openObligationMonthIsos[0]!;
   const deliveryNorm = normalizeOptionalDate(deliveryDate);
   if (deliveryNorm) {
     const deliveryMonth = `${deliveryNorm.slice(0, 7)}-01`;
     if (openObligationMonthIsos.includes(deliveryMonth)) {
-      return deliveryMonth;
+      return { ok: true, reportMonth: deliveryMonth };
     }
-    return newestOpen;
+    return { ok: true, reportMonth: newestOpen };
   }
-  if (openObligationMonthIsos.includes(editorShellMonth)) {
-    return editorShellMonth;
-  }
-  return newestOpen;
+  return { ok: true, reportMonth: newestOpen };
 }
 
 export type FacilityCompletenessInput = FacilityLaunchCompletenessInput;
