@@ -7,6 +7,9 @@ type Client = SupabaseClient<Database, "lpa">;
 export type AdminTrainerListRow = {
   id: string;
   company_name: string | null;
+  first_name: string;
+  last_name: string;
+  settlement_kind: string | null;
   created_at: string;
   first_reporting_month: string | null;
   final_reporting_month: string | null;
@@ -25,7 +28,9 @@ export async function listAdminTrainersPage(
 ) {
   return client
     .from("trainers")
-    .select("id, company_name, created_at, first_reporting_month, final_reporting_month")
+    .select(
+      "id, company_name, first_name, last_name, settlement_kind, created_at, first_reporting_month, final_reporting_month",
+    )
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
@@ -34,7 +39,9 @@ export async function listAdminTrainersPage(
 export async function listAdminTrainersOrdered(client: Client) {
   return client
     .from("trainers")
-    .select("id, company_name, created_at, first_reporting_month, final_reporting_month")
+    .select(
+      "id, company_name, first_name, last_name, settlement_kind, created_at, first_reporting_month, final_reporting_month",
+    )
     .order("created_at", { ascending: false })
     .order("id", { ascending: false });
 }

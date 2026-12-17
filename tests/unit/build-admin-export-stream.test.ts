@@ -62,6 +62,9 @@ function submittedRow(id: string): SubmittedWorkshopExportRow {
     course_text: null,
     trainers: {
       company_name: "Firma",
+      first_name: "Anna",
+      last_name: "Test",
+      settlement_kind: "invoice",
       created_at: "2026-01-01T00:00:00Z",
       monthly_reports: [
         {
@@ -94,7 +97,18 @@ describe("buildAdminSummaryExportStream", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     listAdminTrainersOrdered.mockResolvedValue({
-      data: [{ id: "t1", company_name: "Firma", created_at: "2026-01-01", first_reporting_month: "2026-01-01" }],
+      data: [
+        {
+          id: "t1",
+          company_name: "Firma",
+          first_name: "Anna",
+          last_name: "Test",
+          settlement_kind: "invoice",
+          created_at: "2026-01-01",
+          first_reporting_month: "2026-01-01",
+          final_reporting_month: null,
+        },
+      ],
       error: null,
     });
     listMonthlyReportsForTrainers.mockResolvedValue({ data: [], error: null });

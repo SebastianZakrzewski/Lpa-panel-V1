@@ -4,7 +4,6 @@ import { PassThrough } from "node:stream";
 import {
   FEE_NUM_FMT,
   aggregateSummarySums,
-  companyNameForExport,
   mapOrganizerToModel,
   stageForExportSummary,
   summaryStatusLabel,
@@ -19,6 +18,7 @@ import {
   listAllSubmittedWorkshopRowsForMonth,
   listMonthlyReportsForExportMonth,
 } from "@/features/admin/repositories/admin-export-read-repository";
+import { trainerAdminDisplayNameForExport } from "@/features/admin/domain/trainer-admin-display-name";
 import { mapWorkshopRowForSummaryAggregate } from "@/features/admin/server/admin-export-map-row";
 import type { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -148,7 +148,12 @@ export async function buildAdminSummaryExportStream(
       const workshops = workshopsByTrainer.get(trainerId) ?? [];
       const sums = aggregateSummarySums(workshops, stage);
       const row = sheet.addRow([
-        companyNameForExport(trainer?.company_name ?? null),
+        trainerAdminDisplayNameForExport({
+          settlementKind: trainer?.settlement_kind ?? null,
+          firstName: trainer?.first_name ?? null,
+          lastName: trainer?.last_name ?? null,
+          companyName: trainer?.company_name ?? null,
+        }),
         sums.kfHours,
         sums.paidChildren,
         sums.licenceSum,

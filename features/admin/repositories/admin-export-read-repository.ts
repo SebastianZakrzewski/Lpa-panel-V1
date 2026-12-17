@@ -28,6 +28,9 @@ const WORKSHOP_EXPORT_SELECT = `
   course_text,
   trainers!inner (
     company_name,
+    first_name,
+    last_name,
+    settlement_kind,
     created_at,
     monthly_reports!inner (
       status,
@@ -75,6 +78,9 @@ export type SubmittedWorkshopExportRow = {
   course_text: string | null;
   trainers: {
     company_name: string | null;
+    first_name: string;
+    last_name: string;
+    settlement_kind: string | null;
     created_at: string;
     monthly_reports: Array<{
       status: string;
