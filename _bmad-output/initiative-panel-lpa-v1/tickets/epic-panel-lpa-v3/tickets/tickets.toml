@@ -1,0 +1,73 @@
+# E09 stories. Drafted 2026-12-17 from the integration tip 3e7547f.
+# refined stays false. This file is not an epic sign-off.
+# Table order is build order. One kind only: [[entry]].
+
+[[entry]]
+id = 19
+type = "story"
+title = "CI green and loader rewrite"
+description = "Typecheck, lint, and e2e match the tip. The Raporty month row type includes detail. The edit composer is derived state. Old 44 px and select-filter assertions are rewritten."
+verify = "typecheck, lint, and the two named e2e specs pass without a lint suppression and without a month-picker."
+covers = ["FR-114", "NFR-08"]
+invariants = ["INV-11"]
+context = ["docs/engineering/implementation/integration-arch-review-2026-12-17.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-validation-integration-2026-12-17.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md"]
+after = []
+hitl = false
+risk = "medium"
+refined = false
+
+[[entry]]
+id = 20
+type = "story"
+title = "Placówki archive and dialog"
+description = "Archive confirms, shows errors, and refuses another trainer's facility. The detail dialog has an accessible title. Save returns only to /facilities."
+verify = "Trainer B cannot archive trainer A's facility. Cancel keeps the row. A failed archive shows Nie znaleziono."
+covers = ["FR-128", "FR-10", "NFR-08"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md", "docs/engineering/implementation/integration-arch-review-2026-12-17.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md"]
+after = [19]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 21
+type = "story"
+title = "Workshop lists, dialogs, and draft delete"
+description = "One workshop list and one detail dialog. editWorkshop returns to the list. Draft delete shows an error. Submitted workshops have no trash. Report month is unchanged."
+verify = "Delete from Moje warsztaty returns to #lista-warsztatow. A refused delete shows the Polish error. A submitted row has no trash."
+covers = ["FR-114", "FR-61"]
+invariants = ["INV-10", "INV-11"]
+context = ["docs/engineering/implementation/integration-arch-review-2026-12-17.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md"]
+after = [19]
+hitl = false
+risk = "medium"
+refined = false
+
+[[entry]]
+id = 22
+type = "story"
+title = "Shell, banners, mobile Menu, and WebP"
+description = "Banner sentences, the 13 px list, and add-button placement stay. The phone Menu shows identity and the dual-role switch. Mobile photos stay sharp WebP. Both hide flags stay false and are tested."
+verify = "A dual-role session on a phone sees Mój raport and Administracja plus the account identity. The calendar section and the header add pill stay hidden."
+covers = ["FR-125", "NFR-08"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-validation-integration-2026-12-17.md"]
+after = [19]
+hitl = false
+risk = "low"
+refined = false
+
+[[entry]]
+id = 23
+type = "story"
+title = "Remaining prototype visual parity"
+description = "Admin screens use hub chrome. The command menu lists Eksport. The shared pill is 32 px. Breadcrumbs and auth-gate links match. W1–W7 and W3 names stay. The unused rail-header stub stays unmounted."
+verify = "Admin command menu includes Eksport raportów. primaryActionPillClassName is 32 px. check-mail, signup, and forgot-password use the auth-gate link class. No new PNG over 400 KB."
+covers = ["FR-124", "FR-127", "NFR-08"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-validation-integration-2026-12-17.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "docs/engineering/implementation/autonomous-decisions.md"]
+after = [22]
+hitl = false
+risk = "medium"
+refined = false

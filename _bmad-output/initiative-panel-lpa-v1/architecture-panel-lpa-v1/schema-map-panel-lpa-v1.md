@@ -172,7 +172,7 @@ UX A10: an empty `company_name` displays „Profil bez nazwy firmy” in lists a
 | `owner_trainer_id` | The signed-in trainer. Insert policy `facilities_insert_active_trainer` |
 | `kind`, `name`, `city`, `address`, `contact_person`, `phone`, `email`, `notes` | Profile of the place |
 | `postal_code` | Proposed text column, nullable so existing rows remain valid. Null counts as incomplete |
-| `archived_at` | v1 lists nulls only and does not set the column |
+| `archived_at` | v1 lists nulls only and does not set the column. Superseded 2026-12-17 by AD-109: the trainer sets it on an owned row; lists still require null |
 | `created_at`, `updated_at` | Triggers |
 
 `facilities_guard_owner` runs before update. The trainer can update own rows (`facilities_update_owner`). Admin update (`facilities_update_admin`) is a gap: the UX is read-only. Admin DELETE on `facilities` closes in phase 2 (V-01). OD-10.

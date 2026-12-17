@@ -20,9 +20,9 @@ companions:
 
 Change contract for the owner UI branch `cursor/ui-design`. Product rules are in [prd-panel-lpa-v3-delta.md](../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md). v1 and v2 spine rules not amended here stay binding.
 
-**Review status.** Owner-approved 2026-12-17 for W1–W7. Architecture review against `origin/cursor/ui-design` at `b2bcb0c` is in [ui-design-arch-review.md](../../../docs/engineering/implementation/ui-design-arch-review.md). No agent applies a migration to a live database. Migration `20251217010000_trainer_profile_settlement_avatar.sql` on the prototype branch is the reference shape, with the W3 constraint removed before merge. pgTAP ids: `017_trainer_profile_settlement_avatar.sql` and `018_settlements_trainer_read.sql` (W7). `016_e08_11_county_seed.sql` already occupies 016.
+**Review status.** Owner-approved 2026-12-17 for W1–W7. Architecture review against `origin/cursor/ui-design` at `b2bcb0c` is in [ui-design-arch-review.md](../../../docs/engineering/implementation/ui-design-arch-review.md). The integration tip review is [integration-arch-review-2026-12-17.md](../../../docs/engineering/implementation/integration-arch-review-2026-12-17.md) against `integration/panel-v1` at `3e7547f`. No agent applies a migration to a live database. The owner recorded on 2026-12-17 that production already has the migrations through `20251217010000_trainer_profile_settlement_avatar.sql` (the set numbered #16–#21, including that file). Do not apply them again. pgTAP ids: `017_trainer_profile_settlement_avatar.sql` and `018_settlements_trainer_read.sql` (W7). `016_e08_11_county_seed.sql` already occupies 016.
 
-New decision ids: **AD-102** through **AD-108**.
+New decision ids: **AD-102** through **AD-109**. AD-109 amends assumption A-5. This delta does not sign off epic E09.
 
 ## Decision index
 
@@ -35,6 +35,7 @@ New decision ids: **AD-102** through **AD-108**.
 | AD-106 | Report month on update (server trust) | AD-92 | Restore `fetchWorkshopForTrainer` + `validateStoredReportMonthOnUpdate` |
 | AD-107 | Insert report month without picker | AD-92 | Server derivation; FR-25 unchanged |
 | AD-108 | Contract settlement display names | export/list formatters | W3 / FR-127 |
+| AD-109 | Trainer facility archive | A-5 | FR-128. Sets `archived_at`. Does not delete the row |
 
 ## AD-102 — Trainer profile columns and settlement kind
 
@@ -87,6 +88,15 @@ New decision ids: **AD-102** through **AD-108**.
 - **Binds:** E06 exports and lists, story 17
 - **Rule:** When `settlement_kind = 'contract'`, display trimmed `first_name` and `last_name` in trainer name cells. If both are empty, the fallback label is „Profil bez danych rozliczeniowych”. Otherwise keep the company name, with „Profil bez nazwy firmy” when that name is empty. The branch export still uses only the company name. Story 17 changes the formatter. Do not put literal rates or amounts in tests.
 
+## AD-109 — Trainer facility archive (amends A-5)
+
+- **Status:** Recorded 2026-12-17 from the owner commits `1a1cf80`..`3e7547f` on `integration/panel-v1`. Story 20 hardens the path. This paragraph is not an epic sign-off and is not a new live-database instruction.
+- **Binds:** E02, E09 story 20
+- **Amends:** Assumption A-5 in the v1 spine. A-5 said v1 does not set `archived_at`. The panel now does, for the signed-in trainer's own facility only.
+- **Rule:** `archiveFacilityAction` runs only with a user-scoped Supabase client. It requires a session, a trainer role, and a facility id that parses as a UUID. The repository update sets `archived_at` only where `id` matches, `owner_trainer_id` equals the session user, and `archived_at` is still null. Zero updated rows is a failure (`Nie znaleziono.`), not success. RLS `facilities_update_owner` stays the database boundary (`owner_trainer_id = auth.uid()`). An admin session does not archive through this action. The active trainer and admin lists keep `.is("archived_at", null)`. Past workshop rows keep their facility reference. The UI asks for confirmation before the action, because the panel has no restore control in E09. A failed action shows the Polish form error on the list. There is no month-picker and no change to `report_month` (W1, W2, INV-11).
+- **Tests:** Integration or pgTAP: trainer B cannot set trainer A's `archived_at`. Unit or integration: a miss or a second archive returns not-found. E2E: confirm, then the row leaves `/facilities`; cancel leaves the row; a forced failure shows the error.
+- **Why:** The trash control on Placówki already calls this action. A-5 as written no longer matches the code.
+
 ## Schema map amendments
 
 | Table / object | v1 map | v3 |
@@ -95,6 +105,7 @@ New decision ids: **AD-102** through **AD-108**.
 | `storage.buckets` | workshop docs only in app | + `lpa-profile-photos` |
 | `lpa.settlement_items` | no v1 read | trainer SELECT own rows only |
 | `lpa.settlement_item_versions` | no v1 read | trainer SELECT versions for own items |
+| `lpa.facilities.archived_at` | v1 lists nulls and does not set the column (A-5) | Trainer-owned update sets the timestamp (AD-109). Lists still filter nulls |
 
 ## Module placement
 
@@ -119,4 +130,4 @@ New decision ids: **AD-102** through **AD-108**.
 - **W4:** Bucket, path prefix, 2 MB, jpeg/png/webp, signed URL TTL 3600 seconds, trainer-self avatar column. See AD-103.
 - **W5:** Hero and hub images: WebP via `next/image`, each committed file under 400 KB, drop unused files, no spaces in filenames. The branch still has multi-megabyte PNGs and `warsztat-window (2).png`. Story 18 applies W5. `package.json` is unchanged versus `integration/panel-v1` at `ca564ea`.
 - **W6:** The workshop calendar uses locale `pl-PL`. The week starts on Monday. Month and weekday labels are Polish. The branch `Calendar` does not pass a locale and still renders English „Today” and „Date”. Story 15 applies W6.
-- **W7:** Apply `20251217010000` on a live project only after the owner says so. Ship it for local and CI. Renumber the duplicate `015_` profile test to `017_`. Add settlements coverage as `018_`. Do not use `016_` (county seed).
+- **W7:** The owner recorded on 2026-12-17 that production already has migrations #16–#21, including `20251217010000_trainer_profile_settlement_avatar.sql`. Do not apply that file again. Later migrations still wait for an explicit owner go before a live apply. Local and CI keep the versioned files. pgTAP stays `017_` and `018_`. Do not use `016_` (county seed).

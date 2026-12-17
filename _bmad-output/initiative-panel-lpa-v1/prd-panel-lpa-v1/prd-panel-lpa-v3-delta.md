@@ -19,7 +19,9 @@ Change contract against the accepted [PRD v2 delta](./prd-panel-lpa-v2-delta.md)
 
 **Owner rule (2026-12-17):** Everything on `cursor/ui-design` stays for product and UX intent. Where the spike disagrees with v2 text (navigation chrome, settlements, month picker, profile shape), this delta adopts the branch and updates requirements. Server invariants from integration (AD-92, INV-11, FR-25, FR-61) stay unless this file explicitly defers enforcement to the server only.
 
-**Owner-approved 2026-12-17:** W1–W7 in `docs/engineering/implementation/autonomous-decisions.md`. W3, W4, W5, W6, and W7 override the prototype where the branch still wipes company columns, lets an admin write `avatar_object_key`, ships multi-megabyte PNGs, or leaves the calendar locale unset. Those overrides are implementation work in stories 15–18. They do not change the visible shell.
+**Owner-approved 2026-12-17:** W1–W7 in `docs/engineering/implementation/autonomous-decisions.md`. W3, W4, W5, W6, and W7 override the prototype where the branch still wipes company columns, lets an admin write `avatar_object_key`, ships multi-megabyte PNGs, or leaves the calendar locale unset. Those overrides shipped in stories 15–18. They do not change the visible shell.
+
+**Integration tip 2026-12-17:** `integration/panel-v1` at `3e7547f` (commits `1a1cf80`, `fad56d2`, `8549514`, `3e7547f` above `d170587`). Product intent in those commits is in force. Gaps and the clean rewrite are epic E09, stories 19–23. This file does not sign off that epic. Production already has migrations #16–#21, including `20251217010000_trainer_profile_settlement_avatar.sql` (owner record, 2026-12-17). Do not apply that file again.
 
 Readers: the owner, the architect, and agents who slice stories. Prose is English. Panel UI copy is Polish and quoted. New functional ids start at **FR-123**. v2 stops at FR-122.
 
@@ -85,6 +87,7 @@ SCR-22 remains a documented screen id for a possible future picker; launch does 
 | FR-125 | The trainer shell shall expose search limited to trainer destinations and a notifications control whose launch state is empty with Polish copy. | Owner UI | E01 |
 | FR-126 | WHEN settlement kind is `contract`, THEN the panel shall not require company name, NIP, or address and shall not silently delete stored company values when the trainer switches kind (W3). | Owner UI | E01 |
 | FR-127 | WHEN settlement kind is `contract`, THEN administrator list and export name cells for that trainer shall use trimmed given name and family name; IF both are empty, THEN the fallback label is „Profil bez danych rozliczeniowych”. | Owner UI | E06 |
+| FR-128 | WHEN the trainer confirms archive on a facility they own, THEN the panel shall set `archived_at` and hide that row from the active facility list, and SHALL keep the row on workshops already saved against it. IF the action matches no owned active row, THEN the panel shall show „Nie znaleziono.” and leave the list unchanged. The panel shall not archive another trainer's facility. | Owner commits `3e7547f`; AD-109 | E02 |
 
 ## Invariants
 
@@ -113,6 +116,7 @@ No new invariants. INV-11 and FR-25 apply to all inserts and updates regardless 
 - FR-25: saving a date outside the stored `report_month` shows a Polish field error.
 - Owner 2026-12-17: when the trainer adds a workshop from a known month, the form prefills the delivery range with the first and last day of that month. The trainer may change the dates before save.
 - Owner 2026-12-17: a row click opens a detail dialog. Edytuj opens that workshop’s form. A trash control deletes a draft workshop or archives a facility. Saving a facility returns to the facility list. Saving a workshop returns to the list the trainer opened it from.
+- Owner 2026-12-17, hardened in E09: archive and draft delete show a visible Polish error when the action fails. Facility archive asks for confirmation first (FR-128). The facility detail dialog has an accessible title.
 
 ### FR-123
 
@@ -129,6 +133,13 @@ No new invariants. INV-11 and FR-25 apply to all inserts and updates regardless 
 
 - Search lists the five rail destinations. It does not list Profil. The branch keyword map contains `/company`, and the result list never uses that entry.
 - Notifications panel title is „Powiadomienia”. The launch body is „Brak nowych powiadomień.”
+
+### FR-128
+
+- The trash control on an active facility opens a confirmation dialog before `archiveFacilityAction`. Cancel leaves the row.
+- After a successful archive the trainer is still on `/facilities` and the row is gone.
+- Trainer B's action against trainer A's facility id does not change trainer A's row and shows „Nie znaleziono.”
+- There is no restore control in E09.
 
 ### FR-126, FR-127
 
@@ -174,4 +185,14 @@ Implementation stories (epic-panel-lpa-v2), in build order:
 | 17 | Settlements and admin export | FR-123, FR-124, FR-127, W3 export half |
 | 18 | Design application and assets | NFR-08 (visual parity), W5 |
 
-Architecture: `architecture-panel-lpa-v3-delta.md`. Decisions W1–W7: `docs/engineering/implementation/autonomous-decisions.md`. Review: `docs/engineering/implementation/ui-design-arch-review.md`. UX gaps: `ux-validation-ui-design-2026-12-17.md`.
+E09 (`epic-panel-lpa-v3`) continues the same tip. `refined` stays false. Stories 14–18 stay done.
+
+| Story | Path | Requirements |
+| --- | --- | --- |
+| 19 | CI green and loader/effect rewrite | FR-114 row contract, NFR-08 keyboard specs that still assert the old list |
+| 20 | Placówki archive and dialog | FR-128, FR-10, NFR-08 dialog title, AD-109 |
+| 21 | Workshop lists, dialogs, draft delete | FR-114, FR-61, INV-11, W1, W2 |
+| 22 | Shell, banners, mobile Menu, WebP | FR-125, NFR-08, W5 mobile sharpness, W6 flag stays off |
+| 23 | Remaining `b2bcb0c` visual parity | FR-124 command-menu entry, NFR-08. W1–W7 stay. No heavy PNGs |
+
+Architecture: `architecture-panel-lpa-v3-delta.md` (AD-109). Decisions W1–W7: `docs/engineering/implementation/autonomous-decisions.md`. Reviews: `docs/engineering/implementation/ui-design-arch-review.md`, `docs/engineering/implementation/integration-arch-review-2026-12-17.md`. UX: `ux-validation-ui-design-2026-12-17.md`, `ux-validation-integration-2026-12-17.md`.
