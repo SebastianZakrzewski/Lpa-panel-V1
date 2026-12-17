@@ -9,6 +9,7 @@ import {
 } from "../tests/support/fixtures";
 import {
   completeSubmitDeclaration,
+  fillOwnUnpaidWorkshopV2Draft,
   saveWorkshopDraftFromComposer,
 } from "./helpers/submit-declaration";
 
@@ -76,6 +77,10 @@ test.describe("E03 zero month report mobile journey", () => {
         page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }),
       ).toBeVisible();
 
+      await fillOwnUnpaidWorkshopV2Draft(page, {
+        facilityLabel: facilityName,
+        dateFrom: "2026-09-12",
+      });
       await saveWorkshopDraftFromComposer(page);
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);

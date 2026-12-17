@@ -39,14 +39,16 @@ test.describe("E03 month report mobile journey", () => {
         dateFrom: "2026-07-15",
       });
       await saveWorkshopDraftFromComposer(page);
-      await saveWorkshopDraftFromComposer(page);
 
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
+      await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
+      await saveWorkshopDraftFromComposer(page);
 
       const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
       await expect(blocked.getByText(/plik/i)).toBeVisible();
 
+      await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
       await uploadMinimalWorkshopPdf(page);
       await expect(blocked.getByText("plik")).toBeHidden({ timeout: 60_000 });
 

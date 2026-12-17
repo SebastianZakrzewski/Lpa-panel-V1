@@ -137,7 +137,12 @@ export async function fillTrainerHubDateField(
 
 export async function saveWorkshopDraftFromComposer(page: Page) {
   const form = page.getByTestId("workshop-v2-form");
-  await form.getByRole("button", { name: "Zapisz" }).click();
+  await expect(form).toBeVisible();
+  const saveButton = form.getByRole("button", { name: "Zapisz" });
+  await expect(saveButton).toBeEnabled();
+  await saveButton.click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Warsztaty w miesiącu" })).toBeVisible();
 }
 
 /** Minimal SCR-07 v2 draft for own unpaid + school funding (upload PDF separately). */
@@ -168,7 +173,9 @@ export async function fillOwnUnpaidWorkshopV2Draft(
 }
 
 export async function uploadMinimalWorkshopPdf(page: Page) {
+  const form = page.getByTestId("workshop-v2-form");
+  await expect(form).toBeVisible();
   const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-  await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-  await page.getByRole("button", { name: "Wybierz plik" }).click();
+  await form.locator('input[type="file"]').setInputFiles(fixturePdf);
+  await form.getByRole("button", { name: "Wybierz plik" }).click();
 }
