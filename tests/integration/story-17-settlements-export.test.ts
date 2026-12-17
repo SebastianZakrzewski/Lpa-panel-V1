@@ -19,19 +19,37 @@ function expectNoDbError(error: PostgrestError | null) {
   expect(error).toBeNull();
 }
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function assertIsoDate(value: string): string {
+  if (!ISO_DATE_RE.test(value)) {
+    throw new Error(`expected ISO date YYYY-MM-DD, got ${JSON.stringify(value)}`);
+  }
+  return value;
+}
+
 function insertSettlementFixture(input: {
   trainerId: string;
   month: string;
   delivery: string;
 }): void {
   const trainer_id = assertUuid(input.trainerId);
+  const month = assertIsoDate(input.month);
+  const delivery = assertIsoDate(input.delivery);
   const dbUrl = resolveLocalDatabaseUrl();
   assertLocalDatabaseUrl(dbUrl);
   execPsql(
     dbUrl,
     `
+      SELECT set_config('story17.trainer_id', :'trainer_id', false),
+             set_config('story17.month', :'month', false),
+             set_config('story17.delivery', :'delivery', false);
+
       DO $do$
       DECLARE
+        p_trainer_id uuid := current_setting('story17.trainer_id')::uuid;
+        p_month date := current_setting('story17.month')::date;
+        p_delivery date := current_setting('story17.delivery')::date;
         fac uuid := gen_random_uuid();
         rep uuid := gen_random_uuid();
         ws uuid := gen_random_uuid();
@@ -40,10 +58,10 @@ function insertSettlementFixture(input: {
         ar uuid := gen_random_uuid();
       BEGIN
         INSERT INTO lpa.facilities (id, owner_trainer_id, kind, name, city)
-        VALUES (fac, :'trainer_id'::uuid, 'school', 'Placówka izolacja', 'Miasto');
+        VALUES (fac, p_trainer_id, 'school', 'Placówka izolacja', 'Miasto');
 
         INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
-        VALUES (rep, :'trainer_id'::uuid, :'month'::date, 'workshops', 'submitted', 1);
+        VALUES (rep, p_trainer_id, p_month, 'workshops', 'submitted', 1);
 
         INSERT INTO lpa.workshops (
           id,
@@ -59,11 +77,11 @@ function insertSettlementFixture(input: {
         )
         VALUES (
           ws,
-          :'trainer_id'::uuid,
+          p_trainer_id,
           fac,
-          :'delivery'::date,
-          :'delivery'::date,
-          :'month'::date,
+          p_delivery,
+          p_delivery,
+          p_month,
           'submitted',
           'foundation',
           1,
@@ -80,7 +98,7 @@ function insertSettlementFixture(input: {
         ALTER TABLE lpa.settlement_item_versions DISABLE TRIGGER USER;
 
         INSERT INTO lpa.settlement_items (id, report_id, workshop_id, trainer_id, status, current_version)
-        VALUES (item, rep, ws, :'trainer_id'::uuid, 'eligible', 1);
+        VALUES (item, rep, ws, p_trainer_id, 'eligible', 1);
 
         INSERT INTO lpa.settlement_item_versions (
           item_id, version, workshop_version, agreement_id, basis, direction, quantity, rate_grosz, amount_grosz
@@ -92,7 +110,7 @@ function insertSettlementFixture(input: {
       END
       $do$;
     `,
-    { trainer_id, month: input.month, delivery: input.delivery },
+    { trainer_id, month, delivery },
   );
 }
 
