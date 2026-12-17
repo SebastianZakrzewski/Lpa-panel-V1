@@ -22,7 +22,7 @@ current_phase: story drafted
 - UX (EXPERIENCE / DESIGN / audit): `_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/` (`EXPERIENCE.md`, `DESIGN.md`, `ux-audit-branding-ui-2026-12-17.md`)
 - Architecture (AD / arch delta): `_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v3-delta.md`
 - Tickets / stories: `_bmad-output/initiative-panel-lpa-v1/tickets/epic-panel-lpa-v2/tickets/story-ui-design-integration.md` (id 14)
-- Branches / PRs: `origin/cursor/ui-design` (prototype, head `b2bcb0c`); docs `cursor/ui-design-docs-37e2` → `integration/panel-v1`. Implementation story targets merge of ui-design onto integration, not verbatim branch merge.
+- Branches / PRs: `origin/cursor/ui-design` (prototype, head `b2bcb0c`); docs PR https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/61 (`cursor/ui-design-docs-37e2` → `integration/panel-v1`). Implementation story targets merge of ui-design onto integration, not verbatim branch merge.
 
 ## Open questions
 
