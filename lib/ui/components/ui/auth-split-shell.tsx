@@ -11,11 +11,13 @@ import { ForgotPasswordPage } from "@/components/ui/forgot-password-page";
 import { LoginPage } from "@/components/ui/login-page";
 import { SignupPage } from "@/components/ui/signup-page";
 
-const authGateHeroArtSrc = "/images/login/login.webp";
+const authGateHeroArtDesktopSrc = "/images/login/login.webp";
+const authGateHeroArtMobileSrc = "/images/login/login-mobile.png";
 const authGateHeroPanelClassName =
   "relative w-full shrink-0 overflow-hidden bg-[#E8F7FB] aspect-[3/2] max-h-[min(40vh,280px)] min-h-[200px] sm:aspect-[5/3] sm:max-h-[min(42vh,300px)] lg:aspect-auto lg:max-h-none lg:min-h-0 lg:flex-1";
-const authGateHeroImageClassName =
-  "object-cover object-[50%_24%] sm:object-[50%_28%] lg:object-[50%_32%]";
+const authGateHeroImageMobileClassName = "object-cover object-center lg:hidden";
+const authGateHeroImageDesktopClassName =
+  "hidden object-cover object-[50%_32%] lg:block";
 
 function viewFromPath(path: string): AuthView {
   if (path.startsWith("/signup")) {
@@ -78,13 +80,22 @@ export function AuthSplitShell() {
       <div className="flex min-h-screen w-full flex-col bg-[#E8F7FB] lg:h-screen lg:flex-row">
         <div className={authGateHeroPanelClassName}>
           <Image
-            src={authGateHeroArtSrc}
+            src={authGateHeroArtMobileSrc}
             alt=""
             fill
             priority
             unoptimized
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className={authGateHeroImageClassName}
+            sizes="100vw"
+            className={authGateHeroImageMobileClassName}
+          />
+          <Image
+            src={authGateHeroArtDesktopSrc}
+            alt=""
+            fill
+            priority
+            unoptimized
+            sizes="50vw"
+            className={authGateHeroImageDesktopClassName}
           />
           <div className="absolute top-4 left-4 z-10 sm:top-6 sm:left-6">
             <Link
