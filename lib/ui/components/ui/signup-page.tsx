@@ -12,6 +12,7 @@ import {
   TurnstileField,
   type TurnstileFieldHandle,
 } from "@/features/account/components/turnstile-field";
+import { AUTH_GATE_NAV_LINK_CLASS } from "@/components/ui/auth-gate-nav-link";
 export function SignupPage() {
   const router = useRouter();
   const showAuthView = useAuthViewSwitch();
@@ -96,7 +97,7 @@ export function SignupPage() {
               Masz już konto?{" "}
               <a
                 href="/login"
-                className="font-medium text-blue-600 hover:text-blue-700"
+                className={AUTH_GATE_NAV_LINK_CLASS}
                 onClick={(event) => {
                   event.preventDefault();
                   showAuthView("login");

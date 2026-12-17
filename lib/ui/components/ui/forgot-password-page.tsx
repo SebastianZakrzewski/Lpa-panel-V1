@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { requestPasswordRecoveryAction } from "@/features/account/actions/request-password-recovery-action";
 import { useAuthViewSwitch } from "@/components/ui/auth-view";
+import { AUTH_GATE_NAV_LINK_CLASS } from "@/components/ui/auth-gate-nav-link";
 
 export function ForgotPasswordPage() {
   const showAuthView = useAuthViewSwitch();
@@ -82,7 +83,7 @@ export function ForgotPasswordPage() {
         <p className="text-center text-sm text-gray-600">
           <a
             href="/login"
-            className="font-medium text-blue-600 hover:text-blue-700"
+            className={AUTH_GATE_NAV_LINK_CLASS}
             onClick={(event) => {
               event.preventDefault();
               showAuthView("login");
