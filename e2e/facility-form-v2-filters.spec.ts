@@ -60,12 +60,10 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await search.focus();
     await expect(search).toBeFocused();
     await page.keyboard.press("Tab");
-    const voivodeship = page.locator('select[name="voivodeship"]');
-    await expect(voivodeship).toBeFocused();
+    const voivodeshipPill = page.getByRole("button", { name: "Województwo", exact: true });
+    await expect(voivodeshipPill).toBeFocused();
     await search.fill("Filter");
-    const clearFilter = page
-      .locator(".flex.flex-wrap.items-end")
-      .getByRole("button", { name: "Wyczyść filtr" });
+    const clearFilter = page.getByRole("button", { name: "Wyczyść filtr" });
     await expect(clearFilter).toBeVisible();
     await clearFilter.focus();
     await expect(clearFilter).toBeFocused();

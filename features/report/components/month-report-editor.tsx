@@ -85,7 +85,12 @@ type Props = {
   pageTitle: string;
 };
 
-export function MonthReportEditor({
+export function MonthReportEditor(props: Props) {
+  const remountKey = `${props.data.month}:${props.editWorkshopId ?? ""}:${props.autoOpenNewWorkshop}`;
+  return <MonthReportEditorBody key={remountKey} {...props} />;
+}
+
+function MonthReportEditorBody({
   data,
   facilities,
   fundingSources,
@@ -109,15 +114,25 @@ export function MonthReportEditor({
       ? preselectedFacilityId
       : (facilities[0]?.id ?? "");
 
-  const [activeWorkshopId, setActiveWorkshopId] = useState<string | undefined>(undefined);
-  const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(undefined);
-  const [draft, setDraft] = useState<WorkshopDraftState>(() =>
-    emptyWorkshopDraft(defaultFacility, data.month),
+  const initialEditWorkshop =
+    editWorkshopId && !data.submittedMessage
+      ? data.workshops.find((item) => item.id === editWorkshopId)
+      : undefined;
+
+  const [activeWorkshopId, setActiveWorkshopId] = useState<string | undefined>(
+    () => initialEditWorkshop?.id,
   );
-  const [composerOpen, setComposerOpen] = useState(false);
+  const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(
+    () => initialEditWorkshop?.version,
+  );
+  const [draft, setDraft] = useState<WorkshopDraftState>(() =>
+    initialEditWorkshop
+      ? draftFromWorkshopView(initialEditWorkshop, defaultFacility)
+      : emptyWorkshopDraft(defaultFacility, data.month),
+  );
+  const [composerOpen, setComposerOpen] = useState(() => Boolean(initialEditWorkshop));
   const [openWorkshopId, setOpenWorkshopId] = useState<string | null>(null);
   const autoOpenStarted = useRef(false);
-  const editOpenStarted = useRef(false);
 
   useEffect(() => {
     if (!autoOpenNewWorkshop || autoOpenStarted.current || data.submittedMessage) {
@@ -165,23 +180,6 @@ export function MonthReportEditor({
     defaultFacility,
     preselectedFacilityId,
   ]);
-
-  useEffect(() => {
-    if (!editWorkshopId || editOpenStarted.current || data.submittedMessage) {
-      return;
-    }
-    const workshop = data.workshops.find((item) => item.id === editWorkshopId);
-    if (!workshop) {
-      return;
-    }
-    editOpenStarted.current = true;
-    setActiveWorkshopId(workshop.id);
-    setWorkshopVersion(workshop.version);
-    setDraft(draftFromWorkshopView(workshop, defaultFacility));
-    setComposerOpen(true);
-    setFormError(null);
-    setFieldErrors(null);
-  }, [data.submittedMessage, data.workshops, defaultFacility, editWorkshopId]);
 
   const gapGroups = useMemo(() => {
     const groups: { title: string; items: string[] }[] = [];

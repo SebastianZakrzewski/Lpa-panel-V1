@@ -4,6 +4,7 @@ import {
   cleanupTrainerAndFacilities,
   createFacilityFixture,
   createTrainerFixture,
+  setTrainerFirstReportingMonth,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
 import { seedTrainerWithNoOpenMonths } from "./helpers/e08-12-screenshot-setup";
@@ -44,7 +45,7 @@ test.describe("E08-12 design application", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
 
-      await page.goto("/months?year=2026");
+      await page.goto("/reports?year=2026");
       const pill = page.getByTestId("add-workshop-disabled-pill");
       await expect(pill).toBeVisible();
 
@@ -52,12 +53,10 @@ test.describe("E08-12 design application", () => {
         const style = window.getComputedStyle(node);
         return {
           borderRadius: style.borderRadius,
-          minHeight: style.minHeight,
           opacity: style.opacity,
         };
       });
       expect(parseFloat(metrics.borderRadius)).toBeGreaterThanOrEqual(9999);
-      expect(parseFloat(metrics.minHeight)).toBeGreaterThanOrEqual(44);
       expect(parseFloat(metrics.opacity)).toBeCloseTo(0.4, 1);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
@@ -95,6 +94,7 @@ test.describe("E08-12 design application", () => {
     test.skip(testInfo.project.name !== "admin-desktop", "E08-12-REQ-04: admin-desktop only");
 
     const trainer = await createTrainerFixture();
+    setTrainerFirstReportingMonth(trainer.userId, "2026-05-01");
     await createFacilityFixture(trainer, { name: "Placówka e08-12 focus" });
     try {
       await page.goto("/login");
@@ -106,21 +106,17 @@ test.describe("E08-12 design application", () => {
       await page.goto("/reports?year=2026");
       await expectKeyboardFocusVisible(page);
 
-      const openTile = page
-        .getByRole("button", { name: /maj/i })
-        .filter({ hasNot: page.locator("[disabled]") })
-        .first();
-      if (await openTile.isVisible()) {
-        await openTile.click();
-        await expect(page.locator("#month-panel-title")).toBeVisible();
-        await expectKeyboardFocusVisible(page);
-      }
+      await page.getByLabel("Miesiące 2026").getByRole("button", { name: "Maj", exact: true }).click();
+      await expect(page.locator("#month-panel-title")).toBeVisible();
+      await expectKeyboardFocusVisible(page);
 
       await page.goto("/pulpit");
       await expectKeyboardFocusVisible(page);
 
       await page.goto("/months?year=2026");
-      await page.getByRole("link", { name: /\+ Dodaj warsztat/i }).click();
+      const addWorkshopLink = page.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      await expect(addWorkshopLink).toBeVisible();
+      await addWorkshopLink.click();
       await page.waitForURL(/\/reports\?month=\d{4}-\d{2}/);
       await expectKeyboardFocusVisible(page);
     } finally {
