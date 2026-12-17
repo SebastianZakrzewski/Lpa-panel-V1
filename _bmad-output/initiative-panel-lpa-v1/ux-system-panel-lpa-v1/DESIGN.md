@@ -7,8 +7,9 @@ sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v1.md
   - ../prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md
   - ../../../docs/engineering/integrations/ux-design-policy.md
-updated: 2026-12-16
+updated: 2026-12-17
 auth_gate_exception: 2026-12-16
+ui_design_branch_amendment: 2026-12-17
 colors:
   brand-50: '#FFFDF2'
   brand-100: '#FFF8D6'
@@ -272,3 +273,34 @@ Static HTML in `mockups/` (self-contained, light theme, tokens above). Screen ID
 | `szyna-navigation-base.html` | SCR-RAIL-01 | trainer nav order (owner 2026-12-16) |
 
 KPI cards on Pulpit use the same card surface as admin month KPI (`shadow-xs`, `rounded.md`). Workshop section headings use `text-lg` / 18 px semibold. Character counter on course text uses `text-xs` `text-tertiary`.
+
+## Amendment — UI design branch (2026-12-17)
+
+**Status:** For owner review. Supersedes conflicting token sentences in this file where the owner prototype on `origin/cursor/ui-design` diverges. Product behaviour is in [EXPERIENCE.md](EXPERIENCE.md) and [prd-panel-lpa-v3-delta.md](../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md).
+
+### Visual system as implemented
+
+| Area | Rule on branch | Notes |
+| --- | --- | --- |
+| Typography | **Inter** via `--font-inter` on `html` / `body` | Replaces Poppins on signed-in shell and hubs |
+| Rail width | **256 px** (`w-64`), background `#fcfcfc` | `sidebar-width` 244 px in `theme.css` is not what live shells use |
+| Rail items | **Icons** + semibold labels, variant `trainer` / `admin` in `NavItemBase` | Selected row: `bg-tertiary`, no 2 px `brand-500` inset bar |
+| Primary actions | Hub pills **32 px** (`h-8`), shared `primaryActionPillClassName` | Differs from `min-h-11` on older mockups |
+| Hub layout | `trainer-hub-page-layout`: canvas white, hairline `border-black/10`, content max **992 px**, gutter **24 px**, UI text **13 px**, page title **22 px** | Photographic promo banners on Pulpit, Raporty, Moje warsztaty, Placówki, Rozliczenia |
+| Brand mark | `public/images/brand/lpa-mark.png` in rail header | Copy „Panel LifePlan Academy” ~17 px |
+| Focus ring | `outline-brand-solid` (`#FFD803`) on hub chrome | Listed under accepted a11y deviations below |
+| Images | `next/image`, **WebP** (or AVIF) for heroes; login art column photographic | Target **&lt; 400 KB** per committed asset; **no spaces** in filenames; drop unused multi‑MB PNGs (W5) |
+| Login gate | Split shell: form column keeps auth exception; **art column** uses photographic plate + logo paint animation | Not the 2026-12-16 wash + `RibbonFieldGradient` plate |
+| Calendar | Polish locale for month/weekday labels | W6 |
+
+### Accepted accessibility deviations (launch)
+
+Documented explicitly so audit R-items are not silently “fixed” back to 2026-12-16 tokens without owner intent:
+
+1. **Focus ring on hub chrome:** yellow `brand-500` outline (~1.39:1 on white) instead of `neutral-900` focus-ring.
+2. **Primary control height 32 px** on hub pills and some trainer actions (below 44 px WCAG target for pointer).
+3. **Rozliczenia table** horizontal scroll at narrow widths (~760 px content) without a separate card collapse pattern.
+4. **Shared marketing tagline** on hubs („Każdy warsztat to początek nowej drogi.”) is decorative; task titles remain in page headings.
+5. **SCR-22 mockup** `wybor-miesiaca-dialog.html` is stale for launch UI (no month-picker mounted); keep for reference only.
+
+Sections § Szyna nawigacji and § Do's and Don'ts above describe the **pre-amendment** contract; for new implementation work on story 14, **this amendment and EXPERIENCE.md win** over Poppins/244 px/no-icons rules until mockups are refreshed.
