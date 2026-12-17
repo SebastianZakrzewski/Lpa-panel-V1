@@ -8,6 +8,7 @@ const ALLOWED_TRAINER_TABLE_TOUCHES = new Set([
   "features/account/repositories/trainer-profile-repository.ts",
   "features/admin/repositories/admin-matrix-repository.ts",
   "features/report/repositories/monthly-reports-repository.ts",
+  "features/report/server/load-pulpit.ts",
   "app/api/cron/notices/repositories/cron-trainer-reporting-repository.ts",
 ]);
 

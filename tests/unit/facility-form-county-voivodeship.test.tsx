@@ -6,6 +6,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FacilityForm } from "@/features/facilities/components/facility-form";
+import { FACILITY_VOIVODESHIP_PLACEHOLDER } from "@/features/facilities/domain/facility-messages";
+import { chooseHubDropdown } from "../support/choose-hub-dropdown";
 import {
   completeFacilityFormState,
   mockFacilityKindOptions,
@@ -61,15 +63,17 @@ describe("unit / facility form county dependency (E08-05-REQ-02)", () => {
       />,
     );
 
-    const countySelect = screen.getByLabelText(/Powiat/i) as HTMLSelectElement;
-    expect(countySelect.disabled).toBe(false);
-    expect(countySelect.value).toBe("");
+    const countyButton = screen.getByRole("button", { name: /Powiat/i }) as HTMLButtonElement;
+    expect(countyButton.disabled).toBe(false);
 
-    await user.selectOptions(screen.getByLabelText(/Województwo/i), "malopolskie");
-    expect((screen.getByLabelText(/Powiat/i) as HTMLSelectElement).value).toBe("");
-    expect((screen.getByLabelText(/Powiat/i) as HTMLSelectElement).disabled).toBe(false);
+    await chooseHubDropdown(user, /Województwo/i, /małopolskie/i);
+    expect((screen.getByRole("button", { name: /Powiat/i }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
 
-    await user.selectOptions(screen.getByLabelText(/Województwo/i), "");
-    expect((screen.getByLabelText(/Powiat/i) as HTMLSelectElement).disabled).toBe(true);
+    await chooseHubDropdown(user, /Województwo/i, FACILITY_VOIVODESHIP_PLACEHOLDER);
+    expect((screen.getByRole("button", { name: /Powiat/i }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
   });
 });

@@ -135,16 +135,6 @@ function PulpitKpiArtWindow({
   );
 }
 
-function gapRowIcon(row: PulpitGapRow) {
-  if (row.kind === "facility") {
-    return MarkerPin01;
-  }
-  if (row.kind === "month-missing") {
-    return AlertCircle;
-  }
-  return File05;
-}
-
 function gapRowIconClass(row: PulpitGapRow): string {
   if (row.kind === "facility") {
     return "text-utility-blue-600 bg-utility-blue-50";
@@ -155,8 +145,18 @@ function gapRowIconClass(row: PulpitGapRow): string {
   return "text-warning-600 bg-warning-50";
 }
 
+function GapRowLeadingIcon({ row }: { row: PulpitGapRow }) {
+  const className = "size-5";
+  if (row.kind === "facility") {
+    return <MarkerPin01 className={className} aria-hidden />;
+  }
+  if (row.kind === "month-missing") {
+    return <AlertCircle className={className} aria-hidden />;
+  }
+  return <File05 className={className} aria-hidden />;
+}
+
 function GapRowLink({ row }: { row: PulpitGapRow }) {
-  const Icon = gapRowIcon(row);
   const monthIso = gapRowMonthIso(row);
 
   return (
@@ -173,7 +173,7 @@ function GapRowLink({ row }: { row: PulpitGapRow }) {
           gapRowIconClass(row),
         )}
       >
-        <Icon className="size-5" aria-hidden />
+        <GapRowLeadingIcon row={row} />
       </span>
       <span className="min-w-0 flex-1">
         {monthIso && row.kind === "draft-fields" ? (

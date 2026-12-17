@@ -16,7 +16,7 @@ async function loginTrainer(page: import("@playwright/test").Page, email: string
 
 test.describe("E08-14 UI design route guards and hubs", () => {
   test("trainer receives not-found on /admin/export (REQ-06)", async ({ page }) => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-14-REQ-01: requires service role for local Supabase");
 
     const trainer = await createTrainerFixture();
     try {
@@ -29,7 +29,7 @@ test.describe("E08-14 UI design route guards and hubs", () => {
   });
 
   test("admin-only account receives not-found on /settlements (REQ-06)", async ({ page }) => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-14-REQ-01: requires service role for local Supabase");
 
     const { createClient } = await import("@supabase/supabase-js");
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -59,7 +59,7 @@ test.describe("E08-14 UI design route guards and hubs", () => {
   });
 
   test("Pulpit and Raporty show hub tagline at 1280 and 390 (REQ-07)", async ({ page }) => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-14-REQ-01: requires service role for local Supabase");
 
     const trainer = await createTrainerFixture();
     const tagline = "Każdy warsztat to początek nowej drogi.";
@@ -78,7 +78,7 @@ test.describe("E08-14 UI design route guards and hubs", () => {
   });
 
   test("December Pulpit hero uses WebP asset (W5, REQ-06)", async ({ page }) => {
-    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "requires local Supabase");
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-14-REQ-01: requires service role for local Supabase");
 
     const trainer = await createTrainerFixture();
     try {

@@ -100,6 +100,7 @@ export function TrainerSearchPanel({ isOpen, onOpenChange }: Props) {
                     <button
                       type="button"
                       role="option"
+                      aria-selected={false}
                       className={cx(
                         focusRingClassName,
                         "flex h-9 w-full items-center gap-3 rounded-lg px-2 text-left text-sm font-medium text-primary hover:bg-tertiary",
