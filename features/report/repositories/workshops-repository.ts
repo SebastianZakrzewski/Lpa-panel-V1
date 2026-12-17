@@ -79,7 +79,7 @@ export async function updateWorkshopIfVersion(
 
 export async function deleteWorkshopAndDocument(client: Client, workshopId: string) {
   await client.from("workshop_documents").delete().eq("workshop_id", workshopId);
-  return client.from("workshops").delete().eq("id", workshopId);
+  return client.from("workshops").delete().eq("id", workshopId).select("id").maybeSingle();
 }
 
 export async function fetchWorkshopDocument(client: Client, workshopId: string) {

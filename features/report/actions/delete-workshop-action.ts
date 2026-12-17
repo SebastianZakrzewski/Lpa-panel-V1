@@ -57,8 +57,11 @@ export async function deleteWorkshopAction(
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 
-  const { error } = await deleteWorkshopAndDocument(supabase, parsed.data.workshopId);
-  if (error) {
+  const { data: deleted, error } = await deleteWorkshopAndDocument(
+    supabase,
+    parsed.data.workshopId,
+  );
+  if (error || !deleted?.id) {
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 

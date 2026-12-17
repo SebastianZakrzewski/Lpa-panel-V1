@@ -16,7 +16,7 @@ import {
   ADMIN_FACILITY_PAGE_SIZE,
   formatAdminPagerLabel,
 } from "@/features/facilities/domain/admin-facilities-paging";
-import { formatOwnerCompanyName } from "@/features/facilities/domain/format-company-name";
+import { trainerAdminDisplayName } from "@/features/admin/domain/trainer-admin-display-name";
 import {
   EMPTY_ADMIN_FACILITY_LIST_MESSAGE,
   FACILITY_CLEAR_FILTER,
@@ -340,10 +340,19 @@ type RowProps = {
   isSelected?: boolean;
 };
 
+function ownerDisplayName(facility: AdminFacilityRow["facility"]): string {
+  return trainerAdminDisplayName({
+    settlementKind: facility.ownerSettlementKind,
+    firstName: facility.ownerFirstName,
+    lastName: facility.ownerLastName,
+    companyName: facility.companyName,
+  });
+}
+
 function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
   const { facility } = row;
   const streetLine = facility.address?.trim() ? facility.address : STREET_FALLBACK;
-  const companyLine = formatOwnerCompanyName(facility.companyName);
+  const companyLine = ownerDisplayName(facility);
 
   return (
     <Table.Row className={isSelected ? "bg-secondary" : undefined}>
@@ -376,7 +385,7 @@ function AdminTableRow({ row, onOpen, setRef, isSelected }: RowProps) {
 function AdminCardRow({ row, onOpen, setRef }: RowProps) {
   const { facility } = row;
   const streetLine = facility.address?.trim() ? facility.address : STREET_FALLBACK;
-  const companyLine = formatOwnerCompanyName(facility.companyName);
+  const companyLine = ownerDisplayName(facility);
 
   return (
     <li>

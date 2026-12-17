@@ -55,6 +55,27 @@ function MenuLink({
   );
 }
 
+const signOutButtonClassName = cx(
+  focusRingClassName,
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-[13px] font-medium leading-5 text-primary hover:bg-[#f7f7f7]",
+);
+
+function SignOutMenuRow({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <form
+      action="/auth/sign-out"
+      method="post"
+      className="w-full"
+      onSubmit={() => onNavigate?.()}
+    >
+      <button type="submit" className={signOutButtonClassName}>
+        <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+        Wyloguj
+      </button>
+    </form>
+  );
+}
+
 export function TrainerAccountMenu({ account, roles, placement = "top", onNavigate }: Props) {
   const pathname = usePathname() ?? "";
   const onAdminShell = pathname.startsWith("/admin");
@@ -84,17 +105,7 @@ export function TrainerAccountMenu({ account, roles, placement = "top", onNaviga
           ) : null}
         </div>
         <div className="mt-1 border-t border-black/10 px-1 pt-1">
-          <a
-            href="/auth/sign-out"
-            className={cx(
-              focusRingClassName,
-              "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
-            )}
-            onClick={() => onNavigate()}
-          >
-            <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
-            Wyloguj
-          </a>
+          <SignOutMenuRow onNavigate={onNavigate} />
         </div>
       </div>
     );
@@ -155,16 +166,7 @@ export function TrainerAccountMenu({ account, roles, placement = "top", onNaviga
             ) : null}
           </div>
           <div className="border-t border-black/10 px-1.5 py-1">
-            <a
-              href="/auth/sign-out"
-              className={cx(
-                focusRingClassName,
-                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
-              )}
-            >
-              <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
-              Wyloguj
-            </a>
+            <SignOutMenuRow />
           </div>
         </AriaDialog>
       </AriaPopover>

@@ -29,7 +29,12 @@ const baseRaw = {
   contact_person: null as string | null,
   notes: null as string | null,
   created_at: "2026-01-01T00:00:00.000Z",
-  trainers: { company_name: "Firma" },
+  trainers: {
+    company_name: "Firma",
+    first_name: null,
+    last_name: null,
+    settlement_kind: "invoice",
+  },
 };
 
 function asFacilityRow(overrides: Partial<FacilityRow> = {}): FacilityRow {

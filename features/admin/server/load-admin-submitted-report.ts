@@ -8,6 +8,7 @@ import {
   fetchWorkshopDocumentMeta,
   listSubmittedWorkshopsForReportMonth,
 } from "@/features/admin/repositories/admin-report-read-repository";
+import { trainerAdminDisplayName } from "@/features/admin/domain/trainer-admin-display-name";
 import { fetchTrainerCompanyName } from "@/features/report/repositories/monthly-reports-repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -32,6 +33,7 @@ export type AdminSubmittedReportView =
       month: string;
       reportKind: "workshops" | "zero";
       companyName: string | null;
+      trainerDisplayName: string;
       workshops: AdminSubmittedWorkshopView[];
     }
   | { ok: false; reason: "not-found" | "read-error" };
@@ -120,6 +122,12 @@ export async function loadAdminSubmittedReport(
     month: report.month,
     reportKind: report.kind as "workshops" | "zero",
     companyName: trainer?.company_name ?? null,
+    trainerDisplayName: trainerAdminDisplayName({
+      settlementKind: trainer?.settlement_kind ?? null,
+      firstName: trainer?.first_name ?? null,
+      lastName: trainer?.last_name ?? null,
+      companyName: trainer?.company_name ?? null,
+    }),
     workshops,
   };
 }

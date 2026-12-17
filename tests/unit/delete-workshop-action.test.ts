@@ -66,7 +66,10 @@ describe("deleteWorkshopAction", () => {
       },
     });
     reportSelect.mockResolvedValue({ data: { status: "open" } });
-    deleteWorkshopAndDocument.mockResolvedValue({ error: null });
+    deleteWorkshopAndDocument.mockResolvedValue({
+      data: { id: workshopId },
+      error: null,
+    });
   });
 
   it("refuses when workshop belongs to another trainer (REQ-21-06)", async () => {
@@ -118,6 +121,18 @@ describe("deleteWorkshopAction", () => {
     deleteWorkshopAndDocument.mockResolvedValue({
       error: { message: "workshop delete failed" },
     });
+    const { deleteWorkshopAction } = await import(
+      "@/features/report/actions/delete-workshop-action"
+    );
+    const result = await deleteWorkshopAction({ workshopId });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.formError).toBe(NOT_FOUND_MESSAGE);
+    }
+  });
+
+  it("refuses when delete returns no workshop row", async () => {
+    deleteWorkshopAndDocument.mockResolvedValue({ data: null, error: null });
     const { deleteWorkshopAction } = await import(
       "@/features/report/actions/delete-workshop-action"
     );

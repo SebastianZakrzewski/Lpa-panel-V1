@@ -106,7 +106,7 @@ export function AdminSubmittedReportPreview({ view, onClose, trapFocus = false }
         </Button>
       </div>
       <p className="text-sm text-secondary">
-        {view.companyName?.trim() || "Profil bez nazwy firmy"}
+        {view.trainerDisplayName}
       </p>
       <section
         className="rounded-xl border border-secondary bg-primary p-4"

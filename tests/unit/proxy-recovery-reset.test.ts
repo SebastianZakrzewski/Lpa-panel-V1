@@ -46,4 +46,11 @@ describe("proxy signed-in auth bounce", () => {
     const response = await proxy(new NextRequest("http://127.0.0.1:3000/admin"));
     expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
   });
+
+  it("redirects anonymous users away from /settlements", async () => {
+    getUser.mockResolvedValue({ data: { user: null } });
+    const { proxy } = await import("@/proxy");
+    const response = await proxy(new NextRequest("http://127.0.0.1:3000/settlements"));
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
+  });
 });
