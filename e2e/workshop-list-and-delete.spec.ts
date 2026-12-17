@@ -46,8 +46,17 @@ async function addDraftWorkshopOnMonth(
     facilityLabel: facilityName,
     dateFrom: `${MONTH_YM}-10`,
   });
-  await uploadMinimalWorkshopPdf(page);
   await saveWorkshopDraftFromComposer(page);
+}
+
+async function attachMinimalWorkshopPdfOnMonth(page: import("@playwright/test").Page) {
+  const list = workshopListOn(page);
+  await workshopRowOpenButton(list, 1).click();
+  await page.getByRole("button", { name: "Edytuj" }).click();
+  await uploadMinimalWorkshopPdf(page);
+  await expect(
+    page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),
+  ).toBeHidden({ timeout: 60_000 });
 }
 
 function listDeleteAlert(list: import("@playwright/test").Locator) {
@@ -124,6 +133,7 @@ test.describe("E09 story 21 workshop list, dialog, and draft delete", () => {
     const facilityId = await createFacilityFixture(trainer, { name: "Placówka złożona warsztat" });
     try {
       await addDraftWorkshopOnMonth(page, "Placówka złożona warsztat");
+      await attachMinimalWorkshopPdfOnMonth(page);
       await submitMonthFromPage(page);
       await expect(page.getByRole("list", { name: "Warsztaty w miesiącu" })).toHaveCount(0);
       await page.goto(`/reports?year=2026&tile=${MONTH_YM}`);
