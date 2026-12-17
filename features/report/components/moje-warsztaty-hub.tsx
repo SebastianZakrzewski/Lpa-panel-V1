@@ -9,6 +9,7 @@ import { MojeWarsztatyWorkshopsSection } from "@/features/report/components/moje
 import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
 import {
   buildMojeWarsztatyHubHref,
+  buildMojeWarsztatyListaWarsztatowHref,
   buildMonthEditorHref,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import {
@@ -174,6 +175,14 @@ export function MojeWarsztatyHub({ data }: Props) {
           listRows={data.listRows}
           addWorkshopHref={listHasWorkshops ? null : addWorkshopHref}
           onOpenWorkshop={openWorkshopDetail}
+          onDeleteSuccess={() => {
+            const href = buildMojeWarsztatyListaWarsztatowHref({
+              year: data.year,
+              facilityId: data.facilityFilter,
+            });
+            pushHref(href);
+            router.refresh();
+          }}
         />
       </div>
 

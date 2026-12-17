@@ -71,10 +71,12 @@ export function WorkshopDetailDialog({
       className={TRAINER_HUB_DIALOG_OVERLAY_CLASS}
     >
       <Modal className={TRAINER_HUB_DIALOG_PANEL_CLASS}>
-        <Dialog className="p-5">
+        <Dialog aria-labelledby="workshop-detail-dialog-title" className="p-5">
           {detail ? (
             <>
-              <h2 className={TRAINER_HUB_DIALOG_TITLE_CLASS}>{MOJE_WARSZTATY_DETAIL_TITLE}</h2>
+              <h2 id="workshop-detail-dialog-title" className={TRAINER_HUB_DIALOG_TITLE_CLASS}>
+                {MOJE_WARSZTATY_DETAIL_TITLE}
+              </h2>
               <dl className="mt-3">
                 <DetailRow label={MOJE_WARSZTATY_DETAIL_TERMIN} value={detail.terminLabel} />
                 <DetailRow label={MOJE_WARSZTATY_DETAIL_FACILITY} value={detail.facilityName} />

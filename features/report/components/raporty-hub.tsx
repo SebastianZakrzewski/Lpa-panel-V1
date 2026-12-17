@@ -18,16 +18,13 @@ import {
   TrainerHubListFrame,
 } from "@/features/report/components/trainer-hub-empty-state";
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
-import { ListRowDeleteButton } from "@/features/report/components/list-row-delete-button";
 import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
+import { WorkshopList } from "@/features/report/components/workshop-list";
 import { deleteWorkshopAction } from "@/features/report/actions/delete-workshop-action";
 import {
   TRAINER_HUB_BUTTON_PRIMARY_CLASS,
   TRAINER_HUB_BUTTON_SECONDARY_CLASS,
-  TRAINER_HUB_LIST_HEADER_CELL_CLASS,
-  TRAINER_HUB_LIST_HEADER_ROW_CLASS,
   TRAINER_HUB_LIST_PRIMARY_CLASS,
-  TRAINER_HUB_LIST_ROW_CLASS,
   TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
   TRAINER_HUB_UI_TEXT_CLASS,
@@ -48,8 +45,8 @@ import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-wa
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 import { Button } from "@/components/base/buttons/button";
 import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub-filter-controls";
-import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
 
 type MonthPanel = NonNullable<MojeWarsztatyHubData["selectedPanel"]>;
 
@@ -245,69 +242,67 @@ export function RaportyHub({ data }: Props) {
               />
             ) : (
               <>
-                <div
-                  className={cx(
-                    TRAINER_HUB_LIST_HEADER_ROW_CLASS,
-                    "sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]",
-                  )}
-                  aria-hidden
-                >
-                  <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Warsztat</span>
-                  <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Placówka</span>
-                  <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Termin</span>
-                </div>
-                <p className={cx("px-4 py-2 sm:px-6", TRAINER_HUB_MUTED_TEXT_CLASS)}>
-                  {[
-                    formatPolishMonthTitle(panel.monthIso),
-                    formatWorkshopChildrenTileSummary(panel.workshopCount, panel.childrenSum),
-                    monthTileChipLabel(panel.stage, panel.reportKind),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                <ul className="divide-y divide-black/10" aria-label="Warsztaty w miesiącu">
-                  {panel.workshops.map((workshop) => (
-                    <li key={workshop.id} className="relative">
-                      <button
-                        type="button"
-                        className={cx(
-                          focusRingClassName,
-                          TRAINER_HUB_LIST_ROW_CLASS,
-                          "w-full pr-12 text-left text-primary sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]",
-                        )}
-                        onClick={() => {
-                          setOpenWorkshop(workshop.detail);
-                        }}
-                      >
+                <WorkshopList
+                  rows={panel.workshops}
+                  gridColumnsClass="sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]"
+                  listAriaLabel="Warsztaty w miesiącu"
+                  rowButtonClassName="text-primary"
+                  columns={[
+                    {
+                      header: "Warsztat",
+                      render: (workshop) => (
                         <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>
                           {workshop.label}
-                          <span className="ms-2 font-normal text-tertiary">{workshop.modelLabel}</span>
+                          <span className="ms-2 font-normal text-tertiary">
+                            {workshop.modelLabel}
+                          </span>
                         </span>
+                      ),
+                    },
+                    {
+                      header: "Placówka",
+                      render: (workshop) => (
                         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{workshop.facilityName}</span>
+                      ),
+                    },
+                    {
+                      header: "Termin",
+                      render: (workshop) => (
                         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{workshop.terminLabel}</span>
-                      </button>
-                      {panel.stage !== "submitted" ? (
-                        <span className="absolute inset-y-0 right-2 flex items-center">
-                          <ListRowDeleteButton
-                            label={`Usuń ${workshop.label}`}
-                            onDelete={async () => {
-                              const result = await deleteWorkshopAction({ workshopId: workshop.id });
-                              if (result.ok) {
-                                if (openWorkshop?.id === workshop.id) {
-                                  setOpenWorkshop(null);
-                                }
-                                router.refresh();
-                              }
-                            }}
-                          />
-                        </span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-                <div className="border-t border-black/10 px-4 py-4">
-                  <MonthPanelActions panel={panel} />
-                </div>
+                      ),
+                    },
+                  ]}
+                  beforeList={
+                    <p className={cx("px-4 py-2 sm:px-6", TRAINER_HUB_MUTED_TEXT_CLASS)}>
+                      {[
+                        formatPolishMonthTitle(panel.monthIso),
+                        formatWorkshopChildrenTileSummary(panel.workshopCount, panel.childrenSum),
+                        monthTileChipLabel(panel.stage, panel.reportKind),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  }
+                  afterList={
+                    <div className="border-t border-black/10 px-4 py-4">
+                      <MonthPanelActions panel={panel} />
+                    </div>
+                  }
+                  showDeleteForRow={() => panel.stage !== "submitted"}
+                  deleteAriaLabel={(workshop) => `Usuń ${workshop.label}`}
+                  onOpenRow={(workshop) => {
+                    setOpenWorkshop(workshop.detail);
+                  }}
+                  onDeleteRow={async (workshop) =>
+                    deleteWorkshopAction({ workshopId: workshop.id })
+                  }
+                  onDeleteSuccess={(workshop) => {
+                    if (openWorkshop?.id === workshop.id) {
+                      setOpenWorkshop(null);
+                    }
+                    router.refresh();
+                  }}
+                />
               </>
             )}
           </TrainerHubListFrame>
