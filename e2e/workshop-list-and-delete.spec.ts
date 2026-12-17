@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import path from "node:path";
 
 import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
 import {
@@ -9,9 +8,9 @@ import {
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
 import {
-  fillTrainerHubDateField,
+  fillOwnUnpaidWorkshopV2Draft,
   saveWorkshopDraftFromComposer,
-  selectTrainerHubDropdown,
+  uploadMinimalWorkshopPdf,
 } from "./helpers/submit-declaration";
 import {
   mojeWarsztatyWorkshopListOn,
@@ -36,23 +35,18 @@ async function addDraftWorkshopOnMonth(
   facilityName: string,
 ) {
   await page.goto(`/months?month=${MONTH_YM}`);
-  await page.getByRole("button", { name: "Dodaj warsztat" }).click();
-  const form = page.getByTestId("workshop-v2-form");
-  await selectTrainerHubDropdown(page, "Placówka", facilityName, form);
-  await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna", form);
-  await selectTrainerHubDropdown(page, "Źródło finansowania", "Szkoła", form);
-  await fillTrainerHubDateField(page, "Data od", `${MONTH_YM}-10`, form);
-  await fillTrainerHubDateField(page, "Data do", `${MONTH_YM}-10`, form);
-  await form.getByLabel("Liczba grup").fill("1");
-  await form.getByLabel(/Liczba godzin/).fill("2");
-  await form.getByLabel("Klasy").fill("3a");
-  await form.getByLabel("Wiek od").fill("8");
-  await form.getByLabel("Wiek do").fill("10");
-  await form.getByLabel(/liczbę dzieci/).fill("12");
-  await form.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
-  const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-  await form.locator('input[type="file"]').setInputFiles(fixturePdf);
-  await form.getByRole("button", { name: "Wybierz plik" }).click();
+  const addEmpty = page.getByTestId("add-workshop-empty-month");
+  const addExisting = page.getByTestId("add-workshop-existing-month");
+  if (await addExisting.count() > 0) {
+    await addExisting.click();
+  } else {
+    await addEmpty.click();
+  }
+  await fillOwnUnpaidWorkshopV2Draft(page, {
+    facilityLabel: facilityName,
+    dateFrom: `${MONTH_YM}-10`,
+  });
+  await uploadMinimalWorkshopPdf(page);
   await saveWorkshopDraftFromComposer(page);
 }
 
@@ -81,11 +75,12 @@ test.describe("E09 story 21 workshop list, dialog, and draft delete", () => {
     });
     try {
       await addDraftWorkshopOnMonth(page, "Placówka dialog warsztat");
-      const list = workshopListOn(page);
-      await workshopRowOpenButton(list, 1).click();
+      await page.goto(`/reports?year=2026&tile=${MONTH_YM}`);
+      const raportyList = workshopListOn(page);
+      await workshopRowOpenButton(raportyList, 1).click();
       await expect(page.getByRole("dialog", { name: "Szczegóły warsztatu" })).toBeVisible();
       const editHref = await page.getByRole("link", { name: "Edytuj" }).getAttribute("href");
-      expect(editHref).toMatch(new RegExp(`editWorkshop=`));
+      expect(editHref).toMatch(/editWorkshop=/);
       expect(editHref).toMatch(new RegExp(`month=${MONTH_YM}`));
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [facilityId] });

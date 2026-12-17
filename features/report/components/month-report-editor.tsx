@@ -289,6 +289,15 @@ function MonthReportEditorBody({
     setFieldErrors(null);
   }
 
+  function beginEditWorkshopComposer(workshop: MonthReportPageData["workshops"][number]) {
+    setActiveWorkshopId(workshop.id);
+    setWorkshopVersion(workshop.version);
+    setDraft(draftFromWorkshopView(workshop, defaultFacility));
+    setComposerOpen(true);
+    setFormError(null);
+    setFieldErrors(null);
+  }
+
   function applySaveResult(
     result: Extract<Awaited<ReturnType<typeof saveWorkshopDraftAction>>, { ok: true }>,
   ) {
@@ -743,6 +752,15 @@ function MonthReportEditorBody({
           }
         }}
         editReturnTo={returnTo ?? undefined}
+        onEdit={
+          openWorkshop
+            ? () => {
+                const workshop = openWorkshop;
+                setOpenWorkshopId(null);
+                beginEditWorkshopComposer(workshop);
+              }
+            : undefined
+        }
         onDelete={
           openWorkshop
             ? () => {

@@ -105,16 +105,44 @@ describe("integration / E09 workshop draft delete (REQ-21-06, REQ-21-07)", () =>
 
   it.skipIf(!hasLocalSupabase)("refuses delete when monthly report is submitted", async () => {
     const trainer = await createTrainerFixture();
-    const month = "2026-04-01";
-    const { workshopId } = await seedDraftWorkshop(trainer, month);
+    const assessed = assessFacility({
+      name: "Placówka E09 złożona",
+      kind: "school",
+      city: "Miasto",
+      postalCode: "00-000",
+      phone: "123456789",
+    });
+    expect(assessed.ok).toBe(true);
+    if (!assessed.ok) {
+      return;
+    }
+    const { row: facility } = await insertFacilityForOwner(
+      trainer.client,
+      trainer.userId,
+      assessed.fields,
+    );
+    if (facility?.id) {
+      markFacilitySqlSubmitReady(facility.id);
+    }
 
-    const { data: report } = await trainer.client
-      .from("monthly_reports")
-      .select("id, version")
-      .eq("trainer_id", trainer.userId)
-      .eq("month", month)
-      .single();
-    expect(report?.id).toBeTruthy();
+    const month = "2026-04-01";
+    const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
+    expect(report).toBeTruthy();
+
+    const workshopId = crypto.randomUUID();
+    const { error: insertError } = await insertWorkshop(trainer.client, {
+      id: workshopId,
+      trainer_id: trainer.userId,
+      facility_id: facility!.id,
+      organizer: "foundation",
+      teaching_periods: 1,
+      children: 2,
+      delivery_date: "2026-04-12",
+      delivery_end_date: "2026-04-12",
+      state: "draft",
+    });
+    expect(insertError).toBeNull();
+    markWorkshopV2SubmitReady(workshopId);
 
     const { error: submitError } = await callSubmitMonthlyReport(
       trainer.client,
