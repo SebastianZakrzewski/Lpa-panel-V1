@@ -8,6 +8,7 @@ import {
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
 import {
+  fillTrainerHubDateField,
   saveWorkshopDraftFromComposer,
   selectTrainerHubDropdown,
 } from "./helpers/submit-declaration";
@@ -35,20 +36,21 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await expect(page.getByText("Model i finansowanie")).toBeVisible();
       await expect(page.getByText("Realizacja własna nieodpłatna")).toBeVisible();
       await expect(page.getByText("Realizacja własna odpłatna")).toBeVisible();
-      await expect(page.getByLabel("Data od")).toBeVisible();
+      const form = page.getByTestId("workshop-v2-form");
+      await expect(form.getByRole("button", { name: "Data od", exact: true })).toBeVisible();
       await expect(page.getByRole("checkbox")).toHaveCount(0);
 
-      await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna");
-      await selectTrainerHubDropdown(page, "Źródło finansowania", "Szkoła");
-      await page.getByLabel("Data od").fill("2026-08-10");
-      await page.getByLabel("Data do").fill("2026-08-10");
-      await page.getByLabel("Liczba grup").fill("1");
-      await page.getByLabel(/Liczba godzin/).fill("2");
-      await page.getByLabel("Klasy").fill("3a");
-      await page.getByLabel("Wiek od").fill("8");
-      await page.getByLabel("Wiek do").fill("10");
-      await page.getByLabel(/liczbę dzieci/).fill("12");
-      await page.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
+      await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna", form);
+      await selectTrainerHubDropdown(page, "Źródło finansowania", "Szkoła", form);
+      await fillTrainerHubDateField(page, "Data od", "2026-08-10", form);
+      await fillTrainerHubDateField(page, "Data do", "2026-08-10", form);
+      await form.getByLabel("Liczba grup").fill("1");
+      await form.getByLabel(/Liczba godzin/).fill("2");
+      await form.getByLabel("Klasy").fill("3a");
+      await form.getByLabel("Wiek od").fill("8");
+      await form.getByLabel("Wiek do").fill("10");
+      await form.getByLabel(/liczbę dzieci/).fill("12");
+      await form.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
 
       const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
       await page.locator('input[type="file"]').setInputFiles(fixturePdf);

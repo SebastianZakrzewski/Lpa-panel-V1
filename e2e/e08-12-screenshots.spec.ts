@@ -102,11 +102,9 @@ const SCREENS: ScreenCapture[] = [
     render: async (page, ctx) => {
       await loginE0812Trainer(page);
       await page.goto(`/facilities/${ctx.facilityId}`);
-      await page.getByRole("button", { name: /Dodaj warsztat/i }).click();
-      const dialog = page.getByRole("dialog");
-      if (await dialog.isVisible().catch(() => false)) {
-        await page.getByRole("link", { name: "Dalej" }).click();
-      }
+      const workshopsRegion = page.getByRole("region", { name: "Warsztaty w tej placówce" });
+      await workshopsRegion.getByRole("link", { name: /\+ Dodaj warsztat/i }).click();
+      await page.waitForURL(/\/reports\?month=\d{4}-\d{2}/);
       await page.getByTestId("workshop-v2-form").waitFor({ timeout: 30_000 });
     },
     assert: async (page) => {

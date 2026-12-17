@@ -1,5 +1,7 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import path from "node:path";
+
+import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 
 const TRUTH_LABEL = "Oświadczam, że dane w tym raporcie są zgodne z prawdą.";
 
@@ -15,10 +17,39 @@ export async function selectTrainerHubDropdown(
   page: Page,
   fieldLabel: string,
   optionLabel: string | RegExp,
+  root?: Locator,
 ) {
-  await page.getByRole("button", { name: fieldLabel, exact: true }).click();
+  const scope = root ?? page;
+  await scope.getByRole("button", { name: fieldLabel, exact: true }).click();
   const listbox = page.getByRole("listbox", { name: fieldLabel });
   await listbox.getByRole("option", { name: optionLabel }).click();
+}
+
+export async function fillTrainerHubDateField(
+  page: Page,
+  label: string,
+  isoDate: string,
+  root?: Locator,
+) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) {
+    throw new Error(`expected YYYY-MM-DD, got ${isoDate}`);
+  }
+  const monthIso = `${match[1]}-${match[2]}-01`;
+  const day = Number.parseInt(match[3]!, 10);
+  const scope = root ?? page;
+  const targetTitle = formatPolishMonthTitle(monthIso).toLocaleLowerCase("pl-PL");
+
+  await scope.getByRole("button", { name: label, exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: label });
+  for (let step = 0; step < 24; step += 1) {
+    const heading = (await dialog.locator("p.capitalize").textContent())?.toLocaleLowerCase("pl-PL") ?? "";
+    if (heading.includes(targetTitle)) {
+      break;
+    }
+    await dialog.getByRole("button", { name: "Następny miesiąc" }).click();
+  }
+  await dialog.getByRole("button", { name: String(day), exact: true }).click();
 }
 
 export async function saveWorkshopDraftFromComposer(page: Page) {
@@ -35,21 +66,22 @@ export async function fillOwnUnpaidWorkshopV2Draft(
     dateTo?: string;
   },
 ) {
+  const form = page.getByTestId("workshop-v2-form");
   if (options.facilityLabel) {
-    await selectTrainerHubDropdown(page, "Placówka", options.facilityLabel);
+    await selectTrainerHubDropdown(page, "Placówka", options.facilityLabel, form);
   }
-  await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna");
-  await selectTrainerHubDropdown(page, "Źródło finansowania", "Szkoła");
+  await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna", form);
+  await selectTrainerHubDropdown(page, "Źródło finansowania", "Szkoła", form);
   const dateTo = options.dateTo ?? options.dateFrom;
-  await page.getByLabel("Data od").fill(options.dateFrom);
-  await page.getByLabel("Data do").fill(dateTo);
-  await page.getByLabel("Liczba grup").fill("1");
-  await page.getByLabel(/Liczba godzin/).fill("2");
-  await page.getByLabel("Klasy").fill("3a");
-  await page.getByLabel("Wiek od").fill("8");
-  await page.getByLabel("Wiek do").fill("10");
-  await page.getByLabel(/liczbę dzieci/).fill("12");
-  await page.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
+  await fillTrainerHubDateField(page, "Data od", options.dateFrom, form);
+  await fillTrainerHubDateField(page, "Data do", dateTo, form);
+  await form.getByLabel("Liczba grup").fill("1");
+  await form.getByLabel(/Liczba godzin/).fill("2");
+  await form.getByLabel("Klasy").fill("3a");
+  await form.getByLabel("Wiek od").fill("8");
+  await form.getByLabel("Wiek do").fill("10");
+  await form.getByLabel(/liczbę dzieci/).fill("12");
+  await form.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
 }
 
 export async function uploadMinimalWorkshopPdf(page: Page) {

@@ -99,6 +99,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await page.waitForURL(/\/reports\?month=/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     await page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }).click();
+    await expect(page.getByRole("list", { name: "Warsztaty w miesiącu" })).toBeVisible();
     const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
     await expect(blocked.getByText("plik")).toBeVisible();
     await expect(page.getByRole("button", { name: "Złóż raport" })).toBeDisabled();

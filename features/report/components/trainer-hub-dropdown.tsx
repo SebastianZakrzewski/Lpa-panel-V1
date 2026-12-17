@@ -70,6 +70,7 @@ export function TrainerHubDropdown({
     variant === "pill" ? (
       <Button
         isDisabled={disabled}
+        aria-label={label}
         className={cx(
           focusRingClassName,
           TRAINER_HUB_FILTER_PILL_CLASS,

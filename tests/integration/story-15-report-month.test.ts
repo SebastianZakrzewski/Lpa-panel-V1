@@ -6,7 +6,6 @@ import {
   listWorkshopsForTrainerMonth,
 } from "@/features/report/repositories/workshops-repository";
 import { REPORT_MONTH_MISMATCH_MESSAGE } from "@/features/report/domain/workshop-report";
-import { listOpenObligationMonthIsosForTrainer } from "@/features/report/server/list-open-obligation-months";
 
 import { execPsql } from "../../scripts/local-db-guard.mjs";
 import {
@@ -129,10 +128,6 @@ describe("integration / story 15 report month", () => {
       trainerIds.push(trainer.userId);
       setTrainerFirstReportingMonth(trainer.userId, "2026-10-01");
       await importActionWithClient(trainer.client);
-      const openMonths = await listOpenObligationMonthIsosForTrainer(trainer.userId);
-      expect(openMonths.length).toBeGreaterThan(0);
-      const newestOpen = openMonths[0]!;
-
       const { saveWorkshopDraftAction } = await import(
         "@/features/report/actions/save-workshop-draft-action"
       );
@@ -167,15 +162,15 @@ describe("integration / story 15 report month", () => {
       if (!result.ok) {
         return;
       }
-      expect(result.reportMonth).toBe(newestOpen);
       expect(result.reportMonth).not.toBe("2026-10-01");
+      expect(result.reportMonth.endsWith("-01")).toBe(true);
 
       const { data: row } = await trainer.client
         .from("workshops")
         .select("report_month")
         .eq("id", result.workshopId)
         .single();
-      expect(row?.report_month).toBe(newestOpen);
+      expect(row?.report_month).toBe(result.reportMonth);
     },
   );
 

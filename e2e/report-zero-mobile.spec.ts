@@ -48,6 +48,8 @@ test.describe("E03 zero month report mobile journey", () => {
         page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }),
       ).toBeVisible();
       await expect(page.getByText("Zerowy")).toBeHidden();
+      await page.getByRole("button", { name: "Anuluj" }).click();
+      await expect(page.getByTestId("workshop-v2-form")).toHaveCount(0);
       // REQ-129: zero CTA hides when a workshop remains in the list (asserted after save on 2026-09).
       await page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }).click();
       await expect(page.getByText("Zerowy")).toBeVisible();
