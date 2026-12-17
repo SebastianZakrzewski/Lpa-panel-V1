@@ -1,14 +1,14 @@
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
 import {
   TRAINER_HUB_LIST_FRAME_CLASS,
+  TRAINER_HUB_LIST_HEADER_CELL_CLASS,
+  TRAINER_HUB_LIST_PRIMARY_CLASS,
   TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
-  TRAINER_HUB_UI_TEXT_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import {
   formatSettlementPln,
   type SettlementLedger,
-  type SettlementLineView,
 } from "@/features/settlements/domain/settlement-ledger";
 import {
   SETTLEMENTS_COL_AMOUNT,
@@ -42,24 +42,12 @@ function MetricCard({ label, amountGrosz }: { label: string; amountGrosz: number
   );
 }
 
-function StatusPill({ line }: { line: SettlementLineView }) {
-  return (
-    <span
-      className={cx(
-        "inline-flex rounded-full px-2 py-0.5 text-[12px] font-medium leading-5 text-primary",
-        line.statusTone === "accent" ? "bg-[#F8B322]/25" : "bg-tertiary",
-      )}
-    >
-      {line.statusLabel}
-    </span>
-  );
-}
-
 const headerClassName = cx(
-  "px-4 py-3 text-left font-medium text-tertiary",
-  TRAINER_HUB_UI_TEXT_CLASS,
+  "bg-secondary px-6 py-2 text-left",
+  TRAINER_HUB_LIST_HEADER_CELL_CLASS,
 );
-const cellClassName = cx("px-4 py-3 text-primary", TRAINER_HUB_UI_TEXT_CLASS);
+const primaryCellClassName = cx("px-6 py-3", TRAINER_HUB_LIST_PRIMARY_CLASS);
+const mutedCellClassName = cx("px-6 py-3", TRAINER_HUB_MUTED_TEXT_CLASS);
 
 export function SettlementsHub({
   ledger,
@@ -120,22 +108,20 @@ export function SettlementsHub({
             <tbody>
               {ledger.lines.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className={cx(cellClassName, "text-tertiary")}>
+                  <td colSpan={7} className={mutedCellClassName}>
                     {SETTLEMENTS_EMPTY_ROW}
                   </td>
                 </tr>
               ) : (
                 ledger.lines.map((line) => (
                   <tr key={line.id} className="border-b border-black/10 last:border-b-0">
-                    <td className={cx(cellClassName, "font-medium")}>{line.facilityLabel}</td>
-                    <td className={cellClassName}>{line.terminLabel}</td>
-                    <td className={cellClassName}>{line.basisLabel}</td>
-                    <td className={cx(cellClassName, "tabular-nums")}>{line.quantityRateLabel}</td>
-                    <td className={cellClassName}>{line.directionLabel}</td>
-                    <td className={cx(cellClassName, "font-medium tabular-nums")}>{line.amountLabel}</td>
-                    <td className={cellClassName}>
-                      <StatusPill line={line} />
-                    </td>
+                    <td className={primaryCellClassName}>{line.facilityLabel}</td>
+                    <td className={mutedCellClassName}>{line.terminLabel}</td>
+                    <td className={mutedCellClassName}>{line.basisLabel}</td>
+                    <td className={cx(mutedCellClassName, "tabular-nums")}>{line.quantityRateLabel}</td>
+                    <td className={mutedCellClassName}>{line.directionLabel}</td>
+                    <td className={cx(primaryCellClassName, "tabular-nums")}>{line.amountLabel}</td>
+                    <td className={mutedCellClassName}>{line.statusLabel}</td>
                   </tr>
                 ))
               )}

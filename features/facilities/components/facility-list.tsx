@@ -31,9 +31,12 @@ import {
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
 import {
   TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_LIST_HEADER_CELL_CLASS,
+  TRAINER_HUB_LIST_HEADER_ROW_CLASS,
+  TRAINER_HUB_LIST_PRIMARY_CLASS,
+  TRAINER_HUB_LIST_ROW_CLASS,
   TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
-  TRAINER_HUB_UI_TEXT_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import { Button } from "@/components/base/buttons/button";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
@@ -169,8 +172,8 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
   );
 }
 
-const FACILITY_ROW_GRID_CLASS =
-  "grid grid-cols-1 gap-0.5 px-4 py-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-4 sm:px-6";
+const FACILITY_LIST_COLUMNS_CLASS =
+  "sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]";
 
 function FacilityRows({
   rows,
@@ -182,12 +185,12 @@ function FacilityRows({
   return (
     <div>
       <div
-        className="hidden bg-secondary sm:grid sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-4 sm:px-6 sm:py-2"
+        className={cx(TRAINER_HUB_LIST_HEADER_ROW_CLASS, FACILITY_LIST_COLUMNS_CLASS)}
         aria-hidden
       >
-        <span className="text-xs font-semibold text-quaternary">Nazwa</span>
-        <span className="text-xs font-semibold text-quaternary">Miejscowość</span>
-        <span className="text-xs font-semibold text-quaternary">Województwo</span>
+        <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Nazwa</span>
+        <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Miejscowość</span>
+        <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Województwo</span>
       </div>
       <ul className="divide-y divide-black/10" aria-label="Lista placówek">
         {rows.map((row) => (
@@ -223,11 +226,12 @@ function FacilityListRow({
         href={`/facilities/${row.id}`}
         className={cx(
           focusRingClassName,
-          FACILITY_ROW_GRID_CLASS,
-          "text-primary no-underline transition-colors duration-200 hover:bg-[#f7f7f7]",
+          TRAINER_HUB_LIST_ROW_CLASS,
+          FACILITY_LIST_COLUMNS_CLASS,
+          "text-primary no-underline",
         )}
       >
-        <span className={cx("font-medium text-primary", TRAINER_HUB_UI_TEXT_CLASS)}>
+        <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>
           {row.name}
           {incomplete ? (
             <span className="ms-2 font-normal text-tertiary">{INCOMPLETE_CHIP_LABEL}</span>

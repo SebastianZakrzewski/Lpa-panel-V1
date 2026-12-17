@@ -44,8 +44,7 @@ test.describe("E08-13 add workshop open months (W2, no SCR-22)", () => {
       const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
 
       await page.goto("/months?year=2026");
-      const filtry = page.getByRole("region", { name: "Filtry" });
-      const addMonths = filtry.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      const addMonths = page.getByRole("link", { name: /\+ Dodaj warsztat/i });
       await expect(addMonths).toBeVisible();
       await expect(addMonths).toHaveAttribute("href", expectedHref);
       await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
@@ -68,8 +67,7 @@ test.describe("E08-13 add workshop open months (W2, no SCR-22)", () => {
       const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
 
       await page.goto("/months?year=2026");
-      const filtry = page.getByRole("region", { name: "Filtry" });
-      const addLink = filtry.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      const addLink = page.getByRole("link", { name: /\+ Dodaj warsztat/i });
       await expect(addLink).toBeVisible();
       await expect(addLink).toHaveAttribute("href", expectedHref);
       await expect(page.getByRole("dialog", { name: /Za który miesiąc/i })).toHaveCount(0);

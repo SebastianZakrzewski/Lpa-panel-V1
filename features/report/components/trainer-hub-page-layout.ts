@@ -27,6 +27,18 @@ export const TRAINER_HUB_UI_TEXT_CLASS = "text-[13px] leading-5 tracking-[-0.01e
 
 export const TRAINER_HUB_MUTED_TEXT_CLASS = "text-[13px] leading-5 text-tertiary";
 
+/** Facility list is the trainer list standard: 13 px rows, quaternary header, hairline dividers. */
+export const TRAINER_HUB_LIST_HEADER_ROW_CLASS =
+  "hidden bg-secondary sm:grid sm:items-center sm:gap-4 sm:px-6 sm:py-2";
+
+export const TRAINER_HUB_LIST_HEADER_CELL_CLASS = "text-xs font-semibold text-quaternary";
+
+export const TRAINER_HUB_LIST_ROW_CLASS =
+  "grid grid-cols-1 gap-0.5 px-4 py-3 transition-colors duration-200 hover:bg-[#f7f7f7] sm:items-center sm:gap-4 sm:px-6";
+
+export const TRAINER_HUB_LIST_PRIMARY_CLASS =
+  "font-medium text-primary " + TRAINER_HUB_UI_TEXT_CLASS;
+
 /** In-page section headings (below page title). */
 export const TRAINER_HUB_SECTION_TITLE_CLASS =
   "text-base font-medium tracking-[-0.01em] text-primary";

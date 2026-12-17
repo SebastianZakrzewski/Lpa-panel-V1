@@ -120,8 +120,7 @@ test.describe("E08-12 design application", () => {
       await expectKeyboardFocusVisible(page);
 
       await page.goto("/months?year=2026");
-      const filtry = page.getByRole("region", { name: "Filtry" });
-      await filtry.getByRole("link", { name: /\+ Dodaj warsztat/i }).click();
+      await page.getByRole("link", { name: /\+ Dodaj warsztat/i }).click();
       await page.waitForURL(/\/reports\?month=\d{4}-\d{2}/);
       await expectKeyboardFocusVisible(page);
     } finally {

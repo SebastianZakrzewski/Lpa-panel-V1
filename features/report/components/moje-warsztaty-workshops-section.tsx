@@ -2,7 +2,6 @@
 
 import { Calendar } from "@untitledui/icons";
 
-import { WorkshopListStatusChip } from "@/features/report/components/moje-warsztaty-chips";
 import {
   TrainerHubEmptyState,
   TrainerHubListFrame,
@@ -16,12 +15,21 @@ import {
   MOJE_WARSZTATY_LIST_STATUS_HEADER,
   MOJE_WARSZTATY_LIST_TERMIN_HEADER,
 } from "@/features/report/domain/report-messages";
-import { TRAINER_HUB_BUTTON_SECONDARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
+import {
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_LIST_HEADER_CELL_CLASS,
+  TRAINER_HUB_LIST_HEADER_ROW_CLASS,
+  TRAINER_HUB_LIST_PRIMARY_CLASS,
+  TRAINER_HUB_LIST_ROW_CLASS,
+  TRAINER_HUB_MUTED_TEXT_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import type { TrainerWorkshopListRowView } from "@/features/report/domain/moje-warsztaty-workshop-list";
 import { Button } from "@/components/base/buttons/button";
-import { Table } from "@/components/application/table/table";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
+
+const WORKSHOP_LIST_COLUMNS_CLASS =
+  "sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.7fr)]";
 
 type Props = {
   listRows: TrainerWorkshopListRowView[];
@@ -69,71 +77,56 @@ function WorkshopListPanel({
             >
               {`+ ${ADD_WORKSHOP_LABEL}`}
             </Button>
-          ) : null
+          ) : (
+            <Button
+              isDisabled
+              aria-disabled="true"
+              color="secondary"
+              className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+              data-testid="add-workshop-disabled-pill"
+            >
+              {`+ ${ADD_WORKSHOP_LABEL}`}
+            </Button>
+          )
         }
       />
     );
   }
 
   return (
-    <>
-      <div className="hidden md:block">
-        <Table aria-label="Lista warsztatów">
-          <Table.Header>
-            <Table.Head id="termin" label={MOJE_WARSZTATY_LIST_TERMIN_HEADER} isRowHeader />
-            <Table.Head id="facility" label={MOJE_WARSZTATY_FACILITY_FILTER_LABEL} />
-            <Table.Head id="model" label={MOJE_WARSZTATY_LIST_MODEL_HEADER} />
-            <Table.Head id="status" label={MOJE_WARSZTATY_LIST_STATUS_HEADER} className="w-[9.5rem]" />
-          </Table.Header>
-          <Table.Body>
-            {rows.map((row) => (
-              <Table.Row
-                key={row.id}
-                className="cursor-pointer"
-                onAction={() => {
-                  onOpenWorkshop(row.id);
-                }}
-              >
-                <Table.Cell className="font-semibold text-primary">{row.terminLabel}</Table.Cell>
-                <Table.Cell>{row.facilityName}</Table.Cell>
-                <Table.Cell className="max-w-xs">{row.modelLabel}</Table.Cell>
-                <Table.Cell>
-                  <WorkshopListStatusChip
-                    label={row.statusLabel}
-                    submitted={row.statusStage === "submitted"}
-                  />
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table>
+    <div>
+      <div
+        className={cx(TRAINER_HUB_LIST_HEADER_ROW_CLASS, WORKSHOP_LIST_COLUMNS_CLASS)}
+        aria-hidden
+      >
+        <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>{MOJE_WARSZTATY_LIST_TERMIN_HEADER}</span>
+        <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>{MOJE_WARSZTATY_FACILITY_FILTER_LABEL}</span>
+        <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>{MOJE_WARSZTATY_LIST_MODEL_HEADER}</span>
+        <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>{MOJE_WARSZTATY_LIST_STATUS_HEADER}</span>
       </div>
-      <ul className="divide-y divide-black/10 md:hidden" aria-label="Lista warsztatów">
+      <ul className="divide-y divide-black/10" aria-label="Lista warsztatów">
         {rows.map((row) => (
           <li key={row.id}>
             <button
               type="button"
               className={cx(
                 focusRingClassName,
-                "flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-[#f7f7f7]",
+                TRAINER_HUB_LIST_ROW_CLASS,
+                WORKSHOP_LIST_COLUMNS_CLASS,
+                "w-full text-left",
               )}
               onClick={() => {
                 onOpenWorkshop(row.id);
               }}
             >
-              <div className="flex items-start justify-between gap-3">
-                <span className="font-semibold text-primary">{row.terminLabel}</span>
-                <WorkshopListStatusChip
-                  label={row.statusLabel}
-                  submitted={row.statusStage === "submitted"}
-                />
-              </div>
-              <p className="text-sm text-secondary">{row.facilityName}</p>
-              <p className="text-sm text-secondary">{row.modelLabel}</p>
+              <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{row.terminLabel}</span>
+              <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{row.facilityName}</span>
+              <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{row.modelLabel}</span>
+              <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{row.statusLabel}</span>
             </button>
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

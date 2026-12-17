@@ -25,12 +25,12 @@ current_phase: stories 14-18 merged; owner UI session uncommitted
 - Readiness: `_bmad-output/change-requests/2026-12-17-ui-design/readiness-check.md`
 - Architecture review: `docs/engineering/implementation/ui-design-arch-review.md`
 - UX validation: `_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-validation-ui-design-2026-12-17.md`
-- Branches / PRs: `origin/cursor/ui-design` (prototype, head `b2bcb0c`). Stories 14–18 are merged on `integration/panel-v1` at `d170587` (#64–#68). Docs PR https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/61. Do not merge the prototype branch verbatim.
+- Branches / PRs: `origin/cursor/ui-design` (prototype, head `b2bcb0c`). Stories 14–18 are merged on `integration/panel-v1`. Pushed owner commit `1a1cf80`. Docs PR https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/61. Do not merge the prototype branch verbatim.
 - Delivery handoff: `docs/engineering/implementation/ui-design-integration-status.md`
 
 ## Next step
 
-Stories 14–18 are merged. Do not start them again. Read the delivery handoff before the next UI change. The 2026-12-17 owner session (facility hub, facility form from the prototype, calendar hidden, yellow add-workshop control hidden) is uncommitted on the integration working tree. Keep W1–W7. Do not apply migration `20251217010000` to a live database until the owner says so.
+Stories 14–18 are merged. Do not start them again. Read the delivery handoff before the next UI change. `1a1cf80` is on `origin/integration/panel-v1`. A later owner session is still uncommitted: list standard, add-button placement, Rozliczenia type only. Those rules are in `DESIGN.md` under „Owner session — list standard and add control (2026-12-17)”. Keep W1–W7. Do not apply migration `20251217010000` to a live database until the owner says so.
 
 ## Open questions
 

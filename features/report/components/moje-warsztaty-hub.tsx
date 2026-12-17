@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 
-import { AddWorkshopHeaderButton } from "@/features/report/components/add-workshop-header-button";
 import { MojeWarsztatyCalendarPanel } from "@/features/report/components/moje-warsztaty-calendar-panel";
 import { MojeWarsztatyPromoBanner } from "@/features/report/components/moje-warsztaty-promo-banner";
 import { MojeWarsztatyWorkshopsSection } from "@/features/report/components/moje-warsztaty-workshops-section";
@@ -12,12 +11,15 @@ import {
   buildMonthEditorHref,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import {
+  ADD_WORKSHOP_LABEL,
   MOJE_WARSZTATY_ALL_FACILITIES,
   MOJE_WARSZTATY_FACILITY_FILTER_LABEL,
   MOJE_WARSZTATY_FILTERS_HEADING,
   MOJE_WARSZTATY_TAB_CALENDAR,
   MOJE_WARSZTATY_YEAR_LABEL,
 } from "@/features/report/domain/report-messages";
+import { TRAINER_HUB_BUTTON_SECONDARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
+import { Button } from "@/components/base/buttons/button";
 import {
   MOJE_WARSZTATY_CARD_PADDING_CLASS,
   MOJE_WARSZTATY_CARD_RADIUS_CLASS,
@@ -69,9 +71,23 @@ export function MojeWarsztatyHub({ data }: Props) {
     pushHref(hubHref(data, { workshopId: null }));
   }
 
+  const addWorkshopHref = data.openMonthsForPicker[0]
+    ? buildMonthEditorHref(data.openMonthsForPicker[0].slice(0, 7), {
+        newWorkshop: true,
+        returnTo: "months",
+      })
+    : null;
+  const listHasWorkshops = data.listRows.length > 0;
+
   return (
     <div className={cx("flex flex-col", MOJE_WARSZTATY_SECTION_GAP_CLASS)}>
-      <MojeWarsztatyPromoBanner />
+      <MojeWarsztatyPromoBanner
+        actions={
+          listHasWorkshops ? (
+            <AddRecordButton href={addWorkshopHref} label={ADD_WORKSHOP_LABEL} />
+          ) : null
+        }
+      />
 
       <section role="region" aria-labelledby="moje-warsztaty-controls">
         <h2 id="moje-warsztaty-controls" className="sr-only">
@@ -79,10 +95,6 @@ export function MojeWarsztatyHub({ data }: Props) {
         </h2>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <AddWorkshopHeaderButton
-            openMonths={data.openMonthsForPicker}
-            returnTo="months"
-          />
           <TrainerHubFilterSelect
             label={MOJE_WARSZTATY_YEAR_LABEL}
             value={String(data.year)}
@@ -148,14 +160,7 @@ export function MojeWarsztatyHub({ data }: Props) {
 
       <MojeWarsztatyWorkshopsSection
         listRows={data.listRows}
-        addWorkshopHref={
-          data.openMonthsForPicker[0]
-            ? buildMonthEditorHref(data.openMonthsForPicker[0].slice(0, 7), {
-                newWorkshop: true,
-                returnTo: "months",
-              })
-            : null
-        }
+        addWorkshopHref={listHasWorkshops ? null : addWorkshopHref}
         onOpenWorkshop={openWorkshopDetail}
       />
 
@@ -168,5 +173,27 @@ export function MojeWarsztatyHub({ data }: Props) {
         }}
       />
     </div>
+  );
+}
+
+function AddRecordButton({ href, label }: { href: string | null; label: string }) {
+  if (!href) {
+    return (
+      <Button
+        isDisabled
+        aria-disabled="true"
+        color="secondary"
+        className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+        data-testid="add-workshop-disabled-pill"
+      >
+        {`+ ${label}`}
+      </Button>
+    );
+  }
+
+  return (
+    <Button href={href} color="secondary" className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}>
+      {`+ ${label}`}
+    </Button>
   );
 }

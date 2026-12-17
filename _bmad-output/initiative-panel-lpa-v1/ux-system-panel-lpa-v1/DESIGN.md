@@ -295,7 +295,7 @@ Documented explicitly so audit R-items are not silently “fixed” back to 2026
 
 1. **Focus ring on hub chrome:** yellow `brand-500` outline (~1.39:1 on white) instead of `neutral-900` focus-ring.
 2. **Primary control height 32 px** on hub pills and some trainer actions (below 44 px WCAG target for pointer).
-3. **Rozliczenia table** horizontal scroll at narrow widths (~760 px content) without a separate card collapse pattern.
+3. **Rozliczenia table** keeps seven columns and horizontal scroll at narrow widths (~760 px content). It does not collapse into cards. Header and cell type match the trainer list standard below (owner 2026-12-17). Status is gray text, not a yellow pill.
 4. **Hub taglines** are one task sentence per screen (owner 2026-12-17). The shared slogan „Każdy warsztat to początek nowej drogi.” is retired. Titles stay in the banner heading.
 5. **SCR-22 mockup** `wybor-miesiaca-dialog.html` is stale for launch UI (no month-picker mounted); keep for reference only.
 6. **Trainer nav rows are 36 px** and header icon buttons are 32 px. Both are below a 44 px pointer target. They stay with the branch.
@@ -304,3 +304,24 @@ Documented explicitly so audit R-items are not silently “fixed” back to 2026
 The English calendar strings „Today” and „Date” are not an accepted deviation. Story 15 replaces them under W6.
 
 § Szyna nawigacji now matches the branch. Older mockups (Poppins, 244 px, no icons, bottom bar) are reference only.
+
+### Owner session — list standard and add control (2026-12-17)
+
+The facility list is the trainer list standard. Moje warsztaty and the selected-month list on Raporty use the same row. Rozliczenia stays a seven-column table and uses the same type sizes and gray.
+
+| Token | Rule |
+| --- | --- |
+| Header | 12 px, semibold, `text-quaternary`, gray `bg-secondary`, `px-6 py-2`. Hidden below `sm` on the stacking lists. |
+| Primary cell | 13 px, medium, `text-primary`. Placówka name, workshop termin, report workshop label, settlement facility and amount. |
+| Other cells | 13 px, `text-tertiary`. |
+| Row | `px-4 py-3` below `sm`, `px-6` from `sm`, hairline `divide-black/10`, hover `#f7f7f7` when the row is a link or button. |
+| Frame | `TRAINER_HUB_LIST_FRAME_CLASS`. |
+
+Add-record control, owner 2026-12-17:
+
+- Empty list: the hub secondary button sits in the center of the empty frame. Not on the banner.
+- List with rows: the same button sits on the photographic banner. It is not repeated in the table.
+- Applies to Placówki („+ Dodaj placówkę”), Moje warsztaty („+ Dodaj warsztat”), and Raporty (the selected month). Pulpit and Rozliczenia do not add a record from the banner.
+- The old yellow 44 px pill in the filter row stays unmounted.
+
+The Moje warsztaty calendar section is hidden until the owner shows it again. That hide is a working-tree flag, not a change to W6.

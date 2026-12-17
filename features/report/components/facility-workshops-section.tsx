@@ -2,13 +2,16 @@
 
 import { useRouter } from "next/navigation";
 
-import { AddWorkshopHeaderButton } from "@/features/report/components/add-workshop-header-button";
 import {
   buildTrainerFacilityDetailHref,
   formatFacilityYearWorkshopCount,
 } from "@/features/report/domain/facility-workshops-section";
-import { buildMojeWarsztatyHubHref } from "@/features/report/domain/moje-warsztaty-routing";
 import {
+  buildMojeWarsztatyHubHref,
+  buildMonthEditorHref,
+} from "@/features/report/domain/moje-warsztaty-routing";
+import {
+  ADD_WORKSHOP_LABEL,
   FACILITY_WORKSHOPS_SECTION_TITLE,
   FACILITY_WORKSHOPS_SEE_ALL_LABEL,
   INCOMPLETE_FACILITY_ADD_WORKSHOP_HELPER,
@@ -39,6 +42,13 @@ export function FacilityWorkshopsSection({ data }: Props) {
     year: data.year,
     facilityId: data.facilityId,
   });
+  const addHref = data.openMonthsForPicker[0]
+    ? buildMonthEditorHref(data.openMonthsForPicker[0].slice(0, 7), {
+        newWorkshop: true,
+        facilityId: data.facilityId,
+        returnTo: "months",
+      })
+    : null;
 
   return (
     <TableCard.Root
@@ -68,11 +78,25 @@ export function FacilityWorkshopsSection({ data }: Props) {
         />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
-          <AddWorkshopHeaderButton
-            openMonths={data.openMonthsForPicker}
-            facilityId={data.facilityId}
-            returnTo="months"
-          />
+          {addHref ? (
+            <Button
+              href={addHref}
+              color="secondary"
+              className={cx("w-full sm:w-auto sm:shrink-0", TRAINER_HUB_BUTTON_SECONDARY_CLASS)}
+            >
+              {`+ ${ADD_WORKSHOP_LABEL}`}
+            </Button>
+          ) : (
+            <Button
+              isDisabled
+              aria-disabled="true"
+              color="secondary"
+              className={cx("w-full sm:w-auto sm:shrink-0", TRAINER_HUB_BUTTON_SECONDARY_CLASS)}
+              data-testid="add-workshop-disabled-pill"
+            >
+              {`+ ${ADD_WORKSHOP_LABEL}`}
+            </Button>
+          )}
           <Button
             href={listHref}
             color="secondary"
