@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import path from "node:path";
 
 import {
   cleanupTrainerAndFacilities,
@@ -11,6 +10,7 @@ import {
   completeSubmitDeclaration,
   fillOwnUnpaidWorkshopV2Draft,
   saveWorkshopDraftFromComposer,
+  uploadMinimalWorkshopPdf,
 } from "./helpers/submit-declaration";
 
 test.describe("E03 zero month report mobile journey", () => {
@@ -88,9 +88,8 @@ test.describe("E03 zero month report mobile journey", () => {
         page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
       ).toBeHidden();
 
-      const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-      await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-      await page.getByRole("button", { name: "Wybierz plik" }).click();
+      await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
+      await uploadMinimalWorkshopPdf(page);
 
       await page.getByRole("button", { name: "Usuń warsztat" }).click();
       await expect(workshopList.getByRole("listitem")).toHaveCount(0);
