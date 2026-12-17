@@ -155,23 +155,19 @@ Trener jest mobile-first. Poniżej 640 px szyna znika, a te same cele są w doln
 
 Decyzja właściciela 2026-12-16 na follow-up E07: szyna po zalogowaniu korzysta z warstwy FREE **`sidebar-navigation-base`** (prymitywy `NavItemBase`, `NavList`; opcjonalnie `MobileNavigationHeader` tylko tam, gdzie EXPERIENCE już przewiduje panel z nagłówka), a nie z gotowego demo **`sidebar-simple`** (wyszukiwarka, logo Untitled, karta konta z danymi marketingowymi).
 
-Makieta odniesienia: `mockups/szyna-navigation-base.html` (SCR-RAIL-01). Pozostałe dziesięć makiet ekranu zachowują treść główną; chrom szyny na desktopie ma być zgodny z SCR-RAIL-01 i z tą sekcją.
+Makieta `mockups/szyna-navigation-base.html` (SCR-RAIL-01) jest historią z 2026-12-16. Chrom szyny na desktopie jest jak w gałęzi `cursor/ui-design` (`b2bcb0c`) i w tabeli poniżej.
 
 | Element | Token / miara | Uwagi |
 | --- | --- | --- |
-| Szerokość szyny | `sidebar-width` 244 px | Bez rozszerzenia do 280 px z demo Untitled |
-| Tło szyny | `bg-tertiary` (`neutral-100` `#F4F5F6`) | Jak `--shell` w makietach HTML |
-| Krawędź | `border-secondary` | Bez cienia na szynie (Elevation & Depth) |
-| Nagłówek szyny | copy „Panel LPA”, `text-sm` semibold, `text-primary` | Margines dolny 24 px (`spacing-6`), padding poziomy 12 px |
-| Pozycja nawigacji | `NavItemBase` wariant **LPA** | Bez ikon w v1 |
-| Padding pozycji | 12 px (`spacing-3`) | W pionie i poziomie |
-| Promień pozycji | 12 px (`rounded-xl`) | Większy niż domyślny `rounded-md` kontrolek |
-| Typ pozycji | `text-sm` semibold, `text-primary` | Linki z `aria-current="page"` dla bieżącego celu |
-| Stan bieżący | tło `neutral-200` (`#E8EAED`, token `bg-quaternary`) | Wypełnienie aktywnej pozycji |
-| Wskaźnik bieżący | `box-shadow: inset 2px 0 0` `brand-500` | Widoczny przy ≥1024 px; zamyka lukę E07.1c #2 |
-| Stan hover | `bg-primary` (`white`) na szynie | Krótki transition jak w Untitled |
-| Trener &lt; 640 px | dolna belka z EXPERIENCE | Pięć celów po akceptacji spike (Pulpit, Raporty, Moje warsztaty, Placówki, Profil), pełne etykiety; ta sama logika `aria-current` z paskiem dolnym żółtym 2 px |
-| Administrator | zwijanie szyny bez zmian zachowania | Chrom pozycji jak trener; SCR-18 na dole szyny / w nagłówku |
+| Szerokość szyny | **256 px** (`w-64`) na szynie trenera i administratora | Token `--width-sidebar` 244 px w `theme.css` nie jest szerokością żywych szyn |
+| Tło szyny trenera | `#fcfcfc` | |
+| Krawędź trenera | hairline `border-black/10` | Bez cienia na szynie |
+| Nagłówek | `lpa-mark.png` + „Panel LifePlan Academy”, około 17 px, w górnym pasku i w Menu | „Panel LPA” w `PanelRailHeader` nie jest nagłówkiem szyny trenera |
+| Pozycja trenera | `NavItemBase` wariant `trainer`, ikona + etykieta, wysokość 36 px (`h-9`), `text-sm` `font-medium` | Pięć celów; Profil nie jest w szynie |
+| Stan bieżący trenera | `bg-tertiary` | Bez paska `inset` `brand-500` |
+| Pozycja administratora | wariant `lpa` | Nadal tło `bg-quaternary` i `inset` 2 px `brand-500` |
+| Trener poniżej `md` (768 px) | przycisk **Menu** w nagłówku, dialog na cały ekran | Dolnej belki nie ma. `trainer-panel-bottom-tabs.tsx` nie jest podpięty |
+| Administrator | szyna `w-64`; piąta pozycja **Eksport raportów** | Przełącznik ról zostaje w nagłówku, gdy konto ma obie role |
 
 Odświeżenie plików z CLI: tylko na polecenie właściciela, pakiet `sidebar-navigation-base`, katalog docelowy `lib/ui/components`, bez komponentów PRO i bez dokładania marketingowych zależności spoza istniejącego zestawu FREE. Wspólne pliki (`button`, `avatar`) wymagają przeglądu diffu przed merge.
 
@@ -276,7 +272,7 @@ KPI cards on Pulpit use the same card surface as admin month KPI (`shadow-xs`, `
 
 ## Amendment — UI design branch (2026-12-17)
 
-**Status:** For owner review. Supersedes conflicting token sentences in this file where the owner prototype on `origin/cursor/ui-design` diverges. Product behaviour is in [EXPERIENCE.md](EXPERIENCE.md) and [prd-panel-lpa-v3-delta.md](../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md).
+**Status:** Owner-approved 2026-12-17. The table in § Szyna nawigacji above is updated to the branch. Product behaviour is in [EXPERIENCE.md](EXPERIENCE.md) and [prd-panel-lpa-v3-delta.md](../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md). Gaps versus `b2bcb0c` are in [ux-validation-ui-design-2026-12-17.md](ux-validation-ui-design-2026-12-17.md).
 
 ### Visual system as implemented
 
@@ -284,14 +280,14 @@ KPI cards on Pulpit use the same card surface as admin month KPI (`shadow-xs`, `
 | --- | --- | --- |
 | Typography | **Inter** via `--font-inter` on `html` / `body` | Replaces Poppins on signed-in shell and hubs |
 | Rail width | **256 px** (`w-64`), background `#fcfcfc` | `sidebar-width` 244 px in `theme.css` is not what live shells use |
-| Rail items | **Icons** + semibold labels, variant `trainer` / `admin` in `NavItemBase` | Selected row: `bg-tertiary`, no 2 px `brand-500` inset bar |
+| Rail items | Trainer: icons + `font-medium` labels, variant `trainer`, row height 36 px. Admin: variant `lpa` | Trainer selected row: `bg-tertiary`, no inset bar. Admin selected row still has the 2 px inset bar |
 | Primary actions | Hub pills **32 px** (`h-8`), shared `primaryActionPillClassName` | Differs from `min-h-11` on older mockups |
 | Hub layout | `trainer-hub-page-layout`: canvas white, hairline `border-black/10`, content max **992 px**, gutter **24 px**, UI text **13 px**, page title **22 px** | Photographic promo banners on Pulpit, Raporty, Moje warsztaty, Placówki, Rozliczenia |
 | Brand mark | `public/images/brand/lpa-mark.png` in rail header | Copy „Panel LifePlan Academy” ~17 px |
 | Focus ring | `outline-brand-solid` (`#FFD803`) on hub chrome | Listed under accepted a11y deviations below |
-| Images | `next/image`, **WebP** (or AVIF) for heroes; login art column photographic | Target **&lt; 400 KB** per committed asset; **no spaces** in filenames; drop unused multi‑MB PNGs (W5) |
-| Login gate | Split shell: form column keeps auth exception; **art column** uses photographic plate + logo paint animation | Not the 2026-12-16 wash + `RibbonFieldGradient` plate |
-| Calendar | Polish locale for month/weekday labels | W6 |
+| Images | **Target (W5, owner-approved):** `next/image`, WebP, each file under 400 KB, no spaces in names, unused files removed. **Branch `b2bcb0c`:** hub art is mostly PNG over 1 MB; Pulpit window art is `warsztat-window (2).png`; month hero is `/miesiace/grudzien.png` (about 3.7 MB). Story 18 applies W5 | Do not treat the current bytes as the accepted asset set |
+| Login gate | Split shell: form column keeps the auth exception; art column uses `/images/login/login-panel-bez-logo.png` through `next/image` (`unoptimized`) plus the logo glow | Not the 2026-12-16 wash. `login.webp` and `login-mobile.png` are not the rendered sources |
+| Calendar | **Target (W6):** locale `pl-PL`, week starts Monday, Polish month and weekday labels. **Branch:** `Calendar` gets no locale. Default chrome still says „Today” and `aria-label="Date"` | Story 15 |
 
 ### Accepted accessibility deviations (launch)
 
@@ -302,5 +298,9 @@ Documented explicitly so audit R-items are not silently “fixed” back to 2026
 3. **Rozliczenia table** horizontal scroll at narrow widths (~760 px content) without a separate card collapse pattern.
 4. **Shared marketing tagline** on hubs („Każdy warsztat to początek nowej drogi.”) is decorative; task titles remain in page headings.
 5. **SCR-22 mockup** `wybor-miesiaca-dialog.html` is stale for launch UI (no month-picker mounted); keep for reference only.
+6. **Trainer nav rows are 36 px** and header icon buttons are 32 px. Both are below a 44 px pointer target. They stay with the branch.
+7. **Brand image** in the header uses an empty `alt` (decorative beside the wordmark).
 
-Sections § Szyna nawigacji and § Do's and Don'ts above describe the **pre-amendment** contract; for new implementation work on story 14, **this amendment and EXPERIENCE.md win** over Poppins/244 px/no-icons rules until mockups are refreshed.
+The English calendar strings „Today” and „Date” are not an accepted deviation. Story 15 replaces them under W6.
+
+§ Szyna nawigacji now matches the branch. Older mockups (Poppins, 244 px, no icons, bottom bar) are reference only.

@@ -187,13 +187,69 @@ refined = false
 [[entry]]
 id = 14
 type = "story"
-title = "UI design branch integration"
-description = "Merge origin/cursor/ui-design onto integration keeping branch UI and PR #60 report-month hardening; W1-W7; Rozliczenia, admin export, profile avatar, no SCR-22. No live DB apply for 20251217010000."
-verify = "Trainer uses new shell, Rozliczenia, and add-workshop without picker; admin uses /admin/export; pgTAP and e2e guards pass."
-covers = ["FR-03", "FR-25", "FR-61", "FR-97", "FR-98", "FR-99", "FR-100", "FR-101", "FR-102", "FR-103", "FR-104", "FR-105", "FR-114", "FR-117", "FR-118", "FR-119", "FR-120", "FR-122", "FR-123", "FR-124", "FR-125", "FR-126", "FR-127", "NFR-08"]
-invariants = ["INV-10", "INV-11"]
-context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-audit-branding-ui-2026-12-17.md", "origin/cursor/ui-design"]
+title = "Shell and navigation"
+description = "Trainer rail, account menu, header Menu, search, and notifications match cursor/ui-design. Admin rail includes Eksport. Inter, tokens, and login art come along. Server rules stay for later stories."
+verify = "A trainer sees the five rail labels, Profil in the account menu, and header Menu without a bottom bar. An admin sees Eksport raportów."
+covers = ["FR-125", "NFR-08"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-validation-ui-design-2026-12-17.md", "docs/engineering/implementation/ui-design-arch-review.md"]
 after = [13]
+hitl = false
+risk = "medium"
+refined = false
+
+[[entry]]
+id = 15
+type = "story"
+title = "Trainer report path"
+description = "Pulpit, Raporty, and Moje warsztaty follow the branch. Add workshop has no month picker. The server keeps W1, W2, FR-25, and the PR #60 month check. The calendar uses pl-PL and starts on Monday."
+verify = "A tampered report month is rejected. Add workshop opens the editor without SCR-22. The calendar week starts on Monday."
+covers = ["FR-25", "FR-61", "FR-97", "FR-98", "FR-99", "FR-100", "FR-101", "FR-102", "FR-103", "FR-104", "FR-105", "FR-111", "FR-114", "FR-117", "FR-118", "FR-119", "FR-120", "FR-122", "NFR-08"]
+invariants = ["INV-10", "INV-11"]
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "docs/engineering/implementation/autonomous-decisions.md", "docs/engineering/implementation/ui-design-arch-review.md"]
+after = [14]
 hitl = true
 risk = "high"
+refined = false
+
+[[entry]]
+id = 16
+type = "story"
+title = "Trainer profile path"
+description = "The extended profile matches the branch labels. Contract saves keep company columns. The avatar uses the private bucket and a trainer-only column. Migration 20251217010000 runs in CI only."
+verify = "A contract save does not clear company columns. An admin cannot change avatar_object_key. pgTAP 017 passes."
+covers = ["FR-03", "FR-126"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "docs/engineering/implementation/autonomous-decisions.md", "docs/engineering/implementation/ui-design-arch-review.md"]
+after = [15]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 17
+type = "story"
+title = "Settlements and admin export"
+description = "Rozliczenia shows the signed-in trainer their own lines. RLS pgTAP proves the other trainer sees nothing. Admin export lists the two workbooks and names contract trainers by person."
+verify = "Trainer B cannot read trainer A settlement rows. A trainer opening /admin/export gets not-found. Contract export cells use the personal name."
+covers = ["FR-123", "FR-124", "FR-127"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "docs/engineering/implementation/ui-design-arch-review.md"]
+after = [16]
+hitl = true
+risk = "high"
+refined = false
+
+[[entry]]
+id = 18
+type = "story"
+title = "Design application and assets"
+description = "Hub and login art meet W5. Screenshots at 1280 and 390 match the branch layout. Leftover lint and the accepted a11y list stay as written."
+verify = "Committed rasters are WebP under 400 KB with no spaces in names. Playwright screenshots match the branch hubs."
+covers = ["NFR-08"]
+invariants = []
+context = ["_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md", "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-validation-ui-design-2026-12-17.md", "docs/engineering/implementation/autonomous-decisions.md", "docs/engineering/implementation/ui-design-arch-review.md"]
+after = [17]
+hitl = false
+risk = "medium"
 refined = false

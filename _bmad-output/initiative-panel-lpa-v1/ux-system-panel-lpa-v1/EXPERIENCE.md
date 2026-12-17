@@ -26,7 +26,7 @@ Decyzja właściciela z 2026-12-13: panel trenera jest mobile-first. Trener skł
 
 Decyzja właściciela z 2026-12-13: konto to e-mail i hasło. Nazwa firmy, NIP i adres są w osobnym profilu. Publiczna rejestracja tworzy tylko trenera. Konto administratora dodaje się ręcznie. Mechanizm tego dodania jest wejściem dla architektury, nie ekranem v1.
 
-Konto trenera otwiera się linkiem z e-maila (FR-01). Rejestracja zawsze kończy się na „Sprawdź skrzynkę”, także gdy adres już istnieje. Ekran pokazuje wpisany adres i da się wysłać link ponownie. Link w ciągu 1 godziny otwiera sesję i profil firmy. Link odzyskania hasła też działa 1 godzinę. Kolejne logowanie prowadzi do domu roli. Rejestracja nie pyta o certyfikat (FR-58). Profil (SCR-04) przyjmuje zdjęcie, imię, nazwisko, telefon kontaktowy, e-mail do rozliczeń, rodzaj rozliczenia (`Faktura` | `Umowa zlecenie`) oraz — przy fakturze — nazwę firmy, NIP i adres (FR-03, FR-73, FR-126). Adres logowania nie jest edytowany na tym ekranie. Pusty profil nie blokuje raportu. Pola fakturowe nie wchodzą w launch. Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
+Konto trenera otwiera się linkiem z e-maila (FR-01). Rejestracja zawsze kończy się na „Sprawdź skrzynkę”, także gdy adres już istnieje. Ekran pokazuje wpisany adres i da się wysłać link ponownie. Link w ciągu 1 godziny otwiera sesję i profil firmy. Link odzyskania hasła też działa 1 godzinę. Kolejne logowanie prowadzi do domu roli. Rejestracja nie pyta o certyfikat (FR-58). Profil (SCR-04) ma nagłówek „Profil firmy” i przyjmuje zdjęcie, „Imię”, „Nazwisko”, „Telefon”, „E-mail rozliczeniowy” oraz jeden z dwóch wyborów: „Prowadzę działalność gospodarczą i rozliczam się na podstawie faktury” albo „Nie mam działalności gospodarczej, rozliczam się umową zlecenia”. Przy fakturze dochodzą nazwa firmy, NIP i adres (FR-03, FR-73, FR-126). Adres logowania nie jest edytowany na tym ekranie. Zapis pokazuje „Profil zapisany.” Pusty profil firmy nie blokuje raportu. Sam zapis formularza wymaga imienia, nazwiska i wybranego rodzaju rozliczenia. Panel odrzuca PESEL i inne dane wrażliwe (FR-04, NFR-02). Liczba dzieci nie ma imienia ani identyfikatora uczestnika (NFR-01).
 
 Na logowaniu jest „Nie pamiętam hasła”. To decyzja właściciela z 2026-12-13. Przepływ jest w UJ-7.
 
@@ -38,7 +38,7 @@ Jeden trener ma jeden raport na jeden miesiąc (FR-59, FR-60). Warsztat nie prze
 
 Po zalogowaniu obie role dostają jedną powłokę: szyna po lewej, treść po prawej. Szyna zostaje przy zmianie widoku. Treść nie przeładowuje szyny. Szerokość szyny trenera i administratora oraz chrom (Inter, 256 px, ikony, marka „Panel LifePlan Academy”, tło `#fcfcfc`) są jak w implementacji na gałęzi `cursor/ui-design` — decyzja właściciela 2026-12-17: **zostaje jak jest**, bez rollbacku do DESIGN 2026-12-16 (244 px, Poppins, SCR-RAIL-01).
 
-Poniżej `md` (768 px) trener nie widzi szyny bocznej. Cele nawigacyjne otwiera z nagłówka przyciskiem **Menu** — pełnoekranowy panel (`role="dialog"`) z tą samą listą co na desktopie, pełne etykiety po polsku, zamknięcie krzyżykiem lub Esc (owner 2026-12-17). Dolnej belki ze skrótami nie ma. Nagłówek trenera ma wyszukiwarkę (cele panelu, w tym Profil) i dzwonek powiadomień (stan pusty w launch). Poniżej 1024 px administrator na wąskim ekranie korzysta ze szyny od `sm` w górę jak w implementacji; stół i panel boczny odczytu raportu są od 1024 px.
+Poniżej `md` (768 px) trener nie widzi szyny bocznej. Cele nawigacyjne otwiera z nagłówka przyciskiem **Menu** — pełnoekranowy panel (`role="dialog"`, `aria-label="Menu"`) z tą samą listą co na desktopie, pełne etykiety po polsku, zamknięcie krzyżykiem („Zamknij menu”) lub Esc (owner 2026-12-17). Dolnej belki nie ma. Nagłówek ma wyszukiwanie pięciu celów szyny (przycisk „Szukaj w panelu…”, skrót Ctrl+K; na wąskim ekranie ikona „Szukaj w panelu”) oraz dzwonek „Powiadomienia”. Stan pusty dzwonka: „Brak nowych powiadomień.” Wyszukiwanie nie pokazuje Profilu, choć mapa słów zawiera `/company`. Wylogowanie jest w menu konta na dole szyny (etykieta „Wyloguj”), a na telefonie w tym samym menu wewnątrz panelu Menu — nie jako osobny przycisk nagłówka. Na karcie placówki (`/facilities/` + id) szyna pokazuje „Wróć do placówek”, „Dane placówki” i „Kontakt” zamiast pięciu hubów. Poniżej 1024 px administrator na wąskim ekranie korzysta ze szyny od `sm` w górę jak w implementacji; stół i panel boczny odczytu raportu są od 1024 px.
 
 ### Wejście
 
@@ -52,7 +52,7 @@ Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto
 
 ### Trener
 
-Owner decision 2026-12-17 (supersedes 2026-12-16 nav): szyna trenera ma **pięć** celów: **Pulpit**, **Raporty** (`/reports`), **Moje warsztaty** (`/months`), **Placówki**, **Rozliczenia** (`/settlements`). **Profil** (SCR-04) jest w menu konta (`/company`), nie w szynie. **Pulpit** jest domem po zalogowaniu (FR-102). Wylogowanie: desktop w stopce szyny; telefon w nagłówku i w panelu Menu. Nawigacja na telefonie wyłącznie przez **Menu** (NFR-08).
+Owner decision 2026-12-17 (supersedes 2026-12-16 nav): szyna trenera ma **pięć** celów: **Pulpit**, **Raporty** (`/reports`), **Moje warsztaty** (`/months`), **Placówki**, **Rozliczenia** (`/settlements`). **Profil** (SCR-04) jest w menu konta (`/company`), nie w szynie. **Pulpit** jest domem po zalogowaniu (FR-102). Wylogowanie jest w menu konta na dole szyny, a na telefonie w panelu Menu. Nawigacja na telefonie wyłącznie przez **Menu** (NFR-08).
 
 | Powierzchnia | ID | Po co | Epik | FR (v2 + v3) |
 | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Owner decision 2026-12-17 (supersedes 2026-12-16 nav): szyna trenera ma **pięć
 | Raport miesiąca (edytor) | SCR-07 | Szkic lub odczyt; warsztaty 1..N; sekcje v2; dialog złożenia | E03, E04 | FR-14, FR-81–FR-96, FR-109–FR-111, FR-91–FR-94 |
 | Placówki | SCR-05 | Lista własnych placówek z wyszukiwaniem i filtrem województwa | E02 | FR-106–FR-108, NFR-08 |
 | Placówka | SCR-06 | Formularz placówki v2; sekcja **Warsztaty w tej placówce** (trener) | E02, E03 | FR-05–FR-08, FR-75–FR-80, FR-57, FR-110, FR-112–FR-116, INV-13 |
-| Profil | SCR-04 | Zdjęcie, imię, nazwisko, telefon, e-mail do rozliczeń, rodzaj rozliczenia; dane firmy przy fakturze | E01 | FR-03, FR-73, FR-126 |
+| Profil | SCR-04 | Zdjęcie, Imię, Nazwisko, Telefon, E-mail rozliczeniowy, dwa zdania rodzaju rozliczenia; dane firmy przy fakturze | E01 | FR-03, FR-73, FR-126 |
 | Dialog złożenia | SCR-21 | Potwierdzenie „Prześlij raport” z checkboxem prawdy | E03 | FR-91–FR-93 |
 
 Trener nie widzi macierzy, eksportu ani placówki innego trenera (FR-10, NFR-04).
@@ -72,7 +72,7 @@ Trener nie widzi macierzy, eksportu ani placówki innego trenera (FR-10, NFR-04)
 
 **Raporty (SCR-RAPORTY).** Strona `/reports`. Nagłówek: tytuł **Raporty**, rok. Siatka 12 kafli (2 kolumny przy 390 px, 4 na desktopie) — ta sama semantyka statusów co wcześniejszy „Widok miesięczny” na Moje warsztaty: **Do zaraportowania**, **Szkic**, **Złożony**, **Bez warsztatów**; przyszłe miesiące wyciszone. Panel wybranego miesiąca: lista warsztatów, **+ Dodaj warsztat** (wejście 1), **Prześlij raport miesiąca** (SCR-21), akcja raportu zerowego gdy brak warsztatów. Edytor raportu (SCR-07) otwiera się na tej samej trasie z parametrem `month=YYYY-MM`. Stare wejścia `/months?month=…` przekierowują na `/reports`.
 
-**Moje warsztaty (SCR-17).** Strona `/months` bez siatki miesięcy raportowych. Nagłówek: tytuł **Moje warsztaty**, filtry roku i placówki, **+ Dodaj warsztat** (wejście 2 — patrz niżej). Sekcja **Kalendarz**: miesiąc nawigacji kalendarza, dni z warsztatem wyróżnione; wybór dnia otwiera **dialog szczegółu warsztatu** (termin, placówka, model, uczestnicy, status raportu miesiąca). Sekcja **Lista**: tabela desktop / karty mobile; status **Szkic** lub **Złożony**; wiersz otwiera ten sam dialog; **Edytuj** w dialogu prowadzi do SCR-07. Pusty rok: „Brak warsztatów w wybranym roku.”
+**Moje warsztaty (SCR-17).** Strona `/months` bez siatki miesięcy raportowych. Nagłówek: tytuł **Moje warsztaty**, filtry roku i placówki, **+ Dodaj warsztat** (wejście 2 — patrz niżej). Sekcja **Kalendarz**: miesiąc nawigacji kalendarza, dni z warsztatem wyróżnione; wybór dnia otwiera **dialog szczegółu warsztatu** (termin, placówka, model, uczestnicy, status raportu miesiąca). Cel (W6, owner-approved 2026-12-17): etykiety miesiąca i dni tygodnia po polsku (`pl-PL`), tydzień od poniedziałku. Gałąź `b2bcb0c` jeszcze tego nie robi: komponent kalendarza nie dostaje locale i domyślny chrom ma angielskie „Today” oraz `aria-label="Date"`. Sekcja **Lista**: tabela desktop / karty mobile; status **Szkic** lub **Złożony**; wiersz otwiera ten sam dialog; **Edytuj** w dialogu prowadzi do SCR-07. Pusty rok: „Brak warsztatów w wybranym roku.”
 
 **Terminologia UI.** W panelu **warsztat** oznacza rekord warsztatu w raporcie miesiąca (etykiety wiersza „Warsztat 1”, liczniki „N warsztatów”). Słowo **realizacja** w copy użytkownika jest zarezerwowane wyłącznie dla etykiet modelu: **Realizacja własna nieodpłatna**, **Realizacja własna odpłatna** (obok **Zlecenie KF**).
 
@@ -315,7 +315,7 @@ Eksport: administrator wybiera jeden miesiąc. Potem jeden klik pobiera jeden pl
 | Lista warsztatów | jeden warsztat | trener, placówka, daty, model, liczba dzieci, godziny, opłata (FR-47) |
 | Zestawienie trenerów | jeden trener | suma godzin zlecenia KF, suma dzieci i licencja modelu odpłatnego, suma dzieci realizacji nieodpłatnej, status (FR-49, FR-50, FR-51, FR-52) |
 
-Trener w eksporcie to nazwa firmy. Przy pustym profilu tekst „Profil bez nazwy firmy”.
+Na gałęzi `b2bcb0c` trener w eksporcie to nadal nazwa firmy, a pusty profil daje „Profil bez nazwy firmy”. Po W3 (owner-approved 2026-12-17) umowa zlecenia pokazuje imię i nazwisko. Gdy oba są puste, tekst to „Profil bez danych rozliczeniowych”. Faktura bez nazwy firmy zostaje przy „Profil bez nazwy firmy”. Story 17 wdraża tę zmianę.
 
 Panel shall dodać wiersz trenera z raportem zerowym. (FR-51)
 
@@ -485,7 +485,7 @@ Stany: pusty, ładowanie, błąd, walidacja, szkic, złożony, uprawnienia. „�
 | SCR-13 | Link wygasły | trener | E01 | decyzja 2026-12-13 | zdanie i droga do SCR-11 | — | — | — | — | — | nie ujawnia, czy konto jest |
 | SCR-03 | ~~Miesiące~~ | — | — | — | *(zastąpione)* | — | — | — | — | — | Siatka miesięcy w SCR-RAPORTY |
 | SCR-RAPORTY | Raporty | trener | E03, E04 | FR-33–FR-38, FR-97–FR-100, FR-59, NFR-08 | kafel: obowiązki; panel: brak warsztatów | szkielet kafli | baner odczytu | — | kafel Szkic / Do zaraportowania | kafel Złożony / Bez warsztatów | `/reports`; spike UI = referencja |
-| SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, FR-73, NFR-02 | puste pola, jedna akcja Zapisz; pusty zapis jest dozwolony | szkielet pól | baner zapisu | niepuste NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne; opcjonalny Telefon kontaktowy |
+| SCR-04 | Profil firmy | trener | E01 | FR-03, FR-04, FR-73, FR-126, NFR-02 | zdjęcie, imię, nazwisko, telefon, e-mail rozliczeniowy, rodzaj rozliczenia; firma tylko przy fakturze | szkielet pól | baner zapisu | brak imienia, nazwiska albo rodzaju; NIP nie ma 10 cyfr | zapisany profil da się zmienić | — | tylko własne; sukces „Profil zapisany.” |
 | SCR-05 | Lista placówek | trener | E02 | FR-10, FR-08, FR-106–FR-108, NFR-08 | „Nie masz placówek.” i „Dodaj placówkę” | szkielet wierszy | baner odczytu | filtr bez wyników | chip Niekompletna | — | tylko własne |
 | SCR-06 | Placówka | trener | E02 | FR-05–FR-08, FR-57, FR-68, FR-72, NFR-03 | pusta, akcja Zapisz | szkielet pól | baner zapisu | brak kompletu oznacza, nie kasuje zapisu | chip po zapisie braków | — | cudza: Nie znaleziono |
 | SCR-07 | Raport miesiąca | trener | E03, E04 | FR-11, FR-14–FR-32, FR-56, FR-60–FR-63, NFR-01, NFR-05 | „Dodaj warsztat” i akcja zerowa | szkielet sekcji | baner zapisu | lista braków, złóż wyłączone | edycja | tylko odczyt | tylko własny |
@@ -503,7 +503,7 @@ SCR-07 po złożeniu nie ma pól edycji, przycisku Zapisz szkic ani Złóż rapo
 
 SCR-06 (v2 mockup `placowka-v2.html`): karta **Warsztaty w tej placówce** pod tytułem (FR-112–FR-115); potem formularz: nazwa, rodzaj (słownik 10 wartości), miejscowość, kod pocztowy, ulica, województwo, powiat, RSPO, strona, notatka; sekcja **Kontakt**. Komplet: nazwa, rodzaj, miejscowość, kod pocztowy, województwo (FR-07).
 
-SCR-04 (v3): zdjęcie, imię, nazwisko, telefon kontaktowy, e-mail do rozliczeń, rodzaj rozliczenia; pola firmy przy fakturze. Makieta v1 HTML jest nieaktualna — referencja wizualna: gałąź `cursor/ui-design`.
+SCR-04 (v3): nagłówek „Profil firmy”; etykiety „Imię”, „Nazwisko”, „Telefon”, „E-mail rozliczeniowy” i dwa długie zdania rodzaju rozliczenia jak w gałęzi. Pola firmy przy fakturze. Makieta v1 HTML jest nieaktualna — referencja wizualna: gałąź `cursor/ui-design` (`b2bcb0c`).
 
 ## Messages
 
@@ -547,7 +547,9 @@ Items below are not silent product choices. Binding FR sentences and owner decis
 
 ## Changelog
 
-2026-12-17, owner / correct-course docs. Gałąź `cursor/ui-design` jest źródłem nawigacji, chromu i hubów fotograficznych: Menu na mobile, Rozliczenia, admin Eksport raportów, profil rozszerzony, brak SCR-22 w UI, kalendarz `pl-PL`. Audyt `ux-audit-branding-ui-2026-12-17.md` — rekomendacje R-1–R-9 **nie są planowane** bez nowej decyzji właściciela.
+2026-12-17, Sally validation against `cursor/ui-design` at `b2bcb0c`. Docs now use the branch labels, the Menu breakpoint `md`, search without Profil, logout inside the account menu, and the facility-record rail. W6 (calendar `pl-PL`, week from Monday) and W3 export names stay as approved targets; the branch does not implement them yet. Audit R-1–R-9 stay unplanned.
+
+2026-12-17, owner / correct-course docs. Gałąź `cursor/ui-design` jest źródłem nawigacji, chromu i hubów fotograficznych: Menu na mobile, Rozliczenia, admin Eksport raportów, profil rozszerzony, brak SCR-22 w UI. Audyt `ux-audit-branding-ui-2026-12-17.md` — rekomendacje R-1–R-9 **nie są planowane** bez nowej decyzji właściciela.
 
 2026-12-16, Sally/Winston (spike review, docs). IA split: **Raporty** `/reports` (siatka miesięcy + SCR-07), **Moje warsztaty** `/months` (kalendarz + lista + dialog). Pulpit rozszerzony (hero, sidebar). Spike `cursor/visual-ui` = referencja wizualna.
 

@@ -4,6 +4,7 @@ template: prd
 status: draft
 created: 2026-12-17
 updated: 2026-12-17
+decisions: owner-approved W1-W7 2026-12-17
 sources:
   - ./prd-panel-lpa-v2-delta.md
   - ../ux-system-panel-lpa-v1/EXPERIENCE.md
@@ -16,7 +17,9 @@ sources:
 
 Change contract against the accepted [PRD v2 delta](./prd-panel-lpa-v2-delta.md). It records only what changes because of the owner prototype on `origin/cursor/ui-design`. A v2 rule this file does not name stays as written.
 
-**Owner rule (2026-12-17):** Everything on `cursor/ui-design` stays for product and UX intent. Where the spike disagrees with v2 text (navigation chrome, settlements, month picker, profile shape), this delta adopts the branch and updates requirements. Server invariants from integration (AD-92, INV-11, FR-25, FR-61) stay unless this file explicitly defers enforcement to the server only (see autonomous decisions W1–W3).
+**Owner rule (2026-12-17):** Everything on `cursor/ui-design` stays for product and UX intent. Where the spike disagrees with v2 text (navigation chrome, settlements, month picker, profile shape), this delta adopts the branch and updates requirements. Server invariants from integration (AD-92, INV-11, FR-25, FR-61) stay unless this file explicitly defers enforcement to the server only.
+
+**Owner-approved 2026-12-17:** W1–W7 in `docs/engineering/implementation/autonomous-decisions.md`. W3, W4, W5, W6, and W7 override the prototype where the branch still wipes company columns, lets an admin write `avatar_object_key`, ships multi-megabyte PNGs, or leaves the calendar locale unset. Those overrides are implementation work in stories 15–18. They do not change the visible shell.
 
 Readers: the owner, the architect, and agents who slice stories. Prose is English. Panel UI copy is Polish and quoted. New functional ids start at **FR-123**. v2 stops at FR-122.
 
@@ -44,7 +47,9 @@ On top of v2 launch:
 
 - Trainer shell: **Pulpit**, **Raporty** (`/reports`), **Moje warsztaty** (`/months`), **Placówki**, **Rozliczenia** (`/settlements`). **Profil** (SCR-04) lives in the account menu, not the rail.
 - Trainer mobile: header **Menu** opens a full-screen dialog with the same destinations; no bottom tab bar.
-- Trainer header: search (trainer routes) and notifications bell (empty state at launch).
+- Trainer header: search over the five rail destinations (the branch does not list Profil in results) and a notifications bell. Empty copy is „Brak nowych powiadomień.” Desktop search hint is „Szukaj w panelu…” with Ctrl+K.
+- Workshop calendar labels are Polish (`pl-PL`) and the week starts on Monday (W6). The branch calendar does not do this yet.
+- Profile photo: private bucket, path prefix = trainer id, max 2 MB, jpeg/png/webp, short-lived signed URL (W4).
 - Add workshop **without** SCR-22 in the UI: the server picks the report month (W2, amended FR-117–FR-120).
 - Extended trainer profile: photo, given name, family name, contact phone, billing email, settlement kind `invoice` | `contract` (amended FR-03).
 - Trainer **Rozliczenia**: read-only view of own `settlement_items` / current versions with amounts; unit rates may appear in the quantity column (FR-123; amends BR-OD12 phase split and the v1 “no rate on screen” stance for this hub only).
@@ -95,9 +100,9 @@ No new invariants. INV-11 and FR-25 apply to all inserts and updates regardless 
 
 ### FR-03 (amended)
 
-- Profile fields: optional avatar upload; „Imię”, „Nazwisko”, „Telefon kontaktowy”, „E-mail do rozliczeń”, „Rodzaj rozliczenia” (`Faktura` / `Umowa zlecenie` or equivalent Polish labels); company name, NIP, address required only when kind is invoice.
-- Photo uses private storage; the trainer sees only their own avatar URL.
-- Empty profile still does not block reporting.
+- Profile heading is „Profil firmy”. Fields: optional photo; „Imię”; „Nazwisko”; „Telefon”; „E-mail rozliczeniowy”; radio „Prowadzę działalność gospodarczą i rozliczam się na podstawie faktury” (`invoice`) or „Nie mam działalności gospodarczej, rozliczam się umową zlecenia” (`contract`). Company name, NIP, and address are required only for the invoice radio. Success copy is „Profil zapisany.”
+- Photo uses private storage. The trainer sees only their own avatar, via a signed URL. Max 2 MB. JPEG, PNG, or WebP.
+- A blank company profile still does not block reporting. Saving the extended form requires a given name, a family name, and a settlement choice.
 
 ### FR-114, FR-117–FR-120 (amended)
 
@@ -120,8 +125,8 @@ No new invariants. INV-11 and FR-25 apply to all inserts and updates regardless 
 
 ### FR-125
 
-- Search finds rail destinations including Profil (`/company`).
-- Notifications panel states that there are no notifications at launch.
+- Search lists the five rail destinations. It does not list Profil. The branch keyword map contains `/company`, and the result list never uses that entry.
+- Notifications panel title is „Powiadomienia”. The launch body is „Brak nowych powiadomień.”
 
 ### FR-126, FR-127
 
@@ -135,11 +140,18 @@ No new invariants. INV-11 and FR-25 apply to all inserts and updates regardless 
 | Trainer nav | Rozliczenia |
 | Settlements title | Rozliczenia |
 | Account menu profile | Profil |
+| Account menu sign-out | Wyloguj |
 | Mobile nav | Menu |
-| Notifications empty | (Polish empty state on branch, no English in UI) |
-| Settlement kind invoice | Faktura (or branch label) |
-| Settlement kind contract | Umowa zlecenie (or branch label) |
+| Search button | Szukaj w panelu… |
+| Search dialog placeholder | Szukaj sekcji panelu… |
+| Notifications title | Powiadomienia |
+| Notifications empty | Brak nowych powiadomień. |
+| Settlement kind invoice | Prowadzę działalność gospodarczą i rozliczam się na podstawie faktury |
+| Settlement kind contract | Nie mam działalności gospodarczej, rozliczam się umową zlecenia |
+| Profile phone | Telefon |
+| Profile billing email | E-mail rozliczeniowy |
 | Admin nav export | Eksport raportów |
+| Contract name fallback (W3, not on the branch yet) | Profil bez danych rozliczeniowych |
 
 ## Business rules
 
@@ -150,4 +162,14 @@ No new invariants. INV-11 and FR-25 apply to all inserts and updates regardless 
 
 ## Traceability
 
-Implementation story: `story-ui-design-integration.md` (epic-panel-lpa-v2, id 14). Architecture: `architecture-panel-lpa-v3-delta.md`. Winston decisions W1–W7 in `docs/engineering/implementation/autonomous-decisions.md`.
+Implementation stories (epic-panel-lpa-v2), in build order:
+
+| Story | Path | Requirements |
+| --- | --- | --- |
+| 14 | Shell and navigation | FR-125, NFR-08 (shell) |
+| 15 | Trainer report path | FR-25, FR-61, FR-97–FR-105, FR-111, FR-114, FR-117–FR-120, FR-122, NFR-08 (calendar), W1, W2, W6 |
+| 16 | Trainer profile path | FR-03, FR-126, W3 profile half, W4, W7 migration |
+| 17 | Settlements and admin export | FR-123, FR-124, FR-127, W3 export half |
+| 18 | Design application and assets | NFR-08 (visual parity), W5 |
+
+Architecture: `architecture-panel-lpa-v3-delta.md`. Decisions W1–W7: `docs/engineering/implementation/autonomous-decisions.md`. Review: `docs/engineering/implementation/ui-design-arch-review.md`. UX gaps: `ux-validation-ui-design-2026-12-17.md`.
