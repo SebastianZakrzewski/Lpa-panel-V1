@@ -12,10 +12,25 @@ import {
   ADMIN_FILTER_MISS,
   ADMIN_OPEN_REPORT_LABEL,
 } from "@/features/admin/domain/admin-messages";
-import { formatAdminMonthSearchParam } from "@/features/admin/domain/admin-month-url";
 import type { MatrixTrainerRowView } from "@/features/admin/server/build-trainer-matrix-row";
+import { NativeSelect } from "@/components/base/select/select-native";
 import { StageChip, TimingChip } from "@/features/report/components/report-chips";
+import {
+  TRAINER_HUB_BODY_TEXT_CLASS,
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_SURFACE_CLASS,
+  TRAINER_HUB_FILTER_INNER_SELECT_CLASS,
+  TRAINER_HUB_FILTER_LABEL_CLASS,
+  TRAINER_HUB_FILTER_PILL_CLASS,
+  TRAINER_HUB_LIST_FRAME_CLASS,
+  TRAINER_HUB_LIST_PRIMARY_CLASS,
+  TRAINER_HUB_MAIN_CLASS,
+  TRAINER_HUB_MUTED_TEXT_CLASS,
+  TRAINER_HUB_PAGE_TITLE_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import { Table, TableCard } from "@/components/application/table/table";
+import { cx } from "@/utils/cx";
 
 type Props = {
   selectedMonth: string;
@@ -77,22 +92,48 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
 
   if (rows.length === 0) {
     return (
-      <p className="px-4 py-8" role="status">
-        {ADMIN_EMPTY_TRAINERS}
-      </p>
+      <div className={TRAINER_HUB_MAIN_CLASS}>
+        <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+          {ADMIN_EMPTY_TRAINERS}
+        </p>
+      </div>
     );
   }
 
+  const statusOptions = [
+    { value: "all", label: "Wszystkie" },
+    { value: "submitted", label: "Złożony" },
+    { value: "open", label: "Szkic" },
+    { value: "missing", label: "Brak" },
+  ];
+
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <div className="min-w-0 flex-1 px-4 py-8">
-        <h1 className="text-display-xs font-semibold text-primary">Trenerzy</h1>
-        <div className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="text-sm">
-            Status
-            <select
-              className="ml-2 rounded-lg border border-secondary px-2 py-1"
+      <div
+        className={cx(
+          TRAINER_HUB_MAIN_CLASS,
+          "min-w-0 flex flex-1 flex-col",
+          TRAINER_HUB_SECTION_GAP_CLASS,
+        )}
+      >
+        <header className="space-y-1">
+          <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Trenerzy</h1>
+          <p className={TRAINER_HUB_BODY_TEXT_CLASS}>Status raportów w wybranym miesiącu.</p>
+        </header>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className={TRAINER_HUB_FILTER_PILL_CLASS}>
+            <span className={TRAINER_HUB_FILTER_LABEL_CLASS}>Status</span>
+            <NativeSelect
+              aria-label="Status"
+              name="status"
+              size="sm"
+              className="w-auto"
+              selectClassName={cx(
+                TRAINER_HUB_FILTER_INNER_SELECT_CLASS,
+                "h-8 min-h-8 bg-transparent py-0 shadow-none ring-0",
+              )}
               value={filter}
+              options={statusOptions}
               onChange={(event) => {
                 const next = new URLSearchParams(search.toString());
                 const value = event.target.value;
@@ -103,12 +144,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                 }
                 router.push(`${pathname}?${next.toString()}`);
               }}
-            >
-              <option value="all">Wszystkie</option>
-              <option value="submitted">Złożony</option>
-              <option value="open">Szkic</option>
-              <option value="missing">Brak</option>
-            </select>
+            />
           </label>
           {filter !== "all" && (
             <Button type="button" color="link-gray" size="sm" onClick={clearFilter}>
@@ -117,13 +153,13 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
           )}
         </div>
         {filtered.length === 0 ? (
-          <p className="mt-6" role="status">
+          <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
             {ADMIN_FILTER_MISS}
           </p>
         ) : (
           <>
-            <div className="mt-6 hidden sm:block">
-              <TableCard.Root className="ring-1 ring-secondary">
+            <div className={cx("hidden sm:block", TRAINER_HUB_LIST_FRAME_CLASS)}>
+              <TableCard.Root className="ring-0 shadow-none">
                 <Table aria-label="Lista trenerów" size="sm" className="text-sm">
                   <Table.Header>
                     <Table.Head id="company" label="Firma" isRowHeader />
@@ -139,8 +175,10 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                       const company = row.displayName;
                       return (
                         <Table.Row key={row.trainerId}>
-                          <Table.Cell className="font-medium text-primary">{company}</Table.Cell>
-                          <Table.Cell>{formatRegistrationDate(row.createdAt)}</Table.Cell>
+                          <Table.Cell className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{company}</Table.Cell>
+                          <Table.Cell className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+                            {formatRegistrationDate(row.createdAt)}
+                          </Table.Cell>
                           <Table.Cell>
                             {cell ? (
                               <StageChip
@@ -188,17 +226,21 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                 </Table>
               </TableCard.Root>
             </div>
-            <ul className="mt-6 flex flex-col gap-2 sm:hidden">
+            <ul className="flex flex-col gap-2 sm:hidden">
               {filtered.map((row) => {
                 const cell = row.monthCells?.find((c) => c.month === selectedMonth);
                 const company = row.displayName;
                 return (
                   <li
                     key={row.trainerId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-secondary px-3 py-2"
+                    className={cx(
+                      TRAINER_HUB_CARD_SURFACE_CLASS,
+                      TRAINER_HUB_CARD_PADDING_CLASS,
+                      "flex flex-wrap items-center justify-between gap-2",
+                    )}
                   >
                     <div>
-                      <p className="font-medium text-primary">{company}</p>
+                      <p className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{company}</p>
                       {cell && (
                         <StageChip
                           status={

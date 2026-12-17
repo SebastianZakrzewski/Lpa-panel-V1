@@ -117,4 +117,19 @@ test.describe("E06 admin export @desktop", () => {
       }),
     ).toBeEnabled();
   });
+
+  test("command menu Eksport raportów links to /admin/export with month (REQ-23-03)", async ({
+    page,
+  }, testInfo) => {
+    skipUnlessAdminDesktop(testInfo);
+    await createAdminSession(page);
+    await page.goto("/admin?month=2026-04");
+    await page.waitForURL(/\/admin\?month=2026-04/, { timeout: 30_000 });
+    await page.getByRole("button", { name: "Menu poleceń", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Menu poleceń", exact: true });
+    await dialog.getByPlaceholder("Szukaj").fill("Eksport");
+    const exportLink = dialog.getByRole("link", { name: "Eksport raportów", exact: true });
+    await expect(exportLink).toBeVisible();
+    await expect(exportLink).toHaveAttribute("href", "/admin/export?month=2026-04");
+  });
 });

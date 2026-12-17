@@ -23,7 +23,19 @@ import type { MatrixTrainerRowView } from "@/features/admin/server/build-trainer
 import { Button } from "@/components/base/buttons/button";
 import { Table, TableCard } from "@/components/application/table/table";
 import { KindChip, StageChip, TimingChip, timingLabel } from "@/features/report/components/report-chips";
+import {
+  TRAINER_HUB_BODY_TEXT_CLASS,
+  TRAINER_HUB_CARD_PADDING_CLASS,
+  TRAINER_HUB_CARD_SURFACE_CLASS,
+  TRAINER_HUB_LIST_FRAME_CLASS,
+  TRAINER_HUB_LIST_PRIMARY_CLASS,
+  TRAINER_HUB_MAIN_CLASS,
+  TRAINER_HUB_MUTED_TEXT_CLASS,
+  TRAINER_HUB_PAGE_TITLE_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import { STAGE_MISSING_CHIP, STAGE_OPEN_CHIP, STAGE_SUBMITTED_CHIP } from "@/features/report/domain/report-messages";
+import { cx } from "@/utils/cx";
 
 type Props = {
   selectedMonth: string;
@@ -125,14 +137,22 @@ export function AdminMatrixList({
 
   if (trainers.length === 0) {
     return (
-      <p className="px-4 py-8" role="status">
-        {ADMIN_EMPTY_TRAINERS}
-      </p>
+      <div className={TRAINER_HUB_MAIN_CLASS}>
+        <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+          {ADMIN_EMPTY_TRAINERS}
+        </p>
+      </div>
     );
   }
 
   const pager = (
-    <nav className="flex flex-wrap items-center gap-3 px-4 py-3" aria-label="Stronicowanie macierzy">
+    <nav
+      className={cx(
+        "flex flex-wrap items-center gap-3",
+        TRAINER_HUB_MUTED_TEXT_CLASS,
+      )}
+      aria-label="Stronicowanie macierzy"
+    >
       <span>{formatAdminPagerLabel(page, totalPages)}</span>
       {page > 1 && (
         <Link href={`/admin/matrix?month=${monthQs}&page=${page - 1}`}>{ADMIN_PREV_PAGE}</Link>
@@ -148,11 +168,20 @@ export function AdminMatrixList({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <div className="min-w-0 flex-1">
-        <h1 className="text-display-xs px-4 pt-8 font-semibold text-primary">Macierz raportów</h1>
+      <div
+        className={cx(
+          TRAINER_HUB_MAIN_CLASS,
+          "min-w-0 flex flex-1 flex-col",
+          TRAINER_HUB_SECTION_GAP_CLASS,
+        )}
+      >
+        <header className="space-y-1">
+          <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Macierz raportów</h1>
+          <p className={TRAINER_HUB_BODY_TEXT_CLASS}>{ADMIN_MATRIX_CAPTION}</p>
+        </header>
         {pager}
         {!isDesktop && (
-          <ul className="flex flex-col gap-3 px-4 pb-8">
+          <ul className="flex flex-col gap-3">
             {trainers.map((row) => {
               const cell = selectedMonthCell(row);
               const company =
@@ -161,7 +190,7 @@ export function AdminMatrixList({
               return (
                 <li
                   key={row.trainerId}
-                  className="rounded-xl border border-secondary p-4"
+                  className={cx(TRAINER_HUB_CARD_SURFACE_CLASS, TRAINER_HUB_CARD_PADDING_CLASS)}
                   ref={(node) => {
                     if (node) {
                       cardFocusRefs.current.set(focusKey, node);
@@ -169,8 +198,8 @@ export function AdminMatrixList({
                   }}
                   tabIndex={0}
                 >
-                  <p className="font-semibold text-primary">{company}</p>
-                  <p className="text-xs text-tertiary">
+                  <p className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{company}</p>
+                  <p className={TRAINER_HUB_MUTED_TEXT_CLASS}>
                     Rejestracja: {formatRegistrationDate(row.createdAt)}
                   </p>
                   {cell && (
@@ -203,8 +232,8 @@ export function AdminMatrixList({
           </ul>
         )}
         {isDesktop && (
-          <div className="px-4 pb-4">
-            <TableCard.Root className="ring-1 ring-secondary">
+          <div className={TRAINER_HUB_LIST_FRAME_CLASS}>
+            <TableCard.Root className="ring-0 shadow-none">
               <Table aria-label={ADMIN_MATRIX_CAPTION} size="sm" className="min-w-max text-sm">
                 <Table.Header>
                   <Table.Head id="company" label="Firma" isRowHeader />
@@ -219,10 +248,10 @@ export function AdminMatrixList({
                       row.displayName;
                     return (
                       <Table.Row key={row.trainerId}>
-                        <Table.Cell className="align-top font-semibold text-primary">
+                        <Table.Cell className={cx("align-top", TRAINER_HUB_LIST_PRIMARY_CLASS)}>
                           {company}
                         </Table.Cell>
-                        <Table.Cell className="align-top">
+                        <Table.Cell className={cx("align-top", TRAINER_HUB_MUTED_TEXT_CLASS)}>
                           {formatRegistrationDate(row.createdAt)}
                         </Table.Cell>
                         {row.monthCells
