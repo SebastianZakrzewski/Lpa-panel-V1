@@ -286,7 +286,7 @@ KPI cards on Pulpit use the same card surface as admin month KPI (`shadow-xs`, `
 | Brand mark | `public/images/brand/lpa-mark.png` in rail header | Copy „Panel LifePlan Academy” ~17 px |
 | Focus ring | `outline-brand-solid` (`#FFD803`) on hub chrome | Listed under accepted a11y deviations below |
 | Images | **Target (W5, owner-approved):** `next/image`, WebP, each file under 400 KB, no spaces in names, unused files removed. **Branch `b2bcb0c`:** hub art is mostly PNG over 1 MB; Pulpit window art is `warsztat-window (2).png`; month hero is `/miesiace/grudzien.png` (about 3.7 MB). Story 18 applies W5 | Do not treat the current bytes as the accepted asset set |
-| Login gate | Split shell: form column keeps the auth exception; art column uses `/images/login/login-panel-bez-logo.png` through `next/image` (`unoptimized`) plus the logo glow | Not the 2026-12-16 wash. `login.webp` and `login-mobile.png` are not the rendered sources |
+| Login gate | Split shell: form column keeps the auth exception; art column uses `/images/login/login-panel-bez-logo.webp` plus the logo glow. On a phone the file is served as stored (`unoptimized`) | Not the 2026-12-16 wash |
 | Calendar | **Target (W6):** locale `pl-PL`, week starts Monday, Polish month and weekday labels. **Branch:** `Calendar` gets no locale. Default chrome still says „Today” and `aria-label="Date"` | Story 15 |
 
 ### Accepted accessibility deviations (launch)
@@ -324,4 +324,26 @@ Add-record control, owner 2026-12-17:
 - Applies to Placówki („+ Dodaj placówkę”), Moje warsztaty („+ Dodaj warsztat”), and Raporty (the selected month). Pulpit and Rozliczenia do not add a record from the banner.
 - The old yellow 44 px pill in the filter row stays unmounted.
 
-The Moje warsztaty calendar section is hidden until the owner shows it again. That hide is a working-tree flag, not a change to W6.
+The Moje warsztaty calendar section is hidden until the owner shows it again. That hide is a flag in `moje-warsztaty-hub.tsx`, not a change to W6.
+
+### Owner session — records, dialogs, and return (2026-12-17)
+
+These rules supersede the older month-editor card and the heavy modal chrome for trainer record details.
+
+**Row opens a detail dialog.** A click on a row in Moje warsztaty, on a workshop row in the selected Raporty month, on a workshop row on the month page (`/reports?month=`), and on a Placówki row opens a detail dialog. It does not navigate straight into the editor.
+
+**Dialog chrome.** Light overlay (`black/40`, no blur). Panel is white, 12 px radius, hairline `border-black/10`, soft shadow. Title is 17 px medium. Labels are 13 px tertiary. Values are 13 px medium. Status is gray text, not a colored pill. Actions are the 32 px hub pills. Tokens: `TRAINER_HUB_DIALOG_*`.
+
+**Edytuj a workshop.** From Moje warsztaty the edit action opens that workshop’s form (`editWorkshop` on the month route) and offers „Usuń warsztat”. It does not stop on the month summary. „Otwórz raport” still opens the month without entering one workshop. After save or delete from that entry, the trainer returns to the Moje warsztaty list.
+
+**Quick delete.** Each deletable row has a trash control on the right. The click does not open the dialog. Moje warsztaty, the Raporty month list, and the month page delete a draft workshop. A submitted workshop has no trash. Placówki archives the row (`archived_at`); it leaves the active list and stays on past reports. Rozliczenia has no trash.
+
+**Save returns to the previous section.** Saving a facility returns to `/facilities`. Saving a workshop returns to Moje warsztaty when the trainer came from that list, otherwise to the month list with the form closed. Saving the company profile still opens Moje warsztaty.
+
+**New workshop dates.** Adding a workshop from a known month (a Raporty tile or that month’s page) prefills „Data od” and „Data do” with the first and last day of that month. The trainer can change the dates before save.
+
+**Blocked submit.** „Złożenie jest zablokowane” groups missing items under each workshop name. The declaration sits under „Przed złożeniem”, not repeated on every line.
+
+**Mobile menu.** Profil and Wyloguj are rows in the full-screen Menu. Choosing Profil closes the sheet. There is no second popover on the phone.
+
+**Mobile photos.** Hub banners, the Pulpit month hero, the login plate, and the three Pulpit count illustrations are shown from the stored WebP on a phone (`unoptimized`). Do not request a smaller derivative and then stretch it. `images.qualities` includes 90.

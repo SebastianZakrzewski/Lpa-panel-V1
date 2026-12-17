@@ -38,6 +38,7 @@ export default async function ReportsPage({
     tile?: string;
     year?: string;
     newWorkshop?: string;
+    editWorkshop?: string;
     facility?: string;
     returnTo?: string;
   }>;
@@ -97,6 +98,7 @@ export default async function ReportsPage({
         pageTitle={data.submittedMessage ? "Raport" : formatPolishMonthTitle(month)}
         data={data}
         autoOpenNewWorkshop={parseNewWorkshopParam(params.newWorkshop)}
+        editWorkshopId={params.editWorkshop}
         returnTo={returnTo}
         preselectedFacilityId={
           params.facility &&

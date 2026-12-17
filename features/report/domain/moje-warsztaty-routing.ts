@@ -113,6 +113,7 @@ export function buildMonthEditorHref(
   monthYm: string,
   options?: {
     newWorkshop?: boolean;
+    editWorkshop?: string;
     facilityId?: string;
     returnTo?: MonthEditorReturnTo;
   },
@@ -120,6 +121,9 @@ export function buildMonthEditorHref(
   const params = new URLSearchParams({ month: monthYm });
   if (options?.newWorkshop) {
     params.set("newWorkshop", "1");
+  }
+  if (options?.editWorkshop) {
+    params.set("editWorkshop", options.editWorkshop);
   }
   if (options?.facilityId) {
     params.set("facility", options.facilityId);

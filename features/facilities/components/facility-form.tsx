@@ -7,11 +7,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCompanyLeave } from "@/features/account/components/company-leave-context";
 import { saveFacilityAction } from "@/features/facilities/actions/save-facility-action";
 import { isActiveLaunchFacilityKindCode } from "@/features/facilities/domain/facility-kind";
-import {
-  assessFacility,
-  formatFacilityGapList,
-  type FacilityGapLabel,
-} from "@/features/facilities/domain/facility-profile";
+import { assessFacility } from "@/features/facilities/domain/facility-profile";
 import {
   firstFacilityFieldErrorMessage,
   facilityShapeAriaInvalid,
@@ -23,7 +19,6 @@ import {
   FACILITY_LAUNCH_COMPLETENESS_HINT,
   FACILITY_OFFLINE_MESSAGE,
   FACILITY_SAVE_FAILED,
-  FACILITY_SAVED_MESSAGE,
   FACILITY_VOIVODESHIP_PLACEHOLDER,
   INCOMPLETE_CHIP_LABEL,
 } from "@/features/facilities/domain/facility-messages";
@@ -245,26 +240,10 @@ export function FacilityForm({
         return;
       }
 
-      setSuccess(FACILITY_SAVED_MESSAGE);
-      const nextSaved = { ...form };
-      if (!form.id) {
-        nextSaved.id = result.facilityId;
-      }
-      setSaved(nextSaved);
-      setForm(nextSaved);
-      if (!result.isComplete) {
-        setGapMessage(
-          formatFacilityGapList(result.missingRequired as FacilityGapLabel[]),
-        );
-      } else {
-        setGapMessage(null);
-      }
       beginConfirmedNavigation();
       setLeaveDirty(false);
       clearPendingLeave();
-      if (!form.id) {
-        pendingReplaceFacilityIdRef.current = result.facilityId;
-      }
+      router.push("/facilities");
     } catch {
       setFormError(FACILITY_SAVE_FAILED);
     } finally {

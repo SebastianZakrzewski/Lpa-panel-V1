@@ -52,6 +52,7 @@ import {
   TrainerHubEmptyState,
   TrainerHubListFrame,
 } from "@/features/report/components/trainer-hub-empty-state";
+import { ListRowDeleteButton } from "@/features/report/components/list-row-delete-button";
 import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
 import { mapWorkshopDetail } from "@/features/report/domain/moje-warsztaty-workshop-detail";
 import {
@@ -78,6 +79,7 @@ type Props = {
   facilities: FacilityOption[];
   fundingSources: FundingOption[];
   autoOpenNewWorkshop?: boolean;
+  editWorkshopId?: string;
   preselectedFacilityId?: string;
   returnTo?: MonthEditorReturnTo | null;
   pageTitle: string;
@@ -88,6 +90,7 @@ export function MonthReportEditor({
   facilities,
   fundingSources,
   autoOpenNewWorkshop = false,
+  editWorkshopId,
   preselectedFacilityId,
   returnTo = null,
   pageTitle,
@@ -114,6 +117,7 @@ export function MonthReportEditor({
   const [composerOpen, setComposerOpen] = useState(false);
   const [openWorkshopId, setOpenWorkshopId] = useState<string | null>(null);
   const autoOpenStarted = useRef(false);
+  const editOpenStarted = useRef(false);
 
   useEffect(() => {
     if (!autoOpenNewWorkshop || autoOpenStarted.current || data.submittedMessage) {
@@ -161,6 +165,23 @@ export function MonthReportEditor({
     defaultFacility,
     preselectedFacilityId,
   ]);
+
+  useEffect(() => {
+    if (!editWorkshopId || editOpenStarted.current || data.submittedMessage) {
+      return;
+    }
+    const workshop = data.workshops.find((item) => item.id === editWorkshopId);
+    if (!workshop) {
+      return;
+    }
+    editOpenStarted.current = true;
+    setActiveWorkshopId(workshop.id);
+    setWorkshopVersion(workshop.version);
+    setDraft(draftFromWorkshopView(workshop, defaultFacility));
+    setComposerOpen(true);
+    setFormError(null);
+    setFieldErrors(null);
+  }, [data.submittedMessage, data.workshops, defaultFacility, editWorkshopId]);
 
   const gapGroups = useMemo(() => {
     const groups: { title: string; items: string[] }[] = [];
@@ -462,6 +483,11 @@ export function MonthReportEditor({
       setWorkshopVersion(undefined);
       setComposerOpen(false);
     }
+    if (returnTo === "months") {
+      const year = parseMonthStart(data.month).year;
+      router.push(`${buildMojeWarsztatyHubHref({ year })}#lista-warsztatow`);
+      return;
+    }
     router.refresh();
   }
 
@@ -475,11 +501,24 @@ export function MonthReportEditor({
         className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}
         data-testid="workshop-composer"
       >
-        <header className="space-y-2">
-          <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>
-            {editingWorkshop ? EDIT_WORKSHOP_LABEL : "Nowy warsztat"}
-          </h1>
-          <p className="text-sm text-secondary">{pageTitle}</p>
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-2">
+            <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>
+              {editingWorkshop ? EDIT_WORKSHOP_LABEL : "Nowy warsztat"}
+            </h1>
+            <p className={TRAINER_HUB_MUTED_TEXT_CLASS}>{pageTitle}</p>
+          </div>
+          {editingWorkshop ? (
+            <Button
+              type="button"
+              color="secondary"
+              className={cx(TRAINER_HUB_BUTTON_SECONDARY_CLASS, "w-full sm:w-auto")}
+              isDisabled={pending || uploading}
+              onClick={() => void handleDeleteWorkshop(editingWorkshop.id)}
+            >
+              Usuń warsztat
+            </Button>
+          ) : null}
         </header>
         {formError && (
           <p className="text-sm text-error-primary" role="alert">
@@ -658,13 +697,13 @@ export function MonthReportEditor({
           </div>
           <ul className="divide-y divide-black/10" aria-label="Warsztaty w miesiącu">
             {data.workshops.map((w) => (
-              <li key={w.id} data-testid={`workshop-row-${w.id}`}>
+              <li key={w.id} data-testid={`workshop-row-${w.id}`} className="relative">
                 <button
                   type="button"
                   className={cx(
                     focusRingClassName,
                     TRAINER_HUB_LIST_ROW_CLASS,
-                    "w-full text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]",
+                    "w-full pr-12 text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]",
                   )}
                   onClick={() => setOpenWorkshopId(w.id)}
                 >
@@ -675,6 +714,14 @@ export function MonthReportEditor({
                   <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{w.facilityName}</span>
                   <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{MODEL_SELECT_LABELS[w.model]}</span>
                 </button>
+                {!data.submittedMessage ? (
+                  <span className="absolute inset-y-0 right-2 flex items-center">
+                    <ListRowDeleteButton
+                      label={`Usuń ${w.stackLabel}`}
+                      onDelete={() => handleDeleteWorkshop(w.id)}
+                    />
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>

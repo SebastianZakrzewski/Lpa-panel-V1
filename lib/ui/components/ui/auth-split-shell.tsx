@@ -106,6 +106,7 @@ export function AuthSplitShell() {
             alt=""
             fill
             priority
+            unoptimized
             sizes="100vw"
             className={authGateHeroImageMobileClassName}
             onLoad={armGlow}
@@ -115,6 +116,7 @@ export function AuthSplitShell() {
             alt=""
             fill
             priority
+            quality={90}
             sizes="50vw"
             className={authGateHeroImageDesktopClassName}
             onLoad={armGlow}

@@ -24,21 +24,26 @@ type Props = {
   roles: AppRole[];
   /** `rail` sits at the bottom of the trainer nav, like Claude Console. */
   placement?: "top" | "rail";
+  /** Mobile menu passes this so Profil closes the full-screen sheet. */
+  onNavigate?: () => void;
 };
 
 function MenuLink({
   href,
   children,
   current,
+  onNavigate,
 }: {
   href: string;
   children: ReactNode;
   current?: boolean;
+  onNavigate?: () => void;
 }) {
   return (
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
+      onClick={() => onNavigate?.()}
       className={cx(
         focusRingClassName,
         "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
@@ -50,11 +55,33 @@ function MenuLink({
   );
 }
 
-export function TrainerAccountMenu({ account, roles, placement = "top" }: Props) {
+export function TrainerAccountMenu({ account, roles, placement = "top", onNavigate }: Props) {
   const pathname = usePathname() ?? "";
   const onAdminShell = pathname.startsWith("/admin");
   const dualRole = showRoleSwitcher(new Set(roles));
   const inRail = placement === "rail";
+
+  if (onNavigate) {
+    return (
+      <div className="flex flex-col gap-1 px-1">
+        <MenuLink href="/company" current={pathname.startsWith("/company")} onNavigate={onNavigate}>
+          <User01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+          Profil
+        </MenuLink>
+        <a
+          href="/auth/sign-out"
+          className={cx(
+            focusRingClassName,
+            "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
+          )}
+          onClick={() => onNavigate()}
+        >
+          <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+          Wyloguj
+        </a>
+      </div>
+    );
+  }
 
   return (
     <AriaDialogTrigger>

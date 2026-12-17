@@ -5,7 +5,7 @@ Status date: 2026-12-17. Writer: owner session on the integration working tree. 
 ## Branch
 
 - Checked-out branch: `integration/panel-v1`.
-- Pushed tip: `1a1cf80` on `origin/integration/panel-v1` (facility hub and form, per-hub banner sentences, calendar hidden, yellow add pill hidden). Stories 14–18 are under that tip (`d170587` is Story 18, #68).
+- Pushed through `fad56d2`. Local commit `8549514` is ahead of `origin` by one commit and is not pushed. Further owner edits after `8549514` are still uncommitted.
 - Prototype reference: `cursor/ui-design` at `b2bcb0c`. Do not merge that branch verbatim.
 - Stories 14–18 are already merged: #64 shell, #65 report path, #66 profile, #67 settlements and admin export, #68 assets. Do not start them again.
 - A further owner session is **uncommitted** on this checkout (list standard, add-button placement, settlements type). Delivery must not treat that working tree as a merged story and must not start a new story branch from a dirty tree.
@@ -35,16 +35,23 @@ Do not apply migration `20251217010000_trainer_profile_settlement_avatar.sql` to
 | Calendar hidden | `SHOW_MOJE_WARSZTATY_CALENDAR = false`. Set it to `true` to show the section. W6 is unchanged. |
 | Yellow filter pill hidden | `SHOW_ADD_WORKSHOP_HEADER_BUTTON = false` in `add-workshop-header-button.tsx`. |
 
-## Uncommitted after `1a1cf80`
+## Local `8549514` (not pushed) plus uncommitted work after it
 
-| Change | Files | Notes |
-| --- | --- | --- |
-| List standard | `trainer-hub-page-layout.ts`, `facility-list.tsx`, `moje-warsztaty-workshops-section.tsx`, `raporty-hub.tsx` | Facility list is the standard: 12 px gray header, 13 px primary and tertiary cells, same padding and hover. Moje warsztaty no longer uses the larger `Table`. The Raporty month list matches that row. The row opens the editor. There is no per-row „Edytuj” button. |
-| Add-record button | `moje-warsztaty-hub.tsx`, `moje-warsztaty-promo-banner.tsx`, `raporty-hub.tsx`, `facility-workshops-section.tsx` | Empty list: button centered in the frame. List with rows: button on the banner only. Placówki already followed this. Facility detail keeps „+ Dodaj warsztat” beside „Zobacz wszystkie”. |
-| Rozliczenia type only | `settlements-hub.tsx` | The seven-column table and ~760 px horizontal scroll stay. Header and cells use the list standard. Status is gray text, not a yellow pill. |
-| Design record | `DESIGN.md` | Section „Owner session — list standard and add control (2026-12-17)”. |
+Recorded in DESIGN.md „Owner session — records, dialogs, and return”, the EXPERIENCE changelog, and the PRD v3 delta under FR-114.
 
-Unit tests for the facility list and facility form passed before `1a1cf80`. The uncommitted list and button work has not had a full gate run. E2E was not run. `e2e/report-*-mobile.spec.ts` and `report-multi-workshop.spec.ts` still click „Edytuj” on the month editor list, not on the Raporty hub row.
+| Change | Notes |
+| --- | --- |
+| List standard and Rozliczenia type | In `fad56d2` (pushed) and DESIGN.md. |
+| Detail dialog | Hub chrome. Row click on workshops, Raporty, the month page, and Placówki. |
+| Edytuj | Opens that workshop’s form (`editWorkshop`) with „Usuń warsztat”. Returns to the list the trainer came from. |
+| Trash | Draft workshops on the three workshop lists. Placówki archives. No trash on a submitted workshop or on Rozliczenia. |
+| Save | Facility save goes to `/facilities`. |
+| Dates | A new workshop from a known month prefills that month’s first and last day. |
+| Blocked submit | Grouped under each workshop, declaration under „Przed złożeniem”. |
+| Phone menu | Profil and Wyloguj are Menu rows. Profil closes the sheet. |
+| Phone photos | Banners, login plate, month hero, and Pulpit count art use the stored WebP (`unoptimized`). `images.qualities` includes 90. |
+
+Full quality gates were not run on this session.
 
 ## Still not the same as `cursor/ui-design`
 
@@ -63,5 +70,5 @@ Claude Console is the chrome reference in code comments and in the 2026-12-17 br
 
 1. Leave stories 14–18 `done` on this tip. Do not open another implementation of them.
 2. Do not merge `cursor/ui-design` into `integration/panel-v1`.
-3. Ask the owner whether to commit the uncommitted list-standard session before any new story branch is cut from this checkout. A dirty tree will carry those edits.
-4. Owner choices still open: show the calendar again; restyle `primaryActionPillClassName` to 32 px before showing the old yellow pill; align breadcrumbs and check-mail links; fix the list-filter keyboard e2e; refresh the `DESIGN.md` image rows to the WebP paths. Hub taglines, the list standard, the add-button placement, and the Rozliczenia table shape are no longer open.
+3. Do not start a new story branch from this checkout until `8549514` is pushed and the uncommitted files are committed or stashed. A dirty tree will carry those edits.
+4. Owner choices still open: show the Moje warsztaty calendar; align breadcrumbs and check-mail links; fix the list-filter keyboard e2e. Hub taglines, the list standard, dialogs, trash, save-return, and the month date range are decided.

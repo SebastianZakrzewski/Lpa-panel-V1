@@ -190,6 +190,21 @@ export async function updateOwnFacility(
   return { row: data, error };
 }
 
+export async function archiveOwnFacility(
+  supabase: FacilityClient,
+  ownerTrainerId: string,
+  facilityId: string,
+): Promise<{ error: unknown }> {
+  const { error } = await supabase
+    .from("facilities")
+    .update({ archived_at: new Date().toISOString() })
+    .eq("id", facilityId)
+    .eq("owner_trainer_id", ownerTrainerId)
+    .is("archived_at", null);
+
+  return { error };
+}
+
 export async function countActiveFacilities(
   supabase: FacilityClient,
   filters: FacilityListFilterParams = { search: "", voivodeshipCode: "" },

@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+
+import { archiveFacilityAction } from "@/features/facilities/actions/archive-facility-action";
+import { ListRowDeleteButton } from "@/features/report/components/list-row-delete-button";
 import { Building07 } from "@untitledui/icons";
 
 import { FacilityDetailDialog } from "@/features/facilities/components/facility-detail-dialog";
@@ -167,6 +170,15 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
             rows={filteredRows}
             voivodeshipLabelByCode={voivodeshipLabelByCode}
             onOpen={setOpenFacilityId}
+            onDelete={async (facilityId) => {
+              const result = await archiveFacilityAction({ facilityId });
+              if (result.ok) {
+                if (openFacilityId === facilityId) {
+                  setOpenFacilityId(null);
+                }
+                router.refresh();
+              }
+            }}
           />
         )}
       </TrainerHubListFrame>
@@ -211,10 +223,12 @@ function FacilityRows({
   rows,
   voivodeshipLabelByCode,
   onOpen,
+  onDelete,
 }: {
   rows: FacilityRow[];
   voivodeshipLabelByCode: Map<string, string>;
   onOpen: (facilityId: string) => void;
+  onDelete: (facilityId: string) => Promise<void>;
 }) {
   return (
     <div>
@@ -233,6 +247,7 @@ function FacilityRows({
             row={row}
             voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—"}
             onOpen={onOpen}
+            onDelete={() => onDelete(row.id)}
           />
         ))}
       </ul>
@@ -244,10 +259,12 @@ function FacilityListRow({
   row,
   voivodeshipLabel,
   onOpen,
+  onDelete,
 }: {
   row: FacilityRow;
   voivodeshipLabel: string;
   onOpen: (facilityId: string) => void;
+  onDelete: () => Promise<void>;
 }) {
   const incomplete = isFacilityIncompleteForDisplay({
     name: row.name,
@@ -258,14 +275,14 @@ function FacilityListRow({
   });
 
   return (
-    <li>
+    <li className="relative">
       <button
         type="button"
         className={cx(
           focusRingClassName,
           TRAINER_HUB_LIST_ROW_CLASS,
           FACILITY_LIST_COLUMNS_CLASS,
-          "w-full text-left text-primary",
+          "w-full pr-12 text-left text-primary",
         )}
         onClick={() => {
           onOpen(row.id);
@@ -280,6 +297,9 @@ function FacilityListRow({
         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{row.city ?? "—"}</span>
         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{voivodeshipLabel}</span>
       </button>
+      <span className="absolute inset-y-0 right-2 flex items-center">
+        <ListRowDeleteButton label={`Usuń ${row.name}`} onDelete={onDelete} />
+      </span>
     </li>
   );
 }

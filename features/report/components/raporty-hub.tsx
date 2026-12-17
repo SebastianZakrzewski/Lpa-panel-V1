@@ -18,7 +18,9 @@ import {
   TrainerHubListFrame,
 } from "@/features/report/components/trainer-hub-empty-state";
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
+import { ListRowDeleteButton } from "@/features/report/components/list-row-delete-button";
 import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
+import { deleteWorkshopAction } from "@/features/report/actions/delete-workshop-action";
 import {
   TRAINER_HUB_BUTTON_PRIMARY_CLASS,
   TRAINER_HUB_BUTTON_SECONDARY_CLASS,
@@ -265,13 +267,13 @@ export function RaportyHub({ data }: Props) {
                 </p>
                 <ul className="divide-y divide-black/10" aria-label="Warsztaty w miesiącu">
                   {panel.workshops.map((workshop) => (
-                    <li key={workshop.id}>
+                    <li key={workshop.id} className="relative">
                       <button
                         type="button"
                         className={cx(
                           focusRingClassName,
                           TRAINER_HUB_LIST_ROW_CLASS,
-                          "w-full text-left text-primary sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]",
+                          "w-full pr-12 text-left text-primary sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]",
                         )}
                         onClick={() => {
                           setOpenWorkshop(workshop.detail);
@@ -284,6 +286,22 @@ export function RaportyHub({ data }: Props) {
                         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{workshop.facilityName}</span>
                         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{workshop.terminLabel}</span>
                       </button>
+                      {panel.stage !== "submitted" ? (
+                        <span className="absolute inset-y-0 right-2 flex items-center">
+                          <ListRowDeleteButton
+                            label={`Usuń ${workshop.label}`}
+                            onDelete={async () => {
+                              const result = await deleteWorkshopAction({ workshopId: workshop.id });
+                              if (result.ok) {
+                                if (openWorkshop?.id === workshop.id) {
+                                  setOpenWorkshop(null);
+                                }
+                                router.refresh();
+                              }
+                            }}
+                          />
+                        </span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

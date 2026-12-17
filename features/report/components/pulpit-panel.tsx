@@ -124,7 +124,8 @@ function PulpitKpiArtWindow({
           src={artSrc}
           alt=""
           fill
-          sizes="(max-width: 640px) 33vw, 320px"
+          unoptimized
+          sizes="(max-width: 640px) 100vw, 480px"
           className="object-cover object-center"
         />
       </div>
@@ -339,8 +340,8 @@ export function PulpitPanel({ data }: Props) {
                   alt=""
                   fill
                   priority
-                  quality={90}
-                  sizes="(max-width: 767px) 200vw, 100vw"
+                  unoptimized
+                  sizes="100vw"
                   className={pulpitMonthHeroArtObjectClassName}
                 />
                 <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeMobileClassName)} />

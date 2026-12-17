@@ -111,6 +111,8 @@ No new invariants. INV-11 and FR-25 apply to all inserts and updates regardless 
 - With two open months, the chosen month is the newest open non-future month until the trainer sets a delivery start in another open month on first save (server insert rule in W2).
 - Zero open months: disabled control + FR-119 helper text.
 - FR-25: saving a date outside the stored `report_month` shows a Polish field error.
+- Owner 2026-12-17: when the trainer adds a workshop from a known month, the form prefills the delivery range with the first and last day of that month. The trainer may change the dates before save.
+- Owner 2026-12-17: a row click opens a detail dialog. Edytuj opens that workshop’s form. A trash control deletes a draft workshop or archives a facility. Saving a facility returns to the facility list. Saving a workshop returns to the list the trainer opened it from.
 
 ### FR-123
 

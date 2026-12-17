@@ -547,6 +547,8 @@ Items below are not silent product choices. Binding FR sentences and owner decis
 
 ## Changelog
 
+2026-12-17, owner, after the hub landed on `integration/panel-v1`. A list row opens a detail dialog (Moje warsztaty, Raporty month rows, the month page, Placówki). Edytuj on a workshop opens that workshop’s form, with Usuń warsztat, and returns to the list the trainer came from. A trash control on a draft workshop or a facility row removes it without opening the dialog; a submitted workshop has no trash; Placówki archives; Rozliczenia has no trash. Saving a facility returns to the facility list. A new workshop from a known month starts with that month as the date range. The blocked-submit list is grouped by workshop. On a phone, Profil is a Menu row and closes the sheet. Detail dialogs use the hub chrome in DESIGN.md. The Moje warsztaty calendar stays hidden until the owner shows it.
+
 2026-12-17, Sally validation against `cursor/ui-design` at `b2bcb0c`. Docs now use the branch labels, the Menu breakpoint `md`, search without Profil, logout inside the account menu, and the facility-record rail. W6 (calendar `pl-PL`, week from Monday) and W3 export names stay as approved targets; the branch does not implement them yet. Audit R-1–R-9 stay unplanned.
 
 2026-12-17, owner / correct-course docs. Gałąź `cursor/ui-design` jest źródłem nawigacji, chromu i hubów fotograficznych: Menu na mobile, Rozliczenia, admin Eksport raportów, profil rozszerzony, brak SCR-22 w UI. Audyt `ux-audit-branding-ui-2026-12-17.md` — rekomendacje R-1–R-9 **nie są planowane** bez nowej decyzji właściciela.

@@ -65,7 +65,7 @@ describe("unit / FacilityList links", () => {
 
     render(<FacilityList rows={[row]} voivodeships={mockVoivodeshipOptions} />);
 
-    await user.click(screen.getByRole("button", { name: /Placówka przykładowa/i }));
+    await user.click(screen.getByRole("button", { name: /^Placówka przykładowa/ }));
     const link = screen.getByRole("link", { name: "Edytuj" });
     expect(link.getAttribute("href")).toBe(
       "/facilities/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",

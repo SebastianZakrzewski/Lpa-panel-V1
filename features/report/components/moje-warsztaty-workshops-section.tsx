@@ -1,6 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Calendar } from "@untitledui/icons";
+
+import { deleteWorkshopAction } from "@/features/report/actions/delete-workshop-action";
+import { ListRowDeleteButton } from "@/features/report/components/list-row-delete-button";
 
 import {
   TrainerHubEmptyState,
@@ -62,6 +66,7 @@ function WorkshopListPanel({
   addWorkshopHref: string | null;
   onOpenWorkshop: (workshopId: string) => void;
 }) {
+  const router = useRouter();
   if (rows.length === 0) {
     return (
       <TrainerHubEmptyState
@@ -106,14 +111,14 @@ function WorkshopListPanel({
       </div>
       <ul className="divide-y divide-black/10" aria-label="Lista warsztatów">
         {rows.map((row) => (
-          <li key={row.id}>
+          <li key={row.id} className="relative">
             <button
               type="button"
               className={cx(
                 focusRingClassName,
                 TRAINER_HUB_LIST_ROW_CLASS,
                 WORKSHOP_LIST_COLUMNS_CLASS,
-                "w-full text-left",
+                "w-full pr-12 text-left",
               )}
               onClick={() => {
                 onOpenWorkshop(row.id);
@@ -124,6 +129,19 @@ function WorkshopListPanel({
               <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{row.modelLabel}</span>
               <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{row.statusLabel}</span>
             </button>
+            {row.statusStage !== "submitted" ? (
+              <span className="absolute inset-y-0 right-2 flex items-center">
+                <ListRowDeleteButton
+                  label={`Usuń ${row.terminLabel}`}
+                  onDelete={async () => {
+                    const result = await deleteWorkshopAction({ workshopId: row.id });
+                    if (result.ok) {
+                      router.refresh();
+                    }
+                  }}
+                />
+              </span>
+            ) : null}
           </li>
         ))}
       </ul>

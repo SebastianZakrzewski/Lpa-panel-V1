@@ -69,7 +69,12 @@ export function TrainerPanelSidebar({ account, roles, onNavigate }: TrainerPanel
           : null}
       </ul>
       <div className="mt-2 shrink-0 border-t border-black/10 pt-2">
-        <TrainerAccountMenu account={account} roles={roles} placement="rail" />
+        <TrainerAccountMenu
+          account={account}
+          roles={roles}
+          placement="rail"
+          onNavigate={onNavigate}
+        />
       </div>
     </nav>
   );

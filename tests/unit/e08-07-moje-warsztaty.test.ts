@@ -114,6 +114,9 @@ describe("E08-07 Moje warsztaty domain", () => {
     expect(
       buildMonthEditorHref("2026-04", { newWorkshop: true, returnTo: "months" }),
     ).toBe("/reports?month=2026-04&newWorkshop=1&returnTo=months");
+    expect(
+      buildMonthEditorHref("2026-05", { editWorkshop: "workshop-1", returnTo: "months" }),
+    ).toBe("/reports?month=2026-05&editWorkshop=workshop-1&returnTo=months");
   });
 
   it("open month picker lists only missing and open non-future months (E08-07-REQ-06/07)", () => {

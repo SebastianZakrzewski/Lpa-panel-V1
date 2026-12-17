@@ -62,7 +62,7 @@ test.describe("E02 admin facilities @desktop", () => {
     await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
-    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
+    await page.waitForURL(/\/facilities$/);
 
     await page.goto("/admin/facilities");
     await expect(page.getByText("Nie znaleziono.")).toBeVisible();

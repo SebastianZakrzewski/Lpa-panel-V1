@@ -80,10 +80,7 @@ test.describe("E02 trainer facilities @mobile", () => {
     await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
-    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
-    await expect(page).toHaveURL(/\/facilities\/[0-9a-f-]{36}$/);
-
-    await page.goto("/facilities");
+    await page.waitForURL(/\/facilities$/);
     await expect(page.getByText("Niekompletna")).toBeVisible({ timeout: 30_000 });
   });
 
@@ -105,9 +102,10 @@ test.describe("E02 trainer facilities @mobile", () => {
     await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
-    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
-    await expect(page).toHaveURL(/\/facilities\/[0-9a-f-]{36}$/);
-    const facilityId = page.url().split("/").pop()!;
+    await page.waitForURL(/\/facilities$/);
+    await page.getByRole("button", { name: /^Placówka A/ }).click();
+    const editHref = await page.getByRole("link", { name: "Edytuj" }).getAttribute("href");
+    const facilityId = editHref?.split("/").pop() ?? "";
 
     const trainerBContext = await browser.newContext({ viewport: MOBILE });
     const pageB = await trainerBContext.newPage();

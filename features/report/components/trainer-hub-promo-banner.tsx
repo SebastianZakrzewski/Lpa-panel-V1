@@ -85,8 +85,8 @@ export function TrainerHubPromoBanner({
             alt=""
             fill
             priority
-            quality={90}
-            sizes="(max-width: 767px) 200vw, 100vw"
+            unoptimized
+            sizes="100vw"
             className={mobileArtObjectClassName}
           />
         </div>

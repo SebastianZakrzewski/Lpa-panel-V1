@@ -9,7 +9,10 @@ import {
   TRAINER_HUB_DIALOG_TITLE_CLASS,
   TRAINER_HUB_DIALOG_VALUE_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
-import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-routing";
+import {
+  buildMonthEditorHref,
+  type MonthEditorReturnTo,
+} from "@/features/report/domain/moje-warsztaty-routing";
 import {
   EDIT_WORKSHOP_LABEL,
   MOJE_WARSZTATY_DETAIL_CONFIRMATION,
@@ -33,6 +36,8 @@ type Props = {
   onEdit?: () => void;
   onDelete?: () => void;
   deleteLabel?: string;
+  /** After save, return to Moje warsztaty instead of staying on the month page. */
+  editReturnTo?: MonthEditorReturnTo;
 };
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -50,6 +55,7 @@ export function WorkshopDetailDialog({
   onEdit,
   onDelete,
   deleteLabel = "Usuń warsztat",
+  editReturnTo,
 }: Props) {
   const isOpen = detail !== null;
 
@@ -108,7 +114,10 @@ export function WorkshopDetailDialog({
                   </Button>
                 ) : (
                   <Button
-                    href={buildMonthEditorHref(detail.reportMonthYm)}
+                    href={buildMonthEditorHref(detail.reportMonthYm, {
+                      editWorkshop: detail.id,
+                      returnTo: editReturnTo,
+                    })}
                     color="secondary"
                     className={cx("w-full sm:w-auto", TRAINER_HUB_BUTTON_SECONDARY_CLASS)}
                   >

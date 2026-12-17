@@ -179,6 +179,7 @@ export function MojeWarsztatyHub({ data }: Props) {
 
       <WorkshopDetailDialog
         detail={data.selectedWorkshop}
+        editReturnTo="months"
         onOpenChange={(open) => {
           if (!open) {
             closeWorkshopDetail();

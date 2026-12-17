@@ -27,7 +27,8 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await page.getByRole("button", { name: "Województwo", exact: true }).click();
     await page.getByRole("option", { name: "mazowieckie", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
-    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
+    await page.waitForURL(/\/facilities$/);
+    await expect(page.getByRole("button", { name: /Placówka przykładowa B/ })).toBeVisible();
     await expect(page.getByText("Niekompletna")).not.toBeVisible();
   });
 
@@ -39,9 +40,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
-    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
-
-    await page.goto("/facilities");
+    await page.waitForURL(/\/facilities$/);
     await page.locator('input[name="q"]').fill("brak-takiej-nazwy");
     await expect(page.getByText("Nic nie pasuje.")).toBeVisible({ timeout: 15_000 });
     await page.getByRole("status").getByRole("button", { name: "Wyczyść filtr" }).click();
@@ -56,9 +55,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
-    await expect(page.getByText("Placówka zapisana.")).toBeVisible();
-
-    await page.goto("/facilities");
+    await page.waitForURL(/\/facilities$/);
     const search = page.locator('input[name="q"]');
     await search.focus();
     await expect(search).toBeFocused();
