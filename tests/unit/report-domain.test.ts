@@ -19,6 +19,7 @@ import {
   modelRequiresFile,
   normalizeCoTrainerText,
   parseWorkshopModel,
+  resolveWorkshopInsertReportMonth,
   resolveWorkshopReportMonth,
   validateStoredReportMonthOnUpdate,
   REPORT_MONTH_MISMATCH_MESSAGE,
@@ -90,8 +91,16 @@ describe("report domain / draft date validation", () => {
     }
   });
 
-  it("resolveWorkshopReportMonth uses delivery month when set", () => {
-    expect(resolveWorkshopReportMonth("2026-04-15", "2026-03-01")).toBe("2026-04-01");
+  it("resolveWorkshopInsertReportMonth uses delivery month when that month is open (W2)", () => {
+    const open = ["2026-12-01", "2026-11-01", "2026-10-01"];
+    expect(resolveWorkshopInsertReportMonth("2026-11-15", open, "2026-10-01")).toBe("2026-11-01");
+    expect(resolveWorkshopInsertReportMonth("", open, "2026-10-01")).toBe("2026-10-01");
+    expect(resolveWorkshopInsertReportMonth("2026-09-12", open, "2026-10-01")).toBe("2026-12-01");
+    expect(resolveWorkshopInsertReportMonth("", open, "2026-09-01")).toBe("2026-12-01");
+  });
+
+  it("resolveWorkshopReportMonth delegates to insert rule for transitional callers", () => {
+    expect(resolveWorkshopReportMonth("2026-03-15", "2026-03-01")).toBe("2026-03-01");
     expect(resolveWorkshopReportMonth("", "2026-03-01")).toBe("2026-03-01");
   });
 

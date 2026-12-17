@@ -47,14 +47,7 @@ export default async function ReportsPage({
 
   if (!isMonthEditorRoute(params)) {
     const hub = await loadRaportyHub(session.userId, params);
-    const reportByMonth = new Map(
-      hub.reportRows.map((row) => [row.month, { status: row.status, kind: row.kind }] as const),
-    );
-    return (
-      <div className="mx-auto w-full max-w-6xl">
-        <RaportyHub data={hub} reportByMonth={reportByMonth} />
-      </div>
-    );
+    return <RaportyHub data={hub} />;
   }
 
   const month = parseMonthParam(params.month);
@@ -100,10 +93,8 @@ export default async function ReportsPage({
           { label: formatPolishMonthTitle(month) },
         ]}
       />
-      <h1 className="text-display-xs font-semibold text-primary">
-        {data.submittedMessage ? "Raport" : formatPolishMonthTitle(month)}
-      </h1>
       <MonthReportEditor
+        pageTitle={data.submittedMessage ? "Raport" : formatPolishMonthTitle(month)}
         data={data}
         autoOpenNewWorkshop={parseNewWorkshopParam(params.newWorkshop)}
         returnTo={returnTo}

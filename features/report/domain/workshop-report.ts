@@ -173,15 +173,37 @@ export function validateStoredReportMonthOnUpdate(
   return { ok: true };
 }
 
+/** @deprecated Prefer resolveWorkshopInsertReportMonth for insert paths (W2). */
 export function resolveWorkshopReportMonth(
   deliveryDate: string | null | undefined,
   fallbackReportMonth: string,
 ): string {
-  const normalized = normalizeOptionalDate(deliveryDate);
-  if (!normalized) {
-    return fallbackReportMonth;
+  return resolveWorkshopInsertReportMonth(deliveryDate, [fallbackReportMonth], fallbackReportMonth);
+}
+
+/**
+ * W2 — on insert: delivery-start month when that month is open for obligation,
+ * else the editor shell month when it is open, else the newest open non-future month.
+ * `openObligationMonthIsos` must be sorted newest-first (see listOpenMonthsForPicker).
+ */
+export function resolveWorkshopInsertReportMonth(
+  deliveryDate: string | null | undefined,
+  openObligationMonthIsos: readonly string[],
+  editorShellMonth: string,
+): string {
+  const newestOpen = openObligationMonthIsos[0] ?? editorShellMonth;
+  const deliveryNorm = normalizeOptionalDate(deliveryDate);
+  if (deliveryNorm) {
+    const deliveryMonth = `${deliveryNorm.slice(0, 7)}-01`;
+    if (openObligationMonthIsos.includes(deliveryMonth)) {
+      return deliveryMonth;
+    }
+    return newestOpen;
   }
-  return `${normalized.slice(0, 7)}-01`;
+  if (openObligationMonthIsos.includes(editorShellMonth)) {
+    return editorShellMonth;
+  }
+  return newestOpen;
 }
 
 export type FacilityCompletenessInput = FacilityLaunchCompletenessInput;

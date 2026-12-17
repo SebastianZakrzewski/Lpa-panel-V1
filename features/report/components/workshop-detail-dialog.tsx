@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
-
 import { WorkshopListStatusChip } from "@/features/report/components/moje-warsztaty-chips";
 import {
-  buildMonthEditorHref,
-  buildRaportyHubHref,
-} from "@/features/report/domain/moje-warsztaty-routing";
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { buildMonthEditorHref } from "@/features/report/domain/moje-warsztaty-routing";
 import {
   EDIT_WORKSHOP_LABEL,
   MOJE_WARSZTATY_DETAIL_CONFIRMATION,
@@ -21,7 +20,6 @@ import {
 import type { WorkshopDetailView } from "@/features/report/domain/moje-warsztaty-workshop-detail";
 import { Button } from "@/components/base/buttons/button";
 import { Dialog, Modal, ModalOverlay } from "@/lib/ui/components/application/modals/modal";
-import { focusRingClassName, primaryActionPillClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type Props = {
@@ -75,35 +73,26 @@ export function WorkshopDetailDialog({ detail, onOpenChange }: Props) {
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
                 <Button
                   color="secondary"
-                  className="w-full sm:w-auto"
+                  className={cx("w-full sm:w-auto", TRAINER_HUB_BUTTON_SECONDARY_CLASS)}
                   onClick={() => {
                     onOpenChange(false);
                   }}
                 >
                   {SUBMIT_DIALOG_CANCEL_LABEL}
                 </Button>
-                <Link
+                <Button
                   href={buildMonthEditorHref(detail.reportMonthYm)}
-                  className={cx(
-                    focusRingClassName,
-                    "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary px-4 text-center font-semibold text-primary no-underline sm:w-auto",
-                  )}
+                  color="secondary"
+                  className={cx("w-full sm:w-auto", TRAINER_HUB_BUTTON_SECONDARY_CLASS)}
                 >
                   {EDIT_WORKSHOP_LABEL}
-                </Link>
-                <Link
-                  href={buildRaportyHubHref({
-                    year: Number.parseInt(detail.reportMonthYm.slice(0, 4), 10),
-                    monthTile: `${detail.reportMonthYm}-01`,
-                  })}
-                  className={cx(
-                    primaryActionPillClassName,
-                    focusRingClassName,
-                    "inline-flex min-h-11 w-full items-center justify-center px-4 text-center no-underline sm:w-auto",
-                  )}
+                </Button>
+                <Button
+                  href={buildMonthEditorHref(detail.reportMonthYm)}
+                  className={cx("w-full sm:w-auto", TRAINER_HUB_BUTTON_PRIMARY_CLASS)}
                 >
                   {detail.openReportLabel}
-                </Link>
+                </Button>
               </div>
             </>
           ) : null}

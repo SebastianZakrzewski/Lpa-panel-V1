@@ -41,13 +41,10 @@ export default async function MonthsPage({
 
   const session = await guardTrainerMonthsPage();
   const hub = await loadMojeWarsztatyHub(session.userId, params);
-  const reportByMonth = new Map(
-    hub.reportRows.map((row) => [row.month, { status: row.status, kind: row.kind }] as const),
-  );
 
   return (
     <div className="mx-auto w-full max-w-6xl">
-      <MojeWarsztatyHub data={hub} reportByMonth={reportByMonth} />
+      <MojeWarsztatyHub data={hub} />
     </div>
   );
 }
