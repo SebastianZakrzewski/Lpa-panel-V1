@@ -7,6 +7,10 @@ import { archiveFacilityAction } from "@/features/facilities/actions/archive-fac
 import { ListRowDeleteButton } from "@/features/report/components/list-row-delete-button";
 import { Building07 } from "@untitledui/icons";
 
+import {
+  FacilityArchiveConfirmDialog,
+  type FacilityArchiveConfirmTarget,
+} from "@/features/facilities/components/facility-archive-confirm-dialog";
 import { FacilityDetailDialog } from "@/features/facilities/components/facility-detail-dialog";
 import { FacilityListFilters } from "@/features/facilities/components/facility-list-filters";
 import {
@@ -24,6 +28,7 @@ import {
   FACILITY_FILTER_MISS,
   FACILITY_FILTER_MISS_HINT,
   INCOMPLETE_CHIP_LABEL,
+  NOT_FOUND_MESSAGE,
 } from "@/features/facilities/domain/facility-messages";
 import type { VoivodeshipOption } from "@/features/facilities/repositories/facility-dictionaries-repository";
 import type { FacilityRow } from "@/features/facilities/repositories/facilities-repository";
@@ -63,6 +68,8 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
   const [search, setSearch] = useState(initialFilters.search);
   const [voivodeshipCode, setVoivodeshipCode] = useState(initialFilters.voivodeshipCode);
   const [openFacilityId, setOpenFacilityId] = useState<string | null>(null);
+  const [archiveConfirm, setArchiveConfirm] = useState<FacilityArchiveConfirmTarget | null>(null);
+  const [listFormError, setListFormError] = useState<string | null>(null);
 
   const voivodeshipLabelByCode = useMemo(() => {
     return new Map(voivodeships.map((row) => [row.code, row.label]));
@@ -130,6 +137,11 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
       />
 
       <TrainerHubListFrame>
+        {listFormError ? (
+          <p role="alert" className="border-b border-black/10 px-4 py-3 text-sm text-error-primary">
+            {listFormError}
+          </p>
+        ) : null}
         {rows.length === 0 ? (
           <TrainerHubEmptyState
             icon={Building07}
@@ -170,18 +182,38 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
             rows={filteredRows}
             voivodeshipLabelByCode={voivodeshipLabelByCode}
             onOpen={setOpenFacilityId}
-            onDelete={async (facilityId) => {
-              const result = await archiveFacilityAction({ facilityId });
-              if (result.ok) {
-                if (openFacilityId === facilityId) {
-                  setOpenFacilityId(null);
-                }
-                router.refresh();
-              }
+            onRequestArchive={(target) => {
+              setListFormError(null);
+              setArchiveConfirm(target);
             }}
           />
         )}
       </TrainerHubListFrame>
+      <FacilityArchiveConfirmDialog
+        target={archiveConfirm}
+        onOpenChange={(open) => {
+          if (!open) {
+            setArchiveConfirm(null);
+          }
+        }}
+        onConfirm={async () => {
+          if (!archiveConfirm) {
+            return;
+          }
+          const facilityId = archiveConfirm.id;
+          const result = await archiveFacilityAction({ facilityId });
+          if (result.ok) {
+            setArchiveConfirm(null);
+            if (openFacilityId === facilityId) {
+              setOpenFacilityId(null);
+            }
+            router.refresh();
+            return;
+          }
+          setArchiveConfirm(null);
+          setListFormError(result.formError ?? NOT_FOUND_MESSAGE);
+        }}
+      />
       <FacilityDetailDialog
         detail={
           openFacilityId
@@ -223,12 +255,12 @@ function FacilityRows({
   rows,
   voivodeshipLabelByCode,
   onOpen,
-  onDelete,
+  onRequestArchive,
 }: {
   rows: FacilityRow[];
   voivodeshipLabelByCode: Map<string, string>;
   onOpen: (facilityId: string) => void;
-  onDelete: (facilityId: string) => Promise<void>;
+  onRequestArchive: (target: FacilityArchiveConfirmTarget) => void;
 }) {
   return (
     <div>
@@ -247,7 +279,7 @@ function FacilityRows({
             row={row}
             voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—"}
             onOpen={onOpen}
-            onDelete={() => onDelete(row.id)}
+            onRequestArchive={() => onRequestArchive({ id: row.id, name: row.name })}
           />
         ))}
       </ul>
@@ -259,12 +291,12 @@ function FacilityListRow({
   row,
   voivodeshipLabel,
   onOpen,
-  onDelete,
+  onRequestArchive,
 }: {
   row: FacilityRow;
   voivodeshipLabel: string;
   onOpen: (facilityId: string) => void;
-  onDelete: () => Promise<void>;
+  onRequestArchive: () => void;
 }) {
   const incomplete = isFacilityIncompleteForDisplay({
     name: row.name,
@@ -298,7 +330,7 @@ function FacilityListRow({
         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{voivodeshipLabel}</span>
       </button>
       <span className="absolute inset-y-0 right-2 flex items-center">
-        <ListRowDeleteButton label={`Usuń ${row.name}`} onDelete={onDelete} />
+        <ListRowDeleteButton label={`Usuń ${row.name}`} onDelete={onRequestArchive} />
       </span>
     </li>
   );

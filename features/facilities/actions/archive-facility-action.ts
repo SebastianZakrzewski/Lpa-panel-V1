@@ -32,8 +32,12 @@ export async function archiveFacilityAction(
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 
-  const { error } = await archiveOwnFacility(supabase, user.id, parsed.data.facilityId);
-  if (error) {
+  const { updated, error } = await archiveOwnFacility(
+    supabase,
+    user.id,
+    parsed.data.facilityId,
+  );
+  if (error || !updated) {
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 

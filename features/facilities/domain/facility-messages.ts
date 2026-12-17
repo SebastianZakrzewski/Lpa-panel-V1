@@ -34,3 +34,7 @@ export const FACILITY_VOIVODESHIP_PLACEHOLDER = "Wybierz województwo" as const;
 export const FACILITY_COUNTY_PLACEHOLDER_NO_VOIVODESHIP =
   "Najpierw wybierz województwo" as const;
 export const FACILITY_COUNTY_PLACEHOLDER = "Wybierz powiat" as const;
+export const FACILITY_ARCHIVE_DIALOG_TITLE = "Usuń placówkę" as const;
+export const FACILITY_ARCHIVE_DIALOG_BODY =
+  "„{name}” zniknie z listy. Warsztaty zapisane wcześniej nadal będą ją wskazywać." as const;
+export const FACILITY_ARCHIVE_DIALOG_CONFIRM_LABEL = "Usuń placówkę" as const;

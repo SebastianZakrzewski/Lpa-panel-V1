@@ -194,15 +194,16 @@ export async function archiveOwnFacility(
   supabase: FacilityClient,
   ownerTrainerId: string,
   facilityId: string,
-): Promise<{ error: unknown }> {
-  const { error } = await supabase
+): Promise<{ updated: boolean; error: unknown }> {
+  const { data, error } = await supabase
     .from("facilities")
     .update({ archived_at: new Date().toISOString() })
     .eq("id", facilityId)
     .eq("owner_trainer_id", ownerTrainerId)
-    .is("archived_at", null);
+    .is("archived_at", null)
+    .select("id");
 
-  return { error };
+  return { updated: (data?.length ?? 0) > 0, error };
 }
 
 export async function countActiveFacilities(
