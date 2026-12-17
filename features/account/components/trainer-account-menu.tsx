@@ -1,0 +1,131 @@
+"use client";
+
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LogOut01, User01 } from "@untitledui/icons";
+import {
+  Button as AriaButton,
+  Dialog as AriaDialog,
+  DialogTrigger as AriaDialogTrigger,
+  Popover as AriaPopover,
+} from "react-aria-components";
+
+import type { AppRole } from "@/features/account/domain/app-role";
+import { showRoleSwitcher } from "@/features/account/domain/app-role";
+import type { TrainerShellAccount } from "@/features/account/domain/trainer-shell-account";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { TRAINER_HUB_DROPDOWN_PANEL_CLASS } from "@/features/report/components/trainer-hub-page-layout";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
+import { cx } from "@/utils/cx";
+
+type Props = {
+  account: TrainerShellAccount;
+  roles: AppRole[];
+  /** `rail` sits at the bottom of the trainer nav, like Claude Console. */
+  placement?: "top" | "rail";
+};
+
+function MenuLink({
+  href,
+  children,
+  current,
+}: {
+  href: string;
+  children: ReactNode;
+  current?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className={cx(
+        focusRingClassName,
+        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
+        current && "bg-[#f7f7f7]",
+      )}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function TrainerAccountMenu({ account, roles, placement = "top" }: Props) {
+  const pathname = usePathname() ?? "";
+  const onAdminShell = pathname.startsWith("/admin");
+  const dualRole = showRoleSwitcher(new Set(roles));
+  const inRail = placement === "rail";
+
+  return (
+    <AriaDialogTrigger>
+      <AriaButton
+        className={cx(
+          focusRingClassName,
+          "cursor-pointer outline-none",
+          inRail
+            ? "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-black/5"
+            : "inline-flex shrink-0 rounded-full",
+        )}
+        aria-label={`Konto: ${account.displayName}`}
+      >
+        <Avatar size="sm" src={account.avatarUrl} initials={account.initials} alt="" />
+        {inRail ? (
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-medium leading-5 text-primary">
+              {account.displayName}
+            </span>
+            {account.email ? (
+              <span className="block truncate text-xs leading-4 text-tertiary">{account.email}</span>
+            ) : null}
+          </span>
+        ) : null}
+      </AriaButton>
+      <AriaPopover
+        placement={inRail ? "top start" : "bottom end"}
+        offset={8}
+        className={({ isEntering, isExiting }) =>
+          cx(
+            TRAINER_HUB_DROPDOWN_PANEL_CLASS,
+            "w-[18.5rem]",
+            isEntering && "animate-in fade-in duration-150 ease-out",
+            isExiting && "animate-out fade-out duration-100 ease-in",
+          )
+        }
+      >
+        <AriaDialog className="outline-hidden">
+          <p className="truncate px-3.5 pt-3 pb-1.5 text-[13px] leading-5 text-tertiary">
+            {account.email || account.displayName}
+          </p>
+          <div className="flex flex-col px-1.5 pb-1">
+            <MenuLink href="/company" current={pathname.startsWith("/company")}>
+              <User01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+              Profil
+            </MenuLink>
+            {dualRole ? (
+              <>
+                <MenuLink href="/months" current={!onAdminShell}>
+                  Mój raport
+                </MenuLink>
+                <MenuLink href="/admin" current={onAdminShell}>
+                  Administracja
+                </MenuLink>
+              </>
+            ) : null}
+          </div>
+          <div className="border-t border-black/10 px-1.5 py-1">
+            <a
+              href="/auth/sign-out"
+              className={cx(
+                focusRingClassName,
+                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
+              )}
+            >
+              <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+              Wyloguj
+            </a>
+          </div>
+        </AriaDialog>
+      </AriaPopover>
+    </AriaDialogTrigger>
+  );
+}

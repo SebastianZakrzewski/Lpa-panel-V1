@@ -1,15 +1,16 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { ShellRoleSwitcher } from "@/features/account/components/shell-role-switcher";
 import { CompanyLeaveProvider } from "@/features/account/components/company-leave-context";
-import { TrainerPanelBottomTabs } from "@/features/account/components/trainer-panel-bottom-tabs";
-import { TrainerPanelSidebar } from "@/features/account/components/trainer-panel-sidebar";
+import { TrainerShell } from "@/features/account/components/trainer-shell";
+import { trainerShellAccountFromProfile } from "@/features/account/domain/trainer-shell-account";
+import { readTrainerMenuIdentity } from "@/features/account/repositories/trainer-profile-repository";
 import {
   adminShellAllowed,
   requireSessionUser,
   trainerShellAllowed,
 } from "@/features/account/server/load-session-roles";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export default async function TrainerLayout({
   children,
@@ -23,7 +24,11 @@ export default async function TrainerLayout({
 
   const pathname = (await headers()).get("x-pathname") ?? "";
   const isFacilitiesRoute = pathname.startsWith("/facilities");
-  const isPulpit = pathname === "/pulpit";
+  const isTrainerHubRoute =
+    pathname === "/pulpit" ||
+    pathname === "/months" ||
+    pathname === "/reports" ||
+    pathname === "/settlements";
 
   if (!trainerShellAllowed(auth.session.roles)) {
     if (adminShellAllowed(auth.session.roles)) {
@@ -35,31 +40,29 @@ export default async function TrainerLayout({
     redirect("/login");
   }
 
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const email = user?.email ?? "";
+  const identity = await readTrainerMenuIdentity(supabase, auth.session.userId);
+  const fallbackName =
+    (email.includes("@") ? email.split("@")[0] : "") || "Trener";
+  const account = trainerShellAccountFromProfile({
+    email,
+    displayName: identity.displayName || fallbackName,
+    avatarUrl: identity.avatarUrl,
+  });
+
   return (
     <CompanyLeaveProvider>
-      <div className="flex min-h-screen bg-secondary">
-        <aside className="hidden w-[var(--width-sidebar)] shrink-0 flex-col border-r border-secondary bg-tertiary p-3 sm:flex">
-          <TrainerPanelSidebar />
-          <div className="mt-auto pt-4">
-            <ShellRoleSwitcher roles={auth.session.roles} placement="rail" />
-          </div>
-        </aside>
-        <div
-          className={`flex min-w-0 flex-1 flex-col ${isPulpit ? "bg-white" : ""}`}
-        >
-          <header className="flex items-center justify-end gap-4 border-b border-secondary bg-primary px-4 py-3 sm:hidden">
-            <ShellRoleSwitcher roles={auth.session.roles} placement="header" />
-          </header>
-          <main
-            className={`mx-auto w-full flex-1 px-4 py-8 pb-24 sm:pb-8 lg:pb-8 ${
-              isPulpit ? "max-w-7xl" : "max-w-4xl"
-            }`}
-          >
-            {children}
-          </main>
-          <TrainerPanelBottomTabs />
-        </div>
-      </div>
+      <TrainerShell
+        roles={auth.session.roles}
+        account={account}
+        isTrainerHubRoute={isTrainerHubRoute}
+      >
+        {children}
+      </TrainerShell>
     </CompanyLeaveProvider>
   );
 }

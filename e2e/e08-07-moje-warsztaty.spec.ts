@@ -11,7 +11,7 @@ test.describe("E08-07 Moje warsztaty", () => {
     page,
   }, testInfo) => {
     const trainer = await createTrainerFixture();
-  const isMobile = testInfo.project.name === "trainer-mobile";
+    const isMobile = testInfo.project.name === "trainer-mobile";
     try {
       await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 720 });
       await page.goto("/login");
@@ -20,14 +20,18 @@ test.describe("E08-07 Moje warsztaty", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
 
-      const nav = page.getByRole("navigation", {
-        name: isMobile ? "Trener, telefon" : "Trener",
-      });
-      await expect(nav.getByRole("link", { name: "Pulpit" })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Raporty" })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Placówki" })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Profil" })).toHaveCount(1);
+      if (isMobile) {
+        await page.getByRole("button", { name: "Menu", exact: true }).click();
+      }
+      const nav = isMobile
+        ? page.getByRole("dialog", { name: "Menu", exact: true })
+        : page.getByRole("navigation", { name: "Trener", exact: true });
+      await expect(nav.getByRole("link", { name: "Pulpit", exact: true })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Raporty", exact: true })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Moje warsztaty", exact: true })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Placówki", exact: true })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Rozliczenia", exact: true })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Profil", exact: true })).toHaveCount(0);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
