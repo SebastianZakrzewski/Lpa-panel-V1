@@ -1,4 +1,4 @@
-function stripEnvQuotes(value: string): string {
+export function stripEnvQuotes(value: string): string {
   const trimmed = value.trim();
   if (
     (trimmed.startsWith('"') && trimmed.endsWith('"')) ||

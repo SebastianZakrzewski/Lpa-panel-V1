@@ -69,3 +69,30 @@ after = [
   { epic = 3, needs = "a submitted report, a zero report, or a missing month" },
   { epic = 4, needs = "stage, kind, and timing on that month" },
 ]
+
+# E08. Owner accepted the story order on 2026-12-16. Stories are drafted, not yet accepted.
+[[epic]]
+id = 8
+slug = "epic-panel-lpa-v2"
+title = "Panel LPA v2"
+description = "Trainer facility and workshop rules for launch v2, Pulpit, Moje warsztaty, and the workshop export columns."
+covers = ["E08"]
+okrs = ["OKR-1", "OKR-3"]
+after = [
+  { epic = 1, needs = "the company profile route" },
+  { epic = 2, needs = "trainer and admin facility screens" },
+  { epic = 3, needs = "the month editor and submit function" },
+  { epic = 6, needs = "the submitted workshop export" },
+]
+
+# E09. Drafted 2026-12-17 from integration/panel-v1 at 3e7547f. refined stays false.
+[[epic]]
+id = 9
+slug = "epic-panel-lpa-v3"
+title = "Panel LPA v3 integration hardening"
+description = "Keep the owner UI commits on the integration tip, close the CI and archive gaps, and port the remaining prototype chrome without breaking W1–W7."
+covers = ["E09"]
+okrs = ["OKR-1"]
+after = [
+  { epic = 8, needs = "stories 14–18 merged on integration/panel-v1" },
+]

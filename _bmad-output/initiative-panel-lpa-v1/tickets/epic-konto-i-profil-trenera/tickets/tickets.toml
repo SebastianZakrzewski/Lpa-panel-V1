@@ -43,3 +43,24 @@ after = [1]
 hitl = true
 risk = "high"
 refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Brama auth full-bleed (SCR-01, SCR-02, SCR-11)"
+description = "Ship the owner-approved auth full-bleed shell for login, signup, and forgot-password. Presentation only; stories 1–2 behaviour unchanged. SCR-12/13 stay on (auth)."
+verify = "Trainer-mobile signup-company-mobile and login-recovery-role-switcher e2e pass; gate preview matches DESIGN § Auth gate at 1280 and 390."
+covers = ["FR-02", "FR-58"]
+okrs = ["OKR-1"]
+invariants = []
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/ux-epic-konto-i-profil-trenera/EXPERIENCE.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/decision-auth-full-bleed-ui-placement-2026-12-16.md",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera/arch-epic-konto-i-profil-trenera.md",
+  "docs/engineering/implementation/auth-full-bleed-gate-implementation.md",
+]
+after = [1, 2]
+hitl = false
+risk = "medium"
+refine = true

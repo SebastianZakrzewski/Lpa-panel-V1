@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placówka v2 — makieta</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
+      --primary: #FFD803; --primary-fg: #081A33; --border-strong: #848C99; --border: #E6E7EB;
+      --danger: #6E221C; --danger-bg: #FDECEC; --late: #6B3A12; --late-bg: #FFF4D0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    button:focus, a:focus, input:focus, select:focus, textarea:focus { outline: 2px solid #081A33; outline-offset: 2px; }
+    .board { padding: 24px 16px 48px; display: grid; gap: 40px; max-width: 1200px; margin: 0 auto; }
+    .board > h1 { font-size: 22px; margin: 0; }
+    .frame-title { font-size: 18px; margin: 0 0 12px; }
+    .desk { width: 1280px; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+    .phone { width: 390px; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 720px; }
+  .app.phone-app { grid-template-columns: 1fr; min-height: auto; }
+    nav.side { background: var(--shell); padding: 16px 12px; border-right: 1px solid var(--border); }
+    nav.side a { display: block; padding: 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    nav.side a[aria-current="page"] { background: #E8EAED; box-shadow: inset 2px 0 0 var(--primary); }
+    .dock { display: none; }
+    .phone .dock { display: flex; border-top: 1px solid var(--border); background: var(--shell); }
+    .phone .dock a { flex: 1; text-align: center; padding: 10px 4px; font-size: 11px; color: var(--ink); text-decoration: none; font-weight: 600; min-height: 44px; }
+    .phone .dock a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--primary); }
+    main { padding: 32px 24px 48px; max-width: 640px; }
+    .phone main { padding: 24px 16px 72px; max-width: none; }
+    .page-title { font-size: 28px; margin: 0 0 8px; }
+    .phone .page-title { font-size: 24px; }
+    h2.form-section { font-size: 18px; margin: 24px 0 12px; font-weight: 700; }
+    .crumb { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+    .chip { display: inline-block; border-radius: 9999px; padding: 4px 8px; font-size: 12px; font-weight: 500; color: var(--late); background: var(--late-bg); }
+    .ws-card {
+      background: var(--canvas); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px 20px; margin: 16px 0 20px;
+    }
+    .ws-card h2 { font-size: 16px; margin: 0 0 12px; font-weight: 700; }
+    .ws-card-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin-bottom: 8px; }
+    .ws-card-top label { font-size: 14px; font-weight: 600; display: grid; gap: 4px; margin: 0; }
+    .ws-count { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+    .ws-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ws-actions .btn-primary { flex: 0 1 auto; }
+    .ws-actions .btn-secondary { flex: 0 1 auto; }
+    .phone .ws-actions { flex-direction: column; align-items: stretch; }
+    .phone .ws-actions .btn-primary,
+    .phone .ws-actions .btn-secondary { width: 100%; justify-content: center; }
+    .gaps { background: var(--danger-bg); color: var(--danger); border-radius: 8px; padding: 16px; margin: 0 0 16px; }
+    form { display: grid; gap: 16px; }
+    label.field { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+    input, select, textarea { font: 16px/1.5 Poppins, system-ui, sans-serif; padding: 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); width: 100%; }
+    .bad { border-color: var(--danger); background: var(--danger-bg); }
+    .err { color: var(--danger); font-weight: 500; font-size: 14px; }
+    .opt { font-weight: 500; color: var(--muted); font-size: 12px; }
+    button.save, .btn-primary, .btn-secondary {
+      font: 600 14px/1.3 Poppins, system-ui, sans-serif; border-radius: 9999px; padding: 12px 16px; min-height: 44px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-primary, button.save { background: var(--primary); color: var(--primary-fg); border: 0; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); }
+    .helper { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+    .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+    footer.mock { margin-top: 20px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <h1>Placówka — SCR-06 v2</h1>
+    <p class="hint" style="max-width:48rem;">Karta „Warsztaty w tej placówce” pod tytułem i badge; alert braków przy formularzu Dane placówki (owner 2026-12-16).</p>
+
+    <section>
+      <h2 class="frame-title">Desktop</h2>
+      <div class="desk">
+        <div class="app">
+          <nav class="side" aria-label="Trener">
+            <a href="pulpit.html">Pulpit</a>
+            <a href="moje-warsztaty.html">Moje warsztaty</a>
+            <a href="placowki-listy-v2.html" aria-current="page">Placówki</a>
+            <a href="miesiace-trenera.html">Profil</a>
+          </nav>
+          <main>
+            <p class="crumb"><a href="placowki-listy-v2.html">Placówki</a></p>
+            <h1 class="page-title">Placówka przykładowa A</h1>
+            <p><span class="chip">Niekompletna</span></p>
+
+            <section class="ws-card" aria-labelledby="ws-heading-d">
+              <div class="ws-card-top">
+                <h2 id="ws-heading-d">Warsztaty w tej placówce</h2>
+                <label>Rok<select><option>2026</option><option>2025</option></select></label>
+              </div>
+              <p class="ws-count">3 warsztaty w 2026</p>
+              <div class="ws-actions">
+                <a class="btn-primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
+                <a class="btn-secondary" href="moje-warsztaty.html#lista-placowka-a">Zobacz wszystkie</a>
+              </div>
+              <p class="helper">Placówka jest niekompletna. Możesz dodać warsztat i zapisać szkic. Złożenie raportu będzie zablokowane, dopóki nie uzupełnisz wymaganych danych placówki.</p>
+            </section>
+
+            <p class="hint">Kompletność: nazwa, rodzaj, miejscowość, kod pocztowy, województwo (FR-07).</p>
+            <div class="gaps" role="alert">Brakuje województwa.</div>
+            <form>
+              <h2 class="form-section">Dane placówki</h2>
+              <label class="field">Nazwa<input value="Placówka przykładowa A"></label>
+              <label class="field">Rodzaj
+                <select>
+                  <option>Szkoła podstawowa</option>
+                  <option>Liceum</option>
+                  <option>Technikum</option>
+                  <option>Szkoła branżowa</option>
+                  <option>MOS</option>
+                  <option>MOW</option>
+                  <option>SOSW</option>
+                  <option>Przedszkole</option>
+                  <option>Klub sportowy</option>
+                  <option>Inna</option>
+                </select>
+              </label>
+              <label class="field">Miejscowość<input value="Miasto przykładowe"></label>
+              <label class="field">Kod pocztowy<input value="00-001"></label>
+              <label class="field">Ulica i numer <span class="opt">nieobowiązkowe</span><input></label>
+              <label class="field">Województwo
+                <select class="bad" aria-invalid="true" aria-describedby="err-woj-d">
+                  <option>Wybierz województwo</option>
+                  <option>mazowieckie</option>
+                </select>
+                <span class="err" id="err-woj-d">Wybierz województwo.</span>
+              </label>
+              <label class="field">Powiat <span class="opt">nieobowiązkowe</span>
+                <select disabled><option>Najpierw wybierz województwo</option></select>
+              </label>
+              <label class="field">Numer RSPO <span class="opt">nieobowiązkowe</span><input inputmode="numeric"></label>
+              <label class="field">Strona internetowa <span class="opt">nieobowiązkowe</span><input type="url" placeholder="https://example.com"></label>
+              <label class="field">Notatka <span class="opt">nieobowiązkowe</span><textarea rows="3"></textarea></label>
+              <h2 class="form-section">Kontakt</h2>
+              <label class="field">Osoba kontaktowa <span class="opt">nieobowiązkowe</span><input></label>
+              <label class="field">Stanowisko <span class="opt">nieobowiązkowe</span><input></label>
+              <label class="field">Telefon <span class="opt">nieobowiązkowe</span><input type="tel"></label>
+              <label class="field">E-mail <span class="opt">nieobowiązkowe</span><input type="email" placeholder="kontakt@example.com"></label>
+              <button type="button" class="save">Zapisz placówkę</button>
+            </form>
+            <footer class="mock">FR-112–FR-116. Administrator: bez karty dodawania.</footer>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="frame-title">Mobile 390 px</h2>
+      <div class="phone">
+        <div class="app phone-app">
+          <main>
+            <p class="crumb"><a href="placowki-listy-v2.html">Placówki</a></p>
+            <h1 class="page-title">Placówka przykładowa A</h1>
+            <p><span class="chip">Niekompletna</span></p>
+
+            <section class="ws-card" aria-labelledby="ws-heading-m">
+              <div class="ws-card-top">
+                <h2 id="ws-heading-m">Warsztaty w tej placówce</h2>
+                <label>Rok<select><option>2026</option></select></label>
+              </div>
+              <p class="ws-count">3 warsztaty w 2026</p>
+              <div class="ws-actions">
+                <a class="btn-primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
+                <a class="btn-secondary" href="moje-warsztaty.html#lista-placowka-a">Zobacz wszystkie</a>
+              </div>
+              <p class="helper">Placówka jest niekompletna. Możesz dodać warsztat i zapisać szkic. Złożenie raportu będzie zablokowane, dopóki nie uzupełnisz wymaganych danych placówki.</p>
+            </section>
+
+            <div class="gaps" role="alert">Brakuje województwa.</div>
+            <form>
+              <h2 class="form-section">Dane placówki</h2>
+              <label class="field">Nazwa<input value="Placówka przykładowa A"></label>
+              <label class="field">Województwo
+                <select class="bad" aria-invalid="true"><option>Wybierz województwo</option></select>
+              </label>
+              <button type="button" class="save">Zapisz placówkę</button>
+            </form>
+          </main>
+          <nav class="dock" aria-label="Trener, telefon">
+            <a href="pulpit.html">Pulpit</a>
+            <a href="moje-warsztaty.html">Moje warsztaty</a>
+            <a href="placowki-listy-v2.html" aria-current="page">Placówki</a>
+            <a href="miesiace-trenera.html">Profil</a>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

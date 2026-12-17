@@ -18,7 +18,7 @@ companions: []
 
 # E02 trainer facilities
 
-Epic technical design for [Placówki trenera](../epic-placowki-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions are AD-38 through AD-42. AD-1 through AD-37 stay where they are. AD-43 through AD-49 stay reserved. E03 starts at AD-50.
+Epic technical design for [Placówki trenera](../epic-placowki-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions are AD-38 through AD-44. AD-1 through AD-37 stay where they are. AD-45 through AD-49 stay reserved. E03 starts at AD-50.
 
 The owner accepted this pack on 2026-12-14 04:48 Europe/Warsaw. This file stays draft until the owner commits the `lpa` baseline pull. Kind codes, `kind` nullability, the body of `facilities_guard_owner`, and the violating-row count come from that pull. This file does not guess them.
 
@@ -222,14 +222,14 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Binds:** E02, E03
 - **Prevents:** a stored completeness flag and a SQL function as the source of truth
 - **Rule:** One pure function in `features/facilities/domain/` assesses a facility and does no I/O. The chip is computed on read. E03's submit action calls that function for the Polish message. `lpa.submit_monthly_report` repeats the same predicate and is the final boundary (V-06). E02 does not create that SQL function. Unit tests and E03 pgTAP both implement the case table in this file.
-- **Why:** Two builders cannot diverge. INV-4 stays one rule.
+- **Why:** Two builders cannot diverge. INV-4 stays one rule. Amended 2026-12-16 by AD-95: completeness is name, active launch kind, city, postal code, and voivodeship. See [architecture-panel-lpa-v2-delta.md](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md).
 
 ### AD-40 — Shape versus incomplete save
 
 - **Status:** Accepted by the owner 2026-12-14 04:48 Europe/Warsaw
 - **Binds:** E02
 - **Prevents:** a rejected save for a missing field, and a second postal or email rule
-- **Rule:** Trim every text field. Whitespace-only is empty. Empty postal, email, phone, street, contact person, and note are stored as null. Postal removes U+0020 and U+00A0 only, then matches `^[0-9]{2}-[0-9]{3}$`, and that canonical value is stored. Email is one line, one `@`, no spaces, original case, and a dot is not required. An invalid email does not count as the contact and rejects the save even when the phone is present. Phone is free text. Complete means a non-empty name, a v1 kind, a non-empty city, a canonical postal code, and a phone or a valid email (FR-07). A missing required field still saves (FR-08). The screen sets `aria-invalid` only for a rejected postal code or email.
+- **Rule:** Trim every text field. Whitespace-only is empty. Empty postal, email, phone, street, contact person, and note are stored as null. Postal removes U+0020 and U+00A0 only, then matches `^[0-9]{2}-[0-9]{3}$`, and that canonical value is stored. Email is one line, one `@`, no spaces, original case, and a dot is not required. An invalid email does not count as the contact and rejects the save even when the phone is present. Phone is free text. Complete means a non-empty name, a v1 kind, a non-empty city, a canonical postal code, and a phone or a valid email (FR-07). A missing required field still saves (FR-08). The screen sets `aria-invalid` only for a rejected postal code or email. Amended 2026-12-16 by AD-95: contact no longer completes a facility. The five-field rule is in the v2 delta.
 - **Why:** The parent facility mock treats gaps as field errors. The ux-epic wins.
 
 ### AD-41 — Admin list query
@@ -238,7 +238,7 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Binds:** E02
 - **Prevents:** a sort param, a filter param, and a new paging vendor
 - **Rule:** The admin select returns name, city, owner company name, the predicate fields, `created_at`, and `id`, with `archived_at` null, ordered by `created_at DESC, id DESC`, 25 rows per page, from `page` only. Out-of-range `page` redirects to the last page. The preview is a second select by id. List rows do not render notes, phone, or email. The trainer list uses the same order and is not paged. When the pull lacks them, the G5 file adds the two partial indexes in the migration section. Offset paging covers hundreds or a few thousand facilities.
-- **Why:** D4 fixes the columns and forbids sort and filter. The gate did not set the page size. The owner chose 25.
+- **Why:** D4 fixes the columns and forbids sort and filter. The gate did not set the page size. The owner chose 25. Amended 2026-12-16 by AD-101: name-or-city text and one voivodeship filter are allowed. Page size 25 and the ban on a sort parameter stay.
 
 ### AD-42 — Guard and phase-1 policies
 
@@ -247,6 +247,22 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Prevents:** an admin write action in phase 1, and a client-supplied owner id
 - **Rule:** Read `facilities_guard_owner` before coding the save. An allow-list gains `postal_code` in the G5 file. A function that only locks `owner_trainer_id` stays unchanged. The action sets `owner_trainer_id` from the JWT and ignores a client value. `facilities_update_admin` and admin `DELETE` stay until phase 2 (V-01) and have no action. Phase-1 pgTAP asserts those policies still exist. The phase-2 test file asserts they are gone and is not applied to production early. The app writes no `archived_at` and issues no `DELETE`.
 - **Why:** The old app can still write until cutover. The panel does not.
+
+### AD-43 — Leave-guard release modes
+
+- **Status:** Accepted by the owner 2026-12-15 under autonomous mode (Winston)
+- **Binds:** E02.0, E01 leave guard (company profile), E02.1 facilities leave guard consumer
+- **Prevents:** `history.back()` racing `router.replace` in Next.js 16.5.1 (discarding pending navigation), and a duplicate same-URL history entry that breaks the E01 „restoring a dirty company name” Back test
+- **Rule:** `releaseBackGuard(mode)` requires `restore` or `beforeReplace`. `restore` is the E01 clean-after-dirty path: pop the synthetic entry with `history.back()` when armed. `beforeReplace` runs only immediately before `router.replace`: synchronous `history.replaceState` that strips `companyLeaveGuard` without traversal. Arming and re-push merge a plain-object `history.state` (not null, not array, not primitive) with `companyLeaveGuard: true`. `setLeaveDirty(false)` uses `restore`.
+- **Why:** Async `history.back()` triggers ACTION_RESTORE against pending App Router navigation. ReplaceState-only release on restore left two `/company` entries so the first Back never left the page and `confirmLeave`'s `history.go(-2)` sizing broke.
+
+### AD-44 — Test data isolation and local-DB guard
+
+- **Status:** Accepted by the owner 2026-12-15 under autonomous mode (Winston, architect)
+- **Binds:** E02.T, all integration and Playwright specs that create trainers or touch Postgres directly
+- **Prevents:** silent test failure when `handle_new_lpa_user` skips non-LPA metadata; list assertions that collide with deterministic seed text; and remote database access when a script checks only `URL.hostname` while libpq honours `?host=` / `?hostaddr=` and `PG*` environment overrides
+- **Rule:** (1) Shared fixtures create confirmed users with `user_metadata.app = "lpa"` and `signup_source = "lpa_panel"`, assert `lpa.trainers`, insert isolated facilities via the user JWT, and offer cleanup. (2) Direct `psql` or pg connections from tests and scripts use one fail-closed guard: loopback host allowlist (`127.0.0.1`, `localhost`, `::1`), query keys limited to `sslmode`, sanitized `PG*` env (drop `PGHOST`, `PGHOSTADDR`, `PGSERVICE`, `PGSERVICEFILE`, `PGPASSFILE`, `PGOPTIONS`), argv-only `psql` with UUID-gated `-v` variables. (3) Test URLs avoid credential patterns that trip the public-repo leak checker. (4) Facility list ordering tests set `created_at` through the guard; page text that seed can repeat is scoped to labelled regions or row locators, never page-global.
+- **Why:** PR #23 exposed missing trainer rows, ambiguous locators, and a bypassable loopback check; fixing shared infrastructure once is safer than per-story copies.
 
 Digit-sequence rule, bound by AD-29 and accepted with this pack: notes, contact person, and phone reuse the E01 check. The screen uses the ux-epic sentence. A normal 9-digit phone does not match. The `CHECK` waits for a violating-row count of zero.
 

@@ -6,6 +6,7 @@ Shared facts for every implementation role:
 
 - [`implementation-management.md`](implementation-management.md)
 - [`quality-gates.md`](quality-gates.md)
+- Process standards: [`implementation-workflow.md`](../process/implementation-workflow.md), [`db-and-test-pitfalls.md`](../process/db-and-test-pitfalls.md), [`brief-template.md`](../process/brief-template.md)
 - [`AGENTS.md`](../../../AGENTS.md) engineering rules, which point at the architecture spine's implementation patterns and testing standard
 
 ## Manager (LPA Delivery)
@@ -29,20 +30,28 @@ Load, before editing:
 - Every path in that story's `context:` list, in full. That list is the pack. Do not add files it does not name, except the shared facts above and `AGENTS.md`.
 - The plan file `bmad-build` writes beside the story.
 
-Leave Linear unread. One story, one branch, one pull request into `main`. Do not merge.
+Leave Linear unread. One story, one branch `cursor/<story-slug>`, one pull request into `integration/panel-v1`. Do not merge. Do not push to `main` or to `integration/panel-v1`. External services use a local or fake adapter. Add a row to [`integrations-backlog.md`](integrations-backlog.md) for each seam.
 
 ## Reviewer
 
-Model: `grok-4.7`. If the host cannot select that model, stop and tell Delivery. Do not substitute.
+Model: `composer-2.5` with model_params `{"fast": "false"}`. If the host cannot select that model or apply those model_params, stop and tell Delivery. Do not substitute.
+
+Independent review applies only when story `risk` is `high` (see [`implementation-workflow.md`](../process/implementation-workflow.md)). `medium` / `low` merge on green pre-push gate and CI 11/11 without a mandatory review pass. At most **one** review round on `high`; then the architect decides.
 
 This session has not seen the coder's chat. Load:
 
 - The story leaf file and the plan beside it.
-- The unified diff of the story's pull request.
-- The shared facts above.
+- The story's `risk` from the leaf file.
+- The diff to review (see tier below).
+- The shared facts above and [`implementation-workflow.md`](../process/implementation-workflow.md) tiered review.
 - Each `INV-*` id the story names, from the architecture spine's invariants section, and no other decision unless the diff cites it.
 
-Run `bmad-code-review` with review `thorough`. The LPA lens checks non-`example.com` emails, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the named invariants. Do not merge.
+| `risk` | Review |
+| --- | --- |
+| `high` | Full `bmad-code-review` on the PR diff |
+| `medium` / `low` | No independent review required; CI **11/11** on head |
+
+The LPA lens checks non-`example.com` emails, amounts and rates, hostnames other than `panel.<foundation-domain>`, secrets and key material, and the named invariants. Do not merge. Do not push to `main` or to `integration/panel-v1`.
 
 ## Architect (Winston)
 

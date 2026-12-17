@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moje warsztaty — makieta</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF;
+      --ink: #081A33; --muted: #666666; --primary: #FFD803; --primary-fg: #081A33;
+      --border: #E6E7EB; --border-strong: #848C99;
+      --draft: #0B3A66; --draft-bg: #E7EEF8; --done: #145C45; --done-bg: #E5F6EF;
+      --miss: #525F70; --miss-bg: #E8EEF2; --zero: #6B3A12; --zero-bg: #FFF4D0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    a:focus, button:focus, select:focus { outline: 2px solid #081A33; outline-offset: 2px; }
+    .board { padding: 32px 16px 48px; display: grid; gap: 48px; max-width: 1400px; margin: 0 auto; }
+    h1 { font-size: 28px; margin: 0 0 4px; }
+    .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 16px; }
+    h2 { font-size: 20px; margin: 0 0 12px; }
+    h3 { font-size: 18px; margin: 0 0 12px; }
+    .note { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+    .frame { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .chip { display: inline-block; border-radius: 9999px; padding: 2px 8px; font-size: 12px; font-weight: 500; }
+    .chip.draft { color: var(--draft); background: var(--draft-bg); }
+    .chip.done { color: var(--done); background: var(--done-bg); }
+    .chip.todo { color: var(--miss); background: var(--miss-bg); }
+    .chip.zero { color: var(--zero); background: var(--zero-bg); }
+    .desk { width: 1280px; max-width: 100%; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 720px; }
+    nav.side { background: var(--shell); border-right: 1px solid var(--border); padding: 16px 12px; }
+    nav.side p { margin: 0 0 24px; font-weight: 600; font-size: 14px; padding: 0 12px; }
+    nav.side a { display: block; padding: 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    nav.side a[aria-current="page"] { background: var(--subtle); box-shadow: inset 2px 0 0 var(--primary); }
+    main { padding: 32px 24px 48px; min-width: 0; }
+    .page-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+    .page-head .titles { flex: 1 1 240px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .tabs { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 9999px; overflow: hidden; background: var(--surface); }
+    .tabs a, .tabs span { padding: 10px 16px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink); }
+    .tabs a[aria-current="true"], .tabs span[aria-current="true"] { background: var(--subtle); box-shadow: inset 0 -2px 0 var(--primary); }
+    label.mini { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+    select { font: 16px/1.5 Poppins, system-ui, sans-serif; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); }
+    .primary { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: var(--primary); color: var(--primary-fg); border: 0; border-radius: 9999px; padding: 12px 16px; min-height: 44px; text-decoration: none; display: inline-flex; align-items: center; }
+    .secondary { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 9999px; padding: 10px 16px; min-height: 44px; }
+    .ghost { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: transparent; color: var(--ink); border: 1px dashed var(--border-strong); border-radius: 9999px; padding: 10px 16px; }
+    .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .month-tile { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface); text-align: left; cursor: pointer; font: inherit; color: inherit; min-height: 96px; display: flex; flex-direction: column; gap: 6px; }
+    .month-tile strong { font-size: 14px; }
+    .month-tile .counters { font-size: 12px; color: var(--muted); }
+    .month-tile.is-selected { border-color: var(--primary); background: #FFFDF2; box-shadow: inset 0 0 0 2px var(--primary); }
+    .month-tile.is-future { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .month-panel { border: 1px solid var(--border); border-radius: 8px; padding: 20px; background: var(--canvas); }
+    .panel-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; font-size: 14px; color: var(--muted); }
+    .panel-meta strong { color: var(--ink); }
+    .ws-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .ws-row:last-child { border-bottom: 0; }
+    .panel-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 8px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    td a { color: var(--ink); font-weight: 600; text-decoration: none; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+    .phone { width: 390px; max-width: 100%; }
+    .phone .months { grid-template-columns: repeat(2, 1fr); }
+    .phone main { padding: 24px 16px 80px; }
+    .dock { display: flex; background: var(--shell); border-top: 1px solid var(--border); }
+    .dock a { flex: 1; text-align: center; padding: 10px 6px; font-size: 12px; font-weight: 600; color: var(--ink); text-decoration: none; min-height: 44px; line-height: 1.2; }
+    .dock a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--primary); }
+    .card { display: block; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; text-decoration: none; color: inherit; }
+    .card .meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .hidden-tab { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header>
+      <h1>Moje warsztaty — SCR-17 (scalone)</h1>
+      <p class="note">Zastępuje osobny cel „Raport” i siatkę SCR-03. Etap miesiąca: Brak → „Do zaraportowania”, Szkic, Złożony; rodzaj zerowy → „Bez warsztatów” (v1 FR-15, FR-38). Akcja zerowa: „Brak warsztatów w tym miesiącu”. Dokładnie trzy wejścia „+ Dodaj warsztat” (FR-114, FR-122): panel wybranego miesiąca (bez dialogu), przycisk w nagłówku (SCR-22), detal placówki (SCR-22 + preselect).</p>
+    </header>
+
+    <section>
+      <h2>Widok miesięczny — desktop</h2>
+      <div class="frame desk">
+        <div class="app">
+          <nav class="side" aria-label="Trener">
+            <p>Panel LPA</p>
+            <a href="pulpit.html">Pulpit</a>
+            <a href="moje-warsztaty.html" aria-current="page">Moje warsztaty</a>
+            <a href="placowki-listy-v2.html">Placówki</a>
+            <a href="miesiace-trenera.html">Profil</a>
+          </nav>
+          <main>
+            <div class="page-head">
+              <div class="titles">
+                <h1>Moje warsztaty</h1>
+                <p class="subtitle">Raporty miesięczne i warsztaty w jednym miejscu.</p>
+              </div>
+              <div class="toolbar">
+                <div class="tabs" role="tablist" aria-label="Widok">
+                  <span aria-current="true">Widok miesięczny</span>
+                  <a href="#lista-placowka-a">Lista warsztatów</a>
+                </div>
+                <label class="mini">Rok<select><option>2026</option></select></label>
+                <a class="primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
+              </div>
+            </div>
+
+            <div class="months" aria-label="Miesiące 2026">
+              <button type="button" class="month-tile is-selected">
+                <strong>Styczeń</strong>
+                <span class="chip draft">Szkic</span>
+                <span class="counters">2 warsztaty · 24 dzieci</span>
+              </button>
+              <button type="button" class="month-tile">
+                <strong>Luty</strong>
+                <span class="chip done">Złożony</span>
+                <span class="counters">1 warsztat · 12 dzieci</span>
+              </button>
+              <button type="button" class="month-tile">
+                <strong>Marzec</strong>
+                <span class="chip todo">Do zaraportowania</span>
+              </button>
+              <button type="button" class="month-tile">
+                <strong>Kwiecień</strong>
+                <span class="chip draft">Szkic</span>
+                <span class="counters">2 warsztaty · 22 dzieci</span>
+              </button>
+              <button type="button" class="month-tile">
+                <strong>Maj</strong>
+                <span class="chip todo">Do zaraportowania</span>
+              </button>
+              <button type="button" class="month-tile">
+                <strong>Czerwiec</strong>
+                <span class="chip zero">Bez warsztatów</span>
+              </button>
+              <button type="button" class="month-tile is-future" disabled aria-disabled="true">
+                <strong>Lipiec</strong>
+                <span class="counters">Przyszły miesiąc</span>
+              </button>
+              <button type="button" class="month-tile is-future" disabled><strong>Sierpień</strong></button>
+              <button type="button" class="month-tile is-future" disabled><strong>Wrzesień</strong></button>
+              <button type="button" class="month-tile is-future" disabled><strong>Październik</strong></button>
+              <button type="button" class="month-tile is-future" disabled><strong>Listopad</strong></button>
+              <button type="button" class="month-tile is-future" disabled><strong>Grudzień</strong></button>
+            </div>
+
+            <section class="month-panel" aria-labelledby="panel-sty">
+              <h3 id="panel-sty">Styczeń 2026</h3>
+              <div class="panel-meta">
+                <span><strong>2</strong> warsztaty</span>
+                <span><strong>24</strong> dzieci</span>
+                <span class="chip draft">Szkic</span>
+              </div>
+              <div class="ws-row">
+                <div><strong>Warsztat 1</strong> — 2026-01-08 – 2026-01-09 · Placówka przykładowa B · Zlecenie KF</div>
+                <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;display:inline-flex;align-items:center;">Edytuj</a>
+              </div>
+              <div class="ws-row">
+                <div><strong>Warsztat 2</strong> — 2026-01-15 · Placówka przykładowa A · Realizacja własna odpłatna</div>
+                <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;display:inline-flex;align-items:center;">Edytuj</a>
+              </div>
+              <div class="panel-actions">
+                <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;display:inline-flex;align-items:center;">+ Dodaj warsztat</a>
+                <a class="primary" href="raport-przeslij-dialog.html" style="text-decoration:none;">Prześlij raport miesiąca</a>
+              </div>
+              <p class="note" style="margin-top:16px;margin-bottom:0;">„Brak warsztatów w tym miesiącu” — tylko gdy w miesiącu nie ma żadnego warsztatu (patrz Czerwiec w makiecie stanu zerowego). „+ Dodaj warsztat” w panelu miesiąca nie otwiera SCR-22 — miesiąc jest już wybrany.</p>
+            </section>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section id="lista-placowka-a">
+      <h2>Lista warsztatów — zakładka (np. filtr z placówki)</h2>
+      <p class="note">Link „Zobacz wszystkie” z placówki otwiera tę zakładkę z ustawionym filtrem placówki (FR-113).</p>
+      <div class="frame desk">
+        <div class="app">
+          <nav class="side" aria-label="Trener">
+            <p>Panel LPA</p>
+            <a href="pulpit.html">Pulpit</a>
+            <a href="moje-warsztaty.html" aria-current="page">Moje warsztaty</a>
+            <a href="placowki-listy-v2.html">Placówki</a>
+            <a href="miesiace-trenera.html">Profil</a>
+          </nav>
+          <main class="hidden-tab">
+            <div class="page-head">
+              <div class="titles">
+                <h1>Moje warsztaty</h1>
+                <p class="subtitle">Raporty miesięczne i warsztaty w jednym miejscu.</p>
+              </div>
+              <div class="toolbar">
+                <div class="tabs">
+                  <a href="#">Widok miesięczny</a>
+                  <span aria-current="true">Lista warsztatów</span>
+                </div>
+                <label class="mini">Rok<select><option>2026</option></select></label>
+                <a class="primary" href="wybor-miesiaca-dialog.html">+ Dodaj warsztat</a>
+              </div>
+            </div>
+            <div class="filters">
+              <label>Placówka<select><option>Placówka przykładowa A</option><option>Wszystkie placówki</option></select></label>
+            </div>
+            <table>
+              <thead><tr><th>Miesiąc raportu</th><th>Placówka</th><th>Data od</th><th>Data do</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><a href="raport-szkic-v2.html">Styczeń 2026</a></td>
+                  <td>Placówka przykładowa B</td>
+                  <td>2026-01-08</td>
+                  <td>2026-01-09</td>
+                  <td><span class="chip draft">Szkic</span></td>
+                </tr>
+                <tr>
+                  <td><a href="raport-odczyt.html">Luty 2026</a></td>
+                  <td>Placówka przykładowa B</td>
+                  <td>2026-02-12</td>
+                  <td>2026-02-12</td>
+                  <td><span class="chip done">Złożony</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Widok miesięczny — mobile 390 px</h2>
+      <div class="frame phone">
+        <main>
+          <h1 style="font-size:24px;">Moje warsztaty</h1>
+          <p class="subtitle">Raporty miesięczne i warsztaty w jednym miejscu.</p>
+          <div class="tabs" style="margin-bottom:12px;width:100%;">
+            <span aria-current="true" style="flex:1;text-align:center;">Widok miesięczny</span>
+            <a href="#lista" style="flex:1;text-align:center;">Lista warsztatów</a>
+          </div>
+          <div class="toolbar" style="margin-bottom:16px;">
+            <label class="mini">Rok<select style="width:100%;"><option>2026</option></select></label>
+            <a class="primary" href="wybor-miesiaca-dialog.html" style="width:100%;justify-content:center;margin-top:8px;">+ Dodaj warsztat</a>
+          </div>
+          <div class="months">
+            <button type="button" class="month-tile is-selected"><strong>Styczeń</strong><span class="chip draft">Szkic</span></button>
+            <button type="button" class="month-tile"><strong>Luty</strong><span class="chip done">Złożony</span></button>
+            <button type="button" class="month-tile"><strong>Marzec</strong><span class="chip todo">Do zaraportowania</span></button>
+            <button type="button" class="month-tile"><strong>Kwiecień</strong><span class="chip draft">Szkic</span></button>
+            <button type="button" class="month-tile is-future" disabled><strong>Lipiec</strong></button>
+            <button type="button" class="month-tile is-future" disabled><strong>Sierpień</strong></button>
+          </div>
+          <section class="month-panel">
+            <h3 id="panel-sty-m">Styczeń 2026</h3>
+            <div class="ws-row">
+              <div>Warsztat 1 — Zlecenie KF</div>
+              <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;font-size:12px;padding:8px 12px;">Edytuj</a>
+            </div>
+            <div class="panel-actions">
+              <a class="secondary" href="raport-szkic-v2.html" style="text-decoration:none;">+ Dodaj warsztat</a>
+              <a class="primary" href="raport-przeslij-dialog.html" style="text-decoration:none;font-size:13px;">Prześlij raport miesiąca</a>
+            </div>
+          </section>
+        </main>
+        <nav class="dock" aria-label="Trener, telefon">
+          <a href="pulpit.html">Pulpit</a>
+          <a href="moje-warsztaty.html" aria-current="page">Moje warsztaty</a>
+          <a href="placowki-listy-v2.html">Placówki</a>
+          <a href="miesiace-trenera.html">Profil</a>
+        </nav>
+      </div>
+    </section>
+
+    <section>
+      <h2>Miesiąc bez warsztatów — panel z „Brak warsztatów w tym miesiącu”</h2>
+      <div class="month-panel" style="max-width:640px;">
+        <h3>Czerwiec 2026</h3>
+        <p class="note">Brak wierszy warsztatów.</p>
+        <div class="panel-actions">
+          <button type="button" class="ghost">Brak warsztatów w tym miesiącu</button>
+          <a class="primary" href="raport-przeslij-dialog.html" style="text-decoration:none;">Prześlij raport miesiąca</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

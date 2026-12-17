@@ -38,13 +38,23 @@ interface CalendarProps extends AriaCalendarProps<DateValue> {
     /** The dates to highlight. */
     highlightedDates?: DateValue[];
     /**
+     * When false, skips the default date input and Today toolbar (W6 workshop calendar).
+     */
+    showDateToolbar?: boolean;
+    /**
      * The content to render between the header and the calendar grid.
      * If not provided, a default layout will be rendered with a date input and a today button.
      */
     children?: ReactNode;
 }
 
-export const Calendar = ({ highlightedDates, className, children, ...props }: CalendarProps) => {
+export const Calendar = ({
+    highlightedDates,
+    className,
+    children,
+    showDateToolbar = true,
+    ...props
+}: CalendarProps) => {
     const context = useSlottedContext(AriaCalendarContext);
 
     const ContextWrapper = context ? Fragment : CalendarContextProvider;
@@ -60,22 +70,26 @@ export const Calendar = ({ highlightedDates, className, children, ...props }: Ca
                             <Button slot="next" iconLeading={ChevronRight} size="sm" color="tertiary" className="size-8" />
                         </header>
 
-                        {children || (
-                            <div className="flex gap-3">
-                                <InputDateBase aria-label="Date" size="sm" className="flex-1" />
-                                <Button
-                                    slot={null}
-                                    size="sm"
-                                    color="secondary"
-                                    onClick={() => {
-                                        state.setValue(today(getLocalTimeZone()));
-                                        state.setFocusedDate(today(getLocalTimeZone()));
-                                    }}
-                                >
-                                    Today
-                                </Button>
-                            </div>
-                        )}
+                        {children !== undefined
+                            ? children
+                            : showDateToolbar
+                              ? (
+                                <div className="flex gap-3">
+                                    <InputDateBase aria-label="Date" size="sm" className="flex-1" />
+                                    <Button
+                                        slot={null}
+                                        size="sm"
+                                        color="secondary"
+                                        onClick={() => {
+                                            state.setValue(today(getLocalTimeZone()));
+                                            state.setFocusedDate(today(getLocalTimeZone()));
+                                        }}
+                                    >
+                                        Today
+                                    </Button>
+                                </div>
+                                )
+                              : null}
 
                         <AriaCalendarGrid weekdayStyle="short" className="w-max">
                             <AriaCalendarGridHeader className="border-b-4 border-transparent">

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listy placówek v2 — makieta</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF;
+      --ink: #081A33; --muted: #666666; --primary: #FFD803; --primary-fg: #081A33;
+      --border: #E6E7EB; --border-strong: #848C99; --late: #6B3A12; --late-bg: #FFF4D0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    a:focus, button:focus, input:focus, select:focus { outline: 2px solid #081A33; outline-offset: 2px; }
+    .board { padding: 32px 16px 48px; display: grid; gap: 40px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 20px; margin: 0 0 12px; }
+    .note { color: var(--muted); margin: 0 0 16px; }
+    .frame { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .chip { display: inline-block; border-radius: 9999px; padding: 2px 8px; font-size: 12px; font-weight: 500; color: var(--late); background: var(--late-bg); }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 20px; }
+    label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+    input[type=search], select { font: 16px/1.5 Poppins, system-ui, sans-serif; padding: 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); min-width: 200px; }
+    .primary { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: var(--primary); color: var(--primary-fg); border: 0; border-radius: 9999px; padding: 12px 16px; min-height: 44px; }
+    .ghost { font: 600 14px/1.3 Poppins, system-ui, sans-serif; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9999px; padding: 8px 12px; }
+    .desk { width: 1280px; max-width: 100%; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 560px; }
+    nav.side { background: var(--shell); border-right: 1px solid var(--border); padding: 16px 12px; }
+    nav.side p { margin: 0 0 24px; font-weight: 600; font-size: 14px; padding: 0 12px; }
+    nav.side a, nav.side span { display: block; padding: 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    nav.side a[aria-current="page"], nav.side span[aria-current="page"] { background: var(--subtle); box-shadow: inset 2px 0 0 var(--primary); }
+    main { padding: 24px; }
+    table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 8px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    td a { color: var(--ink); font-weight: 600; text-decoration: none; }
+    .phone { width: 390px; max-width: 100%; }
+    .row { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; }
+    .name { font-weight: 600; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .dock { display: flex; background: var(--shell); border-top: 1px solid var(--border); }
+    .dock a { flex: 1; text-align: center; padding: 10px 4px; font-size: 11px; font-weight: 600; color: var(--ink); text-decoration: none; min-height: 44px; }
+    .dock a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--primary); }
+    .empty-filter { padding: 24px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header>
+      <h1>Placówki — filtry v2</h1>
+      <p class="note">SCR-05 / SCR-10 v2. Wyszukiwanie po nazwie lub miejscowości. Filtr województwa. Trener: badge Niekompletna. FR-106–FR-108.</p>
+    </header>
+
+    <section>
+      <h2>Trener, desktop</h2>
+      <div class="frame desk">
+        <div class="app">
+          <nav class="side" aria-label="Trener">
+            <p>Panel LPA</p>
+            <a href="pulpit.html">Pulpit</a>
+            <a href="moje-warsztaty.html">Moje warsztaty</a>
+            <span aria-current="page">Placówki</span>
+            <a href="miesiace-trenera.html">Profil</a>
+          </nav>
+          <main>
+            <h1>Placówki</h1>
+            <div class="filters">
+              <label>Szukaj
+                <input type="search" placeholder="Nazwa lub miejscowość" aria-label="Szukaj placówki">
+              </label>
+              <label>Województwo
+                <select><option>Wszystkie</option><option>mazowieckie</option><option>małopolskie</option></select>
+              </label>
+              <button class="primary" type="button">Dodaj placówkę</button>
+            </div>
+            <table>
+              <thead><tr><th>Nazwa</th><th>Miejscowość</th><th>Województwo</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><a href="placowka-v2.html">Placówka przykładowa A</a> <span class="chip">Niekompletna</span></td>
+                  <td>Miasto przykładowe</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><a href="placowka-v2.html">Placówka przykładowa B</a></td>
+                  <td>Miasto przykładowe</td>
+                  <td>mazowieckie</td>
+                </tr>
+              </tbody>
+            </table>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Trener, mobile</h2>
+      <div class="frame phone">
+        <main style="padding:24px 16px 80px;">
+          <h1 style="font-size:24px;">Placówki</h1>
+          <div class="filters">
+            <label>Szukaj<input type="search" placeholder="Nazwa lub miejscowość"></label>
+            <label>Województwo<select><option>Wszystkie</option></select></label>
+          </div>
+          <button class="primary" type="button" style="width:100%;margin-bottom:16px;">Dodaj placówkę</button>
+          <a class="row" href="placowka-v2.html">
+            <div class="name">Placówka przykładowa A <span class="chip">Niekompletna</span></div>
+            <div class="muted">Miasto przykładowe</div>
+          </a>
+          <a class="row" href="placowka-v2.html">
+            <div class="name">Placówka przykładowa B</div>
+            <div class="muted">Miasto przykładowe · mazowieckie</div>
+          </a>
+        </main>
+        <nav class="dock" aria-label="Trener, telefon">
+          <a href="pulpit.html">Pulpit</a>
+          <a href="moje-warsztaty.html">Moje warsztaty</a>
+          <a href="placowki-listy-v2.html" aria-current="page">Placówki</a>
+          <a href="miesiace-trenera.html">Profil</a>
+        </nav>
+      </div>
+    </section>
+
+    <section>
+      <h2>Filtr bez wyników</h2>
+      <div class="empty-filter">
+        <p>Nic nie pasuje.</p>
+        <button class="ghost" type="button">Wyczyść filtr</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Administrator, desktop (odczyt)</h2>
+      <p class="note">Te same filtry co trener. Brak badge „Niekompletna” i brak „Dodaj placówkę”. SCR-10 v2.</p>
+      <div class="frame desk">
+        <div class="app">
+          <nav class="side" aria-label="Administrator">
+            <p>Panel LPA</p>
+            <a href="admin-przeglad.html">Przegląd</a>
+            <a href="macierz-administratora.html">Macierz</a>
+            <a href="admin-trenerzy.html">Trenerzy</a>
+            <span aria-current="page">Placówki</span>
+          </nav>
+          <main>
+            <h1>Placówki</h1>
+            <div class="filters">
+              <label>Szukaj
+                <input type="search" placeholder="Nazwa lub miejscowość" aria-label="Szukaj placówki">
+              </label>
+              <label>Województwo
+                <select><option>Wszystkie</option><option>mazowieckie</option><option>małopolskie</option></select>
+              </label>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Nazwa</th><th>Trener</th><th>Miejscowość</th><th>Województwo</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="#podglad-admin">Placówka przykładowa A</a></td>
+                  <td>Trener przykładowy 1</td>
+                  <td>Miasto przykładowe</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><a href="#podglad-admin">Placówka przykładowa B</a></td>
+                  <td>Trener przykładowy 1</td>
+                  <td>Miasto przykładowe</td>
+                  <td>mazowieckie</td>
+                </tr>
+                <tr>
+                  <td><a href="#podglad-admin">Placówka przykładowa C</a></td>
+                  <td>Trener przykładowy 2</td>
+                  <td>Miasto przykładowe</td>
+                  <td>małopolskie</td>
+                </tr>
+              </tbody>
+            </table>
+          </main>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

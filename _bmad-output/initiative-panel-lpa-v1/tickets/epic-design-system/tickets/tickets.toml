@@ -1,0 +1,38 @@
+# E07 stories. E07.1 merged (E07.1c visual sign-off, PR #39). E07.2 opens rail follow-up per decision 2026-12-16.
+# Table order is build order. One kind only: [[entry]].
+
+[[entry]]
+id = 1
+type = "story"
+title = "Wdrożenie design systemu"
+description = "Merged into integration/panel-v1 (E07.1c, PR #39). Foundation tokens, Poppins, and FREE base components shipped; rail gap #2 deferred to 7.2."
+verify = "npm run prepush-gate passes; architect signed off E07.1c screenshot pairs at 1280 and 390."
+covers = ["E07"]
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md",
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-system-panel-lpa-v1.md",
+]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Signed-in navigation rail"
+description = "Implement LPA rail chrome on FREE sidebar-navigation-base, fix trainer 640–1023 px gap, and close E07.1c sidebar active-state gap without reopening E07.1."
+verify = "At 1280 px the trainer current rail item shows quaternary fill and brand inset bar; at 700 px the rail remains; at 390 px the dock shows the bottom brand bar."
+covers = ["E07"]
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/DESIGN.md",
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/EXPERIENCE.md",
+  "_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/szyna-navigation-base.html",
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-design-system/decision-sidebar-navigation-base-2026-12-16.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true

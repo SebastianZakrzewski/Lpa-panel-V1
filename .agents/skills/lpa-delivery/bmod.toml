@@ -4,7 +4,7 @@ name = "lpa-delivery"
 [skill.help]
 persona = "LPA Delivery (Sofia extension)"
 phase = "implement"
-when = "Pick, start, monitor, gate, mirror, and escalate a story"
-not_when = "Writing code, merging, changing an AD or INV decision, product or UX discovery"
-writes = "blocked status via tickets.py mark; Linear state and links on SEL-200..SEL-211"
+when = "Pick, start, monitor, gate, merge a story into integration/panel-v1, mirror, and escalate"
+not_when = "Writing code, merging into main, changing an AD or INV decision, product or UX discovery"
+writes = "blocked or done status via tickets.py mark; squash-merge of a story PR into integration/panel-v1; Linear state and links on SEL-200..SEL-211"
 after = ["bmad-build", "bmad-code-review"]

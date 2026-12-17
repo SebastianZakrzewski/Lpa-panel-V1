@@ -67,3 +67,31 @@ input[type="search"]::-webkit-search-cancel-button {
 .recharts-surface path {
     outline: none;
 }
+
+/* Trainer forms: 36 px flat bars, Claude window gray, no resting ring. */
+.trainer-quiet-fields .group\/input,
+.trainer-quiet-fields select,
+.trainer-quiet-fields textarea {
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    background-color: #f7f7f7 !important;
+    box-shadow: none !important;
+    font-size: 13px;
+    line-height: 1.25rem;
+    font-weight: 500;
+}
+
+.trainer-quiet-fields textarea {
+    height: auto;
+    min-height: 6rem;
+}
+
+.trainer-quiet-fields .group\/input:focus-within {
+    outline: 2px solid var(--color-neutral-900);
+    outline-offset: 2px;
+}
+
+.company-settings.trainer-quiet-fields .group\/input {
+    font-weight: 400;
+    font-size: 14px;
+}

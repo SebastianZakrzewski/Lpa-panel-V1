@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nowy warsztat — placówka wstępnie wybrana</title>
+  <style>
+    :root {
+      --canvas: #F7F8FA; --shell: #F4F5F6; --subtle: #E8EAED; --surface: #FFFFFF; --ink: #081A33; --muted: #666666;
+      --primary: #FFD803; --primary-fg: #081A33; --border: #E6E7EB; --border-strong: #848C99;
+      --info: #0B3A66; --info-bg: #E7EEF8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.5 Poppins, system-ui, sans-serif; }
+    .app { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+    nav.side { background: var(--shell); padding: 16px 12px; border-right: 1px solid var(--border); }
+    nav.side a { display: block; padding: 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    main { padding: 32px 24px 48px; max-width: 720px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    .note { color: var(--muted); font-size: 14px; }
+    .banner { background: var(--info-bg); color: var(--info); border-radius: 8px; padding: 12px 16px; margin: 16px 0; font-size: 14px; }
+    .workshop-card { border: 1px solid var(--primary); border-radius: 8px; background: #FFFDF2; padding: 16px; margin-top: 16px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 16px; }
+    legend { font-size: 16px; font-weight: 700; }
+    label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+    select, input { font: 16px/1.5 Poppins, system-ui, sans-serif; padding: 12px; border: 1px solid var(--border-strong); border-radius: 8px; }
+    select[aria-readonly="true"] { background: var(--info-bg); font-weight: 600; }
+    footer { margin-top: 24px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="side" aria-label="Trener">
+      <a href="pulpit.html">Pulpit</a>
+      <a href="moje-warsztaty.html" aria-current="page">Moje warsztaty</a>
+      <a href="placowki-listy-v2.html">Placówki</a>
+      <a href="miesiace-trenera.html">Profil</a>
+    </nav>
+    <main>
+      <p class="note"><a href="placowka-v2.html">Placówka przykładowa A</a> → <a href="wybor-miesiaca-dialog.html">Za który miesiąc?</a> → SCR-07 — nowy warsztat (FR-121)</p>
+      <h1>Kwiecień 2026</h1>
+      <p class="banner">Nowy warsztat. Placówka wstępnie wybrana z karty placówki.</p>
+      <article class="workshop-card">
+        <h2>Warsztat 3</h2>
+        <fieldset>
+          <legend>Termin i placówka</legend>
+          <label>Placówka
+            <select aria-readonly="true">
+              <option selected>Placówka przykładowa A — Niekompletna</option>
+            </select>
+          </label>
+          <p class="note" style="margin:0;">Pole wstępnie ustawione; trener może zmienić na inną własną placówkę przed zapisem.</p>
+        </fieldset>
+      </article>
+      <footer><a href="raport-szkic-v2.html">Pełny widok raportu z FR-14</a></footer>
+    </main>
+  </div>
+</body>
+</html>

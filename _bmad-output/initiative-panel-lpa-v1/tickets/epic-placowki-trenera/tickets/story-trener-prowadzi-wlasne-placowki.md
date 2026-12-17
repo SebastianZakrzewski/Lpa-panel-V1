@@ -13,7 +13,7 @@ context:
   - _bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/mockups/placowki-listy.html
   - _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md
   - _bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md
-after: ["1.1"]
+after: ["1.1", 3]
 refined: true
 hitl: true
 risk: high
@@ -55,11 +55,11 @@ A confirmed trainer lists, creates, and updates only their own facilities, inclu
 - **E02-REQ-26 — Required core:** The completeness check shall require a name, a v1 kind, a city, and a canonical postal code.
 - **E02-REQ-27 — Required contact:** The completeness check shall require a counted phone or a valid email.
 - **E02-REQ-28 — Optional fields:** The save action shall accept an empty street, contact person, second contact, and note.
-- **E02-REQ-29 — Incomplete save:** IF a required field is missing and the shapes pass, THEN the save action shall return success.
+- **E02-REQ-29 — Incomplete save:** IF a required field is missing and the shapes pass, THEN the save action shall return success. **Exception (owner 2026-12-15):** an empty or whitespace-only name is not an incomplete save; it is rejected like a missing kind (REQ-65/66) because the baseline `name` column is `NOT NULL` with a non-empty check.
 - **E02-REQ-30 — Chip on read:** The panel shall compute the incomplete chip on read.
 - **E02-REQ-31 — Chip not stored:** The panel shall not store the incomplete chip.
 - **E02-REQ-32 — Gap list:** WHEN the saved facility is incomplete, the panel shall list each missing required item.
-- **E02-REQ-33 — Invalid only:** The panel shall set aria-invalid only on a rejected postal code or email.
+- **E02-REQ-33 — Invalid only:** The panel shall set aria-invalid only on a rejected postal code or email. **Exception (owner 2026-12-15):** aria-invalid is also set on an empty or whitespace-only name when save rejects it (REQ-65/66).
 - **E02-REQ-34 — First focus:** IF the save rejects a field, THEN the panel shall focus the first rejected field.
 - **E02-REQ-35 — Repeat sentence:** IF the save rejects a field, THEN the panel shall repeat that sentence above the fields.
 - **E02-REQ-36 — Saved status:** WHEN the save succeeds, the panel shall show „Placówka zapisana.”
@@ -161,6 +161,12 @@ Verify: On a mobile viewport a confirmed trainer with no facilities saves an inc
 
 - Decision: 2026-12-14 04:48 Europe/Warsaw — Story draft. `refined: false` until the owner approves the text.
 - Decision: 2026-12-14 05:04 Europe/Warsaw — Owner approved this story. `refined: true`. The plan is `ready-for-dev`. Work has not started.
-- Open question: Kind codes, whether `kind` disallows null, the body of `facilities_guard_owner`, and the violating-row count. The owner answers after the baseline pull. Counts and codes only. No row contents in git.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: `kind` is `NOT NULL DEFAULT 'school'` with `CHECK (kind IN ('school','organization'))`. REQ-64 does not apply. REQ-65/66 apply. Map `school` → „Szkoła lub placówka edukacyjna”, `organization` → „Organizacja lub klub”.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: `facilities_guard_owner` locks only `owner_trainer_id` (REQ-62). REQ-61 does not apply.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: no digit-sequence `CHECK` in E02 migrations; the save action rejects. Owner violating-row count is integrations-backlog only.
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: `street` maps to `address`; nullable `postal_code` only new column (REQ-58/59/60).
+- Decision: 2026-12-15 — settled from the committed baseline, structure only: partial list indexes live in a separate migration from `postal_code` (REQ-59 rollback).
+- Decision: 2026-12-15 — REQ-70 rescope: baseline has no admin `DELETE` policy on `lpa.facilities` and no `DELETE` grant for `authenticated`. Phase-1 pgTAP asserts `facilities_update_admin` exists and the policy set matches baseline (no `DELETE` policy, no `DELETE` grant).
+- Decision: 2026-12-15 owner — name required at save because baseline name is NOT NULL with a non-empty check; mirrors REQ-65/66.
 - Assumption: A 9-digit phone does not match the E01 digit check. The screen sentence does not contain PESEL.
 - High-risk check: trainer A cannot read or update trainer B, and a checksum-shaped 11-digit run is not stored.

@@ -1,7 +1,7 @@
 "use client";
 
 import type { FC, ReactElement, ReactNode } from "react";
-import React, { isValidElement } from "react";
+import React, { forwardRef, isValidElement } from "react";
 import type { ButtonProps as AriaButtonProps, LinkProps as AriaLinkProps } from "react-aria-components";
 import { Button as AriaButton, Link as AriaLink } from "react-aria-components";
 import { cx, sortCx } from "@/utils/cx";
@@ -56,16 +56,17 @@ export const styles = sortCx({
     colors: {
         primary: {
             root: [
-                "bg-brand-solid text-white shadow-xs-skeuomorphic ring-1 ring-transparent ring-inset hover:bg-brand-solid_hover data-loading:bg-brand-solid_hover",
+                "rounded-full! bg-brand-solid text-primary_on-brand shadow-xs-skeuomorphic ring-1 ring-transparent ring-inset",
+                "hover:bg-brand-solid_hover hover:text-brand-500 data-loading:bg-brand-solid_hover",
                 // Inner border gradient
-                "before:absolute before:inset-px before:border before:border-white/12 before:mask-b-from-0%",
+                "before:absolute before:inset-px before:rounded-full before:border before:border-black/8 before:mask-b-from-0%",
                 // Icon styles
-                "*:data-icon:text-white/60 hover:*:data-icon:text-white/70",
+                "*:data-icon:text-primary/60 hover:*:data-icon:text-brand-500",
             ].join(" "),
         },
         secondary: {
             root: [
-                "bg-primary text-secondary shadow-xs-skeuomorphic ring-1 ring-primary ring-inset hover:bg-primary_hover hover:text-secondary_hover data-loading:bg-primary_hover",
+                "rounded-full! bg-primary text-secondary shadow-xs-skeuomorphic ring-1 ring-primary ring-inset hover:bg-primary_hover hover:text-secondary_hover data-loading:bg-primary_hover",
                 // Icon styles
                 "*:data-icon:text-fg-quaternary hover:*:data-icon:text-fg-quaternary_hover",
             ].join(" "),
@@ -79,7 +80,7 @@ export const styles = sortCx({
         },
         "link-color": {
             root: [
-                "justify-normal rounded p-0! text-brand-secondary hover:text-brand-secondary_hover",
+                "justify-normal rounded p-0! text-link hover:text-link",
                 // Inner text underline
                 "*:data-text:underline *:data-text:decoration-transparent hover:*:data-text:decoration-fg-brand-secondary_alt",
                 // Icon styles
@@ -169,22 +170,22 @@ interface LinkProps extends CommonProps, Omit<AriaLinkProps, "children" | "class
 /** Union type of button and link props */
 export type Props = ButtonProps | LinkProps;
 
-export const Button: {
-    (props: LinkProps): ReactElement<LinkProps>;
-    (props: ButtonProps): ReactElement<ButtonProps>;
-} = ({
-    size = "sm",
-    color = "primary",
-    children,
-    className,
-    noTextPadding,
-    iconLeading: IconLeading,
-    iconTrailing: IconTrailing,
-    isDisabled: disabled,
-    isLoading: loading,
-    showTextWhileLoading,
-    ...props
-}) => {
+function ButtonInner(
+    {
+        size = "sm",
+        color = "primary",
+        children,
+        className,
+        noTextPadding,
+        iconLeading: IconLeading,
+        iconTrailing: IconTrailing,
+        isDisabled: disabled,
+        isLoading: loading,
+        showTextWhileLoading,
+        ...props
+    }: Props,
+    ref: React.ForwardedRef<HTMLButtonElement>,
+) {
     const href = "href" in props ? props.href : undefined;
 
     const isIcon = (IconLeading || IconTrailing) && !children;
@@ -255,5 +256,17 @@ export const Button: {
         return <AriaLink {...commonProps} href={disabled ? undefined : href} />;
     }
 
-    return <AriaButton {...commonProps} type={commonProps.type || "button"} isPending={loading} />;
+    return (
+        <AriaButton
+            {...commonProps}
+            ref={ref}
+            type={commonProps.type || "button"}
+            isPending={loading}
+        />
+    );
+}
+
+export const Button = forwardRef(ButtonInner) as {
+    (props: LinkProps): ReactElement<LinkProps>;
+    (props: ButtonProps & { ref?: React.Ref<HTMLButtonElement> }): ReactElement<ButtonProps>;
 };

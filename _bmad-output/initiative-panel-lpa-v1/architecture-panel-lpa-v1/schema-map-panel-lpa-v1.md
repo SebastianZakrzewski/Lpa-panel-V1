@@ -16,7 +16,7 @@ sources:
 
 # Schema map — Panel LPA v1
 
-Companion to [architecture-panel-lpa-v1.md](architecture-panel-lpa-v1.md). This file maps the accepted PRD and the UX spec onto the live `lpa` schema. The evidence is the structure snapshot of 2026-12-13. This run did not connect to the database.
+Companion to [architecture-panel-lpa-v1.md](architecture-panel-lpa-v1.md). Column and grant changes for the PRD v2 delta are in [architecture-panel-lpa-v2-delta.md](architecture-panel-lpa-v2-delta.md) (owner accepted 2026-12-16). This file maps the accepted v1 PRD and the UX spec onto the live `lpa` schema. The evidence is the structure snapshot of 2026-12-13. This run did not connect to the database.
 
 **Review status.** Steps 02 through 08 are accepted. Workflow status is complete. Completion date 2026-12-14. Approved by the owner. This map and the architecture spine are the architecture record. Epics, stories, and implementation gating: see [`tickets/tickets.toml`](../tickets/tickets.toml) when present. Owner actions, including the n8n watcher, the `backup` Auth account, the bucket MIME and size limits, and branch protection, are listed in the spine.
 
@@ -172,7 +172,7 @@ UX A10: an empty `company_name` displays „Profil bez nazwy firmy” in lists a
 | `owner_trainer_id` | The signed-in trainer. Insert policy `facilities_insert_active_trainer` |
 | `kind`, `name`, `city`, `address`, `contact_person`, `phone`, `email`, `notes` | Profile of the place |
 | `postal_code` | Proposed text column, nullable so existing rows remain valid. Null counts as incomplete |
-| `archived_at` | v1 lists nulls only and does not set the column |
+| `archived_at` | v1 lists nulls only and does not set the column. Superseded 2026-12-17 by AD-109: the trainer sets it on an owned row; lists still require null |
 | `created_at`, `updated_at` | Triggers |
 
 `facilities_guard_owner` runs before update. The trainer can update own rows (`facilities_update_owner`). Admin update (`facilities_update_admin`) is a gap: the UX is read-only. Admin DELETE on `facilities` closes in phase 2 (V-01). OD-10.

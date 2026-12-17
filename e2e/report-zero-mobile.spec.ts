@@ -1,0 +1,120 @@
+import { expect, test } from "@playwright/test";
+
+import {
+  cleanupTrainerAndFacilities,
+  createFacilityFixture,
+  createTrainerFixture,
+  TRAINER_PASSWORD,
+} from "../tests/support/fixtures";
+import {
+  completeSubmitDeclaration,
+  fillOwnUnpaidWorkshopV2Draft,
+  saveWorkshopDraftFromComposer,
+  uploadMinimalWorkshopPdf,
+} from "./helpers/submit-declaration";
+import { workshopListOn, workshopRowOpenButton } from "./helpers/trainer-hub-list-locators";
+
+test.describe("E03 zero month report mobile journey", () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== "trainer-mobile", "SEL-205: mobile zero-report journey");
+  });
+
+  test("empty month, zero choice, submit, workshop hides and returns zero action", async ({
+    page,
+  }) => {
+    const trainer = await createTrainerFixture();
+    const facilityName = `Placówka E03Z ${crypto.randomUUID().slice(0, 8)}`;
+    const facilityId = await createFacilityFixture(trainer, { name: facilityName });
+
+    let failure: unknown;
+    try {
+      await page.goto("/login");
+      await page.locator('input[name="email"]').fill(trainer.email);
+      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
+      await page.getByRole("button", { name: "Zaloguj" }).click();
+      await page.waitForURL(/\/pulpit/);
+
+      const month = "2026-08";
+      await page.goto(`/months?month=${month}`);
+
+      await expect(
+        page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }).click();
+      await expect(page.getByText("Zerowy")).toBeVisible();
+      const timingChipSlot = page.getByLabel("Miejsce na chip terminu");
+      await expect(timingChipSlot.getByText(/W terminie|Spóźniony|Zaległy/)).toBeVisible();
+      await expect(timingChipSlot).not.toContainText(/Zwykły/i);
+      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await expect(
+        page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }),
+      ).toBeVisible();
+      await expect(page.getByText("Zerowy")).toBeHidden();
+      await page.getByRole("button", { name: "Anuluj" }).click();
+      await expect(page.getByTestId("workshop-v2-form")).toHaveCount(0);
+      // REQ-129: zero CTA hides when a workshop remains in the list (asserted after save on 2026-09).
+      await page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }).click();
+      await expect(page.getByText("Zerowy")).toBeVisible();
+      await expect(page.getByTestId("workshop-v2-form")).toHaveCount(0);
+
+      const submit = page.getByRole("button", { name: "Złóż raport" });
+      await expect(submit).toBeEnabled();
+      await submit.click();
+      await completeSubmitDeclaration(page);
+      await expect(
+        page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Złóż raport" })).toHaveCount(0);
+
+      await page.goto(`/months?month=${month}`);
+      await expect(
+        page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
+      ).toBeVisible();
+
+      const monthWorkshop = "2026-09";
+      await page.goto(`/months?month=${monthWorkshop}`);
+      await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+      await expect(
+        page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }),
+      ).toBeVisible();
+
+      await fillOwnUnpaidWorkshopV2Draft(page, {
+        facilityLabel: facilityName,
+        dateFrom: "2026-09-12",
+      });
+      await saveWorkshopDraftFromComposer(page);
+      const workshopList = workshopListOn(page);
+      await expect(workshopList.getByRole("listitem")).toHaveCount(1);
+      await expect(
+        page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
+      ).toBeHidden();
+
+      await workshopRowOpenButton(workshopList, 1).click();
+      await page.getByRole("button", { name: "Edytuj" }).click();
+      await uploadMinimalWorkshopPdf(page);
+
+      await page.getByRole("button", { name: "Usuń warsztat" }).click();
+      await expect(workshopList.getByRole("listitem")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
+      ).toBeVisible();
+    } catch (err) {
+      failure = err;
+    } finally {
+      try {
+        await cleanupTrainerAndFacilities({
+          userIds: [trainer.userId],
+          facilityIds: [facilityId],
+        });
+      } catch (cleanupErr) {
+        console.error("E03 zero mobile cleanup failed:", cleanupErr);
+        if (!failure) {
+          throw cleanupErr;
+        }
+      }
+    }
+    if (failure) {
+      throw failure;
+    }
+  });
+});

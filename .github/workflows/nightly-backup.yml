@@ -1,0 +1,96 @@
+name: nightly-backup
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: nightly-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: panel-production-backup
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630cea9d9b8d494be2fc4c038
+
+      - name: Disable xtrace
+        run: set +x
+
+      - name: Mask secrets
+        run: |
+          set +x
+          echo "::add-mask::${{ secrets.BACKUP_DATABASE_URL }}"
+          echo "::add-mask::${{ secrets.BACKUP_DATABASE_PASSWORD }}"
+          echo "::add-mask::${{ secrets.BACKUP_SUPABASE_URL }}"
+          echo "::add-mask::${{ secrets.BACKUP_SUPABASE_ANON_KEY }}"
+          echo "::add-mask::${{ secrets.BACKUP_AUTH_EMAIL }}"
+          echo "::add-mask::${{ secrets.BACKUP_AUTH_PASSWORD }}"
+          echo "::add-mask::${{ secrets.N8N_WATCHER_WEBHOOK_URL }}"
+          echo "::add-mask::${{ secrets.R2_ENDPOINT }}"
+          echo "::add-mask::${{ secrets.R2_BUCKET_NAME }}"
+          echo "::add-mask::${{ secrets.R2_ACCESS_KEY_ID }}"
+          echo "::add-mask::${{ secrets.R2_SECRET_ACCESS_KEY }}"
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wget ca-certificates lsb-release gnupg
+          sudo sh -c 'echo "deb https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+          wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/postgresql.gpg
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Install age
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/age.tgz https://github.com/FiloSottile/age/releases/download/v1.2.0/age-v1.2.0-linux-amd64.tar.gz
+          tar -xzf /tmp/age.tgz -C /tmp
+          sudo install -m 0755 /tmp/age/age /usr/local/bin/age
+          sudo install -m 0755 /tmp/age/age-keygen /usr/local/bin/age-keygen
+
+      - name: Install AWS CLI
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq awscli
+
+      - uses: actions/setup-node@49933ea5288caeca8642d8e36af8d3d5c3500bb0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run nightly backup
+        id: backup
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_DATABASE_PASSWORD: ${{ secrets.BACKUP_DATABASE_PASSWORD }}
+          BACKUP_SUPABASE_URL: ${{ secrets.BACKUP_SUPABASE_URL }}
+          BACKUP_SUPABASE_ANON_KEY: ${{ secrets.BACKUP_SUPABASE_ANON_KEY }}
+          BACKUP_AUTH_EMAIL: ${{ secrets.BACKUP_AUTH_EMAIL }}
+          BACKUP_AUTH_PASSWORD: ${{ secrets.BACKUP_AUTH_PASSWORD }}
+          N8N_WATCHER_WEBHOOK_URL: ${{ secrets.N8N_WATCHER_WEBHOOK_URL }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: bash scripts/nightly-backup/run-backup.sh
+
+      - name: Cleanup staging always
+        if: always()
+        env:
+          STAGING_DIR: ${{ steps.backup.outputs.staging_dir }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$STAGING_DIR" ]]; then
+            rm -rf "$STAGING_DIR"
+          fi

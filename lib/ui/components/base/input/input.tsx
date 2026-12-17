@@ -168,8 +168,10 @@ export const InputBase = ({
 
             {/* Password visibility toggle */}
             {type === "password" && (
-                <AriaButton
+                <button
+                    type="button"
                     aria-label="Toggle password visibility"
+                    tabIndex={-1}
                     onClick={() => setIsPasswordVisible(!isPasswordVisible)}
                     className={cx(
                         "absolute flex cursor-pointer items-center justify-center text-fg-quaternary transition duration-100 ease-linear hover:text-fg-quaternary_hover focus:text-fg-quaternary_hover focus:outline-hidden",
@@ -177,7 +179,7 @@ export const InputBase = ({
                     )}
                 >
                     {isPasswordVisible ? <EyeOff className="size-4 stroke-[2.25px]" /> : <Eye className="size-4 stroke-[2.25px]" />}
-                </AriaButton>
+                </button>
             )}
 
             {/* Shortcut */}

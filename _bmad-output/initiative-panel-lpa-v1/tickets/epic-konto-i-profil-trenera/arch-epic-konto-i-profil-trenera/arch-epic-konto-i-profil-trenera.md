@@ -19,7 +19,7 @@ companions: []
 
 Epic technical design for [Konto i profil trenera](../epic-konto-i-profil-trenera.md). Parent spine: [Architecture spine — Panel LPA v1](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v1.md) and [Schema map — Panel LPA v1](../../../architecture-panel-lpa-v1/schema-map-panel-lpa-v1.md). Local decisions start at AD-21. AD-1 through AD-20 stay in the spine.
 
-Owner decisions W1–W4 and UX decisions S1–S4 are accepted 2026-12-14. The grounding checkpoint stays open until the owner commits the `lpa` baseline pull. This file does not change `handle_new_lpa_user` in phase 1 (V-05).
+Owner decisions W1–W4 and UX decisions S1–S4 are accepted 2026-12-14. The grounding checkpoint is satisfied on `integration/panel-v1`: production schema `lpa` baseline is in `supabase/migrations/20251214060000_lpa_baseline.sql`. This file does not change `handle_new_lpa_user` in phase 1 (V-05).
 
 ## Table of Contents
 
@@ -146,6 +146,8 @@ pgTAP for this migration: another trainer cannot read the row; an anonymous call
 
 Routes stay the spine list: `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/company`, `/months`, `/admin`. The confirm handler is `/auth/confirm`. `proxy.ts` redirects from the session cookie only. Each action checks the session again. Redirect targets are the panel origin (OD-6). The cookie is host-only (AD-16).
 
+Public gate routes `/login`, `/signup`, and `/forgot-password` render in `app/(auth-full)/` with UI in `lib/ui/components/ui/` (owner decision 2026-12-16). `/reset-password` stays on `app/(auth)/` for SCR-12 and SCR-13. Server Actions and shared Turnstile or check-mail widgets remain in `features/account/`.
+
 ```mermaid
 stateDiagram-v2
   [*] --> Signup
@@ -225,7 +227,7 @@ OKR-1 has no numeric band. None of these rules invents one. Each rule was checke
 - **Status:** Accepted by the owner 2026-12-14 (W4)
 - **Binds:** E01, E06
 - **Prevents:** a last-used-role cookie and a JWT role claim
-- **Rule:** A dual-role login opens `/months`. The switcher navigates to `/admin`. Each request reads roles from `lpa.user_roles`. The panel stores no last-used-role cookie.
+- **Rule:** A dual-role login opens `/months`. The switcher navigates to `/admin`. Each request reads roles from `lpa.user_roles`. The panel stores no last-used-role cookie. Amended 2026-12-16 by AD-97: trainer and dual-role home is `/pulpit`. `/months` stays the Moje warsztaty URL. See [architecture-panel-lpa-v2-delta.md](../../../architecture-panel-lpa-v1/architecture-panel-lpa-v2-delta.md).
 - **Why:** D4. „Mój raport“ is the landing shell. The cookie is not a role.
 
 ### AD-25 — Signup non-disclosure
@@ -368,5 +370,5 @@ Deferred to `bmad-build`: route matchers, component files, the Sentry version pi
 
 | Question | Who answers | Needed by |
 | --- | --- | --- |
-| Owner baseline pull of schema `lpa`, including the body of `handle_new_lpa_user` | Owner | Grounding checkpoint. This design stays draft until that SQL is in the repo |
+| Owner baseline pull of schema `lpa`, including the body of `handle_new_lpa_user` | Owner | **Resolved** on `integration/panel-v1` via `20251214060000_lpa_baseline.sql` |
 | If any existing trainer has a null `first_reporting_month`, which backfill rule applies | Owner, after the pull reports a count and no row contents | E04 obligation window. New rows are already covered by AD-32 |

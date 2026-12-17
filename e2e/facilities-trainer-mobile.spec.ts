@@ -1,0 +1,125 @@
+import { expect, test } from "@playwright/test";
+
+import { latestConfirmationLink, submitSignup } from "./helpers/auth-signup";
+
+const MOBILE = { width: 390, height: 844 };
+
+test.describe("E02 trainer facilities @mobile", () => {
+  test.use({ viewport: MOBILE });
+
+  test("anonymous user is sent to login on /facilities (E02-REQ-06)", async ({
+    page,
+  }) => {
+    await page.goto("/facilities");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("admin-only session sees Nie znaleziono on /facilities (E02-REQ-07)", async ({
+    page,
+  }) => {
+    test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-202: requires service role to mint an admin-only user");
+
+    const { createClient } = await import("@supabase/supabase-js");
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+    const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const email = `admin-only-${crypto.randomUUID()}@example.com`;
+    const password = "haslo1234";
+    const { data: created } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    const userId = created.user!.id;
+    const { error: roleError } = await admin
+      .schema("lpa")
+      .from("user_roles")
+      .insert({ user_id: userId, role: "admin" });
+    expect(roleError).toBeNull();
+
+    await page.goto("/login");
+    await page.locator('input[name="email"]').fill(email);
+    await page.locator('input[name="password"]').fill(password);
+    await page.getByRole("button", { name: "Zaloguj" }).click();
+    await page.waitForURL(/\/admin/, { timeout: 30_000 });
+
+    await page.goto("/facilities");
+    await expect(page.getByText("Nie znaleziono.")).toBeVisible();
+  });
+
+  test("trainer with no facilities sees empty list (E02-REQ-52)", async ({
+    page,
+  }) => {
+    const email = `trainer-empty-${crypto.randomUUID()}@example.com`;
+    const password = "haslo1234";
+    await submitSignup(page, email, password);
+    const confirmHref = await latestConfirmationLink(email);
+    await page.goto(confirmHref);
+    await page.waitForURL(/\/company/, { timeout: 30_000 });
+
+    await page.goto("/facilities");
+    await expect(page.getByText("Nie masz placówek.")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByRole("link", { name: "Dodaj placówkę" })).toBeVisible();
+  });
+
+  test("mobile save shows Niekompletna chip on new row (E02-REQ-90)", async ({
+    page,
+  }) => {
+    const email = `trainer-mobile-${crypto.randomUUID()}@example.com`;
+    const password = "haslo1234";
+    await submitSignup(page, email, password);
+    const confirmHref = await latestConfirmationLink(email);
+    await page.goto(confirmHref);
+    await page.waitForURL(/\/company/, { timeout: 30_000 });
+
+    await page.goto("/facilities/new");
+    await page.locator('input[name="name"]').fill("Placówka przykładowa A");
+    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
+    await page.getByRole("button", { name: "Zapisz placówkę" }).click();
+    await page.waitForURL(/\/facilities$/);
+    await expect(page.getByText("Niekompletna")).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("trainer B sees Nie znaleziono for trainer A facility id (E02-REQ-07)", async ({
+    page,
+    browser,
+  }) => {
+    const password = "haslo1234";
+    const emailA = `trainer-a-${crypto.randomUUID()}@example.com`;
+    const emailB = `trainer-b-${crypto.randomUUID()}@example.com`;
+
+    await submitSignup(page, emailA, password);
+    let confirmHref = await latestConfirmationLink(emailA);
+    await page.goto(confirmHref);
+    await page.waitForURL(/\/company/, { timeout: 30_000 });
+
+    await page.goto("/facilities/new");
+    await page.locator('input[name="name"]').fill("Placówka A");
+    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
+    await page.getByRole("button", { name: "Zapisz placówkę" }).click();
+    await page.waitForURL(/\/facilities$/);
+    await page.getByRole("button", { name: /^Placówka A/ }).click();
+    const editHref = await page.getByRole("link", { name: "Edytuj" }).getAttribute("href");
+    const facilityId = editHref?.split("/").pop() ?? "";
+
+    const trainerBContext = await browser.newContext({ viewport: MOBILE });
+    const pageB = await trainerBContext.newPage();
+    try {
+      await submitSignup(pageB, emailB, password);
+      confirmHref = await latestConfirmationLink(emailB);
+      await pageB.goto(confirmHref);
+      await pageB.waitForURL(/\/company/, { timeout: 30_000 });
+
+      await pageB.goto(`/facilities/${facilityId}`);
+      await expect(pageB.getByText("Nie znaleziono.")).toBeVisible();
+      await expect(pageB.getByText("Placówka A")).not.toBeVisible();
+    } finally {
+      await trainerBContext.close();
+    }
+  });
+});

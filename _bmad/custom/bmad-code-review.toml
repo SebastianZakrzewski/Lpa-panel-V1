@@ -9,6 +9,11 @@ persistent_facts = [
   "file:{project-root}/docs/engineering/implementation/quality-gates.md",
   "file:{project-root}/docs/engineering/implementation/implementation-management.md",
   "file:{project-root}/docs/engineering/implementation/context-packs.md",
+  "LPA model rule: this review and every subagent it launches (every lens) run on model grok-4.7 with reasoning effort medium and fast mode OFF. When you launch a lens subagent, set its model explicitly to grok-4.7, reasoning medium, fast off. If the host cannot set a subagent's model this way, do not launch subagents: run each lens's child prompt yourself, sequentially, in this session, and say so in the report.",
+]
+
+activation_steps_prepend = [
+  "LPA model rule: this review and every subagent it launches (every lens) run on model grok-4.7 with reasoning effort medium and fast mode OFF. When you launch a lens subagent, set its model explicitly to grok-4.7, reasoning medium, fast off. If the host cannot set a subagent's model this way, do not launch subagents: run each lens's child prompt yourself, sequentially, in this session, and say so in the report.",
 ]
 
 activation_steps_append = [
@@ -23,7 +28,7 @@ LPA: do not merge and do not push. A finding about security, the database, or pr
 id = "lpa-leak-and-invariants"
 name = "LPA public-repo and invariant check"
 instruction = """
-Launch a context-free subagent with this prompt:
+Launch a context-free subagent on grok-4.7 (reasoning medium, fast off) with this prompt; if the host cannot set that model, run the prompt yourself in this session:
 
 Read the story or ticket file `{ticket_file}` and the invariant ids it names. Read the unified diff at `{diff_file}`.
 

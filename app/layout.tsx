@@ -6,7 +6,7 @@ import "@/styles/globals.css";
 import { cx } from "@/utils/cx";
 
 const inter = Inter({
-    subsets: ["latin"],
+    subsets: ["latin", "latin-ext"],
     display: "swap",
     variable: "--font-inter",
 });
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: "#7f56d9",
-    colorScheme: "light dark",
+    themeColor: "#FFD803",
+    colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -27,8 +27,8 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" suppressHydrationWarning>
-            <body className={cx(inter.variable, "bg-primary antialiased")}>
+        <html lang="pl" suppressHydrationWarning>
+            <body className={cx(inter.variable, "bg-primary font-body antialiased")}>
                 <RouteProvider>
                     <Theme>{children}</Theme>
                 </RouteProvider>

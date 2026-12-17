@@ -2,6 +2,28 @@
 # Owner approved both story files on 2026-12-14 05:04 Europe/Warsaw. Plans are ready-for-dev. Work has not started.
 # Table order is build order. One kind only: [[entry]].
 
+# E02.0 per REPLAN 2026-12-15 (AD-43): built before story 1
+[[entry]]
+id = 3
+type = "story"
+title = "Leave-guard release modes"
+description = "Two explicit releaseBackGuard modes preserve E01 history.back on clean restore and synchronous replaceState before router.replace, merging Next history.state when arming."
+verify = "Unit tests cover restore and beforeReplace, state preservation, and revert-then-edit confirmLeave; E01 leave-guard e2e stays unchanged and green in CI."
+covers = ["E01-REQ-38", "E01-REQ-39"]
+okrs = []
+invariants = []
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+references = [
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-43--leave-guard-release-modes",
+]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
 [[entry]]
 id = 1
 type = "story"
@@ -31,8 +53,29 @@ references = [
   "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-40--shape-versus-incomplete-save",
   "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-42--guard-and-phase-1-policies",
 ]
-after = ["1.1"]
+after = ["1.1", 3]
 hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Test data isolation and local-DB guard"
+description = "Shared trainer and facility fixtures with lpa.trainers assertion, fail-closed local-DB guard for psql, created_at isolation helpers, and scoped list assertions."
+verify = "Unit tests cover guard refusal vectors; integration proves fixtures and newest created_at read-back; secret-scan green; verify-handle-new-lpa-user uses the guard."
+covers = []
+okrs = []
+invariants = []
+context = [
+  "_bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md",
+  "_bmad-output/initiative-panel-lpa-v1/architecture-panel-lpa-v1/architecture-panel-lpa-v1.md",
+]
+references = [
+  "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-44--test-data-isolation-and-local-db-guard",
+]
+after = []
+hitl = false
 risk = "high"
 refine = true
 
@@ -64,7 +107,7 @@ references = [
   "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-38--routes-and-the-admin-page",
   "architecture — _bmad-output/initiative-panel-lpa-v1/tickets/epic-placowki-trenera/arch-epic-placowki-trenera/arch-epic-placowki-trenera.md#ad-41--admin-list-query",
 ]
-after = [1]
+after = [1, 4]
 hitl = false
 risk = "medium"
 refine = true
