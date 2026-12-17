@@ -8,7 +8,12 @@ import type { TrainerShellAccount } from "@/features/account/domain/trainer-shel
 import { PanelRailAside } from "@/features/account/components/panel-rail-aside";
 import { TrainerPanelSidebar } from "@/features/account/components/trainer-panel-sidebar";
 import { TrainerTopBar } from "@/features/account/components/trainer-top-bar";
-import { TRAINER_HUB_MAIN_CLASS } from "@/features/report/components/trainer-hub-page-layout";
+import {
+  TRAINER_HUB_MAIN_CLASS,
+  TRAINER_SHELL_CANVAS_BG_CLASS,
+  TRAINER_SHELL_CHROME_BG_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { cx } from "@/utils/cx";
 
 type TrainerShellProps = {
   children: ReactNode;
@@ -34,18 +39,13 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
   }, [menuOpen]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-secondary">
-      <TrainerTopBar
-        roles={roles}
-        account={account}
-        menuOpen={menuOpen}
-        onOpenMenu={() => setMenuOpen(true)}
-      />
+    <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
+      <TrainerTopBar menuOpen={menuOpen} onOpenMenu={() => setMenuOpen(true)} />
       <div className="flex min-h-0 flex-1">
         <PanelRailAside railCollapsed={false} roles={roles} tone="trainer">
-          <TrainerPanelSidebar />
+          <TrainerPanelSidebar account={account} roles={roles} />
         </PanelRailAside>
-        <div className="flex min-w-0 flex-1 flex-col bg-white">
+        <div className={cx("flex min-w-0 flex-1 flex-col", TRAINER_SHELL_CANVAS_BG_CLASS)}>
           <main
             className={`w-full flex-1 ${
               isTrainerHubRoute
@@ -69,9 +69,16 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
             id="trainer-mobile-nav"
             role="dialog"
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-64 flex-col bg-secondary p-3 pt-14"
+            className={cx(
+              "absolute inset-y-0 left-0 flex h-full w-64 flex-col p-3 pt-14",
+              TRAINER_SHELL_CHROME_BG_CLASS,
+            )}
           >
-            <TrainerPanelSidebar onNavigate={() => setMenuOpen(false)} />
+            <TrainerPanelSidebar
+              account={account}
+              roles={roles}
+              onNavigate={() => setMenuOpen(false)}
+            />
           </div>
         </div>
       ) : null}

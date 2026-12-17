@@ -1,7 +1,10 @@
 "use server";
 
 import type { ActionResult } from "@/features/account/domain/action-result";
-import { validateCompanyProfileInput } from "@/features/account/domain/company-profile";
+import {
+  validateCompanyProfileInput,
+  validateTrainerProfileInput,
+} from "@/features/account/domain/company-profile";
 import { mapCompanyProfileSaveError } from "@/features/account/domain/map-company-profile-save-error";
 import {
   readOwnTrainerCompany,
@@ -27,7 +30,10 @@ export async function saveCompanyProfileAction(
     return { ok: false, formError: "Nie udało się zapisać." };
   }
 
-  const validated = validateCompanyProfileInput(parsed.data);
+  const validated =
+    typeof parsed.data.settlementKind === "string"
+      ? validateTrainerProfileInput(parsed.data)
+      : validateCompanyProfileInput(parsed.data);
   if (!validated.ok) {
     return { ok: false, fieldErrors: validated.fieldErrors };
   }

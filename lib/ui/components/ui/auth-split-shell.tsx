@@ -1,15 +1,21 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 import { AuthViewProvider, type AuthView } from "@/components/ui/auth-view";
-import { RibbonFieldGradient } from "@/components/ui/ribbon-field-gradient";
 import { ForgotPasswordPage } from "@/components/ui/forgot-password-page";
 import { LoginPage } from "@/components/ui/login-page";
 import { SignupPage } from "@/components/ui/signup-page";
+
+const authGateHeroArtSrc = "/images/login/login.webp";
+const authGateHeroPanelClassName =
+  "relative w-full shrink-0 overflow-hidden bg-[#E8F7FB] aspect-[3/2] max-h-[min(40vh,280px)] min-h-[200px] sm:aspect-[5/3] sm:max-h-[min(42vh,300px)] lg:aspect-auto lg:max-h-none lg:min-h-0 lg:flex-1";
+const authGateHeroImageClassName =
+  "object-cover object-[50%_24%] sm:object-[50%_28%] lg:object-[50%_32%]";
 
 function viewFromPath(path: string): AuthView {
   if (path.startsWith("/signup")) {
@@ -70,9 +76,17 @@ export function AuthSplitShell() {
   return (
     <AuthViewProvider value={show}>
       <div className="flex min-h-screen w-full flex-col bg-[#E8F7FB] lg:h-screen lg:flex-row">
-        <div className="relative min-h-[220px] flex-1 overflow-hidden lg:min-h-0">
-          <RibbonFieldGradient />
-          <div className="absolute top-6 left-6 z-10">
+        <div className={authGateHeroPanelClassName}>
+          <Image
+            src={authGateHeroArtSrc}
+            alt=""
+            fill
+            priority
+            unoptimized
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className={authGateHeroImageClassName}
+          />
+          <div className="absolute top-4 left-4 z-10 sm:top-6 sm:left-6">
             <Link
               href="/"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-black/20 backdrop-blur-sm transition-all hover:bg-black/30"
@@ -82,8 +96,8 @@ export function AuthSplitShell() {
             </Link>
           </div>
         </div>
-        <div className="flex flex-1 justify-center overflow-y-auto bg-white">
-          <div className="w-full max-w-md px-8 pt-24 pb-10">
+        <div className="flex flex-1 justify-center overflow-y-auto bg-white lg:items-center">
+          <div className="w-full max-w-md px-8 pt-16 pb-10 sm:pt-20 sm:pb-12 lg:py-14">
             <Suspense>
               <AuthFormPanel view={view} />
             </Suspense>

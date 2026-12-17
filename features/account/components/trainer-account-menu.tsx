@@ -22,6 +22,8 @@ import { cx } from "@/utils/cx";
 type Props = {
   account: TrainerShellAccount;
   roles: AppRole[];
+  /** `rail` sits at the bottom of the trainer nav, like Claude Console. */
+  placement?: "top" | "rail";
 };
 
 function MenuLink({
@@ -39,8 +41,8 @@ function MenuLink({
       aria-current={current ? "page" : undefined}
       className={cx(
         focusRingClassName,
-        "flex w-full rounded-lg px-2 py-2 text-sm font-medium text-primary no-underline hover:bg-tertiary",
-        current && "bg-tertiary",
+        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
+        current && "bg-[#f7f7f7]",
       )}
     >
       {children}
@@ -48,51 +50,59 @@ function MenuLink({
   );
 }
 
-export function TrainerAccountMenu({ account, roles }: Props) {
+export function TrainerAccountMenu({ account, roles, placement = "top" }: Props) {
   const pathname = usePathname() ?? "";
   const onAdminShell = pathname.startsWith("/admin");
   const dualRole = showRoleSwitcher(new Set(roles));
+  const inRail = placement === "rail";
 
   return (
     <AriaDialogTrigger>
       <AriaButton
         className={cx(
           focusRingClassName,
-          "inline-flex shrink-0 cursor-pointer rounded-full outline-none",
+          "cursor-pointer outline-none",
+          inRail
+            ? "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-black/5"
+            : "inline-flex shrink-0 rounded-full",
         )}
         aria-label={`Konto: ${account.displayName}`}
       >
-        <Avatar size="sm" initials={account.initials} alt={account.displayName} />
+        <Avatar size="sm" src={account.avatarUrl} initials={account.initials} alt="" />
+        {inRail ? (
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-medium leading-5 text-primary">
+              {account.displayName}
+            </span>
+            {account.email ? (
+              <span className="block truncate text-xs leading-4 text-tertiary">{account.email}</span>
+            ) : null}
+          </span>
+        ) : null}
       </AriaButton>
       <AriaPopover
-        placement="bottom end"
+        placement={inRail ? "top start" : "bottom end"}
         offset={8}
         className={({ isEntering, isExiting }) =>
           cx(
             TRAINER_HUB_DROPDOWN_PANEL_CLASS,
-            "w-64",
+            "w-[18.5rem]",
             isEntering && "animate-in fade-in duration-150 ease-out",
             isExiting && "animate-out fade-out duration-100 ease-in",
           )
         }
       >
         <AriaDialog className="outline-hidden">
-          <div className="border-b border-secondary px-3 py-3">
-            <p className="truncate text-sm font-semibold text-primary">{account.displayName}</p>
-            {account.email ? (
-              <p className="truncate text-xs text-tertiary">{account.email}</p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-0.5 p-1">
+          <p className="truncate px-3.5 pt-3 pb-1.5 text-[13px] leading-5 text-tertiary">
+            {account.email || account.displayName}
+          </p>
+          <div className="flex flex-col px-1.5 pb-1">
             <MenuLink href="/company" current={pathname.startsWith("/company")}>
-              <span className="flex items-center gap-2">
-                <User01 className="size-4 text-fg-quaternary" aria-hidden />
-                Profil
-              </span>
+              <User01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+              Profil
             </MenuLink>
             {dualRole ? (
               <>
-                <p className="px-2 pt-2 pb-1 text-xs font-semibold text-tertiary">Przełącz panel</p>
                 <MenuLink href="/months" current={!onAdminShell}>
                   Mój raport
                 </MenuLink>
@@ -101,14 +111,16 @@ export function TrainerAccountMenu({ account, roles }: Props) {
                 </MenuLink>
               </>
             ) : null}
+          </div>
+          <div className="border-t border-black/10 px-1.5 py-1">
             <a
               href="/auth/sign-out"
               className={cx(
                 focusRingClassName,
-                "mt-1 flex items-center gap-2 rounded-lg border-t border-secondary px-2 py-2.5 text-sm font-medium text-primary no-underline hover:bg-tertiary",
+                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-5 text-primary no-underline hover:bg-[#f7f7f7]",
               )}
             >
-              <LogOut01 className="size-4 text-fg-quaternary" aria-hidden />
+              <LogOut01 className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
               Wyloguj
             </a>
           </div>

@@ -150,7 +150,6 @@ describe("E08-07 Moje warsztaty domain", () => {
       "Raporty",
       "Moje warsztaty",
       "Placówki",
-      "Profil",
     ]);
   });
 });

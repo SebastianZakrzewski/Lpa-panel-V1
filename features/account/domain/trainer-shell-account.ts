@@ -4,6 +4,7 @@ export type TrainerShellAccount = {
   email: string;
   displayName: string;
   initials: string;
+  avatarUrl?: string | null;
 };
 
 export function trainerShellAccountFromUser(user: User): TrainerShellAccount {
@@ -19,6 +20,19 @@ export function trainerShellAccountFromUser(user: User): TrainerShellAccount {
     email,
     displayName,
     initials: initialsFromDisplayName(displayName),
+  };
+}
+
+export function trainerShellAccountFromProfile(input: {
+  email: string;
+  displayName: string;
+  avatarUrl?: string | null;
+}): TrainerShellAccount {
+  return {
+    email: input.email,
+    displayName: input.displayName,
+    initials: initialsFromDisplayName(input.displayName),
+    avatarUrl: input.avatarUrl ?? null,
   };
 }
 

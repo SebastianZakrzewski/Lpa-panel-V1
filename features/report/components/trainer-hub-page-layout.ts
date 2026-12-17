@@ -2,6 +2,12 @@
  * Shared layout tokens for trainer hub pages: `/pulpit`, `/reports`, `/months`.
  * Breakpoints: mobile <640 · tablet 640–1023 (sm–lg) · laptop 1024–1439 (lg) · desktop ≥1440.
  */
+/** Claude Console chrome: near-white shell, not `bg-secondary` gray. */
+export const TRAINER_SHELL_CHROME_BG_CLASS = "bg-[#fcfcfc]";
+export const TRAINER_SHELL_HAIRLINE_BORDER_COLOR_CLASS = "border-black/10";
+export const TRAINER_SHELL_RAIL_BORDER_CLASS = "border-r border-black/10";
+export const TRAINER_SHELL_CANVAS_BG_CLASS = "bg-white";
+
 export const TRAINER_HUB_CONTENT_MAX_WIDTH_CLASS = "max-w-[992px]";
 
 /** Side gutters: 24 px */
@@ -85,6 +91,10 @@ export const TRAINER_HUB_MAIN_CLASS = [
 
 /** Section stack: 16 · 20 · 24 · 24 px */
 export const TRAINER_HUB_SECTION_GAP_CLASS = "gap-4 sm:gap-5 lg:gap-6";
+
+/** Claude list region: hairline frame around a table or an empty state. */
+export const TRAINER_HUB_LIST_FRAME_CLASS =
+  "overflow-hidden rounded-xl border border-black/10 bg-white";
 
 /** Cards: 8 px, flat tertiary fill. */
 export const TRAINER_HUB_CARD_RADIUS_CLASS = "rounded-lg";

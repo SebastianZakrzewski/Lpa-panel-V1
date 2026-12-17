@@ -5,7 +5,6 @@ import {
   Building07,
   Calendar,
   File05,
-  Users01,
 } from "@untitledui/icons";
 
 export type TrainerPanelNavItem = {
@@ -39,11 +38,5 @@ export const TRAINER_PANEL_NAV_ITEMS: readonly TrainerPanelNavItem[] = [
     label: "Placówki",
     icon: Building07,
     match: (pathname) => pathname.startsWith("/facilities"),
-  },
-  {
-    href: "/company",
-    label: "Profil",
-    icon: Users01,
-    match: (pathname) => pathname.startsWith("/company"),
   },
 ] as const;

@@ -7,7 +7,7 @@ import {
 } from "../tests/support/fixtures";
 
 test.describe("E08-07 Moje warsztaty", () => {
-  test("trainer shell has five destinations at 1280 and 390 (E08-07-REQ-10)", async ({
+  test("trainer shell has four destinations at 1280 and 390 (E08-07-REQ-10)", async ({
     page,
   }, testInfo) => {
     const trainer = await createTrainerFixture();
@@ -29,7 +29,7 @@ test.describe("E08-07 Moje warsztaty", () => {
       await expect(nav.getByRole("link", { name: "Raporty" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Placówki" })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Profil" })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Profil" })).toHaveCount(0);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }

@@ -1,23 +1,25 @@
 "use client";
 
+import { Calendar } from "@untitledui/icons";
+
 import { WorkshopListStatusChip } from "@/features/report/components/moje-warsztaty-chips";
 import {
+  TrainerHubEmptyState,
+  TrainerHubListFrame,
+} from "@/features/report/components/trainer-hub-empty-state";
+import {
+  ADD_WORKSHOP_LABEL,
   MOJE_WARSZTATY_EMPTY_YEAR,
+  MOJE_WARSZTATY_EMPTY_YEAR_HINT,
   MOJE_WARSZTATY_FACILITY_FILTER_LABEL,
   MOJE_WARSZTATY_LIST_MODEL_HEADER,
   MOJE_WARSZTATY_LIST_STATUS_HEADER,
   MOJE_WARSZTATY_LIST_TERMIN_HEADER,
-  MOJE_WARSZTATY_TAB_LIST,
 } from "@/features/report/domain/report-messages";
-import {
-  MOJE_WARSZTATY_BODY_TEXT_CLASS,
-  MOJE_WARSZTATY_CARD_PADDING_CLASS,
-  MOJE_WARSZTATY_CARD_RADIUS_CLASS,
-} from "@/features/report/components/moje-warsztaty-page-layout";
-import { TRAINER_HUB_BUTTON_PRIMARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
+import { TRAINER_HUB_BUTTON_SECONDARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
 import type { TrainerWorkshopListRowView } from "@/features/report/domain/moje-warsztaty-workshop-list";
 import { Button } from "@/components/base/buttons/button";
-import { Table, TableCard } from "@/components/application/table/table";
+import { Table } from "@/components/application/table/table";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
@@ -33,16 +35,13 @@ export function MojeWarsztatyWorkshopsSection({
   onOpenWorkshop,
 }: Props) {
   return (
-    <TableCard.Root className={cx(MOJE_WARSZTATY_CARD_RADIUS_CLASS, "bg-transparent shadow-none ring-0")}>
-      <TableCard.Header title={MOJE_WARSZTATY_TAB_LIST} badge={listRows.length} />
-      <div className={MOJE_WARSZTATY_CARD_PADDING_CLASS}>
-        <WorkshopListPanel
-          rows={listRows}
-          addWorkshopHref={addWorkshopHref}
-          onOpenWorkshop={onOpenWorkshop}
-        />
-      </div>
-    </TableCard.Root>
+    <TrainerHubListFrame>
+      <WorkshopListPanel
+        rows={listRows}
+        addWorkshopHref={addWorkshopHref}
+        onOpenWorkshop={onOpenWorkshop}
+      />
+    </TrainerHubListFrame>
   );
 }
 
@@ -57,23 +56,29 @@ function WorkshopListPanel({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-3" role="status">
-        <p className={cx("text-secondary", MOJE_WARSZTATY_BODY_TEXT_CLASS)}>
-          {MOJE_WARSZTATY_EMPTY_YEAR}
-        </p>
-        {addWorkshopHref ? (
-          <Button href={addWorkshopHref} className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}>
-            Dodaj warsztat
-          </Button>
-        ) : null}
-      </div>
+      <TrainerHubEmptyState
+        icon={Calendar}
+        title={MOJE_WARSZTATY_EMPTY_YEAR}
+        description={MOJE_WARSZTATY_EMPTY_YEAR_HINT}
+        action={
+          addWorkshopHref ? (
+            <Button
+              href={addWorkshopHref}
+              color="secondary"
+              className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+            >
+              {`+ ${ADD_WORKSHOP_LABEL}`}
+            </Button>
+          ) : null
+        }
+      />
     );
   }
 
   return (
     <>
       <div className="hidden md:block">
-        <Table aria-label="Lista warsztatów" className="-mx-4 sm:-mx-6">
+        <Table aria-label="Lista warsztatów">
           <Table.Header>
             <Table.Head id="termin" label={MOJE_WARSZTATY_LIST_TERMIN_HEADER} isRowHeader />
             <Table.Head id="facility" label={MOJE_WARSZTATY_FACILITY_FILTER_LABEL} />
@@ -103,14 +108,14 @@ function WorkshopListPanel({
           </Table.Body>
         </Table>
       </div>
-      <ul className="space-y-3 md:hidden" aria-label="Lista warsztatów">
+      <ul className="divide-y divide-black/10 md:hidden" aria-label="Lista warsztatów">
         {rows.map((row) => (
           <li key={row.id}>
             <button
               type="button"
               className={cx(
                 focusRingClassName,
-                "flex w-full flex-col gap-2 rounded-lg border border-secondary bg-primary p-4 text-left",
+                "flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-[#f7f7f7]",
               )}
               onClick={() => {
                 onOpenWorkshop(row.id);

@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { SearchLg } from "@untitledui/icons";
 
-import type { AppRole } from "@/features/account/domain/app-role";
-import type { TrainerShellAccount } from "@/features/account/domain/trainer-shell-account";
-import { TrainerAccountMenu } from "@/features/account/components/trainer-account-menu";
 import { TrainerNotificationsMenu } from "@/features/account/components/trainer-notifications-menu";
 import { TrainerSearchPanel } from "@/features/account/components/trainer-search-panel";
+import {
+  TRAINER_SHELL_CHROME_BG_CLASS,
+  TRAINER_SHELL_HAIRLINE_BORDER_COLOR_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type TrainerTopBarProps = {
-  roles: AppRole[];
-  account: TrainerShellAccount;
   menuOpen: boolean;
   onOpenMenu: () => void;
 };
@@ -27,7 +27,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 /** Full-width 48px chrome — Claude Platform–style top bar above rail + content. */
-export function TrainerTopBar({ roles, account, menuOpen, onOpenMenu }: TrainerTopBarProps) {
+export function TrainerTopBar({ menuOpen, onOpenMenu }: TrainerTopBarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
@@ -46,8 +46,15 @@ export function TrainerTopBar({ roles, account, menuOpen, onOpenMenu }: TrainerT
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-3 border-b border-secondary bg-[#fcfcfc] px-4 md:px-6">
-        <div className="flex min-w-0 shrink-0 items-center gap-3 md:w-64 md:shrink-0">
+      <header
+        className={cx(
+          "sticky top-0 z-20 flex h-12 shrink-0 items-center gap-3 border-b px-4 md:px-6",
+          TRAINER_SHELL_CHROME_BG_CLASS,
+          "border-b",
+          TRAINER_SHELL_HAIRLINE_BORDER_COLOR_CLASS,
+        )}
+      >
+        <div className="flex min-w-0 shrink-0 items-center gap-3">
           <button
             type="button"
             className={cx(
@@ -60,8 +67,12 @@ export function TrainerTopBar({ roles, account, menuOpen, onOpenMenu }: TrainerT
           >
             Menu
           </button>
-          <p className="hidden truncate text-[13px] font-medium text-primary md:block">Panel LPA</p>
-          <p className="truncate text-[13px] font-medium text-primary md:hidden">Life Plan Academy</p>
+          <Link href="/pulpit" className="flex min-w-0 items-center gap-2.5 text-primary no-underline">
+            <img src="/images/brand/lpa-mark.png" alt="" className="h-8 w-auto shrink-0" />
+            <span className="truncate font-display text-[17px] font-medium leading-none tracking-[-0.03em]">
+              Panel LifePlan Academy
+            </span>
+          </Link>
         </div>
 
         <div className="flex min-w-0 flex-1 justify-center">
@@ -98,7 +109,6 @@ export function TrainerTopBar({ roles, account, menuOpen, onOpenMenu }: TrainerT
             <SearchLg className="size-5" aria-hidden />
           </button>
           <TrainerNotificationsMenu />
-          <TrainerAccountMenu account={account} roles={roles} />
         </div>
       </header>
       <TrainerSearchPanel isOpen={searchOpen} onOpenChange={setSearchOpen} />

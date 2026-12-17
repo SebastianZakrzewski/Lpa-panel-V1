@@ -9,6 +9,10 @@ import { resendConfirmationAction } from "@/features/account/actions/resend-conf
 import { signInAction } from "@/features/account/actions/sign-in-action";
 import { CheckMailPanel } from "@/features/account/components/check-mail-panel";
 import { useAuthViewSwitch } from "@/components/ui/auth-view";
+import {
+  AUTH_GATE_NAV_LINK_CLASS,
+  AUTH_GATE_NAV_LINK_SM_CLASS,
+} from "@/components/ui/auth-gate-nav-link";
 import { GoogleOAuthButton } from "@/components/ui/google-oauth-button";
 
 export function LoginPage() {
@@ -88,7 +92,7 @@ export function LoginPage() {
               Nie masz konta?{" "}
               <a
                 href="/signup"
-                className="font-medium text-blue-600 hover:text-blue-700"
+                className={AUTH_GATE_NAV_LINK_CLASS}
                 onClick={(event) => {
                   event.preventDefault();
                   showAuthView("signup");
@@ -186,7 +190,7 @@ export function LoginPage() {
               </label>
               <a
                 href="/forgot-password"
-                className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                className={AUTH_GATE_NAV_LINK_SM_CLASS}
                 onClick={(event) => {
                   event.preventDefault();
                   showAuthView("forgot-password");

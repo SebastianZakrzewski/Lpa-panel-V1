@@ -99,6 +99,10 @@ export const MOJE_WARSZTATY_YEAR_LABEL = "Rok";
 export const MOJE_WARSZTATY_FACILITY_FILTER_LABEL = "Placówka";
 export const MOJE_WARSZTATY_ALL_FACILITIES = "Wszystkie placówki";
 export const MOJE_WARSZTATY_EMPTY_YEAR = "Brak warsztatów w wybranym roku.";
+export const MOJE_WARSZTATY_EMPTY_YEAR_HINT =
+  "Dodaj warsztat albo wybierz inny rok.";
+export const RAPORTY_MONTH_EMPTY = "Brak warsztatów w tym miesiącu.";
+export const RAPORTY_MONTH_EMPTY_HINT = "Dodaj warsztat albo złóż raport zerowy.";
 export const MOJE_WARSZTATY_TILE_STATUS_TODO = "Do zaraportowania";
 export const MOJE_WARSZTATY_TILE_STATUS_ZERO = "Bez warsztatów";
 export const MOJE_WARSZTATY_FUTURE_MONTH = "Przyszły miesiąc";
