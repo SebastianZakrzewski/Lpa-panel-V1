@@ -35,6 +35,27 @@ function trainerMobileShellNav(page: import("@playwright/test").Page) {
   return page.getByRole("dialog", { name: "Menu", exact: true });
 }
 
+const SETTLEMENT_GROUP_LABEL = "Forma rozliczenia";
+const SETTLEMENT_INVOICE_LABEL =
+  "Prowadzę działalność gospodarczą i rozliczam się na podstawie faktury";
+
+async function selectInvoiceSettlement(page: import("@playwright/test").Page) {
+  const settlementGroup = page.getByRole("radiogroup", {
+    name: SETTLEMENT_GROUP_LABEL,
+    exact: true,
+  });
+  await settlementGroup.getByText(SETTLEMENT_INVOICE_LABEL, { exact: true }).click();
+  await expect(
+    page.getByRole("radio", { name: SETTLEMENT_INVOICE_LABEL, exact: true }),
+  ).toBeChecked();
+}
+
+async function fillTrainerProfileBasics(page: import("@playwright/test").Page) {
+  await page.locator('input[name="firstName"]').fill("Anna");
+  await page.locator('input[name="lastName"]').fill("Nowak");
+  await selectInvoiceSettlement(page);
+}
+
 async function latestConfirmationLink(email: string): Promise<string> {
   const query = encodeURIComponent(`to:${email}`);
   for (let i = 0; i < 40; i += 1) {
@@ -86,7 +107,10 @@ test.describe("signup and company profile", () => {
     await page.goto(confirmUrl);
     await expect(page).toHaveURL(/\/company/);
 
+    await fillTrainerProfileBasics(page);
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
+    await page.locator('input[name="companyTaxId"]').fill("1234567890");
+    await page.locator('input[name="companyAddress"]').fill("ul. Testowa 1");
     const saveProfile = page.waitForResponse(
       (response) =>
         response.request().method() === "POST" && response.url().includes("/company"),
@@ -184,6 +208,7 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
+    await fillTrainerProfileBasics(page);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
     await openTrainerMobileMenu(page);
     await trainerMobileShellNav(page)
@@ -201,6 +226,7 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
+    await fillTrainerProfileBasics(page);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
     await page.waitForFunction(() => window.history.state?.companyLeaveGuard === true);
     await page.goBack();
@@ -242,6 +268,7 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, password);
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
+    await fillTrainerProfileBasics(page);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
     await page.waitForFunction(() => window.history.state?.companyLeaveGuard === true);
     await page.goBack();
@@ -251,35 +278,42 @@ test.describe("signup and company profile", () => {
     await expect(page).toHaveURL(/\/company/);
   });
 
-  test("restoring a dirty company name leaves on the first Back without a dialog", async ({
+  test("restoring a dirty first name leaves on the first Back without a dialog", async ({
     page,
   }) => {
     const email = `osoba-${Date.now()}@example.com`;
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await page.locator('input[name="companyName"]').fill("Tymczasowa nazwa");
-    await page.locator('input[name="companyName"]').fill("");
+    const firstNameInput = page.locator('input[name="firstName"]');
+    const initialFirstName = await firstNameInput.inputValue();
+    await firstNameInput.fill("Tymczasowe imię");
+    await firstNameInput.fill(initialFirstName);
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).not.toHaveURL(/\/company/);
   });
 
-  test("company profile exposes four profile fields and no invoice or bank controls", async ({
+  test("company profile shows personal fields and invoice company fields only after invoice choice", async ({
     page,
   }) => {
     const email = `osoba-${Date.now()}@example.com`;
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
+    await expect(page.locator('input[name="firstName"]')).toHaveCount(1);
+    await expect(page.locator('input[name="lastName"]')).toHaveCount(1);
+    await expect(page.locator('input[name="phone"]')).toHaveCount(1);
+    await expect(page.locator('input[name="billingEmail"]')).toHaveCount(1);
+    await expect(page.locator('input[name="companyName"]')).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: SETTLEMENT_INVOICE_LABEL, exact: true })).toHaveCount(
+      1,
+    );
+    await expect(page.getByLabel(/bank/i)).toHaveCount(0);
+    await selectInvoiceSettlement(page);
     await expect(page.locator('input[name="companyName"]')).toHaveCount(1);
     await expect(page.locator('input[name="companyTaxId"]')).toHaveCount(1);
     await expect(page.locator('input[name="companyAddress"]')).toHaveCount(1);
-    await expect(page.locator('input[name="companyPhone"]')).toHaveCount(1);
-    await expect(page.locator("input")).toHaveCount(4);
-    await expect(page.getByLabel(/faktur/i)).toHaveCount(0);
-    await expect(page.getByLabel(/bank/i)).toHaveCount(0);
-    await expect(page.getByLabel(/rozliczeni/i)).toHaveCount(0);
   });
 
   test("shows NIP and digit-sequence validation sentences on the company screen", async ({
@@ -289,6 +323,7 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
+    await fillTrainerProfileBasics(page);
     await page.locator('input[name="companyTaxId"]').fill("123456789");
     await page.getByRole("button", { name: "Zapisz" }).click();
     await expect(page.getByText("NIP ma 10 cyfr.")).toBeVisible();
@@ -307,7 +342,10 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
+    await fillTrainerProfileBasics(page);
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
+    await page.locator('input[name="companyTaxId"]').fill("1234567890");
+    await page.locator('input[name="companyAddress"]').fill("ul. Testowa 1");
     await openTrainerMobileMenu(page);
     await trainerMobileShellNav(page)
       .getByRole("link", { name: "Moje warsztaty", exact: true })
