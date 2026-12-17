@@ -7,7 +7,7 @@ sources:
   - ../prd-panel-lpa-v1/prd-panel-lpa-v2-delta.md
   - ../../brief-panel-lpa/brief-panel-lpa.md
   - ../../discovery/discovery-sesja-01.md
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Doświadczenie — Panel LPA v1
@@ -34,9 +34,9 @@ Jeden trener ma jeden raport na jeden miesiąc (FR-59, FR-60). Warsztat nie prze
 
 ## Information architecture
 
-Po zalogowaniu obie role dostają jedną powłokę: szyna po lewej, treść po prawej. Szyna ma 244 px i zostaje przy zmianie widoku. Treść nie przeładowuje szyny.
+Po zalogowaniu obie role dostają jedną powłokę: szyna po lewej, treść po prawej. Szyna zostaje przy zmianie widoku. Treść nie przeładowuje szyny. Szerokość szyny trenera i administratora oraz chrom (typografia, tło, marka w nagłówku) są jak w bieżącej implementacji UI na gałęzi roboczej — decyzja właściciela 2026-12-17: **zostaje jak jest**, bez powrotu do wcześniejszych tokenów z samego `DESIGN.md` z 2026-12-16.
 
-Poniżej 640 px trener nie widzi szyny. Te same cele są w dolnej belce, w tej samej kolejności co szyna, z pełnymi etykietami (owner 2026-12-16 04:08). Poniżej 1024 px administrator otwiera tę samą szynę z nagłówka. Stół i panel boczny są od 1024 px.
+Poniżej `md` (768 px) trener nie widzi szyny bocznej. Cele nawigacyjne otwiera z nagłówka przyciskiem **Menu** — pełnoekranowy panel (`role="dialog"`) z tą samą listą co na desktopie, pełne etykiety po polsku, zamknięcie krzyżykiem lub Esc (owner 2026-12-17; zastępuje dolną belkę z 2026-12-16 04:08). Dolnej belki z pięcioma skrótami nie ma. Poniżej 1024 px administrator na wąskim ekranie nadal korzysta z szyny od `sm` w górę jak w implementacji; stół i panel boczny odczytu raportu są od 1024 px.
 
 ### Wejście
 
@@ -50,7 +50,7 @@ Rejestracja nie tworzy administratora. Decyzja właściciela z 2026-12-13: konto
 
 ### Trener
 
-Owner decision 2026-12-16 04:08 (supersedes 2026-12-16 nav v1): szyna trenera ma **cztery** cele: **Pulpit**, **Moje warsztaty**, **Placówki**, **Profil** (SCR-04). Nie ma osobnego celu „Raport”. **Pulpit** jest domem po zalogowaniu (FR-102), także gdy konto ma obie role. Wylogowanie jest na dole szyny, nie między celami. Na telefonie wylogowanie jest w nagłówku, a cele w dolnej belce. Chrom szyny: SCR-RAIL-01, `mockups/szyna-navigation-base.html`.
+Owner decision 2026-12-17 (supersedes 2026-12-16 04:08 nav count): szyna trenera ma **pięć** celów w menu: **Pulpit**, **Raporty** (`/reports`, siatka miesięcy), **Moje warsztaty** (`/months`, lista i filtry), **Placówki**, **Rozliczenia** (`/settlements`). **Profil firmy** (SCR-04) jest w menu konta, nie jako osobna pozycja szyny. **Pulpit** jest domem po zalogowaniu (FR-102), także gdy konto ma obie role. Wylogowanie i konto: na desktopie w stopce szyny; na telefonie w nagłówku i w panelu Menu. Nawigacja na telefonie wyłącznie przez Menu (patrz wyżej). Chrom szyny jak w bieżącym UI (ikony, 256 px, marka „Panel LifePlan Academy”) — owner 2026-12-17: bez rollbacku do mockupu SCR-RAIL-01.
 
 | Powierzchnia | ID | Po co | Epik | FR (v2 delta) |
 | --- | --- | --- | --- | --- |
@@ -95,11 +95,12 @@ Otwarty miesiąc to obowiązek nieprzyszły ze statusem **Do zaraportowania** lu
 
 ### Administrator
 
-Szyna administratora ma cztery cele: Przegląd, Macierz, Trenerzy, Placówki. Przegląd jest startem. Eksport miesiąca jest na przeglądzie i na macierzy. Zestawienie zostaje jednym kliknięciem po wyborze miesiąca (NFR-06).
+Szyna administratora (owner 2026-12-17, jak w implementacji): **Przegląd**, **Macierz**, **Trenerzy**, **Eksport raportów** (`/admin/export`), **Placówki**. Przegląd jest startem i pokazuje **tylko liczby** miesiąca (szkic / złożony / brak). Dwa pliki `.xlsx` całego miesiąca pobiera się jednym kliknięciem (NFR-06) z paska miesiąca na Macierzy (i Trenerzy), z listy na **Eksport raportów**, oraz z Menu poleceń; na stronie Eksport raportów pasek nie duplikuje przycisków pobierania. Przegląd w pasku miesiąca nadal może oferować skróty eksportu — owner 2026-12-17: zostaje jak jest.
 
 | Powierzchnia | Po co | Epik |
 | --- | --- | --- |
-| Przegląd miesiąca | Liczby wybranego miesiąca i dwa pliki .xlsx | E04, E06 |
+| Przegląd miesiąca | Liczby wybranego miesiąca | E04, E06 |
+| Eksport raportów | Lista dwóch plików .xlsx za wybrany miesiąc | E06 |
 | Macierz | Trenerzy na miesiące, status w komórce | E04, E06 |
 | Trenerzy | Tabela firm, filtr miesiąca i statusu, podgląd z boku | E06 |
 | Odczyt raportu | Treść tylko po złożeniu | E03, E06 |
@@ -535,7 +536,7 @@ Items below are not silent product choices. Binding FR sentences and owner decis
 | OQ-D3 | Age bounds if owner changes FR numbers. | Fields „Wiek od” / „Wiek do” with 1–99 in mocks. |
 | OQ-D5 | County dataset. | Dependent select and empty state when voivodeship clears county; no sample county names in public mocks beyond „Najpierw wybierz województwo”. |
 | OQ-D7 | Admin overview counters unchanged. | No v2 mockup changes to SCR-14. |
-| UX-F1 | *(closed 2026-12-16 04:08)* Four nav items; full labels on mobile bottom bar. | — |
+| UX-F1 | *(superseded 2026-12-17)* Mobile: full labels in header Menu dialog; no bottom bar. Rail: five trainer destinations + Profil in account menu. | — |
 | UX-F2 | Administrator facility list: show „Niekompletna” badge or completeness column? | FR-108 requires badge on **trainer** list only; admin mockup shows filters without mandating badge (read-only preview unchanged). |
 
 ## Changelog
@@ -546,7 +547,8 @@ Items below are not silent product choices. Binding FR sentences and owner decis
 
 2026-12-16 04:19, owner. SCR-22 month-picker; warsztaty na placówce; FR-112–FR-121. Mockupy: `wybor-miesiaca-dialog.html`, `raport-szkic-v2-nowa-z-placowki.html`.
 
-2026-12-16 04:08, owner. Nav merge: cztery cele (Pulpit, Moje warsztaty, Placówki, Profil). SCR-17 = siatka miesięcy + lista warsztatów; SCR-03 wchłonięte.
+2026-12-17, owner. Bieżący UI na gałęzi roboczej jest źródłem nawigacji i chromu: trener Menu na mobile, pięć pozycji szyny + Profil w koncie, admin piąta pozycja Eksport raportów, huby fotograficzne, Rozliczenia. Audyt `ux-audit-branding-ui-2026-12-17.md` — rekomendacje R-1–R-9 **nie są planowane**, chyba że właściciel zmieni zdanie.
+2026-12-16 04:08, owner. Nav merge: cztery cele (Pulpit, Moje warsztaty, Placówki, Profil). SCR-17 = siatka miesięcy + lista warsztatów; SCR-03 wchłonięte. *(Część nawigacji zastąpiona decyzją 2026-12-17 powyżej.)*
 
 2026-12-16, owner. PRD v2 delta UX: SCR-16/17/21, facility and workshop form v2, submit dialog with truth checkbox, facility list filters. Mockups v2; SCR-RAIL-01 updated.
 
