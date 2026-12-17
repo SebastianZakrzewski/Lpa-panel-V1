@@ -77,7 +77,7 @@ test.describe("E08-01 multiple workshops in open month", () => {
       await saveWorkshopDraftFromComposer(page);
       await expect(
         workshopList.getByRole("listitem").filter({ hasText: facilityA }),
-      ).toContainText(polishDateLabelFromIso("2026-08-10"), {
+      ).toContainText(/2026-08-10/, {
         timeout: 30_000,
       });
 
