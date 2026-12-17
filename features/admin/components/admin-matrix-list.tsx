@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { loadAdminReportPreviewAction } from "@/features/admin/actions/load-admin-report-preview-action";
 import { AdminSubmittedReportPreview } from "@/features/admin/components/admin-submitted-report-preview";
 import {
-  ADMIN_BLANK_COMPANY,
   ADMIN_DRAFT_CELL_SENTENCE,
   ADMIN_EMPTY_TRAINERS,
   ADMIN_MATRIX_CAPTION,
@@ -157,7 +156,7 @@ export function AdminMatrixList({
             {trainers.map((row) => {
               const cell = selectedMonthCell(row);
               const company =
-                row.companyName?.trim() || ADMIN_BLANK_COMPANY;
+                row.displayName;
               const focusKey = `${row.trainerId}-${selectedMonth}`;
               return (
                 <li
@@ -217,7 +216,7 @@ export function AdminMatrixList({
                 <Table.Body>
                   {trainers.map((row) => {
                     const company =
-                      row.companyName?.trim() || ADMIN_BLANK_COMPANY;
+                      row.displayName;
                     return (
                       <Table.Row key={row.trainerId}>
                         <Table.Cell className="align-top font-semibold text-primary">

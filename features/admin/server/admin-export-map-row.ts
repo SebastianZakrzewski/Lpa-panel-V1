@@ -1,6 +1,5 @@
 import {
   assertSubmittedWorkshopReportContext,
-  companyNameForExport,
   countyLabelForExport,
   declarationCellsForExport,
   dictionaryLabel,
@@ -10,6 +9,7 @@ import {
   optionalExportNumber,
   optionalExportText,
 } from "@/features/admin/domain/admin-export-workbook";
+import { trainerAdminDisplayNameForExport } from "@/features/admin/domain/trainer-admin-display-name";
 import type { WorkshopExportDictionaryMaps } from "@/features/admin/repositories/admin-export-dictionaries";
 import type { SubmittedWorkshopExportRow } from "@/features/admin/repositories/admin-export-read-repository";
 import type { WorkshopModelKey } from "@/features/report/domain/workshop-report";
@@ -102,7 +102,12 @@ export function mapWorkshopRowForExport(
   );
 
   const model = mapOrganizerToModel(row.organizer, row.own_pricing);
-  const companyName = companyNameForExport(row.trainers.company_name);
+  const companyName = trainerAdminDisplayNameForExport({
+    settlementKind: row.trainers.settlement_kind,
+    firstName: row.trainers.first_name,
+    lastName: row.trainers.last_name,
+    companyName: row.trainers.company_name,
+  });
   const facility = row.facilities;
   const declaration = declarationCellsForExport(embed.declaration_at, companyName);
 

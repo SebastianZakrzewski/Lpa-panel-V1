@@ -55,6 +55,9 @@ function baseRow(overrides: Partial<SubmittedWorkshopExportRow> = {}): Submitted
     course_text: "Opis zajęć",
     trainers: {
       company_name: "Firma ABC",
+      first_name: "Anna",
+      last_name: "Test",
+      settlement_kind: "invoice",
       created_at: "2026-01-01T00:00:00Z",
       monthly_reports: [
         {
@@ -133,6 +136,9 @@ describe("E08 workshop export v2 (E08-10-REQ-01..05)", () => {
       baseRow({
         trainers: {
           company_name: null,
+          first_name: "Anna",
+          last_name: "Test",
+          settlement_kind: "invoice",
           created_at: "2026-01-01T00:00:00Z",
           monthly_reports: [
             {

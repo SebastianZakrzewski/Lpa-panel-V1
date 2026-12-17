@@ -5,6 +5,7 @@ import {
   stageFromReport,
   type MatrixReportStage,
 } from "@/features/admin/domain/matrix-month-cell";
+import { trainerAdminDisplayName } from "@/features/admin/domain/trainer-admin-display-name";
 import type { AdminTrainerListRow } from "@/features/admin/repositories/admin-matrix-repository";
 
 export type MatrixMonthCellView = {
@@ -17,10 +18,20 @@ export type MatrixMonthCellView = {
 
 export type MatrixTrainerRowView = {
   trainerId: string;
-  companyName: string | null;
+  /** Resolved for admin UI (AD-108). */
+  displayName: string;
   createdAt: string;
   monthCells: MatrixMonthCellView[] | null;
 };
+
+function displayNameForTrainer(trainer: AdminTrainerListRow): string {
+  return trainerAdminDisplayName({
+    settlementKind: trainer.settlement_kind,
+    firstName: trainer.first_name,
+    lastName: trainer.last_name,
+    companyName: trainer.company_name,
+  });
+}
 
 export function classifyTrainerMonthsForMatrix(input: {
   trainer: AdminTrainerListRow;
@@ -49,7 +60,7 @@ export function buildMatrixTrainerRow(input: {
   if (!input.trainer.first_reporting_month) {
     return {
       trainerId: input.trainer.id,
-      companyName: input.trainer.company_name,
+      displayName: displayNameForTrainer(input.trainer),
       createdAt: input.trainer.created_at,
       monthCells: null,
     };
@@ -70,7 +81,7 @@ export function buildMatrixTrainerRow(input: {
 
   return {
     trainerId: input.trainer.id,
-    companyName: input.trainer.company_name,
+    displayName: displayNameForTrainer(input.trainer),
     createdAt: input.trainer.created_at,
     monthCells,
   };

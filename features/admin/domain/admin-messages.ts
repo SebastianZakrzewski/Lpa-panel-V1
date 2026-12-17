@@ -7,6 +7,7 @@ export const ADMIN_CLEAR_FILTER = "Wyczyść filtr";
 export const ADMIN_DRAFT_CELL_SENTENCE = "Szkic. Treść jest niewidoczna.";
 export const ADMIN_OPEN_REPORT_LABEL = "Otwórz";
 export const ADMIN_BLANK_COMPANY = "Profil bez nazwy firmy";
+export const ADMIN_BLANK_CONTRACT_SETTLEMENT = "Profil bez danych rozliczeniowych";
 export const ADMIN_MATRIX_CAPTION =
   "Macierz miesięcy — trenerzy w wierszach, miesiące w kolumnach.";
 export const ADMIN_PREV_PAGE = "Poprzednia";

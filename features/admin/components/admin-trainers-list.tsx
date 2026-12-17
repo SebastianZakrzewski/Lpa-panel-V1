@@ -7,7 +7,6 @@ import { Button } from "@/components/base/buttons/button";
 import { loadAdminReportPreviewAction } from "@/features/admin/actions/load-admin-report-preview-action";
 import { AdminSubmittedReportPreview } from "@/features/admin/components/admin-submitted-report-preview";
 import {
-  ADMIN_BLANK_COMPANY,
   ADMIN_CLEAR_FILTER,
   ADMIN_EMPTY_TRAINERS,
   ADMIN_FILTER_MISS,
@@ -137,7 +136,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                   <Table.Body>
                     {filtered.map((row) => {
                       const cell = row.monthCells?.find((c) => c.month === selectedMonth);
-                      const company = row.companyName?.trim() || ADMIN_BLANK_COMPANY;
+                      const company = row.displayName;
                       return (
                         <Table.Row key={row.trainerId}>
                           <Table.Cell className="font-medium text-primary">{company}</Table.Cell>
@@ -192,7 +191,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
             <ul className="mt-6 flex flex-col gap-2 sm:hidden">
               {filtered.map((row) => {
                 const cell = row.monthCells?.find((c) => c.month === selectedMonth);
-                const company = row.companyName?.trim() || ADMIN_BLANK_COMPANY;
+                const company = row.displayName;
                 return (
                   <li
                     key={row.trainerId}

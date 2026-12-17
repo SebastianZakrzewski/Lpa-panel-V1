@@ -37,6 +37,9 @@ function rowWithEmbed(status: string): SubmittedWorkshopExportRow {
     course_text: null,
     trainers: {
       company_name: "Firma",
+      first_name: "Anna",
+      last_name: "Test",
+      settlement_kind: "invoice",
       created_at: "2026-01-01T00:00:00Z",
       monthly_reports: [
         {
@@ -57,6 +60,19 @@ describe("mapWorkshopRowForExport (INV-7c/d)", () => {
     const mapped = mapWorkshopRowForExport(rowWithEmbed("submitted"), "2026-06-01", dictionaries);
     expect(mapped.model).toBe("kf");
     expect(mapped.children).toBe(2);
+  });
+
+  it("uses personal names for contract settlement in export row (FR-127)", () => {
+    const contractRow = rowWithEmbed("submitted");
+    contractRow.trainers = {
+      ...contractRow.trainers,
+      settlement_kind: "contract",
+      first_name: "Jan",
+      last_name: "Nowak",
+      company_name: "Firma ukryta",
+    };
+    const mapped = mapWorkshopRowForExport(contractRow, "2026-06-01", dictionaries);
+    expect(mapped.companyName).toBe("Jan Nowak");
   });
 
   it("mutation: open embed must throw (filter removal)", () => {
