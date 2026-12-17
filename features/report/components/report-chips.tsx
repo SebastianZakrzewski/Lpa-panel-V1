@@ -11,7 +11,7 @@ import {
 } from "@/features/report/domain/report-messages";
 
 const chipBase =
-  "inline-flex rounded-full px-2 py-0.5 text-xs font-medium";
+  "inline-flex rounded-full bg-tertiary px-2 py-0.5 text-[12px] font-medium leading-5 text-primary";
 
 export function timingLabel(timing: MonthTiming): string {
   switch (timing) {
@@ -27,11 +27,7 @@ export function timingLabel(timing: MonthTiming): string {
 export function TimingChip({ timing }: { timing: MonthTiming }) {
   const label = timingLabel(timing);
   const className =
-    timing === "on_time"
-      ? `${chipBase} bg-success-primary text-success-primary`
-      : timing === "late"
-        ? `${chipBase} bg-warning-primary text-warning-primary`
-        : `${chipBase} bg-[var(--color-report-backlog-bg)] text-[var(--color-report-backlog-text)]`;
+    timing === "late" ? `${chipBase} bg-[#F8B322]/25` : chipBase;
 
   return <span className={className}>{label}</span>;
 }
@@ -43,12 +39,7 @@ export function StageChip({ status }: { status: "missing" | "open" | "submitted"
       : status === "open"
         ? STAGE_OPEN_CHIP
         : STAGE_MISSING_CHIP;
-  const className =
-    status === "submitted"
-      ? `${chipBase} bg-success-primary text-success-primary`
-      : status === "open"
-        ? `${chipBase} bg-[var(--color-report-draft-bg)] text-[var(--color-report-draft-text)]`
-        : `${chipBase} bg-secondary text-secondary`;
+  const className = status === "open" ? `${chipBase} bg-[#F8B322]/25` : chipBase;
 
   return <span className={className}>{label}</span>;
 }
@@ -56,6 +47,6 @@ export function StageChip({ status }: { status: "missing" | "open" | "submitted"
 export function KindChip({ kind }: { kind: "workshops" | "zero" }) {
   const label = kind === "zero" ? ZERO_REPORT_CHIP : WORKSHOPS_REPORT_CHIP;
   return (
-    <span className={`${chipBase} bg-secondary text-secondary`}>{label}</span>
+    <span className={chipBase}>{label}</span>
   );
 }

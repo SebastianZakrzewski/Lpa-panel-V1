@@ -70,6 +70,9 @@ export const PULPIT_GREETING_PREFIX = "Dzień dobry";
 export const PULPIT_MONTHLY_REPORT_LABEL = "Raport miesięczny";
 export const PULPIT_YEAR_SUMMARY_HEADING = "Podsumowanie roku";
 export const PULPIT_WORKSHOPS_SIDEBAR_TITLE = "Moje warsztaty";
+export const TRAINER_HUB_PROMO_TAGLINE = "Każdy warsztat to początek nowej drogi.";
+/** @deprecated Use TRAINER_HUB_PROMO_TAGLINE */
+export const MOJE_WARSZTATY_PROMO_TAGLINE = TRAINER_HUB_PROMO_TAGLINE;
 export const PULPIT_WORKSHOPS_SEE_ALL = "Wszystkie";
 export const PULPIT_WORKSHOPS_TODAY = "Dzisiaj";
 export const PULPIT_WORKSHOPS_EMPTY = "Brak warsztatów w wybranym roku.";
@@ -97,6 +100,10 @@ export const MOJE_WARSZTATY_YEAR_LABEL = "Rok";
 export const MOJE_WARSZTATY_FACILITY_FILTER_LABEL = "Placówka";
 export const MOJE_WARSZTATY_ALL_FACILITIES = "Wszystkie placówki";
 export const MOJE_WARSZTATY_EMPTY_YEAR = "Brak warsztatów w wybranym roku.";
+export const MOJE_WARSZTATY_EMPTY_YEAR_HINT =
+  "Dodaj warsztat albo wybierz inny rok.";
+export const RAPORTY_MONTH_EMPTY = "Brak warsztatów w tym miesiącu.";
+export const RAPORTY_MONTH_EMPTY_HINT = "Dodaj warsztat albo złóż raport zerowy.";
 export const MOJE_WARSZTATY_TILE_STATUS_TODO = "Do zaraportowania";
 export const MOJE_WARSZTATY_TILE_STATUS_ZERO = "Bez warsztatów";
 export const MOJE_WARSZTATY_FUTURE_MONTH = "Przyszły miesiąc";

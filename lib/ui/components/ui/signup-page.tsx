@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { signupAction } from "@/features/account/actions/signup-action";
 import { CheckMailPanel } from "@/features/account/components/check-mail-panel";
 import { useAuthViewSwitch } from "@/components/ui/auth-view";
+import { AUTH_GATE_NAV_LINK_CLASS } from "@/components/ui/auth-gate-nav-link";
 import { GoogleOAuthButton } from "@/components/ui/google-oauth-button";
 import {
   TurnstileField,
@@ -96,7 +97,7 @@ export function SignupPage() {
               Masz już konto?{" "}
               <a
                 href="/login"
-                className="font-medium text-blue-600 hover:text-blue-700"
+                className={AUTH_GATE_NAV_LINK_CLASS}
                 onClick={(event) => {
                   event.preventDefault();
                   showAuthView("login");

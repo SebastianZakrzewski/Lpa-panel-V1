@@ -19,6 +19,13 @@ const lpaStyles = sortCx({
     labelSelected: "text-primary",
 });
 
+const trainerStyles = sortCx({
+    root: "group/item relative flex h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-2 outline-focus-ring transition duration-100 ease-linear select-none no-underline hover:bg-primary_hover focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
+    rootSelected: "bg-tertiary hover:bg-tertiary",
+    label: "flex-1 text-sm font-medium text-primary",
+    labelSelected: "text-primary",
+});
+
 /**
  * Props shared between the collapsible and link variants
  */
@@ -35,8 +42,8 @@ interface NavItemCommonProps {
     onClick?: MouseEventHandler;
     /** Content to display. */
     children?: ReactNode;
-    /** Visual variant; `lpa` matches DESIGN.md signed-in rail chrome. */
-    variant?: "default" | "lpa";
+    /** Visual variant. `lpa` is the admin rail. `trainer` is the quiet 36 px rail. */
+    variant?: "default" | "lpa" | "trainer";
 }
 
 /**
@@ -72,14 +79,16 @@ export const NavItemBase = (props: NavItemBaseProps) => {
         ...rest
     } = props;
 
+    const isTrainer = variant === "trainer";
     const isLpa = variant === "lpa";
-    const showIcon = Icon && !isLpa;
+    const showIcon = Boolean(Icon) && (isTrainer || !isLpa);
 
-    const iconElement = showIcon && (
+    const iconElement = showIcon && Icon && (
         <Icon
             aria-hidden="true"
             className={cx(
-                "mr-2 size-5 shrink-0 text-fg-quaternary transition-inherit-all group-hover/item:text-fg-quaternary_hover",
+                "size-5 shrink-0 text-fg-quaternary transition-inherit-all group-hover/item:text-fg-quaternary_hover",
+                !isTrainer && "mr-2",
                 current && "text-fg-quaternary_hover",
             )}
         />
@@ -97,13 +106,15 @@ export const NavItemBase = (props: NavItemBaseProps) => {
     const labelElement = (
         <span
             className={cx(
-                isLpa
-                    ? cx(lpaStyles.label, truncate && "truncate", current && lpaStyles.labelSelected)
-                    : cx(
-                          "flex-1 text-sm font-semibold text-secondary transition-inherit-all group-hover/item:text-secondary_hover",
-                          truncate && "truncate",
-                          current && "text-secondary_hover",
-                      ),
+                isTrainer
+                    ? cx(trainerStyles.label, truncate && "truncate", current && trainerStyles.labelSelected)
+                    : isLpa
+                      ? cx(lpaStyles.label, truncate && "truncate", current && lpaStyles.labelSelected)
+                      : cx(
+                            "flex-1 text-sm font-semibold text-secondary transition-inherit-all group-hover/item:text-secondary_hover",
+                            truncate && "truncate",
+                            current && "text-secondary_hover",
+                        ),
             )}
         >
             {children}
@@ -141,13 +152,15 @@ export const NavItemBase = (props: NavItemBaseProps) => {
             isDisabled={isDisabled}
             onClick={onClick}
             className={cx(
-                isLpa
-                    ? cx(lpaStyles.root, current && lpaStyles.rootSelected)
-                    : cx(
-                          type === "collapsible-child" ? "py-2 pr-3 pl-10" : "group/item p-2",
-                          styles.root,
-                          current && styles.rootSelected,
-                      ),
+                isTrainer
+                    ? cx(trainerStyles.root, current && trainerStyles.rootSelected)
+                    : isLpa
+                      ? cx(lpaStyles.root, current && lpaStyles.rootSelected)
+                      : cx(
+                            type === "collapsible-child" ? "py-2 pr-3 pl-10" : "group/item p-2",
+                            styles.root,
+                            current && styles.rootSelected,
+                        ),
                 "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             )}
         >

@@ -42,6 +42,12 @@ export function mapCompanyProfileSaveError(error: unknown): FieldErrors | null {
   if (message.includes("trainers_company_phone_length")) {
     return { companyPhone: COMPANY_PHONE_LENGTH_MESSAGE };
   }
+  if (message.includes("trainers_settlement_invoice_company")) {
+    return { companyName: "Podaj nazwę firmy, NIP i adres." };
+  }
+  if (message.includes("trainers_billing_email_rejects_pesel")) {
+    return { billingEmail: DIGIT_SEQUENCE_FIELD_MESSAGE };
+  }
 
   return null;
 }

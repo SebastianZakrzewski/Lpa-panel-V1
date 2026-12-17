@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { resendConfirmationAction } from "@/features/account/actions/resend-confirmation-action";
 import { Button } from "@/components/base/buttons/button";
+import { AUTH_GATE_NAV_LINK_CLASS } from "@/components/ui/auth-gate-nav-link";
 
 type CheckMailPanelProps = {
   email: string;
@@ -54,11 +55,11 @@ export function CheckMailPanel({ email, onUseAnotherAddress }: CheckMailPanelPro
         Użyj innego adresu
       </Button>
       <p className="text-sm text-secondary">
-        <Link href="/login" className="underline">
+        <Link href="/login" className={AUTH_GATE_NAV_LINK_CLASS}>
           Zaloguj się
         </Link>
         {" · "}
-        <Link href="/forgot-password" className="underline">
+        <Link href="/forgot-password" className={AUTH_GATE_NAV_LINK_CLASS}>
           Nie pamiętam hasła
         </Link>
       </p>

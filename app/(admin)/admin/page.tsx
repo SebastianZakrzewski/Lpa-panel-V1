@@ -31,7 +31,6 @@ export default async function AdminHomePage({ searchParams }: AdminHomeProps) {
           selectedMonth={selectedMonth}
           counts={overview.counts}
           totalTrainers={count ?? 0}
-          monthInUrl={monthInUrl}
         />
       )}
     </>

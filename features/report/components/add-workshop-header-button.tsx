@@ -1,11 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
-import {
-  MonthPickerDialog,
-  buildPickerMonthsForYear,
-} from "@/features/report/components/month-picker-dialog";
 import {
   ADD_WORKSHOP_LABEL,
   NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER,
@@ -15,25 +9,19 @@ import {
   type MonthEditorReturnTo,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import { Button } from "@/components/base/buttons/button";
-import { primaryActionPillClassName } from "@/lib/ui/focus-ring";
+import { TRAINER_HUB_BUTTON_PRIMARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
 
 type Props = {
-  year: number;
   openMonths: readonly string[];
-  reportByMonth: ReadonlyMap<string, { status?: string; kind?: string | null }>;
   facilityId?: string;
   returnTo?: MonthEditorReturnTo;
 };
 
 export function AddWorkshopHeaderButton({
-  year,
   openMonths,
-  reportByMonth,
   facilityId,
   returnTo,
 }: Props) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const pickerMonths = buildPickerMonthsForYear(year, openMonths, reportByMonth);
   const defaultOpen = openMonths[0] ?? null;
 
   if (openMonths.length === 0 || !defaultOpen) {
@@ -42,7 +30,7 @@ export function AddWorkshopHeaderButton({
         <Button
           isDisabled
           aria-disabled="true"
-          className={primaryActionPillClassName}
+          className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
           data-testid="add-workshop-disabled-pill"
         >
           {`+ ${ADD_WORKSHOP_LABEL}`}
@@ -52,40 +40,16 @@ export function AddWorkshopHeaderButton({
     );
   }
 
-  if (openMonths.length === 1) {
-    return (
-      <Button
-        href={buildMonthEditorHref(defaultOpen.slice(0, 7), {
-          newWorkshop: true,
-          facilityId,
-          returnTo,
-        })}
-        className={primaryActionPillClassName}
-      >
-        {`+ ${ADD_WORKSHOP_LABEL}`}
-      </Button>
-    );
-  }
-
   return (
-    <>
-      <Button
-        type="button"
-        onClick={() => setPickerOpen(true)}
-        className={primaryActionPillClassName}
-        data-testid="add-workshop-open-picker"
-      >
-        {`+ ${ADD_WORKSHOP_LABEL}`}
-      </Button>
-      <MonthPickerDialog
-        isOpen={pickerOpen}
-        onOpenChange={setPickerOpen}
-        year={year}
-        months={pickerMonths}
-        initialMonthIso={defaultOpen}
-        facilityId={facilityId}
-        returnTo={returnTo}
-      />
-    </>
+    <Button
+      href={buildMonthEditorHref(defaultOpen.slice(0, 7), {
+        newWorkshop: true,
+        facilityId,
+        returnTo,
+      })}
+      className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+    >
+      {`+ ${ADD_WORKSHOP_LABEL}`}
+    </Button>
   );
 }

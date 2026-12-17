@@ -330,13 +330,6 @@ export function validateWorkshopDraftDates(input: {
   const deliveryDate = normalizeOptionalDate(input.deliveryDate);
   const deliveryEndDate = normalizeOptionalDate(input.deliveryEndDate);
 
-  if (deliveryDate !== null && !isDateInReportMonth(deliveryDate, input.reportMonth)) {
-    fieldErrors.deliveryDate = "Data musi mieścić się w miesiącu raportu.";
-  }
-  if (deliveryEndDate !== null && !isDateInReportMonth(deliveryEndDate, input.reportMonth)) {
-    fieldErrors.deliveryEndDate = "Data musi mieścić się w miesiącu raportu.";
-  }
-
   if (
     deliveryDate !== null &&
     deliveryEndDate !== null &&

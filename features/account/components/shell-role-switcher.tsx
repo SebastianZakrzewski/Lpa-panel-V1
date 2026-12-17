@@ -9,6 +9,8 @@ type ShellRoleSwitcherProps = {
   placement: "header" | "rail";
   railCollapsed?: boolean;
   className?: string;
+  /** When the rail is hidden, keep the switcher in the header until this breakpoint. */
+  headerVisibilityClassName?: string;
 };
 
 export function ShellRoleSwitcher({
@@ -16,6 +18,7 @@ export function ShellRoleSwitcher({
   placement,
   railCollapsed = false,
   className = "",
+  headerVisibilityClassName = "sm:hidden",
 }: ShellRoleSwitcherProps) {
   if (!showRoleSwitcher(new Set(roles))) {
     return null;
@@ -37,8 +40,12 @@ export function ShellRoleSwitcher({
   }
 
   return (
-    <div className={`sm:hidden ${className}`}>
+    <div className={cxClass(headerVisibilityClassName, className)}>
       <RoleSwitcher placement="header" />
     </div>
   );
+}
+
+function cxClass(left: string, right: string): string {
+  return [left, right].filter(Boolean).join(" ");
 }

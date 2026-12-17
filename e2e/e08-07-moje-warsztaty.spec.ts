@@ -20,14 +20,16 @@ test.describe("E08-07 Moje warsztaty", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
 
-      const nav = page.getByRole("navigation", {
-        name: isMobile ? "Trener, telefon" : "Trener",
-      });
+      if (isMobile) {
+        await page.getByRole("button", { name: "Menu" }).click();
+      }
+
+      const nav = page.getByRole("navigation", { name: "Trener" });
       await expect(nav.getByRole("link", { name: "Pulpit" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Raporty" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Placówki" })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: "Profil" })).toHaveCount(1);
+      await expect(nav.getByRole("link", { name: "Profil" })).toHaveCount(0);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
