@@ -65,13 +65,16 @@ export function openReportForMonthButtonLabel(monthIso: string): string {
 }
 
 export const PULPIT_PAGE_TITLE = "Pulpit";
+export const PULPIT_PROMO_TAGLINE =
+  "Raport za ten miesiąc i to, co zostało do uzupełnienia.";
 export const PULPIT_GREETING_PREFIX = "Dzień dobry";
 export const PULPIT_MONTHLY_REPORT_LABEL = "Raport miesięczny";
 export const PULPIT_YEAR_SUMMARY_HEADING = "Podsumowanie roku";
 export const PULPIT_WORKSHOPS_SIDEBAR_TITLE = "Moje warsztaty";
-export const TRAINER_HUB_PROMO_TAGLINE = "Każdy warsztat to początek nowej drogi.";
-/** @deprecated Use TRAINER_HUB_PROMO_TAGLINE */
-export const MOJE_WARSZTATY_PROMO_TAGLINE = TRAINER_HUB_PROMO_TAGLINE;
+/** @deprecated Per-hub taglines replaced the shared slogan on 2026-12-17. */
+export const TRAINER_HUB_PROMO_TAGLINE = MOJE_WARSZTATY_PAGE_SUBTITLE;
+/** @deprecated Use MOJE_WARSZTATY_PAGE_SUBTITLE */
+export const MOJE_WARSZTATY_PROMO_TAGLINE = MOJE_WARSZTATY_PAGE_SUBTITLE;
 export const PULPIT_WORKSHOPS_SEE_ALL = "Wszystkie";
 export const PULPIT_WORKSHOPS_TODAY = "Dzisiaj";
 export const PULPIT_WORKSHOPS_EMPTY = "Brak warsztatów w wybranym roku.";

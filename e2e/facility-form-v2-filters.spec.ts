@@ -20,10 +20,12 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka przykładowa B");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.locator('input[name="city"]').fill("Miasto przykładowe");
     await page.locator('input[name="postalCode"]').fill("00-001");
-    await page.locator('select[name="voivodeshipCode"]').selectOption("mazowieckie");
+    await page.getByRole("button", { name: "Województwo", exact: true }).click();
+    await page.getByRole("option", { name: "mazowieckie", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
     await expect(page.getByText("Niekompletna")).not.toBeVisible();
@@ -34,7 +36,8 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Alfa placówka");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
 
@@ -50,7 +53,8 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Filter focus placówka");
-    await page.locator('select[name="kind"]').selectOption("primary_school");
+    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await expect(page.getByText("Placówka zapisana.")).toBeVisible();
 

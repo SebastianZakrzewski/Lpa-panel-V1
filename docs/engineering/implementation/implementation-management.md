@@ -105,3 +105,4 @@ The diagnosis names the failing check, the story ref, the pull request, what the
 - External seams the owner wires at the end: [`integrations-backlog.md`](integrations-backlog.md).
 - What each role loads: [`context-packs.md`](context-packs.md).
 - Procedures: `.agents/skills/lpa-delivery/`.
+- UI correct-course status on `integration/panel-v1` (stories 14–18 merged, local owner session not committed): [`ui-design-integration-status.md`](ui-design-integration-status.md). Read it before starting another UI story or merging `cursor/ui-design`.

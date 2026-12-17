@@ -39,7 +39,7 @@ import {
   PULPIT_MONTHLY_REPORT_LABEL,
   PULPIT_OPEN_REPORT_LABEL,
   PULPIT_PAGE_TITLE,
-  TRAINER_HUB_PROMO_TAGLINE,
+  PULPIT_PROMO_TAGLINE,
   PULPIT_WORKSHOPS_EMPTY,
   PULPIT_WORKSHOPS_SEE_ALL,
   PULPIT_WORKSHOPS_SIDEBAR_TITLE,
@@ -300,7 +300,7 @@ export function PulpitPanel({ data }: Props) {
       <TrainerHubPromoBanner
         headingId="pulpit-promo-heading"
         title={PULPIT_PAGE_TITLE}
-        tagline={TRAINER_HUB_PROMO_TAGLINE}
+        tagline={PULPIT_PROMO_TAGLINE}
         size="compact"
         desktopArtSrc="/images/pulpit/pulpit.webp"
         desktopArtObjectClassName="object-cover object-center -scale-x-100"

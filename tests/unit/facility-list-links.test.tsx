@@ -13,6 +13,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+vi.mock("next/image", () => ({
+  default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
+}));
+
 vi.mock("next/link", () => ({
   default: ({
     href,
@@ -35,15 +39,6 @@ afterEach(() => {
 
 describe("unit / FacilityList links", () => {
   it("links each row to /facilities/[id] (E02-REQ-04)", () => {
-    Object.defineProperty(window, "matchMedia", {
-      writable: true,
-      value: vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes("min-width: 768px"),
-        media: query,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })),
-    });
     const row: FacilityRow = {
       id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       name: "Placówka przykładowa",

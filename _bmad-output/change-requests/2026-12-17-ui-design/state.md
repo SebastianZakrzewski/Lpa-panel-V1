@@ -3,7 +3,7 @@ status: active
 track: FEATURE
 slug: 2026-12-17-ui-design
 opened: 2026-12-17
-current_phase: stories 14-18 drafted
+current_phase: stories 14-18 merged; owner UI session uncommitted
 ---
 
 # Change request: UI design correct-course
@@ -25,15 +25,16 @@ current_phase: stories 14-18 drafted
 - Readiness: `_bmad-output/change-requests/2026-12-17-ui-design/readiness-check.md`
 - Architecture review: `docs/engineering/implementation/ui-design-arch-review.md`
 - UX validation: `_bmad-output/initiative-panel-lpa-v1/ux-system-panel-lpa-v1/ux-validation-ui-design-2026-12-17.md`
-- Branches / PRs: `origin/cursor/ui-design` (prototype, head `b2bcb0c`); docs PR https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/61 (`cursor/ui-design-docs-37e2` → `integration/panel-v1`). Implementation story targets merge of ui-design onto integration, not verbatim branch merge.
+- Branches / PRs: `origin/cursor/ui-design` (prototype, head `b2bcb0c`). Stories 14–18 are merged on `integration/panel-v1` at `d170587` (#64–#68). Docs PR https://github.com/SebastianZakrzewski/Lpa-panel-V1/pull/61. Do not merge the prototype branch verbatim.
+- Delivery handoff: `docs/engineering/implementation/ui-design-integration-status.md`
 
 ## Next step
 
-Implement story 14, then 15, then 16, then 17, then 18. One branch and one pull request each, from `integration/panel-v1`. Keep branch UI. Apply W1–W7 in the story that owns them. Do not apply migration `20251217010000` to a live database until the owner says so.
+Stories 14–18 are merged. Do not start them again. Read the delivery handoff before the next UI change. The 2026-12-17 owner session (facility hub, facility form from the prototype, calendar hidden, yellow add-workshop control hidden) is uncommitted on the integration working tree. Keep W1–W7. Do not apply migration `20251217010000` to a live database until the owner says so.
 
 ## Open questions
 
-- OQ-UI1. Shared hub tagline „Każdy warsztat to początek nowej drogi.” on photographic hubs — kept as on branch unless owner replaces copy.
+- OQ-UI1. Closed 2026-12-17 by the owner. Each hub banner has its own task sentence. The shared slogan is gone. Rozliczenia already had its own line.
 - OQ-UI2. Notifications bell: launch copy is „Brak nowych powiadomień.” No in-app notification feed until a later epic.
 - OQ-UI3. Search does not list Profil. Default: keep the five rail results.
 - OQ-UI4. Admin may update `billing_email` and `settlement_kind`. Avatar column is trainer-only.

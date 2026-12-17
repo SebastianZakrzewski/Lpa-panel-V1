@@ -14,6 +14,9 @@ import { cx } from "@/utils/cx";
 
 const addWorkshopPillClassName = cx(focusRingClassName, primaryActionPillClassName);
 
+/** Temporary: old yellow primary pill in filter rows; use hub secondary actions instead. */
+const SHOW_ADD_WORKSHOP_HEADER_BUTTON = false;
+
 type Props = {
   openMonths: readonly string[];
   facilityId?: string;
@@ -25,6 +28,10 @@ export function AddWorkshopHeaderButton({
   facilityId,
   returnTo,
 }: Props) {
+  if (!SHOW_ADD_WORKSHOP_HEADER_BUTTON) {
+    return null;
+  }
+
   const defaultOpen = openMonths[0] ?? null;
 
   if (openMonths.length === 0 || !defaultOpen) {

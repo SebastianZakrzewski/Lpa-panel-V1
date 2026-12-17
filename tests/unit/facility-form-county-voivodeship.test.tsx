@@ -61,15 +61,20 @@ describe("unit / facility form county dependency (E08-05-REQ-02)", () => {
       />,
     );
 
-    const countySelect = screen.getByLabelText(/Powiat/i) as HTMLSelectElement;
-    expect(countySelect.disabled).toBe(false);
-    expect(countySelect.value).toBe("");
+    const countyValue = () =>
+      (document.querySelector('input[name="countyCode"]') as HTMLInputElement).value;
+    const countyButton = () => screen.getByRole("button", { name: /Powiat/i });
 
-    await user.selectOptions(screen.getByLabelText(/Województwo/i), "malopolskie");
-    expect((screen.getByLabelText(/Powiat/i) as HTMLSelectElement).value).toBe("");
-    expect((screen.getByLabelText(/Powiat/i) as HTMLSelectElement).disabled).toBe(false);
+    expect(countyButton().getAttribute("aria-disabled")).not.toBe("true");
+    expect(countyButton().textContent).toContain("Wybierz");
 
-    await user.selectOptions(screen.getByLabelText(/Województwo/i), "");
-    expect((screen.getByLabelText(/Powiat/i) as HTMLSelectElement).disabled).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Województwo" }));
+    await user.click(screen.getByRole("option", { name: "małopolskie" }));
+    expect(countyButton().getAttribute("aria-disabled")).not.toBe("true");
+    expect(countyValue()).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "Województwo" }));
+    await user.click(screen.getByRole("option", { name: "Wybierz województwo" }));
+    expect((countyButton() as HTMLButtonElement).disabled).toBe(true);
   });
 });

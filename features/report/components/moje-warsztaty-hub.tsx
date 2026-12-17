@@ -29,6 +29,9 @@ import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
 import { cx } from "@/utils/cx";
 
+/** Re-enable when workshop calendar (W6) is ready for trainers. */
+const SHOW_MOJE_WARSZTATY_CALENDAR = false;
+
 type Props = {
   data: MojeWarsztatyHubData;
 };
@@ -114,32 +117,34 @@ export function MojeWarsztatyHub({ data }: Props) {
         </div>
       </section>
 
-      <section
-        aria-labelledby="moje-warsztaty-calendar-heading"
-        className={cx(
-          MOJE_WARSZTATY_CARD_RADIUS_CLASS,
-          MOJE_WARSZTATY_CARD_SURFACE_CLASS,
-          "ring-1 ring-black/10",
-        )}
-      >
-        <h2
-          id="moje-warsztaty-calendar-heading"
+      {SHOW_MOJE_WARSZTATY_CALENDAR ? (
+        <section
+          aria-labelledby="moje-warsztaty-calendar-heading"
           className={cx(
-            "border-b border-black/10 px-4 py-3",
-            TRAINER_HUB_SECTION_TITLE_CLASS,
+            MOJE_WARSZTATY_CARD_RADIUS_CLASS,
+            MOJE_WARSZTATY_CARD_SURFACE_CLASS,
+            "ring-1 ring-black/10",
           )}
         >
-          {MOJE_WARSZTATY_TAB_CALENDAR}
-        </h2>
-        <div className={MOJE_WARSZTATY_CARD_PADDING_CLASS}>
-          <MojeWarsztatyCalendarPanel
-            year={data.year}
-            calendarMonthYm={data.calendarMonthYm}
-            sources={data.calendarSources}
-            onSelectWorkshop={openWorkshopDetail}
-          />
-        </div>
-      </section>
+          <h2
+            id="moje-warsztaty-calendar-heading"
+            className={cx(
+              "border-b border-black/10 px-4 py-3",
+              TRAINER_HUB_SECTION_TITLE_CLASS,
+            )}
+          >
+            {MOJE_WARSZTATY_TAB_CALENDAR}
+          </h2>
+          <div className={MOJE_WARSZTATY_CARD_PADDING_CLASS}>
+            <MojeWarsztatyCalendarPanel
+              year={data.year}
+              calendarMonthYm={data.calendarMonthYm}
+              sources={data.calendarSources}
+              onSelectWorkshop={openWorkshopDetail}
+            />
+          </div>
+        </section>
+      ) : null}
 
       <MojeWarsztatyWorkshopsSection
         listRows={data.listRows}

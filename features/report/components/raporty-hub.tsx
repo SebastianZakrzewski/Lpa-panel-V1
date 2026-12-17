@@ -34,7 +34,7 @@ import {
   RAPORTY_YEAR_LABEL,
   MOJE_WARSZTATY_FUTURE_MONTH,
   SUBMIT_MONTH_BUTTON_LABEL,
-  TRAINER_HUB_PROMO_TAGLINE,
+  RAPORTY_PAGE_SUBTITLE,
   ZERO_MONTHLY_ACTION_LABEL,
 } from "@/features/report/domain/report-messages";
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
@@ -107,7 +107,7 @@ export function RaportyHub({ data }: Props) {
       <TrainerHubPromoBanner
         headingId="raporty-promo-heading"
         title={RAPORTY_PAGE_TITLE}
-        tagline={TRAINER_HUB_PROMO_TAGLINE}
+        tagline={RAPORTY_PAGE_SUBTITLE}
         desktopArtSrc="/images/raporty/raporty.webp"
         mobileArtSrc="/images/raporty/raporty.webp"
         size="compact"

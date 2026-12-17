@@ -36,11 +36,18 @@ import type {
   FacilityKindOption,
   VoivodeshipOption,
 } from "@/features/facilities/repositories/facility-dictionaries-repository";
-import { PanelBreadcrumb } from "@/features/account/components/panel-breadcrumb";
-import { primaryActionPillClassName } from "@/lib/ui/focus-ring";
+import {
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_FORM_BAR_CLASS,
+  TRAINER_HUB_FORM_BAR_INNER_CLASS,
+  TRAINER_HUB_PAGE_TITLE_CLASS,
+  TRAINER_HUB_QUIET_FIELDS_CLASS,
+  TRAINER_HUB_SECTION_GAP_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
-import { NativeSelect } from "@/components/base/select/select-native";
+import { TrainerHubDropdown } from "@/features/report/components/trainer-hub-dropdown";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { cx } from "@/utils/cx";
 
@@ -50,9 +57,9 @@ const focusRingClassName =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid";
 
 const facilitySectionCardClassName =
-  "rounded-xl border border-secondary bg-primary p-5 shadow-xs sm:p-6";
+  "grid gap-4 md:grid-cols-[224px_minmax(0,1fr)] md:items-start md:gap-8";
 
-const facilityFieldGridClassName = "grid gap-4 sm:grid-cols-2";
+const facilityFieldGridClassName = "flex flex-col gap-5";
 
 type FacilityFormProps = {
   initial: FacilityFormState;
@@ -190,11 +197,11 @@ export function FacilityForm({
         return;
       }
       if (key === "kind") {
-        document.querySelector<HTMLSelectElement>('select[name="kind"]')?.focus();
+        document.querySelector<HTMLButtonElement>('button[aria-label="Rodzaj"]')?.focus();
       }
     }
     if (errors.voivodeshipCode) {
-      document.querySelector<HTMLSelectElement>('select[name="voivodeshipCode"]')?.focus();
+      document.querySelector<HTMLButtonElement>('button[aria-label="Województwo"]')?.focus();
     }
   }
 
@@ -283,17 +290,15 @@ export function FacilityForm({
     <form
       noValidate
       onSubmit={onSubmit}
-      className="mx-auto flex w-full max-w-2xl flex-col gap-6 lg:max-w-3xl"
+      className={cx(
+        "flex flex-col pb-20",
+        TRAINER_HUB_SECTION_GAP_CLASS,
+        TRAINER_HUB_QUIET_FIELDS_CLASS,
+      )}
     >
-      <PanelBreadcrumb
-        items={[
-          { label: "Placówki", href: "/facilities" },
-          { label: heading },
-        ]}
-      />
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-display-xs font-semibold text-primary">{heading}</h1>
+          <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>{heading}</h1>
           {showIncomplete && (
             <span className="rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-700">
               {INCOMPLETE_CHIP_LABEL}
@@ -326,10 +331,10 @@ export function FacilityForm({
       {workshopsSlot ? <div className="w-full">{workshopsSlot}</div> : null}
 
       <section className={facilitySectionCardClassName} aria-labelledby="facility-data-heading">
-        <h2 id="facility-data-heading" className="text-lg font-semibold text-primary">
+        <h2 id="facility-data-heading" className="text-sm font-medium leading-5 text-primary">
           Dane placówki
         </h2>
-        <div className={cx(facilityFieldGridClassName, "mt-4")}>
+        <div className={facilityFieldGridClassName}>
           <div className="sm:col-span-2">
             <Input
               ref={nameRef}
@@ -343,14 +348,15 @@ export function FacilityForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <NativeSelect
+            <TrainerHubDropdown
               label="Rodzaj"
               name="kind"
               value={isActiveLaunchFacilityKindCode(form.kind) ? form.kind : ""}
-              onChange={(event) => setForm((f) => ({ ...f, kind: event.target.value }))}
+              onChange={(next) => setForm((f) => ({ ...f, kind: next }))}
               hint={fieldErrors.kind}
+              isInvalid={Boolean(fieldErrors.kind)}
               options={kindSelectOptions}
-              selectClassName={focusRingClassName}
+              searchPlaceholder="Szukaj rodzaju"
             />
           </div>
           <Input
@@ -379,21 +385,22 @@ export function FacilityForm({
               inputClassName={focusRingClassName}
             />
           </div>
-          <NativeSelect
+          <TrainerHubDropdown
             label="Województwo"
             name="voivodeshipCode"
             value={form.voivodeshipCode}
-            onChange={(event) => onVoivodeshipChange(event.target.value)}
+            onChange={onVoivodeshipChange}
             hint={fieldErrors.voivodeshipCode}
+            isInvalid={Boolean(fieldErrors.voivodeshipCode)}
             options={voivodeshipSelectOptions}
-            selectClassName={focusRingClassName}
+            searchPlaceholder="Szukaj województwa"
           />
-          <NativeSelect
+          <TrainerHubDropdown
             label="Powiat (nieobowiązkowe)"
             name="countyCode"
             value={form.countyCode}
             disabled={form.voivodeshipCode === ""}
-            onChange={(event) => setForm((f) => ({ ...f, countyCode: event.target.value }))}
+            onChange={(next) => setForm((f) => ({ ...f, countyCode: next }))}
             options={[
               {
                 label:
@@ -404,7 +411,8 @@ export function FacilityForm({
               },
               ...countyOptions.map((row) => ({ label: row.label, value: row.code })),
             ]}
-            selectClassName={focusRingClassName}
+            searchPlaceholder="Szukaj powiatu"
+            emptyLabel="Brak powiatów."
           />
           <Input
             label="Numer RSPO (nieobowiązkowe)"
@@ -437,10 +445,10 @@ export function FacilityForm({
       </section>
 
       <section className={facilitySectionCardClassName} aria-labelledby="facility-contact-heading">
-        <h2 id="facility-contact-heading" className="text-lg font-semibold text-primary">
+        <h2 id="facility-contact-heading" className="text-sm font-medium leading-5 text-primary">
           Kontakt
         </h2>
-        <div className={cx(facilityFieldGridClassName, "mt-4")}>
+        <div className={facilityFieldGridClassName}>
           <Input
             label="Osoba kontaktowa (nieobowiązkowe)"
             name="contactPerson"
@@ -486,12 +494,14 @@ export function FacilityForm({
         </div>
       </section>
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className={TRAINER_HUB_FORM_BAR_CLASS}>
+        <div className={TRAINER_HUB_FORM_BAR_INNER_CLASS}>
         <Link
           href="/facilities"
           className={cx(
             focusRingClassName,
-            "inline-flex min-h-11 items-center justify-center rounded-full px-4 text-center text-sm font-semibold text-secondary",
+            TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+            "inline-flex items-center justify-center text-center no-underline",
           )}
         >
           Anuluj
@@ -500,11 +510,11 @@ export function FacilityForm({
           type="submit"
           isDisabled={pending}
           color="primary"
-          size="lg"
-          className={cx(primaryActionPillClassName, "sm:min-w-[12rem]")}
+          className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
         >
           Zapisz placówkę
         </Button>
+        </div>
       </div>
     </form>
   );

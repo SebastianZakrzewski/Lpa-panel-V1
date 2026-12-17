@@ -63,7 +63,8 @@ describe("unit / FacilityForm digit rejects (E02-REQ-33)", () => {
     );
 
     await user.type(screen.getByLabelText(/^Nazwa/i), "Placówka");
-    await user.selectOptions(screen.getByLabelText(/Rodzaj/i), "primary_school");
+    await user.click(screen.getByRole("button", { name: "Rodzaj" }));
+    await user.click(screen.getByRole("option", { name: "Szkoła podstawowa" }));
     await user.type(screen.getByLabelText(/Miejscowość/i), "Miasto");
     await user.type(screen.getByLabelText(/Kod pocztowy/i), "00-000");
     await user.type(screen.getByLabelText(/Telefon/i), phone);

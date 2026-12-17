@@ -296,7 +296,7 @@ Documented explicitly so audit R-items are not silently “fixed” back to 2026
 1. **Focus ring on hub chrome:** yellow `brand-500` outline (~1.39:1 on white) instead of `neutral-900` focus-ring.
 2. **Primary control height 32 px** on hub pills and some trainer actions (below 44 px WCAG target for pointer).
 3. **Rozliczenia table** horizontal scroll at narrow widths (~760 px content) without a separate card collapse pattern.
-4. **Shared marketing tagline** on hubs („Każdy warsztat to początek nowej drogi.”) is decorative; task titles remain in page headings.
+4. **Hub taglines** are one task sentence per screen (owner 2026-12-17). The shared slogan „Każdy warsztat to początek nowej drogi.” is retired. Titles stay in the banner heading.
 5. **SCR-22 mockup** `wybor-miesiaca-dialog.html` is stale for launch UI (no month-picker mounted); keep for reference only.
 6. **Trainer nav rows are 36 px** and header icon buttons are 32 px. Both are below a 44 px pointer target. They stay with the branch.
 7. **Brand image** in the header uses an empty `alt` (decorative beside the wordmark).

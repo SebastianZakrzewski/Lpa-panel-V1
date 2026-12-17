@@ -28,7 +28,8 @@ export default async function TrainerLayout({
     pathname === "/pulpit" ||
     pathname === "/months" ||
     pathname === "/reports" ||
-    pathname === "/settlements";
+    pathname === "/settlements" ||
+    pathname === "/facilities";
 
   if (!trainerShellAllowed(auth.session.roles)) {
     if (adminShellAllowed(auth.session.roles)) {

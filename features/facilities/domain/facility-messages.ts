@@ -10,12 +10,18 @@ export const FACILITY_READ_FAILED = "Nie udało się wczytać danych." as const;
 export const FACILITY_OFFLINE_MESSAGE = "Brak połączenia. Zapis nie doszedł." as const;
 export const FACILITY_SAVED_MESSAGE = "Placówka zapisana." as const;
 export const NOT_FOUND_MESSAGE = "Nie znaleziono." as const;
+export const FACILITIES_PROMO_TAGLINE =
+  "Miejsca warsztatów. Uzupełnij dane przed złożeniem raportu." as const;
 export const EMPTY_FACILITY_LIST_MESSAGE = "Nie masz placówek." as const;
+export const EMPTY_FACILITY_LIST_HINT =
+  "Dodaj placówkę, żeby prowadzić w niej warsztaty." as const;
 export const EMPTY_ADMIN_FACILITY_LIST_MESSAGE = "Brak placówek." as const;
 export const COMPANY_NAME_FALLBACK = "Profil bez nazwy firmy" as const;
 export const STREET_FALLBACK = "Bez ulicy" as const;
 export const INCOMPLETE_CHIP_LABEL = "Niekompletna" as const;
 export const FACILITY_FILTER_MISS = "Nic nie pasuje." as const;
+export const FACILITY_FILTER_MISS_HINT =
+  "Zmień wyszukiwanie albo wyczyść filtr." as const;
 export const FACILITY_CLEAR_FILTER = "Wyczyść filtr" as const;
 export const FACILITY_SEARCH_LABEL = "Szukaj" as const;
 export const FACILITY_SEARCH_PLACEHOLDER = "Nazwa lub miejscowość" as const;
