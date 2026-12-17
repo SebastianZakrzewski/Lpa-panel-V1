@@ -1,0 +1,244 @@
+.stage {
+  container-type: size;
+}
+
+.art {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Same cover box as the desktop hero: object-fit cover, object-position 50% 32%. */
+.artDesktop {
+  top: 32%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * 2 / 3));
+  height: max(100cqh, calc(100cqw * 3 / 2));
+  transform: translate(-50%, -32%);
+}
+
+/* Same cover box as the mobile hero: object-fit cover, object-position center. */
+.artMobile {
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * 1659 / 948));
+  height: max(100cqh, calc(100cqw * 948 / 1659));
+  transform: translate(-50%, -50%);
+}
+
+.svg {
+  --glow-ms: 7200ms;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.veil {
+  opacity: 1;
+}
+
+.stroke {
+  fill: none;
+  stroke: rgba(255, 206, 110, 0.92);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.core {
+  stroke: rgba(255, 246, 220, 0.95);
+}
+
+.dot,
+.halo,
+.wash {
+  opacity: 0;
+}
+
+.playing .veil {
+  animation: logo-veil var(--glow-ms) linear forwards;
+}
+
+.playing .dot {
+  animation: logo-dot var(--glow-ms) linear forwards;
+}
+
+.playing .spiral {
+  animation: logo-spiral var(--glow-ms) linear forwards;
+}
+
+.playing .torso {
+  animation: logo-torso var(--glow-ms) linear forwards;
+}
+
+.playing .arms {
+  animation: logo-arms var(--glow-ms) linear forwards;
+}
+
+.playing .legs {
+  animation: logo-legs var(--glow-ms) linear forwards;
+}
+
+.playing .arc {
+  animation: logo-arc var(--glow-ms) linear forwards;
+}
+
+.playing .wash {
+  animation: logo-wash var(--glow-ms) linear forwards;
+}
+
+.playing .halo {
+  animation: logo-halo var(--glow-ms) linear forwards;
+}
+
+/* 0–600 awaken, 600–3000 spiral, 3000–4400 expand, 4400–5400 full, 5400–7200 calm. */
+@keyframes logo-veil {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes logo-dot {
+  0% {
+    opacity: 0;
+  }
+  8.333% {
+    opacity: 1;
+  }
+  16% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes logo-spiral {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  8.333% {
+    stroke-dashoffset: 0.99;
+    opacity: 1;
+  }
+  18% {
+    stroke-dashoffset: 0.82;
+    opacity: 1;
+  }
+  32% {
+    stroke-dashoffset: 0.28;
+    opacity: 1;
+  }
+  41.667%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes logo-torso {
+  0%,
+  41.667% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  44% {
+    opacity: 1;
+  }
+  55.556%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes logo-arms {
+  0%,
+  47.222% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  58.333%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes logo-legs {
+  0%,
+  52.778% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  61.111%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes logo-arc {
+  0%,
+  55.556% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  57.5% {
+    opacity: 1;
+  }
+  61.111%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes logo-wash {
+  0%,
+  58% {
+    opacity: 0;
+  }
+  75% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes logo-halo {
+  0%,
+  61.111% {
+    opacity: 0;
+  }
+  75%,
+  100% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .veil,
+  .playing .stroke,
+  .playing .dot,
+  .playing .halo,
+  .playing .wash {
+    animation: none;
+    opacity: 0;
+  }
+}

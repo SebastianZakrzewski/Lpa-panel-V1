@@ -4,10 +4,12 @@ import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { AuthViewProvider, type AuthView } from "@/components/ui/auth-view";
 import { ForgotPasswordPage } from "@/components/ui/forgot-password-page";
+import { LoginLogoGlow } from "@/components/ui/login-logo-glow";
+import glowStyles from "@/components/ui/login-logo-glow.module.css";
 import { LoginPage } from "@/components/ui/login-page";
 import { SignupPage } from "@/components/ui/signup-page";
 
@@ -53,7 +55,17 @@ function AuthFormPanel({ view }: { view: AuthView }) {
 /** Login and signup stay mounted in one frame. Switching does not wait on a route fetch. */
 export function AuthSplitShell() {
   const pathname = usePathname();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const glowStarted = useRef(false);
   const [view, setView] = useState<AuthView>(() => viewFromPath(pathname));
+  const [glowReady, setGlowReady] = useState(false);
+
+  const armGlow = useCallback(() => {
+    if (glowStarted.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    glowStarted.current = true;
+    setGlowReady(true);
+  }, []);
 
   useEffect(() => {
     setView(viewFromPath(pathname));
@@ -67,6 +79,17 @@ export function AuthSplitShell() {
     return () => window.removeEventListener("popstate", syncViewFromUrl);
   }, []);
 
+  useEffect(() => {
+    const images = stageRef.current?.querySelectorAll("img");
+    if (!images) return;
+    for (const image of images) {
+      if (image.complete && image.naturalWidth > 0) {
+        armGlow();
+        return;
+      }
+    }
+  }, [armGlow]);
+
   const show = (next: AuthView) => {
     setView(next);
     const url = pathForView(next);
@@ -78,7 +101,7 @@ export function AuthSplitShell() {
   return (
     <AuthViewProvider value={show}>
       <div className="flex min-h-screen w-full flex-col bg-[#E8F7FB] lg:h-screen lg:flex-row">
-        <div className={authGateHeroPanelClassName}>
+        <div ref={stageRef} className={`${authGateHeroPanelClassName} ${glowStyles.stage}`}>
           <Image
             src={authGateHeroArtMobileSrc}
             alt=""
@@ -87,6 +110,7 @@ export function AuthSplitShell() {
             unoptimized
             sizes="100vw"
             className={authGateHeroImageMobileClassName}
+            onLoad={armGlow}
           />
           <Image
             src={authGateHeroArtDesktopSrc}
@@ -96,7 +120,14 @@ export function AuthSplitShell() {
             unoptimized
             sizes="50vw"
             className={authGateHeroImageDesktopClassName}
+            onLoad={armGlow}
           />
+          <div className={`${glowStyles.art} ${glowStyles.artMobile} lg:hidden`}>
+            <LoginLogoGlow variant="mobile" enabled={glowReady} />
+          </div>
+          <div className={`${glowStyles.art} ${glowStyles.artDesktop} hidden lg:block`}>
+            <LoginLogoGlow variant="desktop" enabled={glowReady} />
+          </div>
           <div className="absolute top-4 left-4 z-10 sm:top-6 sm:left-6">
             <Link
               href="/"
