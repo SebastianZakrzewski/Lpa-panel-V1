@@ -10,6 +10,7 @@ import {
   ADMIN_EXPORT_SUMMARY,
   ADMIN_EXPORT_WORKSHOPS,
   ADMIN_FILTER_MISS,
+  ADMIN_NAV_EXPORT,
   ADMIN_NAV_FACILITIES,
   ADMIN_NAV_MATRIX,
   ADMIN_NAV_OVERVIEW,
@@ -85,6 +86,7 @@ export function AdminCommandMenu() {
       { id: "overview", label: ADMIN_NAV_OVERVIEW, href: `/admin${monthQs}` },
       { id: "matrix", label: ADMIN_NAV_MATRIX, href: `/admin/matrix${monthQs}` },
       { id: "trainers", label: ADMIN_NAV_TRAINERS, href: `/admin/trainers${monthQs}` },
+      { id: "export", label: ADMIN_NAV_EXPORT, href: `/admin/export${monthQs}` },
       { id: "facilities", label: ADMIN_NAV_FACILITIES, href: `/admin/facilities` },
       {
         id: "export-workshops",

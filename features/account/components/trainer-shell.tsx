@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { X as CloseIcon } from "@untitledui/icons";
 
 import type { AppRole } from "@/features/account/domain/app-role";
 import type { TrainerShellAccount } from "@/features/account/domain/trainer-shell-account";
@@ -13,6 +15,7 @@ import {
   TRAINER_SHELL_CANVAS_BG_CLASS,
   TRAINER_SHELL_CHROME_BG_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type TrainerShellProps = {
@@ -34,13 +37,22 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
         setMenuOpen(false);
       }
     }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [menuOpen]);
 
   return (
     <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
-      <TrainerTopBar menuOpen={menuOpen} onOpenMenu={() => setMenuOpen(true)} />
+      <TrainerTopBar
+        roles={roles}
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
+      />
       <div className="flex min-h-0 flex-1">
         <PanelRailAside railCollapsed={false} roles={roles} tone="trainer">
           <TrainerPanelSidebar account={account} roles={roles} />
@@ -58,22 +70,36 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
         </div>
       </div>
       {menuOpen ? (
-        <div className="fixed inset-0 z-30 md:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/20"
-            aria-label="Zamknij menu"
-            onClick={() => setMenuOpen(false)}
-          />
-          <div
-            id="trainer-mobile-nav"
-            role="dialog"
-            aria-label="Menu"
-            className={cx(
-              "absolute inset-y-0 left-0 flex h-full w-64 flex-col p-3 pt-14",
-              TRAINER_SHELL_CHROME_BG_CLASS,
-            )}
-          >
+        <div
+          id="trainer-mobile-nav"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className={cx(
+            "fixed inset-0 z-50 flex h-dvh min-h-0 w-full flex-col md:hidden",
+            TRAINER_SHELL_CHROME_BG_CLASS,
+          )}
+        >
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-black/10 px-4">
+            <Link href="/pulpit" className="flex min-w-0 items-center gap-2.5 text-primary no-underline" onClick={() => setMenuOpen(false)}>
+              <img src="/images/brand/lpa-mark.png" alt="" className="h-8 w-auto shrink-0" />
+              <span className="truncate font-display text-[17px] font-medium leading-none tracking-[-0.03em]">
+                Panel LifePlan Academy
+              </span>
+            </Link>
+            <button
+              type="button"
+              className={cx(
+                focusRingClassName,
+                "inline-flex size-8 items-center justify-center rounded-lg text-primary hover:bg-black/5",
+              )}
+              aria-label="Zamknij menu"
+              onClick={() => setMenuOpen(false)}
+            >
+              <CloseIcon className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
             <TrainerPanelSidebar
               account={account}
               roles={roles}

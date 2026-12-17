@@ -74,15 +74,6 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
     router.replace(`/facilities${query}`);
   }
 
-  const addFacilityPromoButton = (
-    <Button
-      href="/facilities/new"
-      className={cx(focusRingClassName, TRAINER_HUB_BUTTON_PRIMARY_CLASS, "w-full sm:w-fit")}
-    >
-      + Dodaj placówkę
-    </Button>
-  );
-
   return (
     <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
       <TrainerHubPromoBanner
@@ -94,7 +85,6 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
         desktopArtObjectClassName="object-cover object-center"
         mobileArtObjectClassName="object-cover object-center"
         size="compact"
-        actions={addFacilityPromoButton}
       />
 
       <FacilityListFilters

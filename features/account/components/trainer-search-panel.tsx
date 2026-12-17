@@ -19,6 +19,7 @@ const SEARCH_KEYWORDS: Record<string, string> = {
   "/reports": "raporty raport",
   "/months": "warsztaty miesiące",
   "/facilities": "placówki placowka",
+  "/settlements": "rozliczenia faktura",
   "/company": "profil firma",
 };
 

@@ -98,7 +98,7 @@ export function RaportyHub({ data }: Props) {
   const panel = data.selectedPanel;
 
   function pushHref(href: string) {
-    router.push(href);
+    router.push(href, { scroll: false });
   }
 
   return (

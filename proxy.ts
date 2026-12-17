@@ -60,6 +60,7 @@ export async function proxy(request: NextRequest) {
     "/months",
     "/reports",
     "/facilities",
+    "/settlements",
     "/pulpit",
     "/admin",
   ] as const;

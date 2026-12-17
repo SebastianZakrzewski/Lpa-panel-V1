@@ -47,11 +47,14 @@ import {
 } from "@/features/report/domain/workshop-report";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import { Button } from "@/components/base/buttons/button";
+import { TrainerHubListFrame } from "@/features/report/components/trainer-hub-empty-state";
 import {
   TRAINER_HUB_BUTTON_PRIMARY_CLASS,
   TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_PAGE_TITLE_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
+  TRAINER_HUB_UI_TEXT_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import { cx } from "@/utils/cx";
 
@@ -174,21 +177,21 @@ export function MonthReportEditor({
     const fileLabel = primaryWorkshop?.documentName ?? "Brak pliku";
 
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-primary">{pageTitle}</h1>
+      <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
+        <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>{pageTitle}</h1>
         <div className="flex flex-wrap gap-2" aria-live="polite">
           <StageChip status="submitted" />
           {data.reportKind && <KindChip kind={data.reportKind} />}
           <span aria-label="Miejsce na chip terminu">
             <TimingChip timing={data.monthTiming} />
           </span>
-          <p className="w-full">{SUBMITTED_SUCCESS_MESSAGE}</p>
+          <p className={cx("w-full", TRAINER_HUB_MUTED_TEXT_CLASS)}>{SUBMITTED_SUCCESS_MESSAGE}</p>
         </div>
         <section
-          className="rounded-xl border border-secondary bg-primary p-4"
+          className="rounded-xl bg-tertiary p-4 sm:p-5"
           aria-label="Podsumowanie raportu"
         >
-          <dl className="grid gap-3 text-sm">
+          <dl className={cx("grid gap-3", TRAINER_HUB_UI_TEXT_CLASS)}>
             <div className="flex justify-between gap-4">
               <dt className="text-secondary">Rodzaj</dt>
               <dd className="font-medium text-primary">{rodzajLabel}</dd>
@@ -208,10 +211,10 @@ export function MonthReportEditor({
           </dl>
         </section>
         {!data.submittedIsZero && (
-          <ul className="space-y-6">
+          <ul className="overflow-hidden rounded-xl border border-black/10">
             {data.workshops.map((w) => (
-              <li key={w.id} className="rounded-lg border border-secondary p-4">
-                <p className="font-medium">{w.stackLabel}</p>
+              <li key={w.id} className={cx("border-b border-black/10 p-4 last:border-b-0", TRAINER_HUB_UI_TEXT_CLASS)}>
+                <p className="font-medium text-primary">{w.stackLabel}</p>
                 <p>{w.facilityName}</p>
                 <p>Model: {MODEL_SELECT_LABELS[w.model]}</p>
                 <p>
@@ -495,9 +498,9 @@ export function MonthReportEditor({
   }
 
   return (
-    <div className="space-y-6">
+    <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-primary">{pageTitle}</h1>
+        <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>{pageTitle}</h1>
         <div className="flex flex-wrap gap-2">
           {!deferMonthlySubmit && (
             <Button
@@ -512,7 +515,7 @@ export function MonthReportEditor({
         </div>
       </header>
       {deferMonthlySubmit && (
-        <p className="rounded-lg border border-secondary bg-secondary px-4 py-3 text-sm text-secondary">
+        <p className={cx("rounded-xl bg-tertiary px-4 py-3", TRAINER_HUB_UI_TEXT_CLASS)}>
           {MOJE_WARSZTATY_DEFER_MONTHLY_SUBMIT_NOTICE}
         </p>
       )}
@@ -532,7 +535,7 @@ export function MonthReportEditor({
 
       {timingMessage && (
         <p
-          className="rounded-full bg-warning-50 px-4 py-3 text-sm text-warning-700"
+          className={cx("rounded-xl bg-[#F8B322]/20 px-4 py-3 text-primary", TRAINER_HUB_UI_TEXT_CLASS)}
           role="status"
           data-testid="trainer-timing-message"
         >
@@ -582,7 +585,7 @@ export function MonthReportEditor({
 
       {data.gaps.length > 0 && (
         <div
-          className="rounded-lg bg-secondary px-4 py-3 text-sm text-primary"
+          className={cx("rounded-xl bg-tertiary px-4 py-3 text-primary", TRAINER_HUB_UI_TEXT_CLASS)}
           role="alert"
           aria-label="Złożenie jest zablokowane"
         >
@@ -591,13 +594,17 @@ export function MonthReportEditor({
         </div>
       )}
 
-      <ul className="space-y-4" aria-label="Warsztaty w miesiącu">
+      {data.workshops.length > 0 ? (
+      <TrainerHubListFrame>
+      <ul aria-label="Warsztaty w miesiącu">
         {data.workshops.map((w) => (
           <li
             key={w.id}
-            className={`rounded-lg border p-4 text-sm ${
-              activeWorkshopId === w.id ? "border-brand ring-2 ring-brand" : "border-secondary"
-            }`}
+            className={cx(
+              "border-b border-black/10 p-4 last:border-b-0",
+              TRAINER_HUB_UI_TEXT_CLASS,
+              activeWorkshopId === w.id && "bg-tertiary",
+            )}
             data-testid={`workshop-row-${w.id}`}
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -635,6 +642,8 @@ export function MonthReportEditor({
           </li>
         ))}
       </ul>
+      </TrainerHubListFrame>
+      ) : null}
 
       {showAddWorkshopWhenMonthHasWorkshops && (
         <Button

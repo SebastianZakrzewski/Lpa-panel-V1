@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
+import { AddWorkshopHeaderButton } from "@/features/report/components/add-workshop-header-button";
 import { MojeWarsztatyPromoBanner } from "@/features/report/components/moje-warsztaty-promo-banner";
 import { MojeWarsztatyWorkshopsSection } from "@/features/report/components/moje-warsztaty-workshops-section";
 import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
@@ -60,7 +61,7 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
 
   return (
     <div className={cx("flex flex-col", MOJE_WARSZTATY_SECTION_GAP_CLASS)}>
-      <MojeWarsztatyPromoBanner openMonths={data.openMonthsForPicker} />
+      <MojeWarsztatyPromoBanner />
 
       <section aria-labelledby="moje-warsztaty-controls">
         <h2 id="moje-warsztaty-controls" className="sr-only">
@@ -68,6 +69,10 @@ export function MojeWarsztatyHub({ data, reportByMonth }: Props) {
         </h2>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <AddWorkshopHeaderButton
+            openMonths={data.openMonthsForPicker}
+            returnTo="months"
+          />
           <TrainerHubFilterSelect
             label={MOJE_WARSZTATY_YEAR_LABEL}
             value={String(data.year)}

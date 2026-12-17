@@ -25,7 +25,10 @@ export default async function TrainerLayout({
   const pathname = (await headers()).get("x-pathname") ?? "";
   const isFacilitiesRoute = pathname.startsWith("/facilities");
   const isTrainerHubRoute =
-    pathname === "/pulpit" || pathname === "/months" || pathname === "/reports";
+    pathname === "/pulpit" ||
+    pathname === "/months" ||
+    pathname === "/reports" ||
+    pathname === "/settlements";
 
   if (!trainerShellAllowed(auth.session.roles)) {
     if (adminShellAllowed(auth.session.roles)) {

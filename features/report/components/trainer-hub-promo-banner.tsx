@@ -16,7 +16,7 @@ const hubPromoArtMobileDefaultSrc = "/images/warsztaty/warsztaty-mobile.png";
 const hubPromoBannerAspectClassName = "md:aspect-[10/3]";
 const hubPromoBannerCompactClassName = "md:h-[300px] md:max-h-[320px]";
 const hubPromoMobileArtFrameCompactClassName =
-  "relative aspect-[5/2] max-h-[132px] w-full overflow-hidden sm:max-h-[148px]";
+  "relative aspect-[3/2] max-h-[260px] w-full overflow-hidden sm:max-h-[300px]";
 const hubPromoArtObjectDesktopDefaultClassName = "object-cover object-[46%_40%]";
 const hubPromoMobileArtFrameClassName =
   "relative aspect-[4/3] w-full overflow-hidden sm:aspect-[3/2]";
@@ -86,7 +86,7 @@ export function TrainerHubPromoBanner({
             fill
             priority
             quality={90}
-            sizes="100vw"
+            sizes="(max-width: 767px) 200vw, 100vw"
             className={mobileArtObjectClassName}
           />
         </div>
