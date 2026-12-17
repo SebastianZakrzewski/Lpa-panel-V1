@@ -24,7 +24,6 @@ import {
   SETTLEMENTS_CARD_TRAINER_ACCRUED,
   SETTLEMENTS_CARD_TRAINER_PENDING,
   SETTLEMENTS_PAGE_TITLE,
-  SETTLEMENTS_PROMO_ART_SRC,
   SETTLEMENTS_PROMO_TAGLINE,
   SETTLEMENTS_READ_ERROR,
 } from "@/features/settlements/domain/settlement-messages";
@@ -74,10 +73,6 @@ export function SettlementsHub({
         headingId="settlements-promo-heading"
         title={SETTLEMENTS_PAGE_TITLE}
         tagline={SETTLEMENTS_PROMO_TAGLINE}
-        desktopArtSrc={SETTLEMENTS_PROMO_ART_SRC}
-        mobileArtSrc={SETTLEMENTS_PROMO_ART_SRC}
-        desktopArtObjectClassName="object-cover object-[72%_50%]"
-        mobileArtObjectClassName="object-cover object-[70%_50%]"
         size="compact"
       />
       {readError ? (

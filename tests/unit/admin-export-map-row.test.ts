@@ -67,12 +67,12 @@ describe("mapWorkshopRowForExport (INV-7c/d)", () => {
     contractRow.trainers = {
       ...contractRow.trainers,
       settlement_kind: "contract",
-      first_name: "Jan",
-      last_name: "Nowak",
+      first_name: "Imie",
+      last_name: "Nazwisko",
       company_name: "Firma ukryta",
     };
     const mapped = mapWorkshopRowForExport(contractRow, "2026-06-01", dictionaries);
-    expect(mapped.companyName).toBe("Jan Nowak");
+    expect(mapped.companyName).toBe("Imie Nazwisko");
   });
 
   it("mutation: open embed must throw (filter removal)", () => {

@@ -20,7 +20,7 @@ export default async function AdminExportPage({ searchParams }: AdminExportPageP
         monthInUrl={monthInUrl}
         hideExportButtons
       />
-      <AdminExportPanel selectedMonth={selectedMonth} monthInUrl={monthInUrl} />
+      <AdminExportPanel exportMonth={monthInUrl ? selectedMonth : null} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(7);
+SELECT plan(9);
 
 CREATE TEMP TABLE e18_settlement_probe (
   trainer_a uuid NOT NULL,
@@ -114,7 +114,7 @@ SELECT lives_ok($$
     VALUES (ag, 'e18-pgtap-agreement', 'pgTAP agreement', daterange('2020-01-01', NULL));
 
     INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
-    VALUES (ar, ag, 'hour', 'foundation_pays_trainer', 10000, daterange('2020-01-01', NULL));
+    VALUES (ar, ag, 'hour', 'foundation_pays_trainer', 1, daterange('2020-01-01', NULL));
 
     ALTER TABLE lpa.settlement_items DISABLE TRIGGER USER;
     ALTER TABLE lpa.settlement_item_versions DISABLE TRIGGER USER;
@@ -125,7 +125,7 @@ SELECT lives_ok($$
     INSERT INTO lpa.settlement_item_versions (
       item_id, version, workshop_version, agreement_id, basis, direction, quantity, rate_grosz, amount_grosz
     )
-    VALUES (item, 1, 1, ag, 'hour', 'foundation_pays_trainer', 2, 10000, 20000);
+    VALUES (item, 1, 1, ag, 'hour', 'foundation_pays_trainer', 1, 1, 1);
 
     ALTER TABLE lpa.settlement_items ENABLE TRIGGER USER;
     ALTER TABLE lpa.settlement_item_versions ENABLE TRIGGER USER;
@@ -159,6 +159,30 @@ SELECT is(
    WHERE item_id = (SELECT item_a FROM e18_settlement_probe)),
   0,
   'trainer B cannot SELECT versions of trainer A item (REQ-17-06)'
+);
+
+SELECT set_config(
+  'request.jwt.claims',
+  (
+    SELECT json_build_object('sub', trainer_a::text, 'role', 'authenticated')::text
+    FROM e18_settlement_probe
+  ),
+  true
+);
+
+SELECT is(
+  (SELECT count(*)::int FROM lpa.settlement_items WHERE trainer_id = (SELECT trainer_a FROM e18_settlement_probe)),
+  1,
+  'trainer A can SELECT own settlement item (positive control)'
+);
+
+SELECT is(
+  (SELECT count(*)::int
+   FROM lpa.settlement_item_versions v
+   JOIN lpa.settlement_items i ON i.id = v.item_id
+   WHERE i.trainer_id = (SELECT trainer_a FROM e18_settlement_probe)),
+  1,
+  'trainer A can SELECT own settlement item version (positive control)'
 );
 
 RESET role;

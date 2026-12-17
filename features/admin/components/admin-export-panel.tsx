@@ -13,11 +13,11 @@ import {
 import { cx } from "@/utils/cx";
 
 type Props = {
-  selectedMonth: string;
-  monthInUrl: boolean;
+  /** Month ISO for export rows; null when the URL has no `month` query (controls stay disabled). */
+  exportMonth: string | null;
 };
 
-export function AdminExportPanel({ selectedMonth, monthInUrl }: Props) {
+export function AdminExportPanel({ exportMonth }: Props) {
   return (
     <div className={cx(TRAINER_HUB_MAIN_CLASS, "flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
       <header className="space-y-1">
@@ -25,10 +25,7 @@ export function AdminExportPanel({ selectedMonth, monthInUrl }: Props) {
         <p className={TRAINER_HUB_BODY_TEXT_CLASS}>{ADMIN_EXPORT_SECTION_BODY}</p>
       </header>
       <div className={TRAINER_HUB_LIST_FRAME_CLASS}>
-        <AdminExportButtons
-          selectedMonth={monthInUrl ? selectedMonth : null}
-          layout="list"
-        />
+        <AdminExportButtons selectedMonth={exportMonth} layout="list" />
       </div>
     </div>
   );

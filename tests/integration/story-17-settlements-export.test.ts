@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 
 import ExcelJS from "exceljs";
+import type { PostgrestError } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import { ADMIN_BLANK_CONTRACT_SETTLEMENT } from "@/features/admin/domain/admin-messages";
@@ -14,12 +15,16 @@ import {
   resolveLocalDatabaseUrl,
 } from "../support/fixtures";
 
+function expectNoDbError(error: PostgrestError | null) {
+  expect(error).toBeNull();
+}
+
 function insertSettlementFixture(input: {
   trainerId: string;
   month: string;
   delivery: string;
 }): void {
-  const trainerId = assertUuid(input.trainerId);
+  const trainer_id = assertUuid(input.trainerId);
   const dbUrl = resolveLocalDatabaseUrl();
   assertLocalDatabaseUrl(dbUrl);
   execPsql(
@@ -35,10 +40,10 @@ function insertSettlementFixture(input: {
         ar uuid := gen_random_uuid();
       BEGIN
         INSERT INTO lpa.facilities (id, owner_trainer_id, kind, name, city)
-        VALUES (fac, :'trainerId'::uuid, 'school', 'Placówka izolacja', 'Miasto');
+        VALUES (fac, :'trainer_id'::uuid, 'school', 'Placówka izolacja', 'Miasto');
 
         INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
-        VALUES (rep, :'trainerId'::uuid, :'month'::date, 'workshops', 'submitted', 1);
+        VALUES (rep, :'trainer_id'::uuid, :'month'::date, 'workshops', 'submitted', 1);
 
         INSERT INTO lpa.workshops (
           id,
@@ -54,14 +59,14 @@ function insertSettlementFixture(input: {
         )
         VALUES (
           ws,
-          :'trainerId'::uuid,
+          :'trainer_id'::uuid,
           fac,
           :'delivery'::date,
           :'delivery'::date,
           :'month'::date,
           'submitted',
           'foundation',
-          2,
+          1,
           1
         );
 
@@ -69,25 +74,25 @@ function insertSettlementFixture(input: {
         VALUES (ag, 'story17-' || substring(gen_random_uuid()::text, 1, 8), 'Story 17 agreement', daterange('2020-01-01', NULL));
 
         INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
-        VALUES (ar, ag, 'hour', 'foundation_pays_trainer', 10000, daterange('2020-01-01', NULL));
+        VALUES (ar, ag, 'hour', 'foundation_pays_trainer', 1, daterange('2020-01-01', NULL));
 
         ALTER TABLE lpa.settlement_items DISABLE TRIGGER USER;
         ALTER TABLE lpa.settlement_item_versions DISABLE TRIGGER USER;
 
         INSERT INTO lpa.settlement_items (id, report_id, workshop_id, trainer_id, status, current_version)
-        VALUES (item, rep, ws, :'trainerId'::uuid, 'eligible', 1);
+        VALUES (item, rep, ws, :'trainer_id'::uuid, 'eligible', 1);
 
         INSERT INTO lpa.settlement_item_versions (
           item_id, version, workshop_version, agreement_id, basis, direction, quantity, rate_grosz, amount_grosz
         )
-        VALUES (item, 1, 1, ag, 'hour', 'foundation_pays_trainer', 2, 10000, 20000);
+        VALUES (item, 1, 1, ag, 'hour', 'foundation_pays_trainer', 1, 1, 1);
 
         ALTER TABLE lpa.settlement_items ENABLE TRIGGER USER;
         ALTER TABLE lpa.settlement_item_versions ENABLE TRIGGER USER;
       END
       $do$;
     `,
-    { trainerId, month: input.month, delivery: input.delivery },
+    { trainer_id, month: input.month, delivery: input.delivery },
   );
 }
 
@@ -127,7 +132,11 @@ describe("integration / story 17 settlements and export names", () => {
           email_confirm: true,
         });
         const userId = created.user!.id;
-        await admin.schema("lpa").from("user_roles").insert({ user_id: userId, role: "admin" });
+        const { error: roleError } = await admin
+          .schema("lpa")
+          .from("user_roles")
+          .insert({ user_id: userId, role: "admin" });
+        expectNoDbError(roleError);
         await contractTrainer.client.auth.signOut();
         await invoiceTrainer.client.auth.signOut();
         const { createClient } = await import("@supabase/supabase-js");
@@ -139,7 +148,7 @@ describe("integration / story 17 settlements and export names", () => {
       })();
 
       const service = createServiceRoleAdmin();
-      await service
+      const { error: contractError } = await service
         .schema("lpa")
         .from("trainers")
         .update({
@@ -149,14 +158,18 @@ describe("integration / story 17 settlements and export names", () => {
           company_name: "Firma nie w eksporcie",
         })
         .eq("id", contractTrainer.userId);
-      await service
+      expectNoDbError(contractError);
+      const { error: invoiceError } = await service
         .schema("lpa")
         .from("trainers")
         .update({
           settlement_kind: "invoice",
           company_name: "eksport-faktura-firma",
+          company_tax_id: "0000000000",
+          company_address: "Adres testowy eksport",
         })
         .eq("id", invoiceTrainer.userId);
+      expectNoDbError(invoiceError);
 
       const month = "2026-11-01";
       const built = await buildAdminSummaryExportStream(adminClient, month, {
@@ -179,7 +192,7 @@ describe("integration / story 17 settlements and export names", () => {
     async () => {
       const contractTrainer = await createTrainerFixture();
       const service = createServiceRoleAdmin();
-      await service
+      const { error: updateError } = await service
         .schema("lpa")
         .from("trainers")
         .update({
@@ -189,6 +202,7 @@ describe("integration / story 17 settlements and export names", () => {
           company_name: "Ignored",
         })
         .eq("id", contractTrainer.userId);
+      expectNoDbError(updateError);
 
       const admin = createServiceRoleAdmin();
       const email = `story-17-admin2-${crypto.randomUUID()}@example.com`;
@@ -198,7 +212,11 @@ describe("integration / story 17 settlements and export names", () => {
         password,
         email_confirm: true,
       });
-      await admin.schema("lpa").from("user_roles").insert({ user_id: created.user!.id, role: "admin" });
+      const { error: roleError } = await admin
+        .schema("lpa")
+        .from("user_roles")
+        .insert({ user_id: created.user!.id, role: "admin" });
+      expectNoDbError(roleError);
       const { createClient } = await import("@supabase/supabase-js");
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
       const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -238,6 +256,42 @@ describe("integration / story 17 settlements and export names", () => {
       );
       expect(error).toBe(false);
       expect(linesB).toEqual([]);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "dual-role admin+trainer list applies trainer_id filter and omits other trainers (REQ-17-02)",
+    async () => {
+      const trainerA = await createTrainerFixture();
+      const dualTrainer = await createTrainerFixture();
+      const service = createServiceRoleAdmin();
+      const { error: roleError } = await service
+        .schema("lpa")
+        .from("user_roles")
+        .insert({ user_id: dualTrainer.userId, role: "admin" });
+      expectNoDbError(roleError);
+
+      insertSettlementFixture({
+        trainerId: trainerA.userId,
+        month: "2026-08-01",
+        delivery: "2026-08-10",
+      });
+      insertSettlementFixture({
+        trainerId: dualTrainer.userId,
+        month: "2026-10-01",
+        delivery: "2026-10-11",
+      });
+
+      const { lines: linesA } = await listTrainerSettlementLines(trainerA.client, trainerA.userId);
+      expect(linesA).toHaveLength(1);
+
+      const { lines: dualLines, error } = await listTrainerSettlementLines(
+        dualTrainer.client,
+        dualTrainer.userId,
+      );
+      expect(error).toBe(false);
+      expect(dualLines).toHaveLength(1);
+      expect(dualLines[0]?.id).not.toBe(linesA[0]?.id);
     },
   );
 });
