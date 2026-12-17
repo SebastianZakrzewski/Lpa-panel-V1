@@ -26,18 +26,30 @@ async function createIncompleteFacility(page: import("@playwright/test").Page, n
   await page.waitForURL(/\/facilities$/);
 }
 
+async function openFacilityEditPage(page: import("@playwright/test").Page, facilityName: string) {
+  const facilityList = facilityListOn(page);
+  await facilityRowOpenButton(facilityList, facilityName).click();
+  const editHref = await page.getByRole("link", { name: "Edytuj" }).getAttribute("href");
+  expect(editHref).toMatch(/^\/facilities\/[0-9a-f-]+$/);
+  await page
+    .getByRole("dialog", { name: facilityName })
+    .getByRole("button", { name: "Anuluj", exact: true })
+    .click();
+  await page.goto(editHref!);
+  await expect(page.getByRole("heading", { name: "Placówka", level: 1 })).toBeVisible();
+}
+
 test.describe("E09 story 20 facility archive and dialog", () => {
   test("save on edit lands on /facilities only (REQ-20-07)", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "admin-desktop", "FR-128: trainer facilities — admin-desktop only");
     await page.setViewportSize({ width: 1280, height: 720 });
     await loginTrainer(page);
     await createIncompleteFacility(page, "Placówka zapis przykładowa");
+    await openFacilityEditPage(page, "Placówka zapis przykładowa");
 
-    const facilityList = facilityListOn(page);
-    await facilityRowOpenButton(facilityList, "Placówka zapis przykładowa").click();
-    await page.getByRole("link", { name: "Edytuj" }).click();
-    await page.waitForURL(/\/facilities\/[0-9a-f-]+$/);
-    await page.locator('input[name="city"]').fill("Miasto przykładowe");
+    const cityField = page.getByRole("textbox", { name: "Miejscowość" });
+    await expect(cityField).toHaveValue("");
+    await cityField.fill("Miasto przykładowe");
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await page.waitForURL(/\/facilities$/);
     await expect(page).not.toHaveURL(/\/facilities\/[0-9a-f-]+$/);
@@ -94,39 +106,33 @@ test.describe("E09 story 20 facility archive and dialog", () => {
   test("failed archive shows Nie znaleziono on the list (REQ-20-03, REQ-20-05)", async ({
     page,
   }, testInfo) => {
-    test.skip(testInfo.project.name === "admin-desktop" || !process.env.SUPABASE_SERVICE_ROLE_KEY, "FR-128: failed archive alert needs service role");
+    test.skip(testInfo.project.name === "admin-desktop", "FR-128: trainer facilities — admin-desktop only");
     await page.setViewportSize({ width: 1280, height: 720 });
     await loginTrainer(page);
     await createIncompleteFacility(page, "Placówka błąd przykładowa");
 
     const facilityList = facilityListOn(page);
-    await facilityRowOpenButton(facilityList, "Placówka błąd przykładowa").click();
-    const editHref = await page.getByRole("link", { name: "Edytuj" }).getAttribute("href");
-    const facilityId = editHref?.split("/").pop() ?? "";
-    await page
-      .getByRole("dialog", { name: "Placówka błąd przykładowa" })
-      .getByRole("button", { name: "Anuluj", exact: true })
-      .click();
-
-    const trash = facilityList.getByRole("button", {
-      name: "Usuń Placówka błąd przykładowa",
-    });
+    const facilityName = "Placówka błąd przykładowa";
+    const trash = facilityList.getByRole("button", { name: `Usuń ${facilityName}` });
     await trash.click();
+    await expect(page.getByRole("dialog", { name: FACILITY_ARCHIVE_DIALOG_TITLE })).toBeVisible();
 
-    const { createClient } = await import("@supabase/supabase-js");
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
-    const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const archiveRes = await admin
-      .schema("lpa")
-      .from("facilities")
-      .update({ archived_at: new Date().toISOString() })
-      .eq("id", facilityId);
-    expect(archiveRes.error).toBeNull();
+    const page2 = await page.context().newPage();
+    try {
+      await page2.goto("/facilities");
+      const list2 = facilityListOn(page2);
+      await list2.getByRole("button", { name: `Usuń ${facilityName}` }).click();
+      await page2.getByRole("button", { name: FACILITY_ARCHIVE_DIALOG_CONFIRM_LABEL }).click();
+      await expect(page2.getByRole("dialog", { name: FACILITY_ARCHIVE_DIALOG_TITLE })).not.toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(facilityRowOpenButton(list2, facilityName)).not.toBeVisible({ timeout: 15_000 });
+    } finally {
+      await page2.close();
+    }
 
     await page.getByRole("button", { name: FACILITY_ARCHIVE_DIALOG_CONFIRM_LABEL }).click();
-    await expect(page.getByRole("alert")).toHaveText("Nie znaleziono.");
-    await expect(facilityRowOpenButton(facilityList, "Placówka błąd przykładowa")).toBeVisible();
+    await expect(facilityList.getByRole("alert")).toHaveText("Nie znaleziono.");
+    await expect(facilityRowOpenButton(facilityList, facilityName)).toBeVisible();
   });
 });
