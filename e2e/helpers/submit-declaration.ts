@@ -2,8 +2,98 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import path from "node:path";
 
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
+import { parseMonthStart } from "@/lib/dates/warsaw";
 
 const TRUTH_LABEL = "Oświadczam, że dane w tym raporcie są zgodne z prawdą.";
+
+const POLISH_MONTH_INDEX: Record<string, number> = {
+  styczeń: 1,
+  stycznia: 1,
+  luty: 2,
+  lutego: 2,
+  marzec: 3,
+  marca: 3,
+  kwiecień: 4,
+  kwietnia: 4,
+  maj: 5,
+  maja: 5,
+  czerwiec: 6,
+  czerwca: 6,
+  lipiec: 7,
+  lipca: 7,
+  sierpień: 8,
+  sierpnia: 8,
+  wrzesień: 9,
+  września: 9,
+  październik: 10,
+  października: 10,
+  listopad: 11,
+  listopada: 11,
+  grudzień: 12,
+  grudnia: 12,
+};
+
+function parseCalendarMonthHeading(text: string): { year: number; month: number } | null {
+  const trimmed = text.trim();
+  const match = /^(\p{L}+)\s+(\d{4})$/u.exec(trimmed);
+  if (!match) {
+    return null;
+  }
+  const month = POLISH_MONTH_INDEX[match[1]!.toLocaleLowerCase("pl-PL")];
+  const year = Number.parseInt(match[2]!, 10);
+  if (!month || Number.isNaN(year)) {
+    return null;
+  }
+  return { year, month };
+}
+
+function monthKey(year: number, month: number): number {
+  return year * 12 + month;
+}
+
+export function polishDateLabelFromIso(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) {
+    throw new Error(`expected YYYY-MM-DD, got ${isoDate}`);
+  }
+  return new Date(
+    Number.parseInt(match[1]!, 10),
+    Number.parseInt(match[2]!, 10) - 1,
+    Number.parseInt(match[3]!, 10),
+  ).toLocaleDateString("pl-PL");
+}
+
+async function navigateTrainerHubCalendarToMonth(
+  dialog: Locator,
+  targetMonthIso: string,
+): Promise<void> {
+  const target = parseMonthStart(targetMonthIso);
+  const targetKey = monthKey(target.year, target.month);
+  const heading = dialog.locator("p.capitalize");
+  const expectedTitle = formatPolishMonthTitle(targetMonthIso);
+  const titlePattern = new RegExp(
+    `^${expectedTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+    "i",
+  );
+
+  for (let step = 0; step < 24; step += 1) {
+    const visible = parseCalendarMonthHeading((await heading.textContent()) ?? "");
+    if (visible && monthKey(visible.year, visible.month) === targetKey) {
+      await expect(heading).toHaveText(titlePattern);
+      return;
+    }
+    if (!visible) {
+      throw new Error("calendar month heading is not parseable");
+    }
+    const visibleKey = monthKey(visible.year, visible.month);
+    if (visibleKey > targetKey) {
+      await dialog.getByRole("button", { name: "Poprzedni miesiąc" }).click();
+    } else {
+      await dialog.getByRole("button", { name: "Następny miesiąc" }).click();
+    }
+  }
+  await expect(heading).toHaveText(titlePattern);
+}
 
 /** SCR-21: accept truth statement and confirm submit in the open dialog. */
 export async function completeSubmitDeclaration(page: Page) {
@@ -38,17 +128,10 @@ export async function fillTrainerHubDateField(
   const monthIso = `${match[1]}-${match[2]}-01`;
   const day = Number.parseInt(match[3]!, 10);
   const scope = root ?? page;
-  const targetTitle = formatPolishMonthTitle(monthIso).toLocaleLowerCase("pl-PL");
 
   await scope.getByRole("button", { name: label, exact: true }).click();
   const dialog = page.getByRole("dialog", { name: label });
-  for (let step = 0; step < 24; step += 1) {
-    const heading = (await dialog.locator("p.capitalize").textContent())?.toLocaleLowerCase("pl-PL") ?? "";
-    if (heading.includes(targetTitle)) {
-      break;
-    }
-    await dialog.getByRole("button", { name: "Następny miesiąc" }).click();
-  }
+  await navigateTrainerHubCalendarToMonth(dialog, monthIso);
   await dialog.getByRole("button", { name: String(day), exact: true }).click();
 }
 

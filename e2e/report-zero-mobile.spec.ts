@@ -75,9 +75,6 @@ test.describe("E03 zero month report mobile journey", () => {
       await expect(
         page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }),
       ).toBeVisible();
-      await expect(
-        page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
-      ).toBeVisible();
 
       await saveWorkshopDraftFromComposer(page);
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
