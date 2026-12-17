@@ -35,11 +35,19 @@ function trainerMobileShellNav(page: import("@playwright/test").Page) {
   return page.getByRole("dialog", { name: "Menu", exact: true });
 }
 
+const SETTLEMENT_GROUP_LABEL = "Forma rozliczenia";
 const SETTLEMENT_INVOICE_LABEL =
   "Prowadzę działalność gospodarczą i rozliczam się na podstawie faktury";
 
 async function selectInvoiceSettlement(page: import("@playwright/test").Page) {
-  await page.getByRole("radio", { name: SETTLEMENT_INVOICE_LABEL, exact: true }).click();
+  const settlementGroup = page.getByRole("radiogroup", {
+    name: SETTLEMENT_GROUP_LABEL,
+    exact: true,
+  });
+  await settlementGroup.getByText(SETTLEMENT_INVOICE_LABEL, { exact: true }).click();
+  await expect(
+    page.getByRole("radio", { name: SETTLEMENT_INVOICE_LABEL, exact: true }),
+  ).toBeChecked();
 }
 
 async function fillTrainerProfileBasics(page: import("@playwright/test").Page) {

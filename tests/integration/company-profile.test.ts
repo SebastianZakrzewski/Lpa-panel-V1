@@ -1,4 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database } from "@/lib/supabase/database.types";
+
+const integrationServer = vi.hoisted(() => ({
+  client: null as SupabaseClient<Database, "lpa"> | null,
+}));
+
+vi.mock("@/lib/supabase/server", () => ({
+  createServerSupabaseClient: vi.fn(async () => {
+    if (!integrationServer.client) {
+      throw new Error("integration server client was not configured");
+    }
+    return integrationServer.client;
+  }),
+}));
 
 import {
   COMPANY_TAX_ID_REQUIRED_MESSAGE,
@@ -195,7 +212,12 @@ describe("integration / company profile under user JWT", () => {
       }
       await writeOwnTrainerCompany(userClient, userId, seed.patch);
 
-      const bad = validateTrainerProfileInput({
+      integrationServer.client = userClient;
+      vi.resetModules();
+      const { saveCompanyProfileAction } = await import(
+        "@/features/account/actions/save-company-profile-action"
+      );
+      const result = await saveCompanyProfileAction({
         firstName: "Anna",
         lastName: "Nowak",
         settlementKind: "invoice",
@@ -203,9 +225,9 @@ describe("integration / company profile under user JWT", () => {
         companyTaxId: "",
         companyAddress: "ul. Testowa 1",
       });
-      expect(bad.ok).toBe(false);
-      if (!bad.ok) {
-        expect(bad.fieldErrors.companyTaxId).toBe(COMPANY_TAX_ID_REQUIRED_MESSAGE);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.fieldErrors?.companyTaxId).toBe(COMPANY_TAX_ID_REQUIRED_MESSAGE);
       }
 
       const { data, error } = await admin

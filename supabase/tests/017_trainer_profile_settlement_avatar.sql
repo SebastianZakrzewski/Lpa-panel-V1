@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(10);
+SELECT plan(12);
 
 SELECT has_column('lpa', 'trainers', 'billing_email', 'billing_email exists');
 SELECT has_column('lpa', 'trainers', 'settlement_kind', 'settlement_kind exists');
@@ -54,6 +54,39 @@ SELECT ok(
       AND roles::text NOT LIKE '%authenticated%'
   ),
   'profile photo policies target authenticated'
+);
+
+SELECT ok(
+  (
+    SELECT count(*)::int
+    FROM pg_policies
+    WHERE schemaname = 'storage'
+      AND tablename = 'objects'
+      AND policyname LIKE 'lpa_profile_photos_%'
+      AND (
+        coalesce(qual, '') LIKE '%storage.foldername(name)%'
+        OR coalesce(with_check, '') LIKE '%storage.foldername(name)%'
+      )
+      AND (
+        coalesce(qual, '') LIKE '%auth.uid()%'
+        OR coalesce(with_check, '') LIKE '%auth.uid()%'
+      )
+  ) = 4,
+  'profile photo policies scope to trainer folder prefix via auth.uid()'
+);
+
+SELECT ok(
+  (
+    SELECT allowed_mime_types
+    FROM storage.buckets
+    WHERE id = 'lpa-profile-photos'
+  ) @> ARRAY['image/jpeg', 'image/png', 'image/webp']::text[]
+  AND (
+    SELECT cardinality(allowed_mime_types)
+    FROM storage.buckets
+    WHERE id = 'lpa-profile-photos'
+  ) = 3,
+  'profile photo bucket allows jpeg, png and webp only'
 );
 
 SELECT lives_ok($tap$

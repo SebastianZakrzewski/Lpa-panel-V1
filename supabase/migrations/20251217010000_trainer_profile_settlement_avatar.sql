@@ -18,6 +18,9 @@ COMMENT ON COLUMN lpa.trainers.avatar_object_key IS
   'Object key in the private lpa-profile-photos bucket, owned by the trainer.';
 
 ALTER TABLE lpa.trainers
+  DROP CONSTRAINT IF EXISTS trainers_settlement_contract_clears_company;
+
+ALTER TABLE lpa.trainers
   ADD CONSTRAINT trainers_settlement_kind
     CHECK (settlement_kind IS NULL OR settlement_kind IN ('invoice', 'contract')),
   ADD CONSTRAINT trainers_settlement_invoice_company
