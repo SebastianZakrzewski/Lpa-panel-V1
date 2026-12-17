@@ -22,10 +22,17 @@ describe("saveCompanyProfileAction", () => {
     vi.resetModules();
     getUser.mockResolvedValue({ data: { user: { id: "trainer-1" } } });
     readOwnTrainerCompany.mockResolvedValue({
+      email: "trainer@example.com",
+      firstName: "Anna",
+      lastName: "Nowak",
+      phone: null,
+      billingEmail: null,
+      settlementKind: null,
       companyName: null,
       companyTaxId: null,
       companyAddress: null,
       companyPhone: null,
+      avatarUrl: null,
     });
     writeOwnTrainerCompany.mockResolvedValue(undefined);
   });

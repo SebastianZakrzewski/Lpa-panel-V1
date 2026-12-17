@@ -27,6 +27,17 @@ describe("E01-REQ-94 — no admin trainer profile write in app", () => {
     expect(touches.sort()).toEqual([...ALLOWED_TRAINER_TABLE_TOUCHES].sort());
   });
 
+  it("updates avatar_object_key only on the signed-in trainer row (W4)", () => {
+    const repo = readFileSync(
+      "features/account/repositories/trainer-profile-repository.ts",
+      "utf8",
+    );
+    expect(repo).toContain("writeOwnTrainerAvatar");
+    expect(repo).toMatch(
+      /avatar_object_key[\s\S]*\.update\(\{ avatar_object_key: objectKey \}\)[\s\S]*\.eq\("id", userId\)/,
+    );
+  });
+
   it("does not reference admin role checks around trainer writes", () => {
     const paths = execSync(`git grep -l 'from\\("trainers"\\)' -- features app || true`, {
       encoding: "utf8",

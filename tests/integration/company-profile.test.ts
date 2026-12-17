@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { validateCompanyProfileInput } from "@/features/account/domain/company-profile";
+import {
+  COMPANY_TAX_ID_REQUIRED_MESSAGE,
+  validateCompanyProfileInput,
+  validateTrainerProfileInput,
+} from "@/features/account/domain/company-profile";
 import { NIP_LENGTH_MESSAGE } from "@/features/account/domain/company-tax-id";
 import {
   readOwnTrainerCompany,
@@ -123,6 +127,95 @@ describe("integration / company profile under user JWT", () => {
         .single();
       expect(billingReadError).toBeNull();
       expect(billingRow?.billing).toEqual(billingBefore?.billing);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "contract save keeps stored company columns (W3)",
+    async () => {
+      const admin = createServiceRoleAdmin();
+      const { userClient, userId } = await createTrainerClient();
+
+      const invoicePatch = validateTrainerProfileInput({
+        firstName: "Anna",
+        lastName: "Nowak",
+        settlementKind: "invoice",
+        companyName: "Example sp. z o.o.",
+        companyTaxId: "1234567890",
+        companyAddress: "ul. Testowa 1",
+      });
+      expect(invoicePatch.ok).toBe(true);
+      if (!invoicePatch.ok) {
+        return;
+      }
+      await writeOwnTrainerCompany(userClient, userId, invoicePatch.patch);
+
+      const contractPatch = validateTrainerProfileInput({
+        firstName: "Anna",
+        lastName: "Nowak",
+        settlementKind: "contract",
+      });
+      expect(contractPatch.ok).toBe(true);
+      if (!contractPatch.ok) {
+        return;
+      }
+      await writeOwnTrainerCompany(userClient, userId, contractPatch.patch);
+
+      const { data, error } = await admin
+        .schema("lpa")
+        .from("trainers")
+        .select("company_name, company_tax_id, company_address, settlement_kind")
+        .eq("id", userId)
+        .single();
+      expect(error).toBeNull();
+      expect(data?.settlement_kind).toBe("contract");
+      expect(data?.company_name).toBe("Example sp. z o.o.");
+      expect(data?.company_tax_id).toBe("1234567890");
+      expect(data?.company_address).toBe("ul. Testowa 1");
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "invoice save with blank NIP returns Polish field error and leaves the row unchanged",
+    async () => {
+      const admin = createServiceRoleAdmin();
+      const { userClient, userId } = await createTrainerClient();
+
+      const seed = validateTrainerProfileInput({
+        firstName: "Anna",
+        lastName: "Nowak",
+        settlementKind: "invoice",
+        companyName: "Example sp. z o.o.",
+        companyTaxId: "1234567890",
+        companyAddress: "ul. Testowa 1",
+      });
+      expect(seed.ok).toBe(true);
+      if (!seed.ok) {
+        return;
+      }
+      await writeOwnTrainerCompany(userClient, userId, seed.patch);
+
+      const bad = validateTrainerProfileInput({
+        firstName: "Anna",
+        lastName: "Nowak",
+        settlementKind: "invoice",
+        companyName: "Example sp. z o.o.",
+        companyTaxId: "",
+        companyAddress: "ul. Testowa 1",
+      });
+      expect(bad.ok).toBe(false);
+      if (!bad.ok) {
+        expect(bad.fieldErrors.companyTaxId).toBe(COMPANY_TAX_ID_REQUIRED_MESSAGE);
+      }
+
+      const { data, error } = await admin
+        .schema("lpa")
+        .from("trainers")
+        .select("company_tax_id")
+        .eq("id", userId)
+        .single();
+      expect(error).toBeNull();
+      expect(data?.company_tax_id).toBe("1234567890");
     },
   );
 
