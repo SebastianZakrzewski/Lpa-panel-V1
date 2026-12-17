@@ -27,6 +27,14 @@ function extractConfirmationHref(html: string): string {
   return match![1]!.replace(/&amp;/g, "&");
 }
 
+async function openTrainerMobileMenu(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+}
+
+function trainerMobileShellNav(page: import("@playwright/test").Page) {
+  return page.getByRole("dialog", { name: "Menu", exact: true });
+}
+
 async function latestConfirmationLink(email: string): Promise<string> {
   const query = encodeURIComponent(`to:${email}`);
   for (let i = 0; i < 40; i += 1) {
@@ -151,7 +159,10 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await expect(page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" })).toHaveCount(1);
+    await openTrainerMobileMenu(page);
+    await expect(
+      trainerMobileShellNav(page).getByRole("link", { name: "Moje warsztaty", exact: true }),
+    ).toHaveCount(1);
     await expect(page.getByText("Moje warsztaty (link)")).toHaveCount(0);
   });
 
@@ -160,7 +171,10 @@ test.describe("signup and company profile", () => {
     await submitSignup(page, email, "haslo1234");
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
-    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
+    await openTrainerMobileMenu(page);
+    await trainerMobileShellNav(page)
+      .getByRole("link", { name: "Moje warsztaty", exact: true })
+      .click();
     await expect(page).toHaveURL(/\/months/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
@@ -171,7 +185,10 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Zmieniona nazwa");
-    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
+    await openTrainerMobileMenu(page);
+    await trainerMobileShellNav(page)
+      .getByRole("link", { name: "Moje warsztaty", exact: true })
+      .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Wyjdź" }).click();
     await expect(page).toHaveURL(/\/months/, { timeout: 15_000 });
@@ -291,7 +308,10 @@ test.describe("signup and company profile", () => {
     const confirmUrl = await latestConfirmationLink(email);
     await page.goto(confirmUrl);
     await page.locator('input[name="companyName"]').fill("Example sp. z o.o.");
-    await page.getByRole("navigation").getByRole("link", { name: "Moje warsztaty" }).click();
+    await openTrainerMobileMenu(page);
+    await trainerMobileShellNav(page)
+      .getByRole("link", { name: "Moje warsztaty", exact: true })
+      .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Zostań" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

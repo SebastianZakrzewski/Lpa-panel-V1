@@ -2,6 +2,5 @@
 export const focusRingClassName =
   "outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-solid";
 
-/** Primary action pill — Claude-scale (32 px), trainer hub default. */
-export const primaryActionPillClassName =
-  "h-8! min-h-8! max-h-8 px-3.5 py-0! text-[13px] leading-5 font-medium disabled:opacity-40";
+/** Primary action pill shared with SCR-22 „Dalej” (E08-12-REQ-02). */
+export const primaryActionPillClassName = "min-h-11 px-4 py-3 disabled:opacity-40";
