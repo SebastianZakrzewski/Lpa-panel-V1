@@ -304,12 +304,35 @@ export function WorkshopV2Form({
   );
 }
 
-export function emptyWorkshopDraft(defaultFacility: string): WorkshopDraftState {
+/** Inclusive first and last calendar day of a report month (`YYYY-MM` or `YYYY-MM-01`). */
+export function reportMonthDateRange(reportMonth: string): { start: string; end: string } | null {
+  const match = /^(\d{4})-(\d{2})/.exec(reportMonth);
+  if (!match) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) {
+    return null;
+  }
+  const lastDay = new Date(year, month, 0).getDate();
+  const monthText = String(month).padStart(2, "0");
+  return {
+    start: `${year}-${monthText}-01`,
+    end: `${year}-${monthText}-${String(lastDay).padStart(2, "0")}`,
+  };
+}
+
+export function emptyWorkshopDraft(
+  defaultFacility: string,
+  reportMonth?: string,
+): WorkshopDraftState {
+  const range = reportMonth ? reportMonthDateRange(reportMonth) : null;
   return {
     facilityId: defaultFacility,
     model: "own_unpaid",
-    deliveryDate: "",
-    deliveryEndDate: "",
+    deliveryDate: range?.start ?? "",
+    deliveryEndDate: range?.end ?? "",
     fundingSourceCode: "",
     fundingDescription: "",
     foundationOrderNumber: "",

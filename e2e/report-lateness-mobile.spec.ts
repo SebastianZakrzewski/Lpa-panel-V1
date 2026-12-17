@@ -166,7 +166,8 @@ test.describe("E04.2 lateness and backlog submit", () => {
     });
     await saveWorkshopDraftFromComposer(page);
     const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
-    await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
+    await workshopList.getByRole("listitem").getByRole("button").click();
+    await page.getByRole("button", { name: "Edytuj" }).click();
     await uploadMinimalWorkshopPdf(page);
     await expect(
       page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),

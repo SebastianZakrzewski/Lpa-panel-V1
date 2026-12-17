@@ -88,7 +88,8 @@ test.describe("E03 zero month report mobile journey", () => {
         page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
       ).toBeHidden();
 
-      await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
+      await workshopList.getByRole("listitem").getByRole("button").click();
+      await page.getByRole("button", { name: "Edytuj" }).click();
       await uploadMinimalWorkshopPdf(page);
 
       await page.getByRole("button", { name: "Usuń warsztat" }).click();

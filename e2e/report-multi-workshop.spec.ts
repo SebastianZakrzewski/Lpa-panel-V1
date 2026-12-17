@@ -68,7 +68,8 @@ test.describe("E08-01 multiple workshops in open month", () => {
       ).toBeVisible();
 
       const rows = workshopList.locator('[data-testid^="workshop-row-"]');
-      await rows.nth(0).getByRole("button", { name: "Edytuj" }).click();
+      await rows.nth(0).getByRole("button").click();
+      await page.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
       const editForm = page.getByTestId("workshop-v2-form");
       await fillTrainerHubDateField(page, "Data od", "2026-08-10", editForm);
@@ -78,7 +79,8 @@ test.describe("E08-01 multiple workshops in open month", () => {
         timeout: 30_000,
       });
 
-      await rows.nth(1).getByRole("button", { name: "Edytuj" }).click();
+      await rows.nth(1).getByRole("button").click();
+      await page.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
       await expect(
         page.getByTestId("workshop-v2-form").getByRole("button", { name: "Data od", exact: true }),

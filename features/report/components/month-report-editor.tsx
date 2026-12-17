@@ -43,19 +43,31 @@ import { parseMonthStart } from "@/lib/dates/warsaw";
 import { trainerTimingMessage } from "@/features/report/domain/month-timing-messages";
 import {
   formatWorkshopDate,
+  mapModelToOrganizer,
   MODEL_SELECT_LABELS,
 } from "@/features/report/domain/workshop-report";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import { Button } from "@/components/base/buttons/button";
-import { TrainerHubListFrame } from "@/features/report/components/trainer-hub-empty-state";
+import {
+  TrainerHubEmptyState,
+  TrainerHubListFrame,
+} from "@/features/report/components/trainer-hub-empty-state";
+import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
+import { mapWorkshopDetail } from "@/features/report/domain/moje-warsztaty-workshop-detail";
 import {
   TRAINER_HUB_BUTTON_PRIMARY_CLASS,
   TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_LIST_HEADER_CELL_CLASS,
+  TRAINER_HUB_LIST_HEADER_ROW_CLASS,
+  TRAINER_HUB_LIST_PRIMARY_CLASS,
+  TRAINER_HUB_LIST_ROW_CLASS,
   TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_PAGE_TITLE_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
   TRAINER_HUB_UI_TEXT_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
+import { Calendar } from "@untitledui/icons";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
 type FacilityOption = { id: string; name: string; incomplete?: boolean };
@@ -96,8 +108,11 @@ export function MonthReportEditor({
 
   const [activeWorkshopId, setActiveWorkshopId] = useState<string | undefined>(undefined);
   const [workshopVersion, setWorkshopVersion] = useState<number | undefined>(undefined);
-  const [draft, setDraft] = useState<WorkshopDraftState>(() => emptyWorkshopDraft(defaultFacility));
+  const [draft, setDraft] = useState<WorkshopDraftState>(() =>
+    emptyWorkshopDraft(defaultFacility, data.month),
+  );
   const [composerOpen, setComposerOpen] = useState(false);
+  const [openWorkshopId, setOpenWorkshopId] = useState<string | null>(null);
   const autoOpenStarted = useRef(false);
 
   useEffect(() => {
@@ -128,7 +143,7 @@ export function MonthReportEditor({
       }
       setActiveWorkshopId(undefined);
       setWorkshopVersion(undefined);
-      setDraft(emptyWorkshopDraft(defaultFacility));
+      setDraft(emptyWorkshopDraft(defaultFacility, data.month));
       setComposerOpen(true);
       setFormError(null);
       setFieldErrors(null);
@@ -147,17 +162,20 @@ export function MonthReportEditor({
     preselectedFacilityId,
   ]);
 
-  const gapList = useMemo(
-    () =>
-      data.gaps.map((g) => (
-        <li key={`${g.workshopLabel}-${g.missing}-${g.kind}`}>
-          {g.workshopLabel && g.workshopLabel !== "Raport"
-            ? `${g.workshopLabel}: ${g.missing}`
-            : g.missing}
-        </li>
-      )),
-    [data.gaps],
-  );
+  const gapGroups = useMemo(() => {
+    const groups: { title: string; items: string[] }[] = [];
+    for (const gap of data.gaps) {
+      const title =
+        !gap.workshopLabel || gap.workshopLabel === "Raport" ? "Przed złożeniem" : gap.workshopLabel;
+      const existing = groups.find((group) => group.title === title);
+      if (existing) {
+        existing.items.push(gap.missing);
+      } else {
+        groups.push({ title, items: [gap.missing] });
+      }
+    }
+    return groups;
+  }, [data.gaps]);
 
   const stageStatus = data.submittedMessage
     ? "submitted"
@@ -250,7 +268,7 @@ export function MonthReportEditor({
   function beginNewWorkshopComposer() {
     setActiveWorkshopId(undefined);
     setWorkshopVersion(undefined);
-    setDraft(emptyWorkshopDraft(defaultFacility));
+    setDraft(emptyWorkshopDraft(defaultFacility, data.month));
     setComposerOpen(true);
     setFormError(null);
     setFieldErrors(null);
@@ -274,20 +292,13 @@ export function MonthReportEditor({
     setWorkshopVersion(result.workshopVersion);
   }
 
-  function finishWorkshopDraftFromMonthsEntry(
-    workshopId: string,
-  ) {
+  function finishWorkshopDraftFromMonthsEntry() {
     if (returnTo !== "months") {
       router.refresh();
       return;
     }
     const year = parseMonthStart(data.month).year;
-    router.push(
-      buildMojeWarsztatyHubHref({
-        year,
-        workshopId,
-      }),
-    );
+    router.push(`${buildMojeWarsztatyHubHref({ year })}#lista-warsztatow`);
   }
 
   async function handleSaveDraft() {
@@ -323,7 +334,7 @@ export function MonthReportEditor({
     result: Extract<Awaited<ReturnType<typeof saveWorkshopDraftAction>>, { ok: true }>,
   ) {
     if (returnTo === "months") {
-      finishWorkshopDraftFromMonthsEntry(result.workshopId);
+      finishWorkshopDraftFromMonthsEntry();
       return;
     }
     if (result.reportMonth !== data.month) {
@@ -455,6 +466,7 @@ export function MonthReportEditor({
   }
 
   const deferMonthlySubmit = returnTo === "months";
+  const openWorkshop = data.workshops.find((workshop) => workshop.id === openWorkshopId) ?? null;
   const editingWorkshop = data.workshops.find((workshop) => workshop.id === activeWorkshopId);
 
   if (composerOpen && !isZeroDraft) {
@@ -500,13 +512,26 @@ export function MonthReportEditor({
 
   return (
     <div className={cx("flex flex-col", TRAINER_HUB_SECTION_GAP_CLASS)}>
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>{pageTitle}</h1>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {showAddWorkshopWhenMonthHasWorkshops && (
+            <Button
+              type="button"
+              color="secondary"
+              className={cx(TRAINER_HUB_BUTTON_SECONDARY_CLASS, "w-full sm:w-auto")}
+              isDisabled={pending || uploading}
+              onClick={() => void handleAddWorkshop()}
+              data-testid="add-workshop-existing-month"
+            >
+              {`+ ${ADD_WORKSHOP_LABEL}`}
+            </Button>
+          )}
           {!deferMonthlySubmit && (
             <Button
               type="button"
-              className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+              color="primary"
+              className={cx(TRAINER_HUB_BUTTON_PRIMARY_CLASS, "w-full sm:w-auto")}
               isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
               onClick={() => setSubmitDialogOpen(true)}
             >
@@ -545,29 +570,37 @@ export function MonthReportEditor({
       )}
 
       {data.workshops.length === 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            type="button"
-            color="secondary"
-            className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
-            isDisabled={pending || uploading}
-            onClick={() => void handleAddWorkshop()}
-            data-testid="add-workshop-empty-month"
-          >
-            {ADD_WORKSHOP_LABEL}
-          </Button>
-          {showZeroAction && (
-            <Button
-              type="button"
-              color="secondary"
-              className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
-              isDisabled={pending || uploading}
-              onClick={() => void handleChooseZero()}
-            >
-              {ZERO_MONTHLY_ACTION_LABEL}
-            </Button>
-          )}
-        </div>
+        <TrainerHubListFrame>
+          <TrainerHubEmptyState
+            icon={Calendar}
+            title="Brak warsztatów w tym miesiącu."
+            action={
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <Button
+                  type="button"
+                  color="secondary"
+                  className={cx(TRAINER_HUB_BUTTON_SECONDARY_CLASS, "w-full sm:w-auto")}
+                  isDisabled={pending || uploading}
+                  onClick={() => void handleAddWorkshop()}
+                  data-testid="add-workshop-empty-month"
+                >
+                  {`+ ${ADD_WORKSHOP_LABEL}`}
+                </Button>
+                {showZeroAction && (
+                  <Button
+                    type="button"
+                    color="secondary"
+                    className={cx(TRAINER_HUB_BUTTON_SECONDARY_CLASS, "w-full sm:w-auto")}
+                    isDisabled={pending || uploading}
+                    onClick={() => void handleChooseZero()}
+                  >
+                    {ZERO_MONTHLY_ACTION_LABEL}
+                  </Button>
+                )}
+              </div>
+            }
+          />
+        </TrainerHubListFrame>
       )}
 
       {formError && (
@@ -590,74 +623,105 @@ export function MonthReportEditor({
           role="alert"
           aria-label="Złożenie jest zablokowane"
         >
-          <p className="font-semibold">Złożenie jest zablokowane.</p>
-          <ul className="mt-2 list-disc pl-5">{gapList}</ul>
+          <p className="font-medium">Złożenie jest zablokowane.</p>
+          <p className={cx("mt-1", TRAINER_HUB_MUTED_TEXT_CLASS)}>
+            Uzupełnij braki w warsztacie, a potem zaznacz oświadczenie.
+          </p>
+          <div className="mt-3 flex flex-col gap-3">
+            {gapGroups.map((group) => (
+              <section key={group.title}>
+                <h3 className="font-medium text-primary">{group.title}</h3>
+                <ul className={cx("mt-1 list-disc pl-5", TRAINER_HUB_MUTED_TEXT_CLASS)}>
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         </div>
       )}
 
       {data.workshops.length > 0 ? (
-      <TrainerHubListFrame>
-      <ul aria-label="Warsztaty w miesiącu">
-        {data.workshops.map((w) => (
-          <li
-            key={w.id}
+        <TrainerHubListFrame>
+          <div
             className={cx(
-              "border-b border-black/10 p-4 last:border-b-0",
-              TRAINER_HUB_UI_TEXT_CLASS,
-              activeWorkshopId === w.id && "bg-tertiary",
+              TRAINER_HUB_LIST_HEADER_ROW_CLASS,
+              "sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]",
             )}
-            data-testid={`workshop-row-${w.id}`}
+            aria-hidden
           >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <h2 className="text-md font-semibold text-primary">{w.stackLabel}</h2>
-                <p className="text-secondary">
-                  Termin: {formatWorkshopDate(w.deliveryDate)} – {formatWorkshopDate(w.deliveryEndDate)}
-                </p>
-                <p>{w.facilityName}</p>
-                <p>Model: {MODEL_SELECT_LABELS[w.model]}</p>
-                {w.documentName && <p>Plik: {w.documentName}</p>}
-                {w.licenceLine && <p>Licencja: {w.licenceLine}</p>}
-              </div>
-              <div className="flex flex-col gap-2 sm:shrink-0">
-                <Button
+            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Warsztat</span>
+            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Termin</span>
+            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Placówka</span>
+            <span className={TRAINER_HUB_LIST_HEADER_CELL_CLASS}>Model</span>
+          </div>
+          <ul className="divide-y divide-black/10" aria-label="Warsztaty w miesiącu">
+            {data.workshops.map((w) => (
+              <li key={w.id} data-testid={`workshop-row-${w.id}`}>
+                <button
                   type="button"
-                  color="secondary"
-                  className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
-                  isDisabled={pending || uploading}
-                  onClick={() => beginEditWorkshopComposer(w)}
+                  className={cx(
+                    focusRingClassName,
+                    TRAINER_HUB_LIST_ROW_CLASS,
+                    "w-full text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]",
+                  )}
+                  onClick={() => setOpenWorkshopId(w.id)}
                 >
-                  {EDIT_WORKSHOP_LABEL}
-                </Button>
-                <Button
-                  type="button"
-                  color="secondary"
-                  className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
-                  isDisabled={pending || uploading}
-                  onClick={() => void handleDeleteWorkshop(w.id)}
-                >
-                  Usuń warsztat
-                </Button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-      </TrainerHubListFrame>
+                  <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{w.stackLabel}</span>
+                  <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+                    {formatWorkshopDate(w.deliveryDate)} – {formatWorkshopDate(w.deliveryEndDate)}
+                  </span>
+                  <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{w.facilityName}</span>
+                  <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{MODEL_SELECT_LABELS[w.model]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </TrainerHubListFrame>
       ) : null}
 
-      {showAddWorkshopWhenMonthHasWorkshops && (
-        <Button
-          type="button"
-          color="secondary"
-          className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
-          isDisabled={pending || uploading}
-          onClick={() => void handleAddWorkshop()}
-          data-testid="add-workshop-existing-month"
-        >
-          {ADD_WORKSHOP_LABEL}
-        </Button>
-      )}
+      <WorkshopDetailDialog
+        detail={
+          openWorkshop
+            ? mapWorkshopDetail({
+                id: openWorkshop.id,
+                reportMonth: data.month,
+                facilityName: openWorkshop.facilityName,
+                deliveryDate: openWorkshop.deliveryDate,
+                deliveryEndDate: openWorkshop.deliveryEndDate,
+                organizer: mapModelToOrganizer(openWorkshop.model).organizer,
+                ownPricing: mapModelToOrganizer(openWorkshop.model).ownPricing,
+                children: openWorkshop.children,
+                reportStatus: data.status === "missing" ? undefined : data.status,
+                hasConfirmationFile: Boolean(openWorkshop.documentName),
+              })
+            : null
+        }
+        onOpenChange={(open) => {
+          if (!open) {
+            setOpenWorkshopId(null);
+          }
+        }}
+        onEdit={
+          openWorkshop
+            ? () => {
+                const workshop = openWorkshop;
+                setOpenWorkshopId(null);
+                beginEditWorkshopComposer(workshop);
+              }
+            : undefined
+        }
+        onDelete={
+          openWorkshop
+            ? () => {
+                const id = openWorkshop.id;
+                setOpenWorkshopId(null);
+                void handleDeleteWorkshop(id);
+              }
+            : undefined
+        }
+      />
 
       {clientReportId && clientReportVersion && (
         <MonthReportSubmitDialog

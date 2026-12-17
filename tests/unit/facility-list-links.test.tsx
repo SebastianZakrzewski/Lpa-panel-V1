@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  */
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FacilityList } from "@/features/facilities/components/facility-list";
@@ -38,7 +39,8 @@ afterEach(() => {
 });
 
 describe("unit / FacilityList links", () => {
-  it("links each row to /facilities/[id] (E02-REQ-04)", () => {
+  it("links each row to /facilities/[id] (E02-REQ-04)", async () => {
+    const user = userEvent.setup();
     const row: FacilityRow = {
       id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       name: "Placówka przykładowa",
@@ -63,7 +65,8 @@ describe("unit / FacilityList links", () => {
 
     render(<FacilityList rows={[row]} voivodeships={mockVoivodeshipOptions} />);
 
-    const link = screen.getByRole("link", { name: /Placówka przykładowa/i });
+    await user.click(screen.getByRole("button", { name: /Placówka przykładowa/i }));
+    const link = screen.getByRole("link", { name: "Edytuj" });
     expect(link.getAttribute("href")).toBe(
       "/facilities/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     );

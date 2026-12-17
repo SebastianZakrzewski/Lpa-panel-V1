@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Building07 } from "@untitledui/icons";
 
+import { FacilityDetailDialog } from "@/features/facilities/components/facility-detail-dialog";
 import { FacilityListFilters } from "@/features/facilities/components/facility-list-filters";
 import {
   buildAdminFacilitiesListQuery,
@@ -59,6 +59,7 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
 
   const [search, setSearch] = useState(initialFilters.search);
   const [voivodeshipCode, setVoivodeshipCode] = useState(initialFilters.voivodeshipCode);
+  const [openFacilityId, setOpenFacilityId] = useState<string | null>(null);
 
   const voivodeshipLabelByCode = useMemo(() => {
     return new Map(voivodeships.map((row) => [row.code, row.label]));
@@ -165,9 +166,40 @@ export function FacilityList({ rows, voivodeships }: FacilityListProps) {
           <FacilityRows
             rows={filteredRows}
             voivodeshipLabelByCode={voivodeshipLabelByCode}
+            onOpen={setOpenFacilityId}
           />
         )}
       </TrainerHubListFrame>
+      <FacilityDetailDialog
+        detail={
+          openFacilityId
+            ? (() => {
+                const row = rows.find((item) => item.id === openFacilityId);
+                if (!row) {
+                  return null;
+                }
+                return {
+                  id: row.id,
+                  name: row.name,
+                  city: row.city?.trim() ? row.city : "—",
+                  voivodeshipLabel: voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—",
+                  incomplete: isFacilityIncompleteForDisplay({
+                    name: row.name,
+                    kind: row.kind,
+                    city: row.city,
+                    postalCode: row.postal_code,
+                    voivodeshipCode: row.voivodeship_code,
+                  }),
+                };
+              })()
+            : null
+        }
+        onOpenChange={(open) => {
+          if (!open) {
+            setOpenFacilityId(null);
+          }
+        }}
+      />
     </div>
   );
 }
@@ -178,9 +210,11 @@ const FACILITY_LIST_COLUMNS_CLASS =
 function FacilityRows({
   rows,
   voivodeshipLabelByCode,
+  onOpen,
 }: {
   rows: FacilityRow[];
   voivodeshipLabelByCode: Map<string, string>;
+  onOpen: (facilityId: string) => void;
 }) {
   return (
     <div>
@@ -194,10 +228,11 @@ function FacilityRows({
       </div>
       <ul className="divide-y divide-black/10" aria-label="Lista placówek">
         {rows.map((row) => (
-          <FacilityListRow
+            <FacilityListRow
             key={row.id}
             row={row}
             voivodeshipLabel={voivodeshipLabelByCode.get(row.voivodeship_code ?? "") ?? "—"}
+            onOpen={onOpen}
           />
         ))}
       </ul>
@@ -208,9 +243,11 @@ function FacilityRows({
 function FacilityListRow({
   row,
   voivodeshipLabel,
+  onOpen,
 }: {
   row: FacilityRow;
   voivodeshipLabel: string;
+  onOpen: (facilityId: string) => void;
 }) {
   const incomplete = isFacilityIncompleteForDisplay({
     name: row.name,
@@ -222,14 +259,17 @@ function FacilityListRow({
 
   return (
     <li>
-      <Link
-        href={`/facilities/${row.id}`}
+      <button
+        type="button"
         className={cx(
           focusRingClassName,
           TRAINER_HUB_LIST_ROW_CLASS,
           FACILITY_LIST_COLUMNS_CLASS,
-          "text-primary no-underline",
+          "w-full text-left text-primary",
         )}
+        onClick={() => {
+          onOpen(row.id);
+        }}
       >
         <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>
           {row.name}
@@ -239,7 +279,7 @@ function FacilityListRow({
         </span>
         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{row.city ?? "—"}</span>
         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{voivodeshipLabel}</span>
-      </Link>
+      </button>
     </li>
   );
 }

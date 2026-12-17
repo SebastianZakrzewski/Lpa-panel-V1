@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { MojeWarsztatyCalendarPanel } from "@/features/report/components/moje-warsztaty-calendar-panel";
@@ -58,6 +59,16 @@ function hubHref(
 
 export function MojeWarsztatyHub({ data }: Props) {
   const router = useRouter();
+
+  useEffect(() => {
+    if (window.location.hash !== "#lista-warsztatow") {
+      return;
+    }
+    document.getElementById("lista-warsztatow")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, []);
 
   function pushHref(href: string) {
     router.push(href);
@@ -158,11 +169,13 @@ export function MojeWarsztatyHub({ data }: Props) {
         </section>
       ) : null}
 
-      <MojeWarsztatyWorkshopsSection
-        listRows={data.listRows}
-        addWorkshopHref={listHasWorkshops ? null : addWorkshopHref}
-        onOpenWorkshop={openWorkshopDetail}
-      />
+      <div id="lista-warsztatow">
+        <MojeWarsztatyWorkshopsSection
+          listRows={data.listRows}
+          addWorkshopHref={listHasWorkshops ? null : addWorkshopHref}
+          onOpenWorkshop={openWorkshopDetail}
+        />
+      </div>
 
       <WorkshopDetailDialog
         detail={data.selectedWorkshop}

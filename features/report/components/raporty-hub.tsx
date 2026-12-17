@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar } from "@untitledui/icons";
 
@@ -17,6 +18,7 @@ import {
   TrainerHubListFrame,
 } from "@/features/report/components/trainer-hub-empty-state";
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
+import { WorkshopDetailDialog } from "@/features/report/components/workshop-detail-dialog";
 import {
   TRAINER_HUB_BUTTON_PRIMARY_CLASS,
   TRAINER_HUB_BUTTON_SECONDARY_CLASS,
@@ -39,10 +41,9 @@ import {
   RAPORTY_PAGE_SUBTITLE,
   ZERO_MONTHLY_ACTION_LABEL,
 } from "@/features/report/domain/report-messages";
+import type { WorkshopDetailView } from "@/features/report/domain/moje-warsztaty-workshop-detail";
 import type { MojeWarsztatyHubData } from "@/features/report/server/load-moje-warsztaty-hub";
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
-import Link from "next/link";
-
 import { Button } from "@/components/base/buttons/button";
 import { TrainerHubFilterSelect } from "@/features/report/components/trainer-hub-filter-controls";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
@@ -50,16 +51,18 @@ import { cx } from "@/utils/cx";
 
 type MonthPanel = NonNullable<MojeWarsztatyHubData["selectedPanel"]>;
 
+const monthActionClassName = "w-full sm:w-auto";
+
 function MonthPanelActions({ panel }: { panel: MonthPanel }) {
   return (
-    <>
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
       {panel.openForAdd && panel.workshopCount === 0 && (
         <Button
           href={buildMonthEditorHref(monthTileQueryValue(panel.monthIso), {
             newWorkshop: true,
           })}
           color="secondary"
-          className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+          className={cx(TRAINER_HUB_BUTTON_SECONDARY_CLASS, monthActionClassName)}
         >
           {`+ ${ADD_WORKSHOP_LABEL}`}
         </Button>
@@ -69,7 +72,7 @@ function MonthPanelActions({ panel }: { panel: MonthPanel }) {
           isDisabled
           aria-disabled="true"
           color="secondary"
-          className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+          className={cx(TRAINER_HUB_BUTTON_SECONDARY_CLASS, monthActionClassName)}
           data-testid="add-workshop-disabled-pill"
         >
           {`+ ${ADD_WORKSHOP_LABEL}`}
@@ -79,18 +82,19 @@ function MonthPanelActions({ panel }: { panel: MonthPanel }) {
         <Button
           href={buildMonthEditorHref(monthTileQueryValue(panel.monthIso))}
           color="secondary"
-          className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
+          className={cx(TRAINER_HUB_BUTTON_SECONDARY_CLASS, monthActionClassName)}
         >
           {ZERO_MONTHLY_ACTION_LABEL}
         </Button>
       )}
       <Button
         href={buildMonthEditorHref(monthTileQueryValue(panel.monthIso))}
-        className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+        color="primary"
+        className={cx(TRAINER_HUB_BUTTON_PRIMARY_CLASS, monthActionClassName)}
       >
         {SUBMIT_MONTH_BUTTON_LABEL}
       </Button>
-    </>
+    </div>
   );
 }
 
@@ -112,6 +116,7 @@ function hubHref(
 export function RaportyHub({ data }: Props) {
   const router = useRouter();
   const panel = data.selectedPanel;
+  const [openWorkshop, setOpenWorkshop] = useState<WorkshopDetailView | null>(null);
 
   function pushHref(href: string) {
     router.push(href, { scroll: false });
@@ -261,13 +266,16 @@ export function RaportyHub({ data }: Props) {
                 <ul className="divide-y divide-black/10" aria-label="Warsztaty w miesiącu">
                   {panel.workshops.map((workshop) => (
                     <li key={workshop.id}>
-                      <Link
-                        href={buildMonthEditorHref(workshop.editorMonthYm)}
+                      <button
+                        type="button"
                         className={cx(
                           focusRingClassName,
                           TRAINER_HUB_LIST_ROW_CLASS,
-                          "text-primary no-underline sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]",
+                          "w-full text-left text-primary sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]",
                         )}
+                        onClick={() => {
+                          setOpenWorkshop(workshop.detail);
+                        }}
                       >
                         <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>
                           {workshop.label}
@@ -275,11 +283,11 @@ export function RaportyHub({ data }: Props) {
                         </span>
                         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{workshop.facilityName}</span>
                         <span className={TRAINER_HUB_MUTED_TEXT_CLASS}>{workshop.terminLabel}</span>
-                      </Link>
+                      </button>
                     </li>
                   ))}
                 </ul>
-                <div className="flex flex-wrap justify-center gap-2 border-t border-black/10 px-4 py-4">
+                <div className="border-t border-black/10 px-4 py-4">
                   <MonthPanelActions panel={panel} />
                 </div>
               </>
@@ -287,6 +295,14 @@ export function RaportyHub({ data }: Props) {
           </TrainerHubListFrame>
         </section>
       )}
+      <WorkshopDetailDialog
+        detail={openWorkshop}
+        onOpenChange={(open) => {
+          if (!open) {
+            setOpenWorkshop(null);
+          }
+        }}
+      />
     </div>
   );
 }

@@ -74,13 +74,26 @@ export const TRAINER_HUB_BUTTON_BASE_CLASS =
 
 export const TRAINER_HUB_BUTTON_PRIMARY_CLASS = [
   TRAINER_HUB_BUTTON_BASE_CLASS,
-  "!shadow-none before:hidden",
+  "!rounded-full !bg-brand-solid !text-primary !shadow-none !ring-0 before:!hidden hover:!bg-brand-solid_hover",
 ].join(" ");
 
 export const TRAINER_HUB_BUTTON_SECONDARY_CLASS = [
   TRAINER_HUB_BUTTON_BASE_CLASS,
   "!rounded-full !bg-tertiary !text-primary !shadow-none !ring-0 hover:!bg-black/[0.06]",
 ].join(" ");
+
+/** Detail dialogs: light overlay, hairline panel, 13 px rows. */
+export const TRAINER_HUB_DIALOG_OVERLAY_CLASS = "!bg-black/40 !backdrop-blur-none";
+
+export const TRAINER_HUB_DIALOG_PANEL_CLASS =
+  "!max-w-lg !rounded-xl !border !border-black/10 !bg-white !shadow-[0_8px_28px_rgba(0,0,0,0.08)]";
+
+export const TRAINER_HUB_DIALOG_TITLE_CLASS =
+  "text-[17px] font-medium leading-6 tracking-[-0.02em] text-primary";
+
+export const TRAINER_HUB_DIALOG_LABEL_CLASS = "font-normal text-tertiary " + TRAINER_HUB_UI_TEXT_CLASS;
+
+export const TRAINER_HUB_DIALOG_VALUE_CLASS = "font-medium text-primary " + TRAINER_HUB_UI_TEXT_CLASS;
 
 /** Claude list dropdown: white, 12 px, hairline, soft shadow. */
 export const TRAINER_HUB_DROPDOWN_PANEL_CLASS =

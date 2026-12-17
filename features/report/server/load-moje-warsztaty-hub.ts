@@ -39,6 +39,15 @@ import { listWorkshopsForTrainer } from "@/features/report/repositories/workshop
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { parseMonthStart, warsawCalendarDate } from "@/lib/dates/warsaw";
 
+function workshopHasDocument(
+  docs: { workshop_id: string }[] | { workshop_id: string } | null,
+): boolean {
+  if (Array.isArray(docs)) {
+    return docs.length > 0;
+  }
+  return Boolean(docs);
+}
+
 export type MojeWarsztatyHubMonthTile = {
   monthIso: string;
   monthShortLabel: string;
@@ -260,6 +269,18 @@ export async function loadMojeWarsztatyHub(
           terminLabel: formatWorkshopTerminRange(row.delivery_date, row.delivery_end_date),
           modelLabel: MODEL_SELECT_LABELS[modelKey],
           editorMonthYm: row.report_month.slice(0, 7),
+          detail: mapWorkshopDetail({
+            id: row.id,
+            reportMonth: row.report_month,
+            facilityName: (row.facilities as { name: string } | null)?.name ?? "—",
+            deliveryDate: row.delivery_date,
+            deliveryEndDate: row.delivery_end_date,
+            organizer: row.organizer,
+            ownPricing: row.own_pricing,
+            children: row.children,
+            reportStatus: report?.status,
+            hasConfirmationFile: workshopHasDocument(row.workshop_documents),
+          }),
         };
       }),
     };

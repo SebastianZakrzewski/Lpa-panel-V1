@@ -25,7 +25,7 @@ export async function openSubmitDialogOnMonth(page: Page, monthYm: string): Prom
     await page.getByRole("button", { name: "Wybierz plik" }).click();
     await saveWorkshopDraftFromComposer(page);
     await expect(
-      page.getByRole("heading", { name: "Warsztat 1", exact: true }),
+      page.getByRole("list", { name: "Warsztaty w miesiącu" }).getByText("Warsztat 1"),
     ).toBeVisible({ timeout: 60_000 });
   }
 
