@@ -252,7 +252,7 @@ export function RaportyHub({ data }: Props) {
                       header: "Warsztat",
                       render: (workshop) => (
                         <span className={TRAINER_HUB_LIST_PRIMARY_CLASS}>
-                          {workshop.label}
+                          {workshop.label}{" "}
                           <span className="ms-2 font-normal text-tertiary">
                             {workshop.modelLabel}
                           </span>

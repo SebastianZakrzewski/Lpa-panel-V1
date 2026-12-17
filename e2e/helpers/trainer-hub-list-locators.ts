@@ -21,7 +21,7 @@ export function mojeWarsztatyWorkshopListOn(page: Page): Locator {
   return page.getByRole("list", { name: "Lista warsztatów" });
 }
 
-/** Opens workshop detail from the month list; avoids matching `Usuń Warsztat N` controls. */
+/** Row-open control for `Warsztat N`; `(?!\d)` avoids `Warsztat 1` matching `Warsztat 10`, and matches when the model label follows the index without a word boundary. */
 export function workshopRowOpenButton(list: Locator, workshopIndex: number): Locator {
-  return list.getByRole("button", { name: new RegExp(`^Warsztat ${workshopIndex}\\b`) });
+  return list.getByRole("button", { name: new RegExp(`^Warsztat ${workshopIndex}(?!\\d)`) });
 }
