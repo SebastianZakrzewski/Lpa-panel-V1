@@ -55,4 +55,9 @@ describe("resolveSafeReturnPath", () => {
   it("keeps a safe relative path on the panel origin", () => {
     expect(resolveSafeReturnPath("/company?tab=1", SITE, TRAINER_ROLES)).toBe("/company?tab=1");
   });
+
+  it("falls back when the path is outside the user role (AD-72)", () => {
+    expect(resolveSafeReturnPath("/admin/matrix", SITE, TRAINER_ROLES)).toBe("/pulpit");
+    expect(resolveSafeReturnPath("/reports", SITE, [{ role: "admin" }])).toBe("/admin");
+  });
 });
