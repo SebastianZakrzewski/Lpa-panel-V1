@@ -272,7 +272,7 @@ KPI cards on Pulpit use the same card surface as admin month KPI (`shadow-xs`, `
 
 ## Amendment — UI design branch (2026-12-17)
 
-**Status:** Owner-approved 2026-12-17. The table in § Szyna nawigacji above is updated to the branch. Product behaviour is in [EXPERIENCE.md](EXPERIENCE.md) and [prd-panel-lpa-v3-delta.md](../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md). Gaps versus `b2bcb0c` are in [ux-validation-ui-design-2026-12-17.md](ux-validation-ui-design-2026-12-17.md).
+**Status:** Owner-approved 2026-12-17 for the shell. Checked again on 2026-12-17 against `integration/panel-v1` at `3e7547f`. Product behaviour is in [EXPERIENCE.md](EXPERIENCE.md) and [prd-panel-lpa-v3-delta.md](../prd-panel-lpa-v1/prd-panel-lpa-v3-delta.md). Prototype gaps are in [ux-validation-ui-design-2026-12-17.md](ux-validation-ui-design-2026-12-17.md). Integration gaps are in [ux-validation-integration-2026-12-17.md](ux-validation-integration-2026-12-17.md). That validation is not an epic sign-off.
 
 ### Visual system as implemented
 
@@ -281,11 +281,11 @@ KPI cards on Pulpit use the same card surface as admin month KPI (`shadow-xs`, `
 | Typography | **Inter** via `--font-inter` on `html` / `body` | Replaces Poppins on signed-in shell and hubs |
 | Rail width | **256 px** (`w-64`), background `#fcfcfc` | `sidebar-width` 244 px in `theme.css` is not what live shells use |
 | Rail items | Trainer: icons + `font-medium` labels, variant `trainer`, row height 36 px. Admin: variant `lpa` | Trainer selected row: `bg-tertiary`, no inset bar. Admin selected row still has the 2 px inset bar |
-| Primary actions | Hub pills **32 px** (`h-8`), shared `primaryActionPillClassName` | Differs from `min-h-11` on older mockups |
+| Primary actions | Hub pills **32 px** (`h-8`) via `TRAINER_HUB_BUTTON_*` | `primaryActionPillClassName` in `lib/ui/focus-ring.ts` is still `min-h-11` (44 px). Story 23 aligns that shared class to 32 px. Do not bring back the yellow filter-row pill |
 | Hub layout | `trainer-hub-page-layout`: canvas white, hairline `border-black/10`, content max **992 px**, gutter **24 px**, UI text **13 px**, page title **22 px** | Photographic promo banners on Pulpit, Raporty, Moje warsztaty, Placówki, Rozliczenia |
 | Brand mark | `public/images/brand/lpa-mark.png` in rail header | Copy „Panel LifePlan Academy” ~17 px |
 | Focus ring | `outline-brand-solid` (`#FFD803`) on hub chrome | Listed under accepted a11y deviations below |
-| Images | **Target (W5, owner-approved):** `next/image`, WebP, each file under 400 KB, no spaces in names, unused files removed. **Branch `b2bcb0c`:** hub art is mostly PNG over 1 MB; Pulpit window art is `warsztat-window (2).png`; month hero is `/miesiace/grudzien.png` (about 3.7 MB). Story 18 applies W5 | Do not treat the current bytes as the accepted asset set |
+| Images | **On `3e7547f`:** hub, login, and Pulpit art are WebP, including `login-panel-bez-logo.webp`. Phone banners, the login plate, the month hero, and the Pulpit count art use the stored file (`unoptimized`) so a smaller derivative is not stretched. `images.qualities` includes 90. **Prototype `b2bcb0c`:** hub art is mostly PNG over 1 MB and is not the asset set. W5 stays: no new heavy PNGs, no spaces in names | Story 22 checks the mobile WebP path. Story 23 does not copy prototype PNG bytes |
 | Login gate | Split shell: form column keeps the auth exception; art column uses `/images/login/login-panel-bez-logo.webp` plus the logo glow. On a phone the file is served as stored (`unoptimized`) | Not the 2026-12-16 wash |
 | Calendar | **Target (W6):** locale `pl-PL`, week starts Monday, Polish month and weekday labels. **Branch:** `Calendar` gets no locale. Default chrome still says „Today” and `aria-label="Date"` | Story 15 |
 
@@ -347,3 +347,23 @@ These rules supersede the older month-editor card and the heavy modal chrome for
 **Mobile menu.** Profil and Wyloguj are rows in the full-screen Menu. Choosing Profil closes the sheet. There is no second popover on the phone.
 
 **Mobile photos.** Hub banners, the Pulpit month hero, the login plate, and the three Pulpit count illustrations are shown from the stored WebP on a phone (`unoptimized`). Do not request a smaller derivative and then stretch it. `images.qualities` includes 90.
+
+### Integration tip `3e7547f` — still open (E09)
+
+These are gaps against this file, not new visual rules. Stories 19–23 close them. W1–W7 stay.
+
+| Item | On `3e7547f` | Story |
+| --- | --- | --- |
+| Per-hub banner sentence | Pulpit, Raporty, Moje warsztaty, Placówki, and Rozliczenia each have their own sentence. The shared slogan is unused. | 22 keeps them |
+| 13 px list | Gray 12 px headers, 13 px primary cell, muted 13 px status. Rozliczenia uses the same type on seven columns. | 22 |
+| Add button | Empty list: centered in the frame. Rows exist: on the banner. Hidden yellow header pill: `SHOW_ADD_WORKSHOP_HEADER_BUTTON = false`. | 22 |
+| Calendar section | `SHOW_MOJE_WARSZTATY_CALENDAR = false`. W6 stays in the calendar component. | 22 |
+| Detail dialogs | Workshop and facility rows open the light hub dialog. | 20, 21 |
+| `editWorkshop` | Edytuj opens the form and returns to `#lista-warsztatow` when the trainer came from Moje warsztaty. | 21 |
+| Trash | Draft workshop delete. Facility archive. No trash on a submitted workshop or on Rozliczenia. | 20, 21 |
+| Facility dialog title | The facility dialog title is an `h2` only. It needs an accessible dialog title. The workshop dialog has the same gap. | 20, 21 |
+| Delete and archive errors | The list trash ignores a failed action. Archive has no confirmation. | 20, 21 |
+| Mobile Menu | Profil and Wyloguj are rows. The dual-role lines „Mój raport” / „Administracja” and the account name are missing on that sheet. The desktop account menu still has them. | 22 |
+| Admin visual parity and „Eksport” in the command menu | Not brought over from `b2bcb0c`. Keep W3 display names. | 23 |
+| 32 px shared pill, breadcrumbs, auth-gate links | Hub buttons are 32 px. `primaryActionPillClassName` is still 44 px. Breadcrumbs are `text-sm` and underlined. `check-mail`, signup, and forgot-password links are not `AUTH_GATE_NAV_LINK_CLASS`. Login already uses that class. | 23 |
+| `panel-rail-header.tsx` | Present only on `b2bcb0c`, and nothing imports it there. Do not mount a second „Panel LPA” title beside the brand mark unless the owner says so. | 23 |

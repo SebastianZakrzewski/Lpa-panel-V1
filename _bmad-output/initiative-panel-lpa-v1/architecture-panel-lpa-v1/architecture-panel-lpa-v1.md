@@ -862,7 +862,7 @@ These are disagreements among the PRD, the UX spec, and the live schema. The sch
 - A-2. `trainers.billing` is out of the v1 profile. The app does not read or write it.
 - A-3. `handle_new_lpa_user` runs when an Auth user is created. Its body is unverified. Phase 1 does not change it (V-05).
 - A-4. A month `date` is the first civil day of that month.
-- A-5. `archived_at is null` means a facility is visible. v1 does not set `archived_at`.
+- A-5. `archived_at is null` means a facility is visible. Superseded 2026-12-17 by AD-109 in [architecture-panel-lpa-v3-delta.md](architecture-panel-lpa-v3-delta.md): the signed-in trainer may set `archived_at` on a facility they own. Active lists still show only rows where `archived_at` is null. v1 did not set the column. This line is not an epic sign-off.
 - A-6. The Elementor stylesheet cited in the UX spec identifies the public site as a separate application.
 - A-7. The production anon key can call every schema the project exposes.
 - A-8. A confirmation file may contain personal data. v1 does not parse the file beyond type and size.

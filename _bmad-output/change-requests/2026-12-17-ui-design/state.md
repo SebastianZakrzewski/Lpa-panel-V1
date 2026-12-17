@@ -3,7 +3,7 @@ status: active
 track: FEATURE
 slug: 2026-12-17-ui-design
 opened: 2026-12-17
-current_phase: stories 14-18 merged; owner UI session local, partly unpushed
+current_phase: stories 14-18 merged; owner UI commits pushed through 3e7547f; next track is E09
 ---
 
 # Change request: UI design correct-course
@@ -30,7 +30,7 @@ current_phase: stories 14-18 merged; owner UI session local, partly unpushed
 
 ## Next step
 
-Stories 14–18 are merged. Do not start them again. Read the delivery handoff before the next UI change. Owner rules through 2026-12-17 are in DESIGN.md („list standard and add control” and „records, dialogs, and return”), the EXPERIENCE changelog, and the PRD v3 delta under FR-114. `fad56d2` is on `origin`. `8549514` is local only. Edits after that commit are uncommitted. Keep W1–W7. Do not apply migration `20251217010000` to a live database until the owner says so.
+Stories 14–18 are merged. Do not start them again. `1a1cf80`, `fad56d2`, `8549514`, and `3e7547f` are pushed on `integration/panel-v1`. The next track is `_bmad-output/change-requests/2026-12-17-integration-e09/`. Keep W1–W7. Production already has migrations #16–#21, including `20251217010000`. Do not apply that file again.
 
 ## Open questions
 
