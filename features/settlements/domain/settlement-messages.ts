@@ -1,5 +1,6 @@
 export const SETTLEMENTS_PAGE_TITLE = "Rozliczenia";
 export const SETTLEMENTS_PROMO_TAGLINE = "Kwoty netto naliczone i oczekujące na zatwierdzenie.";
+export const SETTLEMENTS_PROMO_ART_SRC = "/images/rozliczenia/rozliczenia.webp";
 
 export const SETTLEMENTS_PAY_FOUNDATION_TITLE = "Do zapłaty Fundacji";
 export const SETTLEMENTS_PAY_TRAINER_TITLE = "Do wypłaty od Fundacji";
