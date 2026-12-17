@@ -7,11 +7,8 @@ import {
   arcRightPath,
   armLeftPath,
   armRightPath,
-  legLeftPath,
-  legRightPath,
   logoSilhouettePaths,
   spiralPath,
-  torsoPath,
 } from "@/components/ui/login-logo-glow-paths";
 import styles from "@/components/ui/login-logo-glow.module.css";
 
@@ -24,13 +21,10 @@ const frames = {
 
 const strokes = [
   { d: spiralPath, motion: styles.spiral, width: 54 },
-  { d: torsoPath, motion: styles.torso, width: 86 },
-  { d: armLeftPath, motion: styles.arms, width: 50 },
-  { d: armRightPath, motion: styles.arms, width: 50 },
-  { d: legLeftPath, motion: styles.legs, width: 46 },
-  { d: legRightPath, motion: styles.legs, width: 46 },
-  { d: arcLeftPath, motion: styles.arc, width: 44 },
-  { d: arcRightPath, motion: styles.arc, width: 44 },
+  { d: armLeftPath, motion: styles.arms, width: 70 },
+  { d: armRightPath, motion: styles.arms, width: 70 },
+  { d: arcLeftPath, motion: styles.arc, width: 42 },
+  { d: arcRightPath, motion: styles.arc, width: 42 },
 ] as const;
 
 type LoginLogoGlowProps = {
@@ -41,6 +35,7 @@ type LoginLogoGlowProps = {
 export function LoginLogoGlow({ variant, enabled }: LoginLogoGlowProps) {
   const reactId = useId().replace(/:/g, "");
   const clipId = `login-logo-clip-${reactId}`;
+  const torsoClipId = `login-logo-torso-${reactId}`;
   const frame = frames[variant];
   const [playing, setPlaying] = useState(false);
 
@@ -63,8 +58,14 @@ export function LoginLogoGlow({ variant, enabled }: LoginLogoGlowProps) {
               <path key={d.slice(0, 24)} d={d} />
             ))}
           </clipPath>
+          <clipPath id={torsoClipId} clipPathUnits="userSpaceOnUse">
+            <rect className={styles.torsoGate} x="70" y="386" width="140" height="236" />
+          </clipPath>
         </defs>
         <g clipPath={`url(#${clipId})`}>
+          <g clipPath={`url(#${torsoClipId})`}>
+            <path d={logoSilhouettePaths[2]} fill="#f99b00" />
+          </g>
           {strokes.map((stroke) => (
             <path
               key={stroke.d.slice(0, 28)}

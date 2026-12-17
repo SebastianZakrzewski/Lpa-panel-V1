@@ -52,16 +52,18 @@
   animation: paint-spiral var(--paint-ms) linear forwards;
 }
 
-.playing .torso {
-  animation: paint-torso var(--paint-ms) linear forwards;
+.torsoGate {
+  transform-box: fill-box;
+  transform-origin: top center;
+  transform: scaleY(0);
+}
+
+.playing .torsoGate {
+  animation: paint-torso-gate var(--paint-ms) linear forwards;
 }
 
 .playing .arms {
   animation: paint-arms var(--paint-ms) linear forwards;
-}
-
-.playing .legs {
-  animation: paint-legs var(--paint-ms) linear forwards;
 }
 
 .playing .arc {
@@ -77,27 +79,14 @@
     stroke-dashoffset: 1;
     opacity: 0;
   }
-  6% {
-    stroke-dashoffset: 0.98;
+  5% {
+    stroke-dashoffset: 0.97;
     opacity: 1;
   }
-  44%,
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 1;
+  22% {
+    stroke-dashoffset: 0.55;
   }
-}
-
-@keyframes paint-torso {
-  0%,
-  44% {
-    stroke-dashoffset: 1;
-    opacity: 0;
-  }
-  48% {
-    opacity: 1;
-  }
-  62%,
+  40%,
   100% {
     stroke-dashoffset: 0;
     opacity: 1;
@@ -106,46 +95,43 @@
 
 @keyframes paint-arms {
   0%,
-  50% {
+  36% {
     stroke-dashoffset: 1;
     opacity: 0;
   }
-  54% {
+  37% {
+    stroke-dashoffset: 1;
     opacity: 1;
   }
-  72%,
+  64%,
   100% {
     stroke-dashoffset: 0;
     opacity: 1;
   }
 }
 
-@keyframes paint-legs {
+@keyframes paint-torso-gate {
   0%,
-  58% {
-    stroke-dashoffset: 1;
-    opacity: 0;
+  46% {
+    transform: scaleY(0);
   }
-  62% {
-    opacity: 1;
-  }
-  80%,
+  86%,
   100% {
-    stroke-dashoffset: 0;
-    opacity: 1;
+    transform: scaleY(1);
   }
 }
 
 @keyframes paint-arc {
   0%,
-  72% {
+  52% {
     stroke-dashoffset: 1;
     opacity: 0;
   }
-  76% {
+  53% {
+    stroke-dashoffset: 1;
     opacity: 1;
   }
-  88%,
+  76%,
   100% {
     stroke-dashoffset: 0;
     opacity: 1;
@@ -154,7 +140,7 @@
 
 @keyframes paint-finish {
   0%,
-  86% {
+  96% {
     opacity: 0;
   }
   100% {
