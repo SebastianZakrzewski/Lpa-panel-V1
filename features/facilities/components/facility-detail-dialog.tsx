@@ -53,10 +53,12 @@ export function FacilityDetailDialog({
       className={TRAINER_HUB_DIALOG_OVERLAY_CLASS}
     >
       <Modal className={TRAINER_HUB_DIALOG_PANEL_CLASS}>
-        <Dialog className="p-5">
+        <Dialog aria-labelledby="facility-detail-dialog-title" className="p-5">
           {detail ? (
             <>
-              <h2 className={TRAINER_HUB_DIALOG_TITLE_CLASS}>{detail.name}</h2>
+              <h2 id="facility-detail-dialog-title" className={TRAINER_HUB_DIALOG_TITLE_CLASS}>
+                {detail.name}
+              </h2>
               <dl className="mt-3">
                 <DetailRow label="Miejscowość" value={detail.city} />
                 <DetailRow label="Województwo" value={detail.voivodeshipLabel} />
