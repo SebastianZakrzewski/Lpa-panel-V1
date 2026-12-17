@@ -13,7 +13,7 @@ Story 19 is specified tightly enough to start: it is the CI break on this tip, a
 Conditions:
 
 - Story 20 is `risk: high` and amends A-5 (AD-109). Delivery does not merge it without the architect sign-off the implementation rules already require. This check is not that sign-off.
-- GitHub Actions run `50075347142` is red on typecheck, lint, e2e, and build. That is story 19’s job, not a reason to drop the UI commits.
+- The quality-gates run on this tip is red on typecheck, lint, e2e, and build. That is story 19’s job, not a reason to drop the UI commits.
 - Three owner questions below have defaults. If the owner reverses one, only that story’s note changes. Nothing in the four commits is left without a story.
 
 ## Traceability

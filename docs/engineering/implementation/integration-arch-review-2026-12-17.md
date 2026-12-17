@@ -20,7 +20,7 @@ Commits on the tip, all pushed:
 | `8549514` | Hub detail dialog, `editWorkshop`, return to the workshop list, month date range |
 | `3e7547f` | Trash on lists, facility save returns to `/facilities`, sharp mobile WebP |
 
-GitHub Actions run `50075347142` on this tip failed `typecheck`, `lint`, `e2e`, and `build`. `migrations`, `types-drift`, `specs`, `integration`, `pgtap`, `unit`, and `secret-scan` passed. The defects below are what those red jobs are failing on. Story 19 makes the gates green without lint suppression and without weakening W1–W7.
+The quality-gates run on this tip failed `typecheck`, `lint`, `e2e`, and `build`. `migrations`, `types-drift`, `specs`, `integration`, `pgtap`, `unit`, and `secret-scan` passed. The defects below are what those red jobs are failing on. Story 19 makes the gates green without lint suppression and without weakening W1–W7.
 
 ## CI failures
 

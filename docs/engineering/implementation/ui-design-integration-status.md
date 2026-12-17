@@ -44,7 +44,7 @@ The owner recorded on 2026-12-17 that production already has migrations #16–#2
 | Phone menu | Profil and Wyloguj are Menu rows. Profil closes the sheet. The dual-role switch and the account identity are missing on that sheet. Story 22 restores them. |
 | Phone photos | Banners, login plate, month hero, and Pulpit count art use the stored WebP (`unoptimized`). `images.qualities` includes 90. |
 
-CI on `3e7547f` (Actions run `50075347142`) failed typecheck, lint, e2e, and build. Story 19 is that fix. See `docs/engineering/implementation/integration-arch-review-2026-12-17.md`.
+CI on `3e7547f` failed typecheck, lint, e2e, and build. Story 19 is that fix. See `docs/engineering/implementation/integration-arch-review-2026-12-17.md`.
 
 ## Still not the same as `cursor/ui-design`
 
