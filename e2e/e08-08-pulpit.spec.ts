@@ -22,8 +22,10 @@ test.describe("E08-08 Pulpit", () => {
       await page.getByRole("button", { name: "Zaloguj" }).click();
       await page.waitForURL(/\/pulpit/);
 
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dzień dobry/);
-      await expect(page.getByRole("combobox", { name: "Rok" })).toBeVisible();
+      const pulpitPromo = page.locator('section[aria-labelledby="pulpit-promo-heading"]');
+      await expect(pulpitPromo.getByRole("heading", { level: 1 })).toHaveText("Pulpit");
+      await expect(page.getByText(/Dzień dobry/)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Rok", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: /Dodaj warsztat/i })).toHaveCount(0);
       await expect(page.getByRole("link", { name: /Dodaj warsztat/i })).toHaveCount(0);
     } finally {

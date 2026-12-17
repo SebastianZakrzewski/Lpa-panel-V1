@@ -14,6 +14,7 @@ import {
 import {
   completeSubmitDeclaration,
   fillOwnUnpaidWorkshopV2Draft,
+  saveWorkshopDraftFromComposer,
   uploadMinimalWorkshopPdf,
 } from "./helpers/submit-declaration";
 
@@ -98,7 +99,12 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await page.goto(`/months?month=${lateMonthQuery}`);
     await page.waitForURL(/\/reports\?month=/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
-    await page.getByRole("button", { name: "Zapisz szkic" }).click();
+    await fillOwnUnpaidWorkshopV2Draft(page, {
+      facilityLabel: facilityName,
+      dateFrom: `${lateMonthQuery}-12`,
+    });
+    await saveWorkshopDraftFromComposer(page);
+    await expect(page.getByRole("list", { name: "Warsztaty w miesiącu" })).toBeVisible();
     const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
     await expect(blocked.getByText("plik")).toBeVisible();
     await expect(page.getByRole("button", { name: "Złóż raport" })).toBeDisabled();
@@ -158,7 +164,9 @@ test.describe("E04.2 lateness and backlog submit", () => {
       facilityLabel: facilityName,
       dateFrom: "2026-02-12",
     });
-    await page.getByRole("button", { name: "Zapisz szkic" }).click();
+    await saveWorkshopDraftFromComposer(page);
+    const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
+    await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
     await uploadMinimalWorkshopPdf(page);
     await expect(
       page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),

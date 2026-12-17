@@ -6,6 +6,7 @@ import {
   setTrainerFirstReportingMonth,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import { buildMonthEditorHref } from "../features/report/domain/moje-warsztaty-routing";
 import { seedTrainerWithNoOpenMonths } from "./helpers/e08-12-screenshot-setup";
 
 async function loginTrainer(page: import("@playwright/test").Page, email: string) {
@@ -16,7 +17,7 @@ async function loginTrainer(page: import("@playwright/test").Page, email: string
   await page.waitForURL(/\/pulpit/);
 }
 
-test.describe("E08-13 add workshop open months (SCR-22)", () => {
+test.describe("E08-13 add workshop open months (W2, no SCR-22)", () => {
   test("0 open months: disabled pill on Moje warsztaty and Raporty", async ({ page }) => {
     test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-13-REQ-01: requires service role for local Supabase");
 
@@ -40,33 +41,41 @@ test.describe("E08-13 add workshop open months (SCR-22)", () => {
     setTrainerFirstReportingMonth(trainer.userId, "2026-12-01");
     try {
       await loginTrainer(page, trainer.email);
+      const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
+
       await page.goto("/months?year=2026");
-      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
-      const add = page.getByRole("link", { name: /Dodaj warsztat/i }).first();
-      await expect(add).toBeVisible();
-      await expect(add).toHaveAttribute("href", /\/reports\?month=2026-12/);
+      const filtry = page.getByRole("region", { name: "Filtry" });
+      const addMonths = filtry.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      await expect(addMonths).toBeVisible();
+      await expect(addMonths).toHaveAttribute("href", expectedHref);
+      await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: /Za który miesiąc/i })).toHaveCount(0);
 
       await page.goto("/reports?year=2026");
-      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
+      await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }
   });
 
-  test("2+ open months: SCR-22 month picker dialog", async ({ page }) => {
+  test("2+ open months: direct editor link without SCR-22 month picker", async ({ page }) => {
     test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "E08-13-REQ-01: requires service role for local Supabase");
 
     const trainer = await createTrainerFixture();
     setTrainerFirstReportingMonth(trainer.userId, "2026-10-01");
     try {
       await loginTrainer(page, trainer.email);
+      const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
+
       await page.goto("/months?year=2026");
-      await page.getByTestId("add-workshop-open-picker").click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      const filtry = page.getByRole("region", { name: "Filtry" });
+      const addLink = filtry.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      await expect(addLink).toBeVisible();
+      await expect(addLink).toHaveAttribute("href", expectedHref);
+      await expect(page.getByRole("dialog", { name: /Za który miesiąc/i })).toHaveCount(0);
 
       await page.goto("/reports?year=2026");
-      await page.getByTestId("add-workshop-open-picker").click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
     }

@@ -32,8 +32,18 @@ import {
 } from "@/features/report/domain/workshop-report";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
-import { NativeSelect } from "@/components/base/select/select-native";
+import { TrainerHubDateField } from "@/features/report/components/trainer-hub-date-field";
+import { TrainerHubDropdown } from "@/features/report/components/trainer-hub-dropdown";
+import {
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+  TRAINER_HUB_FORM_BAR_CLASS,
+  TRAINER_HUB_FORM_BAR_INNER_CLASS,
+  TRAINER_HUB_QUIET_FIELDS_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
+import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { TextArea } from "@/lib/ui/components/base/textarea/textarea";
+import { cx } from "@/utils/cx";
 
 export type WorkshopDraftState = {
   facilityId: string;
@@ -66,8 +76,15 @@ type Props = {
   uploading: boolean;
   pending: boolean;
   onUpload: () => void;
+  onSave: () => void;
+  onCancel: () => void;
   existingDocumentName?: string | null;
 };
+
+const workshopSectionClassName =
+  "grid gap-4 border-0 p-0 md:grid-cols-[224px_minmax(0,1fr)] md:items-start md:gap-8";
+const workshopFieldsClassName = "flex flex-col gap-5";
+const workshopSectionTitleClassName = "text-sm font-medium leading-5 text-primary";
 
 export function WorkshopV2Form({
   draft,
@@ -78,6 +95,8 @@ export function WorkshopV2Form({
   uploading,
   pending,
   onUpload,
+  onSave,
+  onCancel,
   existingDocumentName,
 }: Props) {
   const showFundingDescription =
@@ -85,37 +104,41 @@ export function WorkshopV2Form({
     fundingSources.find((f) => f.code === draft.fundingSourceCode)?.requiresDescription;
 
   return (
-    <div className="workshop-form space-y-4" data-testid="workshop-v2-form">
-      <fieldset className="space-y-3 border-0 p-0">
-        <legend className="text-md font-semibold text-primary">{WORKSHOP_SECTION_DATES_FACILITY}</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Input
+    <div
+      className={cx("workshop-form flex flex-col gap-8 pb-20", TRAINER_HUB_QUIET_FIELDS_CLASS)}
+      data-testid="workshop-v2-form"
+    >
+      <section className={workshopSectionClassName}>
+        <h2 className={workshopSectionTitleClassName}>{WORKSHOP_SECTION_DATES_FACILITY}</h2>
+        <div className={workshopFieldsClassName}>
+          <TrainerHubDateField
             label={WORKSHOP_DATE_START_LABEL}
-            type="date"
             value={draft.deliveryDate}
             onChange={(value) => setDraft((d) => ({ ...d, deliveryDate: value }))}
           />
-          <Input
+          <TrainerHubDateField
             label={WORKSHOP_DATE_END_LABEL}
-            type="date"
             value={draft.deliveryEndDate}
             onChange={(value) => setDraft((d) => ({ ...d, deliveryEndDate: value }))}
           />
+          <TrainerHubDropdown
+            label={FACILITY_LABEL}
+            value={draft.facilityId}
+            options={facilities.map((f) => ({
+              label: f.incomplete ? `${f.name} — Niekompletna` : f.name,
+              value: f.id,
+            }))}
+            onChange={(next) => setDraft((d) => ({ ...d, facilityId: next }))}
+            searchPlaceholder="Szukaj placówki"
+            emptyLabel="Brak placówek."
+          />
         </div>
-        <NativeSelect
-          label={FACILITY_LABEL}
-          value={draft.facilityId}
-          options={facilities.map((f) => ({
-            label: f.incomplete ? `${f.name} — Niekompletna` : f.name,
-            value: f.id,
-          }))}
-          onChange={(e) => setDraft((d) => ({ ...d, facilityId: e.target.value }))}
-        />
-      </fieldset>
+      </section>
 
-      <fieldset className="space-y-3 border-0 p-0">
-        <legend className="text-md font-semibold text-primary">{WORKSHOP_SECTION_MODEL_FUNDING}</legend>
-        <NativeSelect
+      <section className={workshopSectionClassName}>
+        <h2 className={workshopSectionTitleClassName}>{WORKSHOP_SECTION_MODEL_FUNDING}</h2>
+        <div className={workshopFieldsClassName}>
+        <TrainerHubDropdown
           label={MODEL_LABEL}
           value={draft.model}
           options={(
@@ -124,29 +147,31 @@ export function WorkshopV2Form({
             label: MODEL_SELECT_LABELS[value],
             value,
           }))}
-          onChange={(e) => {
-            const model = e.target.value as WorkshopModelKey;
+          onChange={(next) => {
+            const model = next as WorkshopModelKey;
             setDraft((d) => ({
               ...d,
               model,
               foundationOrderNumber: model === "kf" ? d.foundationOrderNumber : "",
             }));
           }}
+          searchPlaceholder="Szukaj modelu"
         />
-        <NativeSelect
+        <TrainerHubDropdown
           label={FUNDING_SOURCE_LABEL}
           value={draft.fundingSourceCode}
           options={[
             { label: "Wybierz źródło", value: "" },
             ...fundingSources.map((f) => ({ label: f.label, value: f.code })),
           ]}
-          onChange={(e) =>
+          onChange={(next) =>
             setDraft((d) => ({
               ...d,
-              fundingSourceCode: e.target.value,
-              fundingDescription: e.target.value === "other" ? d.fundingDescription : "",
+              fundingSourceCode: next,
+              fundingDescription: next === "other" ? d.fundingDescription : "",
             }))
           }
+          searchPlaceholder="Szukaj źródła"
         />
         {showFundingDescription && (
           <Input
@@ -162,10 +187,12 @@ export function WorkshopV2Form({
             onChange={(value) => setDraft((d) => ({ ...d, foundationOrderNumber: value }))}
           />
         )}
-      </fieldset>
+        </div>
+      </section>
 
-      <fieldset className="space-y-3 border-0 p-0">
-        <legend className="text-md font-semibold text-primary">{WORKSHOP_SECTION_PARTICIPANTS}</legend>
+      <section className={workshopSectionClassName}>
+        <h2 className={workshopSectionTitleClassName}>{WORKSHOP_SECTION_PARTICIPANTS}</h2>
+        <div className={workshopFieldsClassName}>
         <Input
           label={GROUPS_LABEL}
           type="number"
@@ -183,20 +210,18 @@ export function WorkshopV2Form({
           value={draft.classes}
           onChange={(value) => setDraft((d) => ({ ...d, classes: value }))}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Input
-            label={AGE_FROM_LABEL}
-            type="number"
-            value={draft.ageFrom}
-            onChange={(value) => setDraft((d) => ({ ...d, ageFrom: value }))}
-          />
-          <Input
-            label={AGE_TO_LABEL}
-            type="number"
-            value={draft.ageTo}
-            onChange={(value) => setDraft((d) => ({ ...d, ageTo: value }))}
-          />
-        </div>
+        <Input
+          label={AGE_FROM_LABEL}
+          type="number"
+          value={draft.ageFrom}
+          onChange={(value) => setDraft((d) => ({ ...d, ageFrom: value }))}
+        />
+        <Input
+          label={AGE_TO_LABEL}
+          type="number"
+          value={draft.ageTo}
+          onChange={(value) => setDraft((d) => ({ ...d, ageTo: value }))}
+        />
         <Input
           label={CHILDREN_LABEL}
           type="number"
@@ -208,10 +233,12 @@ export function WorkshopV2Form({
           value={draft.coTrainerText}
           onChange={(value) => setDraft((d) => ({ ...d, coTrainerText: value }))}
         />
-      </fieldset>
+        </div>
+      </section>
 
-      <fieldset className="space-y-3 border-0 p-0">
-        <legend className="text-md font-semibold text-primary">{WORKSHOP_SECTION_DESCRIPTION}</legend>
+      <section className={workshopSectionClassName}>
+        <h2 className={workshopSectionTitleClassName}>{WORKSHOP_SECTION_DESCRIPTION}</h2>
+        <div className={workshopFieldsClassName}>
         <TextArea
           label={COURSE_TEXT_LABEL}
           value={draft.courseText}
@@ -219,11 +246,13 @@ export function WorkshopV2Form({
           onChange={(value) => setDraft((d) => ({ ...d, courseText: value }))}
         />
         <p className="text-right text-xs text-secondary">{draft.courseText.length} / 2000</p>
-      </fieldset>
+        </div>
+      </section>
 
       {showFile && (
-        <fieldset className="space-y-3 border-0 p-0">
-          <legend className="text-md font-semibold text-primary">{WORKSHOP_SECTION_FILE}</legend>
+        <section className={workshopSectionClassName}>
+          <h2 className={workshopSectionTitleClassName}>{WORKSHOP_SECTION_FILE}</h2>
+          <div className={workshopFieldsClassName}>
           <p className="text-sm text-secondary">{UPLOAD_HINT}</p>
           {existingDocumentName && (
             <p className="text-sm text-primary">Plik: {existingDocumentName}</p>
@@ -238,13 +267,39 @@ export function WorkshopV2Form({
           />
           <Button
             type="button"
+            color="secondary"
+            className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
             isDisabled={!draft.file || uploading || pending}
             onClick={onUpload}
           >
             Wybierz plik
           </Button>
-        </fieldset>
+          </div>
+        </section>
       )}
+      <div className={TRAINER_HUB_FORM_BAR_CLASS}>
+        <div className={TRAINER_HUB_FORM_BAR_INNER_CLASS}>
+          <button
+            type="button"
+            className={cx(
+              focusRingClassName,
+              TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+              "inline-flex items-center justify-center",
+            )}
+            onClick={onCancel}
+          >
+            Anuluj
+          </button>
+          <Button
+            type="button"
+            className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+            isDisabled={pending || uploading}
+            onClick={onSave}
+          >
+            Zapisz
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

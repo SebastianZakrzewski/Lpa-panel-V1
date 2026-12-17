@@ -51,10 +51,9 @@ export const MOJE_WARSZTATY_DETAIL_PARTICIPANTS = "Uczestnicy";
 export const MOJE_WARSZTATY_DETAIL_CONFIRMATION = "Potwierdzenie";
 export const MOJE_WARSZTATY_DETAIL_STATUS = "Stan wpisu";
 export const MOJE_WARSZTATY_CALENDAR_INTRO =
-  "Zaznaczone dni to terminy planowanych lub przeprowadzonych warsztatów. Kliknij dzień z terminem, aby zobaczyć szczegóły; gdy w jednym dniu jest więcej warsztatów, wybierz wiersz z listy.";
+  "Zaznaczone dni to terminy planowanych lub przeprowadzonych warsztatów. Kliknij dzień z terminem, aby zobaczyć szczegóły.";
 export const MOJE_WARSZTATY_CALENDAR_NO_DATES =
   "Brak wpisanych terminów w wybranym roku. Uzupełnij daty w raporcie miesiąca.";
-export const MOJE_WARSZTATY_CALENDAR_DAY_PICK_TITLE = "Warsztaty w tym dniu";
 export const MOJE_WARSZTATY_FILTERS_HEADING = "Filtry";
 export const MOJE_WARSZTATY_DEFER_MONTHLY_SUBMIT_NOTICE =
   "Zapisz szkic warsztatu i wróć do listy. Złożenie raportu za miesiąc zrobisz później w Raportach.";
@@ -70,6 +69,9 @@ export const PULPIT_GREETING_PREFIX = "Dzień dobry";
 export const PULPIT_MONTHLY_REPORT_LABEL = "Raport miesięczny";
 export const PULPIT_YEAR_SUMMARY_HEADING = "Podsumowanie roku";
 export const PULPIT_WORKSHOPS_SIDEBAR_TITLE = "Moje warsztaty";
+export const TRAINER_HUB_PROMO_TAGLINE = "Każdy warsztat to początek nowej drogi.";
+/** @deprecated Use TRAINER_HUB_PROMO_TAGLINE */
+export const MOJE_WARSZTATY_PROMO_TAGLINE = TRAINER_HUB_PROMO_TAGLINE;
 export const PULPIT_WORKSHOPS_SEE_ALL = "Wszystkie";
 export const PULPIT_WORKSHOPS_TODAY = "Dzisiaj";
 export const PULPIT_WORKSHOPS_EMPTY = "Brak warsztatów w wybranym roku.";
@@ -97,6 +99,10 @@ export const MOJE_WARSZTATY_YEAR_LABEL = "Rok";
 export const MOJE_WARSZTATY_FACILITY_FILTER_LABEL = "Placówka";
 export const MOJE_WARSZTATY_ALL_FACILITIES = "Wszystkie placówki";
 export const MOJE_WARSZTATY_EMPTY_YEAR = "Brak warsztatów w wybranym roku.";
+export const MOJE_WARSZTATY_EMPTY_YEAR_HINT =
+  "Dodaj warsztat albo wybierz inny rok.";
+export const RAPORTY_MONTH_EMPTY = "Brak warsztatów w tym miesiącu.";
+export const RAPORTY_MONTH_EMPTY_HINT = "Dodaj warsztat albo złóż raport zerowy.";
 export const MOJE_WARSZTATY_TILE_STATUS_TODO = "Do zaraportowania";
 export const MOJE_WARSZTATY_TILE_STATUS_ZERO = "Bez warsztatów";
 export const MOJE_WARSZTATY_FUTURE_MONTH = "Przyszły miesiąc";
@@ -106,6 +112,8 @@ export const MONTH_PICKER_INTRO = (year: number) =>
   `Rok ${year}. Wybierz miesiąc raportu dla nowego warsztatu.`;
 export const NO_OPEN_MONTH_FOR_ADD_WORKSHOP_HELPER =
   "Nie ma otwartego miesiąca raportu. Wszystkie obowiązki są złożone albo miesiące jeszcze nie nadeszły.";
+export const INSERT_NO_OPEN_OBLIGATION_MONTH_MESSAGE =
+  "Nie ma otwartego miesiąca obowiązku. Nie można zapisać nowego warsztatu.";
 export const FACILITY_WORKSHOPS_SECTION_TITLE = "Warsztaty w tej placówce";
 export const FACILITY_WORKSHOPS_SEE_ALL_LABEL = "Zobacz wszystkie";
 export const INCOMPLETE_FACILITY_ADD_WORKSHOP_HELPER =

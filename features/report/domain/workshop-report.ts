@@ -14,6 +14,7 @@ import {
   GAP_INCOMPLETE_FACILITY_SUFFIX,
   GAP_TRUTH_DECLARATION,
   GROUPS_LABEL,
+  INSERT_NO_OPEN_OBLIGATION_MONTH_MESSAGE,
   LICENCE_UNAVAILABLE_MESSAGE,
   TRUTH_CHECKBOX_LABEL,
   WORKSHOP_DATE_END_LABEL,
@@ -173,15 +174,49 @@ export function validateStoredReportMonthOnUpdate(
   return { ok: true };
 }
 
+/** @deprecated Prefer resolveWorkshopInsertReportMonth for insert paths (W2). */
 export function resolveWorkshopReportMonth(
   deliveryDate: string | null | undefined,
   fallbackReportMonth: string,
 ): string {
-  const normalized = normalizeOptionalDate(deliveryDate);
-  if (!normalized) {
-    return fallbackReportMonth;
+  const resolved = resolveWorkshopInsertReportMonth(deliveryDate, [fallbackReportMonth]);
+  if (resolved.ok) {
+    return resolved.reportMonth;
   }
-  return `${normalized.slice(0, 7)}-01`;
+  return fallbackReportMonth;
+}
+
+/**
+ * W2 — on insert: delivery-start month when that month is open for obligation,
+ * else the newest open non-future obligation month (server-side list only).
+ * `openObligationMonthIsos` must be sorted newest-first (see listOpenMonthsForPicker).
+ */
+export type ResolveWorkshopInsertReportMonthResult =
+  | { ok: true; reportMonth: string }
+  | { ok: false; reason: "no_open_month"; fieldErrors: Record<string, string> }
+  | { ok: false; reason: "delivery_month_not_open" };
+
+export function resolveWorkshopInsertReportMonth(
+  deliveryDate: string | null | undefined,
+  openObligationMonthIsos: readonly string[],
+): ResolveWorkshopInsertReportMonthResult {
+  if (openObligationMonthIsos.length === 0) {
+    return {
+      ok: false,
+      reason: "no_open_month",
+      fieldErrors: { reportMonth: INSERT_NO_OPEN_OBLIGATION_MONTH_MESSAGE },
+    };
+  }
+  const newestOpen = openObligationMonthIsos[0]!;
+  const deliveryNorm = normalizeOptionalDate(deliveryDate);
+  if (deliveryNorm) {
+    const deliveryMonth = `${deliveryNorm.slice(0, 7)}-01`;
+    if (openObligationMonthIsos.includes(deliveryMonth)) {
+      return { ok: true, reportMonth: deliveryMonth };
+    }
+    return { ok: false, reason: "delivery_month_not_open" };
+  }
+  return { ok: true, reportMonth: newestOpen };
 }
 
 export type FacilityCompletenessInput = FacilityLaunchCompletenessInput;

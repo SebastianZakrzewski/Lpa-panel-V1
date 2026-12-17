@@ -8,6 +8,7 @@ import {
 import {
   completeSubmitDeclaration,
   fillOwnUnpaidWorkshopV2Draft,
+  saveWorkshopDraftFromComposer,
   uploadMinimalWorkshopPdf,
 } from "./helpers/submit-declaration";
 
@@ -37,16 +38,17 @@ test.describe("E03 month report mobile journey", () => {
         facilityLabel: facilityName,
         dateFrom: "2026-07-15",
       });
-      const saveButton = page.getByRole("button", { name: "Zapisz szkic" });
-      await saveButton.click();
-      await saveButton.click();
+      await saveWorkshopDraftFromComposer(page);
 
       const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
+      await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
+      await saveWorkshopDraftFromComposer(page);
 
       const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
       await expect(blocked.getByText(/plik/i)).toBeVisible();
 
+      await workshopList.getByRole("listitem").getByRole("button", { name: "Edytuj" }).click();
       await uploadMinimalWorkshopPdf(page);
       await expect(blocked.getByText("plik")).toBeHidden({ timeout: 60_000 });
 
@@ -58,7 +60,7 @@ test.describe("E03 month report mobile journey", () => {
       await expect(
         page.getByText("Raport złożony. Poprawki przyjmuje Fundacja poza panelem."),
       ).toBeVisible();
-      await expect(page.getByRole("button", { name: "Zapisz szkic" })).toHaveCount(0);
+      await expect(page.getByTestId("workshop-v2-form")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Złóż raport" })).toHaveCount(0);
     } catch (err) {
       failure = err;

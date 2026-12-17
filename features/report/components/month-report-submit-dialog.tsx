@@ -15,6 +15,10 @@ import {
 } from "@/features/report/domain/report-messages";
 import { formatPolishMonthTitle } from "@/lib/mail/polish-month-copy";
 import { Button } from "@/components/base/buttons/button";
+import {
+  TRAINER_HUB_BUTTON_PRIMARY_CLASS,
+  TRAINER_HUB_BUTTON_SECONDARY_CLASS,
+} from "@/features/report/components/trainer-hub-page-layout";
 import { Checkbox } from "@/lib/ui/components/base/checkbox/checkbox";
 import { Dialog, Modal, ModalOverlay } from "@/lib/ui/components/application/modals/modal";
 
@@ -115,6 +119,7 @@ export function MonthReportSubmitDialog({
             <Button
               type="button"
               color="secondary"
+              className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
               isDisabled={pending}
               onClick={() => onOpenChange(false)}
             >
@@ -122,6 +127,7 @@ export function MonthReportSubmitDialog({
             </Button>
             <Button
               type="button"
+              className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
               isDisabled={!declared || pending}
               onClick={() => void handleSubmit()}
             >

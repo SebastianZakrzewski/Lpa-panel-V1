@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { resolveRoleHomePath } from "@/features/account/domain/role-home";
@@ -224,5 +227,13 @@ describe("E08-08 Pulpit", () => {
       facilities: [],
     });
     expect(empty).toEqual([]);
+  });
+
+  it("Pulpit panel UI does not show money totals (E08-08)", () => {
+    const src = readFileSync(
+      join(process.cwd(), "features/report/components/pulpit-panel.tsx"),
+      "utf8",
+    );
+    expect(src).not.toMatch(/\bzł\b/);
   });
 });

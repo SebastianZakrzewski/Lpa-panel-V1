@@ -19,6 +19,7 @@ import {
   modelRequiresFile,
   normalizeCoTrainerText,
   parseWorkshopModel,
+  resolveWorkshopInsertReportMonth,
   resolveWorkshopReportMonth,
   validateStoredReportMonthOnUpdate,
   REPORT_MONTH_MISMATCH_MESSAGE,
@@ -90,8 +91,52 @@ describe("report domain / draft date validation", () => {
     }
   });
 
-  it("resolveWorkshopReportMonth uses delivery month when set", () => {
-    expect(resolveWorkshopReportMonth("2026-04-15", "2026-03-01")).toBe("2026-04-01");
+  it("resolveWorkshopInsertReportMonth uses delivery month when that month is open (W2)", () => {
+    const open = ["2026-12-01", "2026-11-01", "2026-10-01"];
+    expect(resolveWorkshopInsertReportMonth("2026-11-15", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-11-01",
+    });
+    expect(resolveWorkshopInsertReportMonth("", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-12-01",
+    });
+    expect(resolveWorkshopInsertReportMonth("2026-09-12", open)).toEqual({
+      ok: false,
+      reason: "delivery_month_not_open",
+    });
+  });
+
+  it("rejects insert when delivery month is submitted or closed (E08-01-REQ-04, W2)", () => {
+    const open = ["2026-05-01", "2026-04-01"];
+    expect(resolveWorkshopInsertReportMonth("2026-04-20", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-04-01",
+    });
+    expect(resolveWorkshopInsertReportMonth("2026-03-15", open)).toEqual({
+      ok: false,
+      reason: "delivery_month_not_open",
+    });
+  });
+
+  it("resolveWorkshopInsertReportMonth ignores client shell when it is open but not newest (W2)", () => {
+    const open = ["2026-12-01", "2026-10-01"];
+    expect(resolveWorkshopInsertReportMonth("", open)).toEqual({
+      ok: true,
+      reportMonth: "2026-12-01",
+    });
+  });
+
+  it("resolveWorkshopInsertReportMonth rejects insert when no month is open (W2)", () => {
+    const rejected = resolveWorkshopInsertReportMonth("", []);
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok && rejected.reason === "no_open_month") {
+      expect(rejected.fieldErrors.reportMonth).toMatch(/otwartego miesiąca obowiązku/);
+    }
+  });
+
+  it("resolveWorkshopReportMonth delegates to insert rule for transitional callers", () => {
+    expect(resolveWorkshopReportMonth("2026-03-15", "2026-03-01")).toBe("2026-03-01");
     expect(resolveWorkshopReportMonth("", "2026-03-01")).toBe("2026-03-01");
   });
 

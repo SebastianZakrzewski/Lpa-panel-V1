@@ -9,7 +9,7 @@ import {
   mapModelToOrganizer,
   normalizeCoTrainerText,
   normalizeOptionalText,
-  resolveWorkshopReportMonth,
+  resolveWorkshopInsertReportMonth,
   validateStoredReportMonthOnUpdate,
   validateWorkshopDraftDates,
 } from "@/features/report/domain/workshop-report";
@@ -32,6 +32,7 @@ import {
   insertWorkshop,
   updateWorkshopIfVersion,
 } from "@/features/report/repositories/workshops-repository";
+import { listOpenObligationMonthIsosForTrainer } from "@/features/report/server/list-open-obligation-months";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { saveWorkshopSchema } from "./workshop-schema";
@@ -96,6 +97,12 @@ export async function saveWorkshopDraftAction(
 
   const input = parsed.data;
 
+  const hasWorkshopId = Boolean(input.workshopId);
+  const hasVersion = input.version !== undefined;
+  if (hasWorkshopId !== hasVersion) {
+    return { ok: false, formError: NOT_FOUND_MESSAGE };
+  }
+
   let reportMonth: string;
   if (input.workshopId && input.version) {
     const { data: existing, error: existingError } = await fetchWorkshopForTrainer(
@@ -112,7 +119,15 @@ export async function saveWorkshopDraftAction(
       return { ok: false, fieldErrors: monthMatch.fieldErrors };
     }
   } else {
-    reportMonth = resolveWorkshopReportMonth(input.deliveryDate, input.reportMonth);
+    const openMonths = await listOpenObligationMonthIsosForTrainer(user.id);
+    const insertMonth = resolveWorkshopInsertReportMonth(input.deliveryDate, openMonths);
+    if (!insertMonth.ok) {
+      if (insertMonth.reason === "delivery_month_not_open") {
+        return { ok: false, formError: NOT_FOUND_MESSAGE };
+      }
+      return { ok: false, fieldErrors: insertMonth.fieldErrors };
+    }
+    reportMonth = insertMonth.reportMonth;
   }
 
   const validation = validateWorkshopDraftDates({
