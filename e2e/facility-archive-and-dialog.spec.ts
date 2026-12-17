@@ -132,7 +132,7 @@ test.describe("E09 story 20 facility archive and dialog", () => {
     }
 
     await page.getByRole("button", { name: FACILITY_ARCHIVE_DIALOG_CONFIRM_LABEL }).click();
-    await expect(facilityList.getByRole("alert")).toHaveText("Nie znaleziono.");
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText("Nie znaleziono.");
     await expect(facilityRowOpenButton(facilityList, facilityName)).toBeVisible();
   });
 });
