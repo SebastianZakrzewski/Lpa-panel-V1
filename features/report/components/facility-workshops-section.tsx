@@ -42,6 +42,7 @@ export function FacilityWorkshopsSection({ data }: Props) {
 
   return (
     <TableCard.Root
+      role="region"
       className={cx(TRAINER_HUB_CARD_RADIUS_CLASS, "bg-transparent shadow-none ring-0")}
       aria-labelledby={headingId}
     >

@@ -9,7 +9,10 @@ import {
   type MonthEditorReturnTo,
 } from "@/features/report/domain/moje-warsztaty-routing";
 import { Button } from "@/components/base/buttons/button";
-import { TRAINER_HUB_BUTTON_PRIMARY_CLASS } from "@/features/report/components/trainer-hub-page-layout";
+import { focusRingClassName, primaryActionPillClassName } from "@/lib/ui/focus-ring";
+import { cx } from "@/utils/cx";
+
+const addWorkshopPillClassName = cx(focusRingClassName, primaryActionPillClassName);
 
 type Props = {
   openMonths: readonly string[];
@@ -30,7 +33,7 @@ export function AddWorkshopHeaderButton({
         <Button
           isDisabled
           aria-disabled="true"
-          className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+          className={addWorkshopPillClassName}
           data-testid="add-workshop-disabled-pill"
         >
           {`+ ${ADD_WORKSHOP_LABEL}`}
@@ -47,7 +50,7 @@ export function AddWorkshopHeaderButton({
         facilityId,
         returnTo,
       })}
-      className={TRAINER_HUB_BUTTON_PRIMARY_CLASS}
+      className={addWorkshopPillClassName}
     >
       {`+ ${ADD_WORKSHOP_LABEL}`}
     </Button>

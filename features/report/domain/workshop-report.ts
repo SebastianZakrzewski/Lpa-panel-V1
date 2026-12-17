@@ -191,15 +191,19 @@ export function resolveWorkshopReportMonth(
  * else the newest open non-future obligation month (server-side list only).
  * `openObligationMonthIsos` must be sorted newest-first (see listOpenMonthsForPicker).
  */
+export type ResolveWorkshopInsertReportMonthResult =
+  | { ok: true; reportMonth: string }
+  | { ok: false; reason: "no_open_month"; fieldErrors: Record<string, string> }
+  | { ok: false; reason: "delivery_month_not_open" };
+
 export function resolveWorkshopInsertReportMonth(
   deliveryDate: string | null | undefined,
   openObligationMonthIsos: readonly string[],
-):
-  | { ok: true; reportMonth: string }
-  | { ok: false; fieldErrors: Record<string, string> } {
+): ResolveWorkshopInsertReportMonthResult {
   if (openObligationMonthIsos.length === 0) {
     return {
       ok: false,
+      reason: "no_open_month",
       fieldErrors: { reportMonth: INSERT_NO_OPEN_OBLIGATION_MONTH_MESSAGE },
     };
   }
@@ -210,7 +214,7 @@ export function resolveWorkshopInsertReportMonth(
     if (openObligationMonthIsos.includes(deliveryMonth)) {
       return { ok: true, reportMonth: deliveryMonth };
     }
-    return { ok: true, reportMonth: newestOpen };
+    return { ok: false, reason: "delivery_month_not_open" };
   }
   return { ok: true, reportMonth: newestOpen };
 }

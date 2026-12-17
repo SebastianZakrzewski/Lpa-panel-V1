@@ -62,7 +62,10 @@ const SCREENS: ScreenCapture[] = [
       await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     },
     assert: async (page) => {
-      await expect(page.getByRole("button", { name: "Zapisz szkic" })).toBeVisible();
+      await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
+      await expect(
+        page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }),
+      ).toBeVisible();
     },
   },
   {
@@ -74,7 +77,10 @@ const SCREENS: ScreenCapture[] = [
       await page.getByRole("button", { name: "Dodaj warsztat" }).click();
     },
     assert: async (page) => {
-      await expect(page.getByRole("button", { name: "Zapisz szkic" })).toBeVisible();
+      await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
+      await expect(
+        page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }),
+      ).toBeVisible();
     },
   },
   {

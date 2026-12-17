@@ -86,6 +86,7 @@ export function TrainerHubDropdown({
     ) : (
       <Button
         isDisabled={disabled}
+        aria-label={label}
         className={cx(
           focusRingClassName,
           "flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-[#f7f7f7] px-3 text-left text-[13px] font-medium text-primary shadow-none",

@@ -102,8 +102,20 @@ describe("report domain / draft date validation", () => {
       reportMonth: "2026-12-01",
     });
     expect(resolveWorkshopInsertReportMonth("2026-09-12", open)).toEqual({
+      ok: false,
+      reason: "delivery_month_not_open",
+    });
+  });
+
+  it("rejects insert when delivery month is submitted or closed (E08-01-REQ-04, W2)", () => {
+    const open = ["2026-05-01", "2026-04-01"];
+    expect(resolveWorkshopInsertReportMonth("2026-04-20", open)).toEqual({
       ok: true,
-      reportMonth: "2026-12-01",
+      reportMonth: "2026-04-01",
+    });
+    expect(resolveWorkshopInsertReportMonth("2026-03-15", open)).toEqual({
+      ok: false,
+      reason: "delivery_month_not_open",
     });
   });
 
@@ -118,7 +130,7 @@ describe("report domain / draft date validation", () => {
   it("resolveWorkshopInsertReportMonth rejects insert when no month is open (W2)", () => {
     const rejected = resolveWorkshopInsertReportMonth("", []);
     expect(rejected.ok).toBe(false);
-    if (!rejected.ok) {
+    if (!rejected.ok && rejected.reason === "no_open_month") {
       expect(rejected.fieldErrors.reportMonth).toMatch(/otwartego miesiąca obowiązku/);
     }
   });

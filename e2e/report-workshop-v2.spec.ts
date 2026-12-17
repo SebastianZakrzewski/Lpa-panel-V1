@@ -7,6 +7,10 @@ import {
   createTrainerFixture,
   TRAINER_PASSWORD,
 } from "../tests/support/fixtures";
+import {
+  saveWorkshopDraftFromComposer,
+  selectTrainerHubDropdown,
+} from "./helpers/submit-declaration";
 
 test.describe("E08-06 workshop v2 and submit dialog", () => {
   test("SCR-07 labels and SCR-21 truth checkbox", async ({ page }, testInfo) => {
@@ -34,8 +38,8 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await expect(page.getByLabel("Data od")).toBeVisible();
       await expect(page.getByRole("checkbox")).toHaveCount(0);
 
-      await page.getByLabel("Model").selectOption("own_unpaid");
-      await page.getByLabel("Źródło finansowania").selectOption("school");
+      await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna");
+      await selectTrainerHubDropdown(page, "Źródło finansowania", "Szkoła");
       await page.getByLabel("Data od").fill("2026-08-10");
       await page.getByLabel("Data do").fill("2026-08-10");
       await page.getByLabel("Liczba grup").fill("1");
@@ -50,7 +54,7 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await page.locator('input[type="file"]').setInputFiles(fixturePdf);
       await page.getByRole("button", { name: "Wybierz plik" }).click();
 
-      await page.getByRole("button", { name: "Zapisz szkic" }).click();
+      await saveWorkshopDraftFromComposer(page);
 
       await expect(
         page.getByRole("heading", { name: "Warsztat 1", exact: true }),

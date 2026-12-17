@@ -98,7 +98,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await page.goto(`/months?month=${lateMonthQuery}`);
     await page.waitForURL(/\/reports\?month=/);
     await page.getByRole("button", { name: "Dodaj warsztat" }).click();
-    await page.getByRole("button", { name: "Zapisz szkic" }).click();
+    await page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }).click();
     const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
     await expect(blocked.getByText("plik")).toBeVisible();
     await expect(page.getByRole("button", { name: "Złóż raport" })).toBeDisabled();
@@ -158,7 +158,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
       facilityLabel: facilityName,
       dateFrom: "2026-02-12",
     });
-    await page.getByRole("button", { name: "Zapisz szkic" }).click();
+    await page.getByTestId("workshop-v2-form").getByRole("button", { name: "Zapisz" }).click();
     await uploadMinimalWorkshopPdf(page);
     await expect(
       page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),

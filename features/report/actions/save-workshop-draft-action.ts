@@ -122,6 +122,9 @@ export async function saveWorkshopDraftAction(
     const openMonths = await listOpenObligationMonthIsosForTrainer(user.id);
     const insertMonth = resolveWorkshopInsertReportMonth(input.deliveryDate, openMonths);
     if (!insertMonth.ok) {
+      if (insertMonth.reason === "delivery_month_not_open") {
+        return { ok: false, formError: NOT_FOUND_MESSAGE };
+      }
       return { ok: false, fieldErrors: insertMonth.fieldErrors };
     }
     reportMonth = insertMonth.reportMonth;

@@ -70,7 +70,7 @@ export function MojeWarsztatyHub({ data }: Props) {
     <div className={cx("flex flex-col", MOJE_WARSZTATY_SECTION_GAP_CLASS)}>
       <MojeWarsztatyPromoBanner />
 
-      <section aria-labelledby="moje-warsztaty-controls">
+      <section role="region" aria-labelledby="moje-warsztaty-controls">
         <h2 id="moje-warsztaty-controls" className="sr-only">
           {MOJE_WARSZTATY_FILTERS_HEADING}
         </h2>

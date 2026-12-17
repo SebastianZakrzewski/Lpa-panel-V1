@@ -44,15 +44,14 @@ test.describe("E08-13 add workshop open months (W2, no SCR-22)", () => {
       const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
 
       await page.goto("/months?year=2026");
-      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
-      const monthsControls = page.locator('section[aria-labelledby="moje-warsztaty-controls"]');
-      const addMonths = monthsControls.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      const filtry = page.getByRole("region", { name: "Filtry" });
+      const addMonths = filtry.getByRole("link", { name: /\+ Dodaj warsztat/i });
       await expect(addMonths).toBeVisible();
       await expect(addMonths).toHaveAttribute("href", expectedHref);
       await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: /Za który miesiąc/i })).toHaveCount(0);
 
       await page.goto("/reports?year=2026");
-      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
       await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });
@@ -69,15 +68,13 @@ test.describe("E08-13 add workshop open months (W2, no SCR-22)", () => {
       const expectedHref = buildMonthEditorHref("2026-12", { newWorkshop: true, returnTo: "months" });
 
       await page.goto("/months?year=2026");
-      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
-      const monthsControls = page.locator('section[aria-labelledby="moje-warsztaty-controls"]');
-      const addLink = monthsControls.getByRole("link", { name: /\+ Dodaj warsztat/i });
+      const filtry = page.getByRole("region", { name: "Filtry" });
+      const addLink = filtry.getByRole("link", { name: /\+ Dodaj warsztat/i });
       await expect(addLink).toBeVisible();
       await expect(addLink).toHaveAttribute("href", expectedHref);
       await expect(page.getByRole("dialog", { name: /Za który miesiąc/i })).toHaveCount(0);
 
       await page.goto("/reports?year=2026");
-      await expect(page.getByTestId("add-workshop-open-picker")).toHaveCount(0);
       await expect(page.getByText("Za który miesiąc?")).toHaveCount(0);
     } finally {
       await cleanupTrainerAndFacilities({ userIds: [trainer.userId], facilityIds: [] });

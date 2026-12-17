@@ -335,6 +335,7 @@ export function MonthReportEditor({
       );
       return;
     }
+    setComposerOpen(false);
     router.refresh();
   }
 

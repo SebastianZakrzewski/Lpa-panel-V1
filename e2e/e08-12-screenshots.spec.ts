@@ -29,7 +29,9 @@ const SCREENS: ScreenCapture[] = [
       await page.goto("/pulpit?year=2026");
     },
     assert: async (page) => {
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dzień dobry/);
+      const pulpitPromo = page.locator('section[aria-labelledby="pulpit-promo-heading"]');
+      await expect(pulpitPromo.getByRole("heading", { level: 1 })).toHaveText("Pulpit");
+      await expect(page.getByText(/Dzień dobry/)).toBeVisible();
     },
   },
   {

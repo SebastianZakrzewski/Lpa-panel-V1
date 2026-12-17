@@ -11,6 +11,21 @@ export async function completeSubmitDeclaration(page: Page) {
   await dialog.getByRole("button", { name: "Prześlij raport" }).click();
 }
 
+export async function selectTrainerHubDropdown(
+  page: Page,
+  fieldLabel: string,
+  optionLabel: string | RegExp,
+) {
+  await page.getByRole("button", { name: fieldLabel, exact: true }).click();
+  const listbox = page.getByRole("listbox", { name: fieldLabel });
+  await listbox.getByRole("option", { name: optionLabel }).click();
+}
+
+export async function saveWorkshopDraftFromComposer(page: Page) {
+  const form = page.getByTestId("workshop-v2-form");
+  await form.getByRole("button", { name: "Zapisz" }).click();
+}
+
 /** Minimal SCR-07 v2 draft for own unpaid + school funding (upload PDF separately). */
 export async function fillOwnUnpaidWorkshopV2Draft(
   page: Page,
@@ -21,10 +36,10 @@ export async function fillOwnUnpaidWorkshopV2Draft(
   },
 ) {
   if (options.facilityLabel) {
-    await page.getByLabel("Placówka").selectOption({ label: options.facilityLabel });
+    await selectTrainerHubDropdown(page, "Placówka", options.facilityLabel);
   }
-  await page.getByLabel("Model").selectOption("own_unpaid");
-  await page.getByLabel("Źródło finansowania").selectOption("school");
+  await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna");
+  await selectTrainerHubDropdown(page, "Źródło finansowania", "Szkoła");
   const dateTo = options.dateTo ?? options.dateFrom;
   await page.getByLabel("Data od").fill(options.dateFrom);
   await page.getByLabel("Data do").fill(dateTo);
