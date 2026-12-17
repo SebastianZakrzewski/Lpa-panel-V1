@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = process.cwd();
 const SCAN_ROOTS = ["app", "features", "lib", "e2e", "tests"];
 const MAX_BYTES = 400 * 1024;
+/** Legacy brand mark; PNG kept intentionally (REQ-18). */
+const PUBLIC_RASTER_ALLOWLIST = new Set(["public/images/brand/lpa-mark.png"]);
+const RASTER_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".avif"]);
 const PATH_PATTERN =
   /\/(?:images\/(?:login|pulpit|raporty|rozliczenia|warsztaty)|miesiace)\/[a-zA-Z0-9_./%-]+\.(?:webp|png|jpe?g)/g;
 
@@ -50,6 +53,44 @@ function publicPathFromMatch(match) {
   return { publicPath: normalized };
 }
 
+function collectPublicImageFiles(dir, acc = []) {
+  if (!existsSync(dir)) {
+    return acc;
+  }
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectPublicImageFiles(full, acc);
+      continue;
+    }
+    const ext = extname(entry.name).toLowerCase();
+    if (RASTER_EXTENSIONS.has(ext)) {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+export function checkCommittedPublicRasters() {
+  const imagesRoot = join(ROOT, "public", "images");
+  const errors = [];
+  for (const diskPath of collectPublicImageFiles(imagesRoot).sort()) {
+    const rel = relative(ROOT, diskPath);
+    if (rel.includes(" ")) {
+      errors.push(`${rel} contains a space in the path`);
+    }
+    const { size } = statSync(diskPath);
+    if (size > MAX_BYTES) {
+      errors.push(`${rel} is ${size} bytes (max ${MAX_BYTES})`);
+    }
+    const ext = extname(diskPath).toLowerCase();
+    if (ext !== ".webp" && !PUBLIC_RASTER_ALLOWLIST.has(rel.replace(/\\/g, "/"))) {
+      errors.push(`${rel} must be WebP (allowed exception: ${[...PUBLIC_RASTER_ALLOWLIST].join(", ")})`);
+    }
+  }
+  return { errors };
+}
+
 export function checkReferencedRasters() {
   const referenced = new Set();
   const errors = [];
@@ -87,7 +128,9 @@ export function checkReferencedRasters() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { errors } = checkReferencedRasters();
+  const referenced = checkReferencedRasters();
+  const committed = checkCommittedPublicRasters();
+  const errors = [...referenced.errors, ...committed.errors];
   if (errors.length > 0) {
     for (const err of errors) {
       console.error(err);

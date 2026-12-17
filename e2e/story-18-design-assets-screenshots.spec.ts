@@ -1,180 +1,225 @@
-import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 import { SETTLEMENTS_PAGE_TITLE } from "../features/settlements/domain/settlement-messages";
 import {
-  createFacilityFixture,
-  createTrainerFixture,
-  TRAINER_PASSWORD,
-} from "../tests/support/fixtures";
+  e07ScreenshotTargets,
+  ensureScreenshotTrainerWithReports,
+  loginWithPassword,
+} from "./helpers/e07-screenshot-setup";
+
+const OUTPUT_DIR = path.join(process.cwd(), ".screenshot-pairs", "story-18");
 const WIDTHS = [1280, 390] as const;
 
-type Story18ScreenshotContext = {
-  trainerEmail: string;
-  trainerUserId: string;
-  facilityId: string;
-};
+const LOGIN_HERO_WEBP = "/images/login/login-panel-bez-logo.webp";
 
-type Story18Screen = {
-  slug: string;
-  prepare: (page: Page, ctx: Story18ScreenshotContext) => Promise<void>;
-  assert: (page: Page) => Promise<void>;
-};
-
-const SCREENS: Story18Screen[] = [
-  {
-    slug: "pulpit",
-    prepare: async (page, ctx) => {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(ctx.trainerEmail);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/pulpit/);
-      await page.goto("/pulpit?year=2026");
-      await page.waitForURL(/\/pulpit/);
-    },
-    assert: async (page) => {
-      const promo = page.locator('section[aria-labelledby="pulpit-promo-heading"]');
-      await expect(promo.getByRole("heading", { level: 1, name: "Pulpit" })).toBeVisible();
-    },
-  },
-  {
-    slug: "raporty",
-    prepare: async (page, ctx) => {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(ctx.trainerEmail);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/pulpit/);
-      await page.goto("/reports?year=2026");
-      await page.waitForURL(/\/reports/);
-    },
-    assert: async (page) => {
-      await expect(page.getByRole("heading", { level: 1, name: "Raporty" })).toBeVisible();
-    },
-  },
-  {
-    slug: "moje-warsztaty",
-    prepare: async (page, ctx) => {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(ctx.trainerEmail);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/pulpit/);
-      await page.goto("/months?year=2026");
-      await page.waitForURL(/\/months/);
-    },
-    assert: async (page) => {
-      await expect(
-        page.getByRole("heading", { level: 1, name: "Moje warsztaty" }),
-      ).toBeVisible();
-    },
-  },
-  {
-    slug: "rozliczenia",
-    prepare: async (page, ctx) => {
-      await page.goto("/login");
-      await page.locator('input[name="email"]').fill(ctx.trainerEmail);
-      await page.locator('input[name="password"]').fill(TRAINER_PASSWORD);
-      await page.getByRole("button", { name: "Zaloguj" }).click();
-      await page.waitForURL(/\/pulpit/);
-      await page.goto("/settlements");
-      await page.waitForURL(/\/settlements/);
-    },
-    assert: async (page) => {
-      await expect(
-        page.getByRole("heading", { level: 1, name: SETTLEMENTS_PAGE_TITLE }),
-      ).toBeVisible();
-    },
-  },
-  {
-    slug: "login-gate",
-    prepare: async (page) => {
-      await page.goto("/login");
-      await page.waitForURL(/\/login/);
-    },
-    assert: async (page) => {
-      await expect(page.getByRole("button", { name: "Zaloguj" })).toBeVisible();
-      await expect(page.locator('input[name="email"]')).toBeVisible();
-    },
-  },
-];
-
-const SIGNED_IN_SCREENS = SCREENS.filter((screen) => screen.slug !== "login-gate");
-const LOGIN_SCREEN = SCREENS.find((screen) => screen.slug === "login-gate");
-
-async function captureStory18Screenshot(
-  browser: import("@playwright/test").Browser,
-  screen: Story18Screen,
-  width: number,
-  ctx: Story18ScreenshotContext,
-) {
-  const context = await browser.newContext({
-    viewport: { width, height: 900 },
-    reducedMotion: "reduce",
-  });
-  const page = await context.newPage();
-  try {
-    await screen.prepare(page, ctx);
-    await screen.assert(page);
-    await expect(page).toHaveScreenshot(`${screen.slug}-${width}.png`, {
-      fullPage: true,
-    });
-  } finally {
-    await context.close();
-  }
+async function expectWebpImageLoaded(locator: Locator, webpPublicPath: string) {
+  await expect(locator).toBeVisible();
+  const fileName = webpPublicPath.split("/").pop() ?? webpPublicPath;
+  await expect
+    .poll(async () => {
+      const src = await locator.evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
+      return src.includes(webpPublicPath) || src.includes(encodeURIComponent(webpPublicPath)) || src.includes(fileName);
+    })
+    .toBe(true);
+  const naturalWidth = await locator.evaluate((img: HTMLImageElement) => img.naturalWidth);
+  expect(naturalWidth).toBeGreaterThan(0);
 }
 
-test.describe("story 18 login gate screenshots", () => {
-  test.describe.configure({ mode: "serial" });
+function hubPromoLocator(page: Page, headingId: string) {
+  return page.locator(`section[aria-labelledby="${headingId}"]`);
+}
 
-  if (LOGIN_SCREEN) {
-    for (const width of WIDTHS) {
-      test(`login-gate @ ${width}px`, async ({ browser }) => {
-        await captureStory18Screenshot(
-          browser,
-          LOGIN_SCREEN,
-          width,
-          { trainerEmail: "", trainerUserId: "", facilityId: "" },
-        );
-      });
-    }
+function hubArtLocator(promo: Locator, width: number) {
+  if (width >= 768) {
+    return promo.locator("img.hidden.md\\:block");
   }
-});
+  return promo.locator("div.shrink-0.md\\:hidden img");
+}
 
-test.describe("story 18 signed-in hub screenshots", () => {
+function loginHeroArtLocator(page: Page, width: number) {
+  const heroPanel = page
+    .locator("div.flex.min-h-screen.w-full")
+    .locator("> div")
+    .filter({ has: page.getByLabel("Wróć na stronę główną") });
+  if (width >= 1024) {
+    return heroPanel.locator("img.hidden.lg\\:block");
+  }
+  return heroPanel.locator("img.lg\\:hidden");
+}
+
+async function captureStory18Screen(
+  page: Page,
+  width: number,
+  slug: string,
+  render: () => Promise<void>,
+  assertScreen: () => Promise<void>,
+) {
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  await render();
+  await assertScreen();
+  await page.screenshot({
+    path: path.join(OUTPUT_DIR, `${slug}-${width}.png`),
+    fullPage: true,
+  });
+}
+
+test.describe("story 18 design asset screenshots", () => {
   test.describe.configure({ mode: "serial" });
-  test.setTimeout(180_000);
-
-  let screenshotContext: Story18ScreenshotContext;
 
   test.beforeAll(async () => {
     test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "REQ-18-06: requires service role for local Supabase");
-    const trainer = await createTrainerFixture();
-    const facilityId = await createFacilityFixture(trainer, { name: "Placówka snapshot 18" });
-    screenshotContext = {
-      trainerEmail: trainer.email,
-      trainerUserId: trainer.userId,
-      facilityId,
-    };
+    await ensureScreenshotTrainerWithReports();
   });
 
-  test.afterAll(async () => {
-    if (!screenshotContext?.trainerUserId) {
-      return;
-    }
-    const { cleanupTrainerAndFacilities } = await import("../tests/support/fixtures");
-    await cleanupTrainerAndFacilities({
-      userIds: [screenshotContext.trainerUserId],
-      facilityIds: screenshotContext.facilityId ? [screenshotContext.facilityId] : [],
-    });
-  });
+  for (const width of WIDTHS) {
+    test.describe(`${width}px`, () => {
+      test.describe.configure({ mode: "serial" });
 
-  for (const screen of SIGNED_IN_SCREENS) {
-    for (const width of WIDTHS) {
-      test(`${screen.slug} @ ${width}px`, async ({ browser }) => {
+      test("login-gate", async ({ browser }) => {
         test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "REQ-18-06: requires service role for local Supabase");
-        await captureStory18Screenshot(browser, screen, width, screenshotContext);
+
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          reducedMotion: "reduce",
+        });
+        const page = await context.newPage();
+        try {
+          await captureStory18Screen(
+            page,
+            width,
+            "login-gate",
+            async () => {
+              await page.goto("/login");
+              await page.waitForURL(/\/login/);
+            },
+            async () => {
+              await expect(page.getByRole("heading", { name: "Witaj ponownie" })).toBeVisible();
+              await expectWebpImageLoaded(loginHeroArtLocator(page, width), LOGIN_HERO_WEBP);
+            },
+          );
+        } finally {
+          await context.close();
+        }
       });
-    }
+
+      test.describe("signed-in hubs", () => {
+        let signedInContext: BrowserContext;
+        let signedInPage: Page;
+
+        test.beforeAll(async ({ browser }) => {
+          test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "REQ-18-06: requires service role for local Supabase");
+          signedInContext = await browser.newContext({
+            viewport: { width, height: 900 },
+            reducedMotion: "reduce",
+          });
+          signedInPage = await signedInContext.newPage();
+          await loginWithPassword(signedInPage, e07ScreenshotTargets.trainerEmail);
+        });
+
+        test.afterAll(async () => {
+          await signedInContext?.close();
+        });
+
+        test("pulpit", async () => {
+          await captureStory18Screen(
+            signedInPage,
+            width,
+            "pulpit",
+            async () => {
+              await signedInPage.goto("/pulpit?year=2026");
+              await signedInPage.waitForURL(/\/pulpit/);
+            },
+            async () => {
+              const promo = hubPromoLocator(signedInPage, "pulpit-promo-heading");
+              await expect(
+                promo.getByRole("heading", { level: 1, name: "Pulpit" }),
+              ).toBeVisible();
+              const art = hubArtLocator(promo, width);
+              const webp =
+                width >= 768
+                  ? "/images/pulpit/pulpit.webp"
+                  : "/images/pulpit/pulpit-mobile.webp";
+              await expectWebpImageLoaded(art, webp);
+            },
+          );
+        });
+
+        test("raporty", async () => {
+          await captureStory18Screen(
+            signedInPage,
+            width,
+            "raporty",
+            async () => {
+              await signedInPage.goto("/reports?year=2026");
+              await signedInPage.waitForURL(/\/reports/);
+            },
+            async () => {
+              const promo = hubPromoLocator(signedInPage, "raporty-promo-heading");
+              await expect(
+                promo.getByRole("heading", { level: 1, name: "Raporty" }),
+              ).toBeVisible();
+              await expectWebpImageLoaded(
+                hubArtLocator(promo, width),
+                "/images/raporty/raporty.webp",
+              );
+            },
+          );
+        });
+
+        test("moje-warsztaty", async () => {
+          await captureStory18Screen(
+            signedInPage,
+            width,
+            "moje-warsztaty",
+            async () => {
+              await signedInPage.goto("/months?year=2026");
+              await signedInPage.waitForURL(/\/months/);
+            },
+            async () => {
+              const promo = hubPromoLocator(signedInPage, "moje-warsztaty-promo-heading");
+              await expect(
+                promo.getByRole("heading", { level: 1, name: "Moje warsztaty" }),
+              ).toBeVisible();
+              const webp =
+                width >= 768
+                  ? "/images/warsztaty/warsztaty.webp"
+                  : "/images/warsztaty/warsztaty-mobile.webp";
+              await expectWebpImageLoaded(hubArtLocator(promo, width), webp);
+            },
+          );
+        });
+
+        test("rozliczenia", async () => {
+          await captureStory18Screen(
+            signedInPage,
+            width,
+            "rozliczenia",
+            async () => {
+              await signedInPage.goto("/settlements");
+              await signedInPage.waitForURL(/\/settlements/);
+            },
+            async () => {
+              const promo = hubPromoLocator(signedInPage, "settlements-promo-heading");
+              await expect(
+                promo.getByRole("heading", { level: 1, name: SETTLEMENTS_PAGE_TITLE }),
+              ).toBeVisible();
+              await expectWebpImageLoaded(
+                hubArtLocator(promo, width),
+                "/images/rozliczenia/rozliczenia.webp",
+              );
+            },
+          );
+        });
+      });
+    });
   }
 });

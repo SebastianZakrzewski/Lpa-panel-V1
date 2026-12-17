@@ -33,17 +33,12 @@ export default defineConfig({
     },
     {
       name: "screenshots",
-      testMatch: /e07-screenshots\.spec\.ts$/,
+      testMatch: /e07-screenshots\.spec\.ts$|story-18-design-assets-screenshots\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "e08-12-screenshots",
       testMatch: /e08-12-screenshots\.spec\.ts$/,
-      use: { ...devices["Desktop Chrome"] },
-    },
-    {
-      name: "story-18-screenshots",
-      testMatch: /story-18-design-assets-screenshots\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"] },
     },
   ],

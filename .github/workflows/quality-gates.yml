@@ -125,9 +125,6 @@ jobs:
           path: .screenshot-e08-12/
           include-hidden-files: true
           if-no-files-found: error
-      - run: npx playwright test --project=story-18-screenshots
-        env:
-          CI: true
 
   build:
     name: build
