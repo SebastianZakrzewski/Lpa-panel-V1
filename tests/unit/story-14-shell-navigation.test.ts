@@ -71,6 +71,8 @@ describe("story 14 shell and navigation", () => {
       "utf8",
     );
     expect(menu).toMatch(/href="\/company"/);
+    expect(menu).toContain('action="/auth/sign-out"');
+    expect(menu).toContain('method="post"');
     expect(menu).toContain("Profil");
     expect(menu).toContain("Wyloguj");
   });

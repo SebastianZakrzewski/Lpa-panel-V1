@@ -324,16 +324,20 @@ function MonthReportEditorBody({
     setPending(true);
     setFormError(null);
     setFieldErrors(null);
-    const result = await saveWorkshopDraftAction(
-      buildSavePayload(draft, {
-        reportMonth: data.month,
-        reportId: clientReportId ?? undefined,
-        reportVersion: clientReportVersion ?? undefined,
-        workshopId: activeWorkshopId,
-        version: workshopVersion,
-      }),
-    );
-    setPending(false);
+    let result: Awaited<ReturnType<typeof saveWorkshopDraftAction>>;
+    try {
+      result = await saveWorkshopDraftAction(
+        buildSavePayload(draft, {
+          reportMonth: data.month,
+          reportId: clientReportId ?? undefined,
+          reportVersion: clientReportVersion ?? undefined,
+          workshopId: activeWorkshopId,
+          version: workshopVersion,
+        }),
+      );
+    } finally {
+      setPending(false);
+    }
     if (!result.ok) {
       if (result.fieldErrors) {
         setFieldErrors(result.fieldErrors);
@@ -432,8 +436,12 @@ function MonthReportEditorBody({
   async function handleChooseZero() {
     setPending(true);
     setFormError(null);
-    const result = await chooseZeroMonthlyReportAction({ reportMonth: data.month });
-    setPending(false);
+    let result: Awaited<ReturnType<typeof chooseZeroMonthlyReportAction>>;
+    try {
+      result = await chooseZeroMonthlyReportAction({ reportMonth: data.month });
+    } finally {
+      setPending(false);
+    }
     if (!result.ok) {
       setFormError(result.formError ?? REPORT_SAVE_FAILED);
       return;
@@ -448,11 +456,15 @@ function MonthReportEditorBody({
   async function handleAddWorkshop() {
     if (isZeroDraft && clientReportId) {
       setPending(true);
-      const result = await reopenWorkshopsMonthlyReportAction({
-        reportId: clientReportId,
-        reportMonth: data.month,
-      });
-      setPending(false);
+      let result: Awaited<ReturnType<typeof reopenWorkshopsMonthlyReportAction>>;
+      try {
+        result = await reopenWorkshopsMonthlyReportAction({
+          reportId: clientReportId,
+          reportMonth: data.month,
+        });
+      } finally {
+        setPending(false);
+      }
       if (!result.ok) {
         setFormError(result.formError ?? REPORT_SAVE_FAILED);
         return;
@@ -480,8 +492,12 @@ function MonthReportEditorBody({
   async function handleDeleteWorkshop(id: string) {
     setPending(true);
     setFormError(null);
-    const result = await deleteWorkshopAction({ workshopId: id });
-    setPending(false);
+    let result: Awaited<ReturnType<typeof deleteWorkshopAction>>;
+    try {
+      result = await deleteWorkshopAction({ workshopId: id });
+    } finally {
+      setPending(false);
+    }
     if (!result.ok) {
       setFormError(result.formError ?? REPORT_SAVE_FAILED);
       return;

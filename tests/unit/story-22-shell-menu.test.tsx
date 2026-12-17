@@ -88,7 +88,7 @@ describe("story 22 shell menu, flags, and WebP", () => {
     screen.getByRole("link", { name: "Profil" });
     screen.getByRole("link", { name: "Mój raport" });
     screen.getByRole("link", { name: "Administracja" });
-    screen.getByRole("link", { name: "Wyloguj" });
+    screen.getByRole("button", { name: "Wyloguj" });
   });
 
   it("REQ-22-06: trainer-only phone menu omits role switch rows", () => {
@@ -104,7 +104,7 @@ describe("story 22 shell menu, flags, and WebP", () => {
     screen.getByRole("link", { name: "Profil" });
     expect(screen.queryByRole("link", { name: "Mój raport" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Administracja" })).toBeNull();
-    screen.getByRole("link", { name: "Wyloguj" });
+    screen.getByRole("button", { name: "Wyloguj" });
   });
 
   it("REQ-22-09: phone hero paths keep unoptimized WebP on hub, login, and Pulpit art", () => {

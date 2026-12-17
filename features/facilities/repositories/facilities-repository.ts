@@ -20,6 +20,9 @@ export type AdminFacilityListItem = {
   voivodeshipCode: string | null;
   created_at: string;
   companyName: string | null;
+  ownerFirstName: string | null;
+  ownerLastName: string | null;
+  ownerSettlementKind: string | null;
   isIncomplete: boolean;
 };
 
@@ -30,7 +33,7 @@ export type AdminFacilityRow = {
 type FacilityClient = SupabaseClient<Database, "lpa">;
 
 const ADMIN_LIST_SELECT =
-  "id, name, city, address, kind, postal_code, voivodeship_code, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
+  "id, name, city, address, kind, postal_code, voivodeship_code, created_at, trainers!facilities_owner_trainer_id_fkey ( company_name, first_name, last_name, settlement_kind )";
 
 const ADMIN_PREVIEW_SELECT =
   "id, name, city, address, kind, postal_code, phone, email, contact_person, contact_position, notes, voivodeship_code, county_code, rspo, website, created_at, owner_trainer_id, archived_at, updated_at, trainers!facilities_owner_trainer_id_fkey ( company_name )";
@@ -44,7 +47,12 @@ type FacilityListRowRaw = {
   postal_code: string | null;
   voivodeship_code: string | null;
   created_at: string;
-  trainers: { company_name: string | null } | null;
+  trainers: {
+    company_name: string | null;
+    first_name: string | null;
+    last_name: string | null;
+    settlement_kind: string | null;
+  } | null;
 };
 
 type FacilityPreviewRowRaw = FacilityRow & {
@@ -72,6 +80,9 @@ function mapAdminListRow(row: FacilityListRowRaw): AdminFacilityRow {
       voivodeshipCode: row.voivodeship_code,
       created_at: row.created_at,
       companyName: row.trainers?.company_name ?? null,
+      ownerFirstName: row.trainers?.first_name ?? null,
+      ownerLastName: row.trainers?.last_name ?? null,
+      ownerSettlementKind: row.trainers?.settlement_kind ?? null,
       isIncomplete: computeAdminFacilityIsIncomplete(row),
     },
   };

@@ -61,6 +61,7 @@ export async function proxy(request: NextRequest) {
     "/reports",
     "/facilities",
     "/pulpit",
+    "/settlements",
     "/admin",
   ] as const;
   const isProtectedPage =

@@ -17,6 +17,7 @@ import {
   listWorkshopsForTrainerMonth,
 } from "@/features/report/repositories/workshops-repository";
 import type { MonthTiming } from "@/features/report/domain/classify-months";
+import { shouldShowCompanyReminder } from "@/features/report/domain/company-reminder";
 import { isMonthReportSubmitEnabled } from "@/features/report/domain/month-report-submit";
 import { classifyTrainerMonth } from "@/features/report/server/classify-trainer-months";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -106,7 +107,10 @@ export async function loadMonthReportPage(
     listWorkshopsForTrainerMonth(supabase, trainerId, month),
   ]);
 
-  const companyReminder = !company?.company_name?.trim();
+  const companyReminder = shouldShowCompanyReminder({
+    settlementKind: company?.settlement_kind,
+    companyName: company?.company_name,
+  });
 
   if (report?.trainer_id && report.trainer_id !== trainerId) {
     throw new Error("forbidden");

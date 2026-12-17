@@ -81,7 +81,7 @@ test.describe("story 22 phone menu parity @390", () => {
     await expect(menu.getByRole("link", { name: "Mój raport", exact: true })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Administracja", exact: true })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Profil", exact: true })).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Wyloguj", exact: true })).toBeVisible();
+    await expect(menu.getByRole("button", { name: "Wyloguj", exact: true })).toBeVisible();
   });
 
   test("trainer-only Menu omits role switch rows (REQ-22-06)", async ({ page }) => {
@@ -94,7 +94,7 @@ test.describe("story 22 phone menu parity @390", () => {
     const menu = trainerMobileMenu(page);
     await expect(menu.getByText(email, { exact: true })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Profil", exact: true })).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Wyloguj", exact: true })).toBeVisible();
+    await expect(menu.getByRole("button", { name: "Wyloguj", exact: true })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Mój raport", exact: true })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "Administracja", exact: true })).toHaveCount(0);
   });
