@@ -12,6 +12,7 @@ import {
   polishDateLabelFromIso,
   saveWorkshopDraftFromComposer,
 } from "./helpers/submit-declaration";
+import { workshopListOn, workshopRowOpenButton } from "./helpers/trainer-hub-list-locators";
 
 const E08_VIEWPORTS = ["trainer-mobile", "admin-desktop"] as const;
 
@@ -46,7 +47,7 @@ test.describe("E08-01 multiple workshops in open month", () => {
       });
       await saveWorkshopDraftFromComposer(page);
 
-      const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
+      const workshopList = workshopListOn(page);
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
       await expect(
         workshopList.getByRole("listitem").filter({ hasText: facilityA }),
@@ -67,19 +68,20 @@ test.describe("E08-01 multiple workshops in open month", () => {
         workshopList.getByRole("listitem").filter({ hasText: facilityB }),
       ).toBeVisible();
 
-      const rows = workshopList.locator('[data-testid^="workshop-row-"]');
-      await rows.nth(0).getByRole("button").click();
+      await workshopRowOpenButton(workshopList, 1).click();
       await page.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
       const editForm = page.getByTestId("workshop-v2-form");
       await fillTrainerHubDateField(page, "Data od", "2026-08-10", editForm);
       await fillTrainerHubDateField(page, "Data do", "2026-08-10", editForm);
       await saveWorkshopDraftFromComposer(page);
-      await expect(rows.nth(0).getByText(/Termin:.*2026-08-10/)).toBeVisible({
+      await expect(
+        workshopList.getByRole("listitem").filter({ hasText: facilityA }),
+      ).toContainText(polishDateLabelFromIso("2026-08-10"), {
         timeout: 30_000,
       });
 
-      await rows.nth(1).getByRole("button").click();
+      await workshopRowOpenButton(workshopList, 2).click();
       await page.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
       await expect(

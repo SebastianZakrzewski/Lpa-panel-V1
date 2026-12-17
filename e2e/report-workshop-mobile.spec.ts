@@ -11,6 +11,7 @@ import {
   saveWorkshopDraftFromComposer,
   uploadMinimalWorkshopPdf,
 } from "./helpers/submit-declaration";
+import { workshopListOn, workshopRowOpenButton } from "./helpers/trainer-hub-list-locators";
 
 test.describe("E03 month report mobile journey", () => {
   test.beforeEach(({}, testInfo) => {
@@ -40,16 +41,16 @@ test.describe("E03 month report mobile journey", () => {
       });
       await saveWorkshopDraftFromComposer(page);
 
-      const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
+      const workshopList = workshopListOn(page);
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
-      await workshopList.getByRole("listitem").getByRole("button").click();
+      await workshopRowOpenButton(workshopList, 1).click();
       await page.getByRole("button", { name: "Edytuj" }).click();
       await saveWorkshopDraftFromComposer(page);
 
       const blocked = page.getByRole("alert", { name: "Złożenie jest zablokowane" });
       await expect(blocked.getByText(/plik/i)).toBeVisible();
 
-      await workshopList.getByRole("listitem").getByRole("button").click();
+      await workshopRowOpenButton(workshopList, 1).click();
       await page.getByRole("button", { name: "Edytuj" }).click();
       await uploadMinimalWorkshopPdf(page);
       await expect(blocked.getByText("plik")).toBeHidden({ timeout: 60_000 });

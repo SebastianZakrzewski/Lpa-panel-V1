@@ -12,6 +12,7 @@ import {
   saveWorkshopDraftFromComposer,
   uploadMinimalWorkshopPdf,
 } from "./helpers/submit-declaration";
+import { workshopListOn, workshopRowOpenButton } from "./helpers/trainer-hub-list-locators";
 
 test.describe("E03 zero month report mobile journey", () => {
   test.beforeEach(({}, testInfo) => {
@@ -82,13 +83,13 @@ test.describe("E03 zero month report mobile journey", () => {
         dateFrom: "2026-09-12",
       });
       await saveWorkshopDraftFromComposer(page);
-      const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
+      const workshopList = workshopListOn(page);
       await expect(workshopList.getByRole("listitem")).toHaveCount(1);
       await expect(
         page.getByRole("button", { name: "Brak warsztatów w tym miesiącu" }),
       ).toBeHidden();
 
-      await workshopList.getByRole("listitem").getByRole("button").click();
+      await workshopRowOpenButton(workshopList, 1).click();
       await page.getByRole("button", { name: "Edytuj" }).click();
       await uploadMinimalWorkshopPdf(page);
 

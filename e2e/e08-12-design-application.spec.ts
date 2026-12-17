@@ -106,7 +106,10 @@ test.describe("E08-12 design application", () => {
       await page.goto("/reports?year=2026");
       await expectKeyboardFocusVisible(page);
 
-      await page.getByLabel("Miesiące 2026").getByRole("button", { name: "Maj", exact: true }).click();
+      await page
+        .getByLabel("Miesiące 2026")
+        .getByRole("button", { name: /^Maj\b/ })
+        .click();
       await expect(page.locator("#month-panel-title")).toBeVisible();
       await expectKeyboardFocusVisible(page);
 
