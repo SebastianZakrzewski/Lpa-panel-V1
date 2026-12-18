@@ -111,12 +111,12 @@ ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
 SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
+  (SELECT json_build_object('sub', trainer_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
   true
 );
 
-INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version, submitted_at)
-SELECT report_id, trainer_id, month, 'workshops', 'submitted', 1, now() FROM e06_storage_probe;
+INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
+SELECT report_id, trainer_id, month, 'workshops', 'open', 1 FROM e06_storage_probe;
 
 INSERT INTO lpa.workshops (
   id, trainer_id, facility_id, organizer, own_pricing, children, teaching_periods,
@@ -126,6 +126,10 @@ SELECT workshop_id, trainer_id, NULL, 'own', 'unpaid', 1, 1, month + 14, month +
 FROM e06_storage_probe;
 
 RESET role;
+
+UPDATE lpa.monthly_reports
+SET status = 'submitted', submitted_at = now()
+WHERE id = (SELECT report_id FROM e06_storage_probe);
 
 UPDATE e06_storage_probe
 SET object_key = trainer_id::text || '/' || workshop_id::text || '/probe.pdf';
@@ -163,12 +167,7 @@ SELECT is(
   'admin sees submitted-linked workshop file (AD-87)'
 );
 
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
-  true
-);
+RESET role;
 
 UPDATE lpa.monthly_reports SET status = 'open', submitted_at = NULL WHERE id = (SELECT report_id FROM e06_storage_probe);
 
@@ -186,12 +185,7 @@ SELECT is(
   'admin does not see file when report is draft'
 );
 
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
-  true
-);
+RESET role;
 
 UPDATE lpa.monthly_reports
 SET status = 'submitted', submitted_at = now()
