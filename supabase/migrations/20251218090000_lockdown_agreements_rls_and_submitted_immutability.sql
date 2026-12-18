@@ -11,6 +11,114 @@ CREATE POLICY agreements_select_admin ON lpa.agreements AS PERMISSIVE FOR SELECT
 
 DROP POLICY IF EXISTS monthly_reports_all_admin ON lpa.monthly_reports;
 
+CREATE OR REPLACE FUNCTION lpa.monthly_report_month_is_submitted(p_trainer_id uuid, p_month date)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = lpa, public
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM lpa.monthly_reports mr
+    WHERE mr.trainer_id = p_trainer_id
+      AND mr.month = p_month
+      AND mr.status = 'submitted'
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION lpa.workshops_assert_report_month_mutable(p_trainer_id uuid, p_report_month date)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = lpa, public
+AS $function$
+BEGIN
+  IF lpa.monthly_report_month_is_submitted(p_trainer_id, p_report_month) THEN
+    RAISE EXCEPTION 'workshops: submitted report month is immutable';
+  END IF;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION lpa.workshops_guard_submitted_report_body()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = lpa, public
+AS $function$
+DECLARE
+  trainer uuid;
+  report_month date;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    trainer := OLD.trainer_id;
+    report_month := OLD.report_month;
+  ELSE
+    trainer := NEW.trainer_id;
+    report_month := COALESCE(
+      NEW.report_month,
+      date_trunc('month', NEW.delivery_date::timestamp)::date
+    );
+  END IF;
+
+  PERFORM lpa.workshops_assert_report_month_mutable(trainer, report_month);
+
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS workshops_a_guard_submitted_report_body ON lpa.workshops;
+CREATE TRIGGER workshops_a_guard_submitted_report_body
+  BEFORE INSERT OR UPDATE OR DELETE ON lpa.workshops
+  FOR EACH ROW
+  EXECUTE FUNCTION lpa.workshops_guard_submitted_report_body();
+
+CREATE OR REPLACE FUNCTION lpa.workshop_documents_guard_submitted_report_body()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = lpa, public
+AS $function$
+DECLARE
+  ws_id uuid;
+  trainer uuid;
+  report_month date;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    ws_id := OLD.workshop_id;
+  ELSE
+    ws_id := NEW.workshop_id;
+  END IF;
+
+  SELECT w.trainer_id, w.report_month
+  INTO trainer, report_month
+  FROM lpa.workshops w
+  WHERE w.id = ws_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'workshop_documents: workshop not found';
+  END IF;
+
+  PERFORM lpa.workshops_assert_report_month_mutable(trainer, report_month);
+
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS workshop_documents_a_guard_submitted_report_body ON lpa.workshop_documents;
+CREATE TRIGGER workshop_documents_a_guard_submitted_report_body
+  BEFORE INSERT OR UPDATE OR DELETE ON lpa.workshop_documents
+  FOR EACH ROW
+  EXECUTE FUNCTION lpa.workshop_documents_guard_submitted_report_body();
+
 CREATE OR REPLACE FUNCTION lpa.monthly_reports_guard_trainer()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -18,16 +126,6 @@ CREATE OR REPLACE FUNCTION lpa.monthly_reports_guard_trainer()
  SET search_path TO 'lpa', 'public'
 AS $function$
 BEGIN
-  IF lpa.is_admin() THEN
-    IF TG_OP = 'UPDATE' AND OLD.status = 'submitted' THEN
-      RAISE EXCEPTION 'monthly_reports: submitted reports are immutable';
-    END IF;
-    IF TG_OP IN ('INSERT', 'UPDATE', 'DELETE') THEN
-      RAISE EXCEPTION 'monthly_reports: admin JWT cannot mutate monthly reports';
-    END IF;
-    RETURN NEW;
-  END IF;
-
   IF NEW.trainer_id IS DISTINCT FROM auth.uid() THEN
     RAISE EXCEPTION 'monthly_reports: trainer_id must match auth.uid()';
   END IF;
@@ -56,12 +154,12 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  IF NOT lpa.in_submit_ctx() THEN
-    RAISE EXCEPTION 'monthly_reports: updates require submit context';
+  IF TG_OP = 'UPDATE' AND OLD.status = 'submitted' THEN
+    RAISE EXCEPTION 'monthly_reports: submitted reports are immutable';
   END IF;
 
-  IF OLD.status = 'submitted' THEN
-    RAISE EXCEPTION 'monthly_reports: submitted reports are immutable for trainers';
+  IF NOT lpa.in_submit_ctx() THEN
+    RAISE EXCEPTION 'monthly_reports: updates require submit context';
   END IF;
 
   IF OLD.status <> 'open' OR NEW.status <> 'submitted' THEN

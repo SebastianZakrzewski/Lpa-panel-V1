@@ -1,9 +1,11 @@
 BEGIN;
-SELECT plan(11);
+SELECT plan(19);
 
 CREATE TEMP TABLE b21_ctx (
   trainer_id uuid,
   admin_id uuid,
+  other_trainer_id uuid,
+  other_report_id uuid,
   facility_id uuid,
   report_id uuid,
   workshop_id uuid,
@@ -23,6 +25,8 @@ SELECT lives_ok($$
   DECLARE
     uid uuid := gen_random_uuid();
     aid uuid := gen_random_uuid();
+    other_uid uuid := gen_random_uuid();
+    other_rep uuid := gen_random_uuid();
     fac uuid := gen_random_uuid();
     rep uuid := gen_random_uuid();
     ws uuid := gen_random_uuid();
@@ -54,6 +58,17 @@ SELECT lives_ok($$
     );
 
     INSERT INTO lpa.user_roles (user_id, role) VALUES (aid, 'admin');
+    INSERT INTO lpa.user_roles (user_id, role) VALUES (uid, 'admin');
+
+    INSERT INTO auth.users (
+      id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+    )
+    VALUES (
+      other_uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+      'b21-other-trainer@example.com', 'unused', now(), '{}'::jsonb,
+      jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
+    );
 
     INSERT INTO lpa.app_config (id, launch_at, reporting_deadline_day, reporting_start_month)
     VALUES (true, m, 15, m)
@@ -81,6 +96,21 @@ SELECT lives_ok($$
 
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'workshops', 'open', 1);
+
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', other_uid::text, 'role', 'authenticated')::text,
+      true
+    );
+
+    INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
+    VALUES (other_rep, other_uid, m, 'workshops', 'open', 1);
+
+    PERFORM set_config(
+      'request.jwt.claims',
+      json_build_object('sub', uid::text, 'role', 'authenticated')::text,
+      true
+    );
 
     INSERT INTO lpa.workshops (
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state,
@@ -111,11 +141,11 @@ SELECT lives_ok($$
 
     DELETE FROM b21_ctx;
     INSERT INTO b21_ctx (
-      trainer_id, admin_id, facility_id, report_id, workshop_id, agreement_id, rate_id,
-      report_month, delivery_date, child_count, rate_grosz, object_key
+      trainer_id, admin_id, other_trainer_id, other_report_id, facility_id, report_id, workshop_id,
+      agreement_id, rate_id, report_month, delivery_date, child_count, rate_grosz, object_key
     )
     VALUES (
-      uid, aid, fac, rep, ws, ag, ar, m, d, kids, unit_rate, obj_key
+      uid, aid, other_uid, other_rep, fac, rep, ws, ag, ar, m, d, kids, unit_rate, obj_key
     );
   END
   $do$;
@@ -124,7 +154,7 @@ $$, 'B21 RLS and immutability fixtures');
 SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  (SELECT json_build_object('sub', trainer_id::text, 'role', 'authenticated')::text FROM b21_ctx),
+  (SELECT json_build_object('sub', other_trainer_id::text, 'role', 'authenticated')::text FROM b21_ctx),
   true
 );
 
@@ -172,7 +202,41 @@ SELECT lives_ok(
       true
     );
   $$,
-  'BUG-006: trainer submit_monthly_report still succeeds without reading rates'
+  'BUG-007: dual-role (admin+trainer) user can submit own monthly report'
+);
+
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', trainer_id::text, 'role', 'authenticated')::text FROM b21_ctx),
+  true
+);
+
+SELECT throws_ok(
+  $$
+    UPDATE lpa.monthly_reports
+    SET kind = 'zero'
+    WHERE id = (SELECT report_id FROM b21_ctx)
+      AND status = 'submitted';
+  $$,
+  'P0001',
+  'monthly_reports: submitted reports are immutable',
+  'BUG-007: dual-role user cannot mutate own submitted monthly report'
+);
+
+SELECT lives_ok(
+  $$
+    UPDATE lpa.monthly_reports
+    SET kind = 'zero'
+    WHERE id = (SELECT other_report_id FROM b21_ctx);
+  $$,
+  'BUG-007: dual-role user UPDATE on other trainer report is RLS no-op'
+);
+
+SELECT is(
+  (SELECT kind FROM lpa.monthly_reports WHERE id = (SELECT other_report_id FROM b21_ctx)),
+  'workshops',
+  'BUG-007: dual-role user cannot mutate another trainer monthly report'
 );
 
 SET LOCAL role authenticated;
@@ -232,6 +296,97 @@ SELECT ok(
       AND p.polname = 'agreement_rates_select_admin'
   ) = 1,
   'BUG-006: agreement_rates_select_admin policy exists'
+);
+
+SELECT throws_ok(
+  $$
+    INSERT INTO lpa.workshops (
+      id, trainer_id, facility_id, delivery_date, delivery_end_date, state,
+      organizer, own_pricing, children, version,
+      teaching_periods, funding_source_code, group_count, classes, age_from, age_to, course_text
+    )
+    SELECT
+      gen_random_uuid(),
+      trainer_id,
+      facility_id,
+      delivery_date,
+      delivery_date,
+      'draft',
+      'own',
+      'paid',
+      1,
+      1,
+      2,
+      'school',
+      1,
+      '3a',
+      8,
+      10,
+      'Admin insert blocked.'
+    FROM b21_ctx;
+  $$,
+  'P0001',
+  'workshops: submitted report month is immutable',
+  'BUG-007: admin JWT INSERT workshop for submitted month rejected'
+);
+
+SELECT throws_ok(
+  $$
+    UPDATE lpa.workshops
+    SET children = children + 1
+  WHERE id = (SELECT workshop_id FROM b21_ctx);
+  $$,
+  'P0001',
+  'workshops: submitted report month is immutable',
+  'BUG-007: admin JWT UPDATE workshop for submitted month rejected'
+);
+
+SELECT throws_ok(
+  $$
+    DELETE FROM lpa.workshops
+    WHERE id = (SELECT workshop_id FROM b21_ctx);
+  $$,
+  'P0001',
+  'workshops: submitted report month is immutable',
+  'BUG-007: admin JWT DELETE workshop for submitted month rejected'
+);
+
+SELECT throws_ok(
+  $$
+    DELETE FROM lpa.workshop_documents
+    WHERE workshop_id = (SELECT workshop_id FROM b21_ctx);
+  $$,
+  'P0001',
+  'workshops: submitted report month is immutable',
+  'BUG-007: admin JWT DELETE workshop_documents for submitted month rejected'
+);
+
+SET LOCAL role authenticated;
+SELECT set_config(
+  'request.jwt.claims',
+  (SELECT json_build_object('sub', trainer_id::text, 'role', 'authenticated')::text FROM b21_ctx),
+  true
+);
+
+SELECT throws_ok(
+  $$
+    INSERT INTO lpa.workshop_documents (
+      id, workshop_id, trainer_id, object_key, mime_type, size_bytes, original_name, created_by
+    )
+    SELECT
+      gen_random_uuid(),
+      workshop_id,
+      trainer_id,
+      object_key,
+      'application/pdf',
+      128,
+      'blocked.pdf',
+      trainer_id
+    FROM b21_ctx;
+  $$,
+  'P0001',
+  'workshops: submitted report month is immutable',
+  'BUG-007: JWT INSERT workshop_documents for submitted month rejected'
 );
 
 SELECT * FROM finish();

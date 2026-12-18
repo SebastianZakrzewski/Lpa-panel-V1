@@ -482,7 +482,7 @@ SELECT throws_ok(
     SET status = 'open'
     WHERE id = (SELECT report_id FROM e03_ctx);
   $$,
-  'monthly_reports: updates require submit context',
+  'monthly_reports: submitted reports are immutable',
   'INV-6 trainer cannot reopen submitted report via direct update'
 );
 
