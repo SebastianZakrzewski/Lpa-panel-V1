@@ -16,6 +16,7 @@ import {
   TRAINER_SHELL_CHROME_BG_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
+import { SkipToMainLink } from "@/components/ui/skip-to-main-link";
 import { cx } from "@/utils/cx";
 
 type TrainerShellProps = {
@@ -48,6 +49,7 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
 
   return (
     <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
+      <SkipToMainLink />
       <TrainerTopBar
         roles={roles}
         menuOpen={menuOpen}
@@ -59,6 +61,7 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
         </PanelRailAside>
         <div className={cx("flex min-w-0 flex-1 flex-col", TRAINER_SHELL_CANVAS_BG_CLASS)}>
           <main
+            id="main-content"
             className={`w-full flex-1 ${
               isTrainerHubRoute
                 ? TRAINER_HUB_MAIN_CLASS

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut01, User01 } from "@untitledui/icons";
@@ -81,6 +82,7 @@ export function TrainerAccountMenu({ account, roles, placement = "top", onNaviga
   const onAdminShell = pathname.startsWith("/admin");
   const dualRole = showRoleSwitcher(new Set(roles));
   const inRail = placement === "rail";
+  const railNameId = useId();
 
   const identityLine = account.email || account.displayName;
 
@@ -116,17 +118,21 @@ export function TrainerAccountMenu({ account, roles, placement = "top", onNaviga
       <AriaButton
         className={cx(
           focusRingClassName,
-          "cursor-pointer outline-none",
+          "cursor-pointer",
           inRail
             ? "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-black/5"
             : "inline-flex shrink-0 rounded-full",
         )}
-        aria-label={`Konto: ${account.displayName}`}
+        aria-label={inRail ? undefined : `Konto: ${account.displayName}`}
+        aria-labelledby={inRail ? railNameId : undefined}
       >
         <Avatar size="sm" src={account.avatarUrl} initials={account.initials} alt="" />
         {inRail ? (
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-medium leading-5 text-primary">
+            <span
+              id={railNameId}
+              className="block truncate text-[13px] font-medium leading-5 text-primary"
+            >
               {account.displayName}
             </span>
             {account.email ? (

@@ -11,6 +11,8 @@ export const lpaDesignColors = {
   neutral200: "#E8EAED",
   neutral300: "#E6E7EB",
   neutral500: "#848C99",
+  textQuaternaryA11y: "#596270",
+  authGateLinkA11y: "#9A6700",
   neutral600: "#666666",
   neutral700: "#525F70",
   neutral800: "#2C3A4E",

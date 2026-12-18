@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { ChevronDown } from "@untitledui/icons";
 import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 
@@ -50,6 +50,8 @@ export function TrainerHubDropdown({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const fieldLabelId = useId();
+  const fieldValueId = useId();
   const selected = options.find((option) => option.value === value);
 
   const filtered = useMemo(() => {
@@ -70,7 +72,6 @@ export function TrainerHubDropdown({
     variant === "pill" ? (
       <Button
         isDisabled={disabled}
-        aria-label={label}
         className={cx(
           focusRingClassName,
           TRAINER_HUB_FILTER_PILL_CLASS,
@@ -87,7 +88,7 @@ export function TrainerHubDropdown({
     ) : (
       <Button
         isDisabled={disabled}
-        aria-label={label}
+        aria-labelledby={`${fieldLabelId} ${fieldValueId}`}
         className={cx(
           focusRingClassName,
           "flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-[#f7f7f7] px-3 text-left text-[13px] font-medium text-primary shadow-none",
@@ -96,7 +97,9 @@ export function TrainerHubDropdown({
           className,
         )}
       >
-        <span className="truncate">{selected?.label ?? "Wybierz"}</span>
+        <span id={fieldValueId} className="truncate">
+          {selected?.label ?? "Wybierz"}
+        </span>
         <ChevronDown aria-hidden className="size-4 shrink-0 text-fg-quaternary" />
       </Button>
     );
@@ -105,7 +108,9 @@ export function TrainerHubDropdown({
     <div className={variant === "field" ? cx("w-full", className) : "inline-flex max-w-full"}>
       {name ? <input type="hidden" name={name} value={value} /> : null}
       {variant === "field" ? (
-        <span className="mb-1.5 block text-sm font-medium text-secondary">{label}</span>
+        <span id={fieldLabelId} className="mb-1.5 block text-sm font-medium text-secondary">
+          {label}
+        </span>
       ) : null}
       <DialogTrigger
         isOpen={open}

@@ -321,7 +321,7 @@
     --color-text-brand-tertiary: var(--color-brand-600);
     --color-text-editor-icon-fg: var(--color-neutral-400);
     --color-text-editor-icon-fg_active: var(--color-neutral-500);
-    --color-text-quaternary: var(--color-neutral-500);
+    --color-text-quaternary: rgb(89 98 112);
     --color-text-brand-primary: var(--color-brand-900);
     --color-text-primary_on-brand: var(--color-neutral-900);
     --color-text-secondary_on-brand: var(--color-brand-200);
