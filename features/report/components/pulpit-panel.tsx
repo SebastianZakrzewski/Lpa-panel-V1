@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+
+import { TrainerHubResponsiveHeroImage } from "@/features/report/components/trainer-hub-responsive-hero-image";
 import { useRouter } from "next/navigation";
 
 import {
@@ -124,7 +126,7 @@ function PulpitKpiArtWindow({
           src={artSrc}
           alt=""
           fill
-          unoptimized
+          loading="lazy"
           sizes="(max-width: 640px) 100vw, 480px"
           className="object-cover object-center"
         />
@@ -330,48 +332,48 @@ export function PulpitPanel({ data }: Props) {
           )}
         >
           {featuredHeroArt ? (
-            <div className="relative flex min-h-40 flex-col md:grid md:min-h-44 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
-              <div
-                className="relative aspect-[4/3] w-full shrink-0 overflow-hidden sm:aspect-[5/3] md:hidden"
-                aria-hidden
-              >
-                <Image
-                  src={featuredHeroArt.src}
-                  alt=""
-                  fill
-                  priority
-                  unoptimized
-                  sizes="100vw"
-                  className={pulpitMonthHeroArtObjectClassName}
-                />
-                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeMobileClassName)} />
-              </div>
-
+            <>
+              <TrainerHubResponsiveHeroImage
+                desktopSrc={featuredHeroArt.src}
+                mobileSrc={featuredHeroArt.src}
+                desktopClassName={pulpitMonthHeroArtObjectClassName}
+                mobileClassName={pulpitMonthHeroArtObjectClassName}
+                desktopSizes="(min-width: 768px) 60vw, 100vw"
+                mobileSizes="100vw"
+              />
               <div
                 className={cx(
-                  "relative z-10 flex flex-col justify-center gap-4",
-                  TRAINER_HUB_CARD_PADDING_CLASS,
+                  "pointer-events-none absolute inset-0 md:hidden",
+                  pulpitMonthHeroArtFadeMobileClassName,
                 )}
-              >
-                <FeaturedReportCardCopy
-                  featured={featured}
-                  featuredSummary={featuredSummary}
+                aria-hidden
+              />
+              <div
+                className={cx(
+                  "pointer-events-none absolute inset-0 hidden md:block",
+                  pulpitMonthHeroArtFadeClassName,
+                )}
+                aria-hidden
+              />
+              <div className="relative flex min-h-40 flex-col md:grid md:min-h-44 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
+                <div
+                  className="relative aspect-[4/3] w-full shrink-0 sm:aspect-[5/3] md:hidden"
+                  aria-hidden
                 />
+                <div
+                  className={cx(
+                    "relative z-10 flex flex-col justify-center gap-4",
+                    TRAINER_HUB_CARD_PADDING_CLASS,
+                  )}
+                >
+                  <FeaturedReportCardCopy
+                    featured={featured}
+                    featuredSummary={featuredSummary}
+                  />
+                </div>
+                <div className="relative hidden min-h-44 md:block" aria-hidden />
               </div>
-
-              <div className="relative hidden min-h-44 md:block" aria-hidden>
-                <Image
-                  src={featuredHeroArt.src}
-                  alt={featuredHeroArt.alt}
-                  fill
-                  priority
-                  quality={90}
-                  sizes="(min-width: 768px) 60vw, 100vw"
-                  className={pulpitMonthHeroArtObjectClassName}
-                />
-                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeClassName)} />
-              </div>
-            </div>
+            </>
           ) : (
             <>
               <div className="absolute inset-0 min-h-40" aria-hidden>

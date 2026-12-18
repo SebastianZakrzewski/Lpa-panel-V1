@@ -34,9 +34,9 @@ import {
   MODEL_SELECT_LABELS,
   type WorkshopModelKey,
 } from "@/features/report/domain/workshop-report";
-import { classifyTrainerMonths } from "@/features/report/server/classify-trainer-months";
+import { classifyTrainerMonthsFromReportRows } from "@/features/report/server/classify-trainer-months";
 import { listWorkshopsForTrainer } from "@/features/report/repositories/workshops-repository";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getRequestServerSupabaseClient } from "@/lib/supabase/request-client";
 import { parseMonthStart, warsawCalendarDate } from "@/lib/dates/warsaw";
 
 function workshopHasDocument(
@@ -156,14 +156,13 @@ export async function loadMojeWarsztatyHub(
       ? searchParams.facility
       : null;
 
-  const supabase = await createServerSupabaseClient();
-  const [classified, workshopsResult, reportsResult, facilitiesResult] = await Promise.all([
-    classifyTrainerMonths(trainerId),
-    listWorkshopsForTrainer(supabase, trainerId),
+  const supabase = await getRequestServerSupabaseClient();
+  const [reportsResult, workshopsResult, facilitiesResult] = await Promise.all([
     supabase
       .from("monthly_reports")
-      .select("month, status, kind")
+      .select("month, status, kind, submitted_at")
       .eq("trainer_id", trainerId),
+    listWorkshopsForTrainer(supabase, trainerId),
     supabase
       .from("facilities")
       .select("id, name")
@@ -174,6 +173,11 @@ export async function loadMojeWarsztatyHub(
 
   const workshops = workshopsResult.data ?? [];
   const reports = reportsResult.data ?? [];
+  const classified = await classifyTrainerMonthsFromReportRows(
+    trainerId,
+    reports.map((row) => ({ month: row.month, submitted_at: row.submitted_at })),
+    supabase,
+  );
   const facilities = (facilitiesResult.data ?? []).map((row) => ({
     id: row.id,
     name: row.name,
