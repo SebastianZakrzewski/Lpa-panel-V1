@@ -558,6 +558,9 @@ isOneToOne: false
 "profile_text_rejects_pesel":
 { Args: { "value": string }; Returns: boolean
                            },
+"provision_google_trainer":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "replace_workshop_document":
 { Args: { "p_mime_type": string,"p_object_key": string,"p_original_name": string,"p_size_bytes": number,"p_workshop_id": string }; Returns: {
               "created_at": string,

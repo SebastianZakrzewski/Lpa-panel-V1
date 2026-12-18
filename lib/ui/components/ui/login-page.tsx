@@ -13,13 +13,16 @@ import {
   AUTH_GATE_NAV_LINK_CLASS,
   AUTH_GATE_NAV_LINK_SM_CLASS,
 } from "@/components/ui/auth-gate-nav-link";
+import { resolveLoginReasonAlertMessage } from "@/lib/auth/login-reason-banner";
 import { GoogleOAuthButton } from "@/components/ui/google-oauth-button";
 
 export function LoginPage() {
   const router = useRouter();
   const showAuthView = useAuthViewSwitch();
   const searchParams = useSearchParams();
-  const deadLink = searchParams.get("reason") === "otp_expired";
+  const reason = searchParams.get("reason");
+  const deadLink = reason === "otp_expired";
+  const reasonAlert = resolveLoginReasonAlertMessage(reason);
   const returnPath = searchParams.get("returnPath") ?? undefined;
 
   const [showPassword, setShowPassword] = useState(false);
@@ -106,6 +109,11 @@ export function LoginPage() {
           {deadLink && (
             <p role="status" className="mb-4 text-sm text-gray-700">
               Ten link nie działa.
+            </p>
+          )}
+          {reasonAlert && (
+            <p role="alert" className="mb-4 text-sm text-red-600">
+              {reasonAlert}
             </p>
           )}
           {formError && (
@@ -228,7 +236,7 @@ export function LoginPage() {
               </div>
             </div>
 
-            <GoogleOAuthButton label="Kontynuuj z Google" />
+            <GoogleOAuthButton label="Kontynuuj z Google" returnPath={returnPath} />
           </form>
     </>
   );

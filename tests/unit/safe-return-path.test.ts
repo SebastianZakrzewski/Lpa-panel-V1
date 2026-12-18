@@ -55,4 +55,21 @@ describe("resolveSafeReturnPath", () => {
   it("keeps a safe relative path on the panel origin", () => {
     expect(resolveSafeReturnPath("/company?tab=1", SITE, TRAINER_ROLES)).toBe("/company?tab=1");
   });
+
+  it("falls back when the path is outside the user role (AD-72)", () => {
+    expect(resolveSafeReturnPath("/admin/matrix", SITE, TRAINER_ROLES)).toBe("/pulpit");
+    expect(resolveSafeReturnPath("/reports", SITE, [{ role: "admin" }])).toBe("/admin");
+  });
+
+  it("rejects non-shell paths such as auth, api, and gate routes", () => {
+    expect(resolveSafeReturnPath("/auth/callback", SITE, TRAINER_ROLES)).toBe("/pulpit");
+    expect(resolveSafeReturnPath("/auth/confirm", SITE, TRAINER_ROLES)).toBe("/pulpit");
+    expect(resolveSafeReturnPath("/api/exports/workshops", SITE, TRAINER_ROLES)).toBe("/pulpit");
+    expect(resolveSafeReturnPath("/login", SITE, TRAINER_ROLES)).toBe("/pulpit");
+  });
+
+  it("matches shell prefixes case-insensitively", () => {
+    expect(resolveSafeReturnPath("/Pulpit", SITE, TRAINER_ROLES)).toBe("/Pulpit");
+    expect(resolveSafeReturnPath("/ADMIN/matrix", SITE, [{ role: "admin" }])).toBe("/ADMIN/matrix");
+  });
 });

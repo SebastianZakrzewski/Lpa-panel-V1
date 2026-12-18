@@ -30,7 +30,7 @@ Finish the swap from legacy `features/account/components/*-form.tsx` to gate UI 
 | --- | --- |
 | Shell + view switch | `lib/ui/components/ui/auth-split-shell.tsx`, `auth-view.tsx` |
 | SCR-01 / 02 / 11 pages | `login-page.tsx`, `signup-page.tsx`, `forgot-password-page.tsx` |
-| Ribbon, Google (01/02 only) | `ribbon-field-gradient.tsx`, `google-oauth-button.tsx` |
+| Ribbon, Google (01/02 only) | `ribbon-field-gradient.tsx`, `google-oauth-button.tsx` (see [google-oauth.md](./google-oauth.md)) |
 | Server Actions | `features/account/actions/*` |
 | Legacy (removed 2026-12-16) | ~~`login-form.tsx`, `signup-form.tsx`, `forgot-password-form.tsx`~~ |
 
@@ -50,8 +50,8 @@ Finish the swap from legacy `features/account/components/*-form.tsx` to gate UI 
 npm run typecheck
 npm run lint
 npm run test:unit
-# touched e2e: signup + login-recovery-role-switcher
-npm run test:e2e -- --grep "signup|recovery|forgot"
+# touched e2e: signup + login-recovery-role-switcher + google oauth gate
+npm run test:e2e -- --grep "signup|recovery|forgot|google oauth"
 ```
 
 Visual on Vercel preview: `/login`, `/signup`, `/forgot-password` at 1280 and 390 px.
