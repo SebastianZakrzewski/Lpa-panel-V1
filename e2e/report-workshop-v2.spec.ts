@@ -54,7 +54,7 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
 
       const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
       await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-      await page.getByRole("button", { name: "Wybierz plik" }).click();
+      await page.getByRole("button", { name: "Wgraj plik" }).click();
 
       await saveWorkshopDraftFromComposer(page);
 

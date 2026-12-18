@@ -14,6 +14,7 @@ import {
   insertFacilityForOwner,
   updateOwnFacility,
 } from "@/features/facilities/repositories/facilities-repository";
+import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { saveFacilitySchema } from "./facility-schema";
@@ -73,6 +74,7 @@ export async function saveFacilityAction(
       if (error || !row) {
         return { ok: false, formError: FACILITY_SAVE_FAILED };
       }
+      revalidateTrainerSurfaces();
       return {
         ok: true,
         facilityId: row.id,
@@ -95,6 +97,7 @@ export async function saveFacilityAction(
       return { ok: false, formError: NOT_FOUND_MESSAGE };
     }
 
+    revalidateTrainerSurfaces();
     return {
       ok: true,
       facilityId: row.id,

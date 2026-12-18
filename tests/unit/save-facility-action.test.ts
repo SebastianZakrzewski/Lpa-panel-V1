@@ -26,6 +26,10 @@ vi.mock("@/features/facilities/repositories/facilities-repository", () => ({
   updateOwnFacility: (...args: unknown[]) => updateOwnFacility(...args),
 }));
 
+vi.mock("@/lib/cache/revalidate-trainer-surfaces", () => ({
+  revalidateTrainerSurfaces: vi.fn(),
+}));
+
 describe("saveFacilityAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();

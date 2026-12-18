@@ -26,6 +26,7 @@ import {
   WORKSHOP_SECTION_MODEL_FUNDING,
   WORKSHOP_SECTION_PARTICIPANTS,
 } from "@/features/report/domain/report-messages";
+import { parseDraftNumbers } from "@/features/report/domain/workshop-draft-numbers";
 import {
   MODEL_SELECT_LABELS,
   type WorkshopModelKey,
@@ -79,6 +80,7 @@ type Props = {
   onSave: () => void;
   onCancel: () => void;
   existingDocumentName?: string | null;
+  attachedConfirmationName?: string | null;
 };
 
 const workshopSectionClassName =
@@ -98,6 +100,7 @@ export function WorkshopV2Form({
   onSave,
   onCancel,
   existingDocumentName,
+  attachedConfirmationName,
 }: Props) {
   const showFundingDescription =
     draft.fundingSourceCode === "other" ||
@@ -250,16 +253,35 @@ export function WorkshopV2Form({
       </section>
 
       {showFile && (
-        <section className={workshopSectionClassName}>
+        <section
+          className={workshopSectionClassName}
+          aria-busy={uploading || undefined}
+          data-testid="workshop-file-upload"
+        >
           <h2 className={workshopSectionTitleClassName}>{WORKSHOP_SECTION_FILE}</h2>
           <div className={workshopFieldsClassName}>
           <p className="text-sm text-secondary">{UPLOAD_HINT}</p>
           {existingDocumentName && (
             <p className="text-sm text-primary">Plik: {existingDocumentName}</p>
           )}
+          {attachedConfirmationName && (
+            <p className="text-sm font-medium text-success-primary" role="status">
+              Plik załączony ({attachedConfirmationName})
+            </p>
+          )}
+          {uploading && (
+            <p className="text-sm text-secondary" role="status">
+              Wgrywanie pliku…
+            </p>
+          )}
+          <label className="sr-only" htmlFor="workshop-confirmation-file">
+            Plik potwierdzenia
+          </label>
           <input
+            id="workshop-confirmation-file"
             type="file"
             accept="application/pdf,image/jpeg,image/png"
+            aria-label="Plik potwierdzenia"
             disabled={uploading || pending}
             onChange={(e) =>
               setDraft((d) => ({ ...d, file: e.target.files?.[0] ?? null }))
@@ -272,7 +294,7 @@ export function WorkshopV2Form({
             isDisabled={!draft.file || uploading || pending}
             onClick={onUpload}
           >
-            Wybierz plik
+            {uploading ? "Wgrywanie…" : "Wgraj plik"}
           </Button>
           </div>
         </section>
@@ -388,24 +410,7 @@ export function draftFromWorkshopView(
   };
 }
 
-export function parseDraftNumbers(draft: WorkshopDraftState) {
-  const parseOptionalInt = (value: string): number | null => {
-    const trimmed = value.trim();
-    if (trimmed === "") {
-      return null;
-    }
-    const n = Number(trimmed);
-    return Number.isFinite(n) ? Math.trunc(n) : null;
-  };
-
-  return {
-    children: parseOptionalInt(draft.children),
-    teachingPeriods: parseOptionalInt(draft.teachingPeriods),
-    groupCount: parseOptionalInt(draft.groupCount),
-    ageFrom: parseOptionalInt(draft.ageFrom),
-    ageTo: parseOptionalInt(draft.ageTo),
-  };
-}
+export { parseDraftNumbers } from "@/features/report/domain/workshop-draft-numbers";
 
 export function buildSavePayload(
   draft: WorkshopDraftState,
