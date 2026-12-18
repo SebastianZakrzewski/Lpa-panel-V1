@@ -133,9 +133,9 @@ test.describe("story 22 phone menu parity @390", () => {
 
     await page.goto("/months");
     const banner = page.locator("section[aria-labelledby='moje-warsztaty-promo-heading']");
-    const mobileImage = banner.locator("div.md\\:hidden img");
+    const mobileImage = banner.locator("picture img");
     await expect(mobileImage).toBeVisible();
-    const src = await mobileImage.getAttribute("src");
+    const src = await mobileImage.evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
     expect(src).toBeTruthy();
     expect(src).toMatch(/\.webp/i);
     expect(src).not.toMatch(/\/_next\/image\?/);

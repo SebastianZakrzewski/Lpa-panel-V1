@@ -51,6 +51,11 @@ function monthKey(year: number, month: number): number {
   return year * 12 + month;
 }
 
+/** Matches TrainerHubDropdown / TrainerHubDateField trigger buttons (label + visible value). */
+export function trainerHubFieldButtonName(label: string): RegExp {
+  return new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\b|:|\\s)`);
+}
+
 export function polishDateLabelFromIso(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!match) {
@@ -110,7 +115,7 @@ export async function selectTrainerHubDropdown(
   root?: Locator,
 ) {
   const scope = root ?? page;
-  await scope.getByRole("button", { name: fieldLabel, exact: true }).click();
+  await scope.getByRole("button", { name: trainerHubFieldButtonName(fieldLabel) }).click();
   const listbox = page.getByRole("listbox", { name: fieldLabel });
   await listbox.getByRole("option", { name: optionLabel }).click();
 }
@@ -129,7 +134,7 @@ export async function fillTrainerHubDateField(
   const day = Number.parseInt(match[3]!, 10);
   const scope = root ?? page;
 
-  await scope.getByRole("button", { name: label, exact: true }).click();
+  await scope.getByRole("button", { name: trainerHubFieldButtonName(label) }).click();
   const dialog = page.getByRole("dialog", { name: label });
   await navigateTrainerHubCalendarToMonth(dialog, monthIso);
   await dialog.getByRole("button", { name: String(day), exact: true }).click();
@@ -177,5 +182,5 @@ export async function uploadMinimalWorkshopPdf(page: Page) {
   await expect(form).toBeVisible();
   const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
   await form.locator('input[type="file"]').setInputFiles(fixturePdf);
-  await form.getByRole("button", { name: "Wybierz plik" }).click();
+  await form.getByRole("button", { name: "Wgraj plik" }).click();
 }

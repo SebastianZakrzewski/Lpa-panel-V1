@@ -5,6 +5,7 @@ import { hasTrainerAccess } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
 import { deleteWorkshopAndDocument } from "@/features/report/repositories/workshops-repository";
+import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { z } from "zod";
@@ -65,5 +66,6 @@ export async function deleteWorkshopAction(
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 
+  revalidateTrainerSurfaces();
   return { ok: true, deleted: true };
 }

@@ -111,12 +111,12 @@ ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
 SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
-  (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
+  (SELECT json_build_object('sub', trainer_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
   true
 );
 
-INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version, submitted_at)
-SELECT report_id, trainer_id, month, 'workshops', 'submitted', 1, now() FROM e06_storage_probe;
+INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
+SELECT report_id, trainer_id, month, 'workshops', 'open', 1 FROM e06_storage_probe;
 
 INSERT INTO lpa.workshops (
   id, trainer_id, facility_id, organizer, own_pricing, children, teaching_periods,
@@ -149,6 +149,14 @@ SELECT gen_random_uuid(), workshop_id, trainer_id, object_key,
   'application/pdf', 1024, 'probe.pdf', trainer_id
 FROM e06_storage_probe;
 
+RESET role;
+
+ALTER TABLE lpa.monthly_reports DISABLE TRIGGER USER;
+UPDATE lpa.monthly_reports
+SET status = 'submitted', submitted_at = now()
+WHERE id = (SELECT report_id FROM e06_storage_probe);
+ALTER TABLE lpa.monthly_reports ENABLE TRIGGER USER;
+
 SET LOCAL role authenticated;
 SELECT set_config(
   'request.jwt.claims',
@@ -163,14 +171,11 @@ SELECT is(
   'admin sees submitted-linked workshop file (AD-87)'
 );
 
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
-  true
-);
+RESET role;
 
+ALTER TABLE lpa.monthly_reports DISABLE TRIGGER USER;
 UPDATE lpa.monthly_reports SET status = 'open', submitted_at = NULL WHERE id = (SELECT report_id FROM e06_storage_probe);
+ALTER TABLE lpa.monthly_reports ENABLE TRIGGER USER;
 
 SET LOCAL role authenticated;
 SELECT set_config(
@@ -186,16 +191,13 @@ SELECT is(
   'admin does not see file when report is draft'
 );
 
-SET LOCAL role authenticated;
-SELECT set_config(
-  'request.jwt.claims',
-  (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM e06_storage_probe),
-  true
-);
+RESET role;
 
+ALTER TABLE lpa.monthly_reports DISABLE TRIGGER USER;
 UPDATE lpa.monthly_reports
 SET status = 'submitted', submitted_at = now()
 WHERE id = (SELECT report_id FROM e06_storage_probe);
+ALTER TABLE lpa.monthly_reports ENABLE TRIGGER USER;
 
 SET LOCAL role authenticated;
 SELECT set_config(

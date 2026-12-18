@@ -1,16 +1,19 @@
+import { cache } from "react";
+
 import { hasAdminAccess, hasTrainerAccess, type AppRole } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getRequestServerSupabaseClient } from "@/lib/supabase/request-client";
 
 export type SessionRoles = {
   userId: string;
+  email: string;
   roles: AppRole[];
 };
 
-export async function requireSessionUser(): Promise<
+export const requireSessionUser = cache(async function requireSessionUser(): Promise<
   { ok: true; session: SessionRoles } | { ok: false }
 > {
-  const supabase = await createServerSupabaseClient();
+  const supabase = await getRequestServerSupabaseClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -27,10 +30,11 @@ export async function requireSessionUser(): Promise<
     ok: true,
     session: {
       userId: user.id,
+      email: user.email ?? "",
       roles: roleRows.map((row) => row.role),
     },
   };
-}
+});
 
 export function trainerShellAllowed(roles: AppRole[]): boolean {
   return hasTrainerAccess(new Set(roles));

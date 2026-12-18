@@ -85,7 +85,7 @@ test.describe("E08-01 multiple workshops in open month", () => {
       await page.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
       await expect(
-        page.getByTestId("workshop-v2-form").getByRole("button", { name: "Data od", exact: true }),
+        page.getByTestId("workshop-v2-form").getByRole("button", { name: /^Data od\b/ }),
       ).toHaveText(polishDateLabelFromIso("2026-08-20"));
     } catch (err) {
       failure = err;

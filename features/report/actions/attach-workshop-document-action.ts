@@ -11,6 +11,7 @@ import {
   callReplaceWorkshopDocument,
   fetchWorkshopDocument,
 } from "@/features/report/repositories/workshops-repository";
+import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { z } from "zod";
@@ -135,6 +136,7 @@ export async function attachWorkshopDocumentAction(
     if (oldKey !== parsed.data.objectKey) {
       await supabase.storage.from("lpa-workshop-files").remove([oldKey]);
     }
+    revalidateTrainerSurfaces();
     return { ok: true, documentId: row.id };
   }
 
@@ -157,5 +159,6 @@ export async function attachWorkshopDocumentAction(
     return { ok: false, formError: FILE_TYPE_MESSAGE };
   }
 
+  revalidateTrainerSurfaces();
   return { ok: true, documentId: inserted.id };
 }

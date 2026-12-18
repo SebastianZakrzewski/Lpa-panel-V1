@@ -33,6 +33,7 @@ import {
   updateWorkshopIfVersion,
 } from "@/features/report/repositories/workshops-repository";
 import { listOpenObligationMonthIsosForTrainer } from "@/features/report/server/list-open-obligation-months";
+import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { saveWorkshopSchema } from "./workshop-schema";
@@ -213,6 +214,7 @@ export async function saveWorkshopDraftAction(
       reportVersion = created.version;
     }
 
+    revalidateTrainerSurfaces();
     return {
       ok: true,
       reportId: reportId!,
@@ -250,6 +252,7 @@ export async function saveWorkshopDraftAction(
     reportVersion = created.version;
   }
 
+  revalidateTrainerSurfaces();
   return {
     ok: true,
     reportId: reportId!,

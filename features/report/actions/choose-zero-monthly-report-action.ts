@@ -6,6 +6,7 @@ import { fetchUserRoles } from "@/features/account/repositories/user-roles-repos
 import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
 import { callChooseZeroMonthlyReport } from "@/features/report/repositories/monthly-reports-repository";
 import { listWorkshopsForTrainerMonth } from "@/features/report/repositories/workshops-repository";
+import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { z } from "zod";
@@ -65,6 +66,7 @@ export async function chooseZeroMonthlyReportAction(
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 
+  revalidateTrainerSurfaces();
   return {
     ok: true,
     reportId: row.id,

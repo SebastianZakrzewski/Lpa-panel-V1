@@ -6,6 +6,7 @@ import { fetchUserRoles } from "@/features/account/repositories/user-roles-repos
 import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
 import { mapSubmitMonthlyReportRpcError } from "@/features/report/domain/submit-monthly-report-errors";
 import { callSubmitMonthlyReport } from "@/features/report/repositories/workshops-repository";
+import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { submitReportSchema } from "./workshop-schema";
@@ -43,7 +44,18 @@ export async function submitMonthlyReportAction(
   );
 
   if (error) {
-    return { ok: false, formError: mapSubmitMonthlyReportRpcError(error.message) };
+    const mapped = mapSubmitMonthlyReportRpcError(error);
+    if (mapped.isUnexpected) {
+      console.error({
+        action: "submitMonthlyReportAction",
+        reportId: parsed.data.reportId,
+        code: error.code ?? null,
+        message: error.message,
+        details: error.details ?? null,
+        hint: error.hint ?? null,
+      });
+    }
+    return { ok: false, formError: mapped.formError };
   }
 
   if (!data || (Array.isArray(data) && data.length === 0)) {
@@ -55,5 +67,6 @@ export async function submitMonthlyReportAction(
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 
+  revalidateTrainerSurfaces();
   return { ok: true, status: "submitted" };
 }

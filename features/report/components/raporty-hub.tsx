@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar } from "@untitledui/icons";
 
@@ -116,9 +116,15 @@ export function RaportyHub({ data }: Props) {
   const router = useRouter();
   const panel = data.selectedPanel;
   const [openWorkshop, setOpenWorkshop] = useState<WorkshopDetailView | null>(null);
+  const [clickedMonth, setClickedMonth] = useState<string | null>(null);
+  const [isNavigating, startTransition] = useTransition();
+  const pendingMonth =
+    clickedMonth !== null && clickedMonth !== data.selectedMonthIso ? clickedMonth : null;
 
   function pushHref(href: string) {
-    router.push(href, { scroll: false });
+    startTransition(() => {
+      router.push(href, { scroll: false });
+    });
   }
 
   return (
@@ -181,7 +187,7 @@ export function RaportyHub({ data }: Props) {
         aria-label={`Miesiące ${data.year}`}
       >
         {data.monthTiles.map((tile) => {
-          const selected = data.selectedMonthIso === tile.monthIso;
+          const selected = (pendingMonth ?? data.selectedMonthIso) === tile.monthIso;
           const clickable = tile.inObligation && !tile.isFuture;
           const counter = formatWorkshopChildrenTileSummary(
             tile.workshopCount,
@@ -205,7 +211,7 @@ export function RaportyHub({ data }: Props) {
                 focusRingClassName,
                 "flex min-h-[4.75rem] flex-col items-start gap-0.5 rounded-lg border p-3 text-left",
                 clickable
-                  ? "cursor-pointer transition-colors duration-200"
+                  ? "cursor-pointer transition-colors duration-100"
                   : "cursor-not-allowed opacity-45",
                 selected && clickable
                   ? "border-black/10 bg-white"
@@ -214,6 +220,7 @@ export function RaportyHub({ data }: Props) {
               )}
               onClick={() => {
                 if (clickable) {
+                  setClickedMonth(tile.monthIso);
                   pushHref(hubHref(data, { monthTile: tile.monthIso }));
                 }
               }}
@@ -228,7 +235,7 @@ export function RaportyHub({ data }: Props) {
       </div>
 
       {panel && (
-        <section aria-labelledby="month-panel-title">
+        <section aria-labelledby="month-panel-title" aria-busy={isNavigating}>
           <h2 id="month-panel-title" className="sr-only">
             {formatPolishMonthTitle(panel.monthIso)}
           </h2>

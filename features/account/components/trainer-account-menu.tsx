@@ -116,7 +116,7 @@ export function TrainerAccountMenu({ account, roles, placement = "top", onNaviga
       <AriaButton
         className={cx(
           focusRingClassName,
-          "cursor-pointer outline-none",
+          "cursor-pointer",
           inRail
             ? "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-black/5"
             : "inline-flex shrink-0 rounded-full",

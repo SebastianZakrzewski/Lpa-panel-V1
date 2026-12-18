@@ -4,13 +4,12 @@ import { redirect } from "next/navigation";
 import { CompanyLeaveProvider } from "@/features/account/components/company-leave-context";
 import { TrainerShell } from "@/features/account/components/trainer-shell";
 import { trainerShellAccountFromProfile } from "@/features/account/domain/trainer-shell-account";
-import { readTrainerMenuIdentity } from "@/features/account/repositories/trainer-profile-repository";
+import { readCachedTrainerMenuIdentity } from "@/features/account/server/cached-trainer-menu-identity";
 import {
   adminShellAllowed,
   requireSessionUser,
   trainerShellAllowed,
 } from "@/features/account/server/load-session-roles";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export default async function TrainerLayout({
   children,
@@ -41,12 +40,8 @@ export default async function TrainerLayout({
     redirect("/login");
   }
 
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const email = user?.email ?? "";
-  const identity = await readTrainerMenuIdentity(supabase, auth.session.userId);
+  const email = auth.session.email;
+  const identity = await readCachedTrainerMenuIdentity(auth.session.userId);
   const fallbackName =
     (email.includes("@") ? email.split("@")[0] : "") || "Trener";
   const account = trainerShellAccountFromProfile({
