@@ -177,5 +177,5 @@ export async function uploadMinimalWorkshopPdf(page: Page) {
   await expect(form).toBeVisible();
   const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
   await form.locator('input[type="file"]').setInputFiles(fixturePdf);
-  await form.getByRole("button", { name: "Wybierz plik" }).click();
+  await form.getByRole("button", { name: "Wgraj plik" }).click();
 }

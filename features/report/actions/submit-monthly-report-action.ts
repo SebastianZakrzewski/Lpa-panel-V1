@@ -6,6 +6,7 @@ import { fetchUserRoles } from "@/features/account/repositories/user-roles-repos
 import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
 import { mapSubmitMonthlyReportRpcError } from "@/features/report/domain/submit-monthly-report-errors";
 import { callSubmitMonthlyReport } from "@/features/report/repositories/workshops-repository";
+import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { submitReportSchema } from "./workshop-schema";
@@ -66,5 +67,6 @@ export async function submitMonthlyReportAction(
     return { ok: false, formError: NOT_FOUND_MESSAGE };
   }
 
+  revalidateTrainerSurfaces();
   return { ok: true, status: "submitted" };
 }
