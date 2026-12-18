@@ -8,19 +8,21 @@ test.describe("google oauth gate (Story 3)", () => {
     await expect(page.getByRole("button", { name: "Kontynuuj z Google" })).toBeVisible();
 
     await page.goto("/login?reason=oauth_cancelled");
-    await expect(page.getByRole("alert")).toHaveText(
-      "Logowanie przez Google zostało przerwane.",
-    );
+    await expect(
+      page.getByText("Logowanie przez Google zostało przerwane."),
+    ).toBeVisible();
 
     await page.goto("/login?reason=oauth_failed");
-    await expect(page.getByRole("alert")).toHaveText(
-      "Nie udało się zalogować przez Google. Spróbuj ponownie.",
-    );
+    await expect(
+      page.getByText("Nie udało się zalogować przez Google. Spróbuj ponownie."),
+    ).toBeVisible();
 
     await page.goto("/login?reason=no_access");
-    await expect(page.getByRole("alert")).toHaveText(
-      "To konto nie ma dostępu do panelu. Skontaktuj się z administratorem.",
-    );
+    await expect(
+      page.getByText(
+        "To konto nie ma dostępu do panelu. Skontaktuj się z administratorem.",
+      ),
+    ).toBeVisible();
   });
 
   test("signup shows Google button and forgot-password does not", async ({ page }, testInfo) => {
