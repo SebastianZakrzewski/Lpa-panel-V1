@@ -2,36 +2,69 @@
 
 import { useState } from "react";
 
+import { OAUTH_RETURN_PATH_COOKIE } from "@/lib/auth/oauth-return-path-cookie";
+import { isSafeRelativeReturnPath } from "@/lib/auth/is-safe-relative-return-path";
 import { createUserSupabaseClient } from "@/lib/supabase/client";
-import { buildAuthConfirmRedirectUrl } from "@/lib/site-url";
 
 import { cx } from "@/utils/cx";
 
 type GoogleOAuthButtonProps = {
   label: string;
   className?: string;
+  returnPath?: string;
 };
 
-export function GoogleOAuthButton({ label, className }: GoogleOAuthButtonProps) {
+function secureCookieSuffix(protocol: string): string {
+  return protocol === "https:" ? "; Secure" : "";
+}
+
+export function clearOAuthReturnPathCookie(protocol: string): void {
+  const secure = secureCookieSuffix(protocol);
+  document.cookie = `${OAUTH_RETURN_PATH_COOKIE}=; path=/; max-age=0; SameSite=Lax${secure}`;
+}
+
+export function setOAuthReturnPathCookie(returnPath: string, protocol: string): void {
+  const secure = secureCookieSuffix(protocol);
+  document.cookie = `${OAUTH_RETURN_PATH_COOKIE}=${encodeURIComponent(returnPath)}; path=/; max-age=600; SameSite=Lax${secure}`;
+}
+
+export function syncOAuthReturnPathCookie(returnPath: string | undefined, protocol: string): void {
+  if (returnPath !== undefined && isSafeRelativeReturnPath(returnPath)) {
+    setOAuthReturnPathCookie(returnPath, protocol);
+    return;
+  }
+  clearOAuthReturnPathCookie(protocol);
+}
+
+export function buildGoogleOAuthCallbackRedirectTo(origin: string): string {
+  return `${origin}/auth/callback`;
+}
+
+export function GoogleOAuthButton({ label, className, returnPath }: GoogleOAuthButtonProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onClick() {
     setPending(true);
     setError(null);
+    const protocol = window.location.protocol;
     try {
+      syncOAuthReturnPathCookie(returnPath, protocol);
       const supabase = createUserSupabaseClient();
+      const redirectTo = buildGoogleOAuthCallbackRedirectTo(window.location.origin);
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: buildAuthConfirmRedirectUrl(),
+          redirectTo,
         },
       });
       if (oauthError) {
+        clearOAuthReturnPathCookie(protocol);
         setError("Nie udało się przejść do logowania Google.");
         setPending(false);
       }
     } catch {
+      clearOAuthReturnPathCookie(protocol);
       setError("Nie udało się przejść do logowania Google.");
       setPending(false);
     }
@@ -42,6 +75,7 @@ export function GoogleOAuthButton({ label, className }: GoogleOAuthButtonProps) 
       <button
         type="button"
         disabled={pending}
+        aria-busy={pending}
         onClick={onClick}
         className={cx(
           "flex w-full items-center justify-center rounded-xl border border-gray-300 px-4 py-3",
