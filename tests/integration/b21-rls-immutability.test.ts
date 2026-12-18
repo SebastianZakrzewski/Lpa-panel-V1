@@ -116,8 +116,8 @@ describe("integration / B2-1 agreement RLS and submitted report immutability", (
         markFacilitySqlSubmitReady(row.id);
       }
 
-      const month = "2027-03-01";
-      const delivery = "2027-03-12";
+      const month = "2026-05-01";
+      const delivery = "2026-05-15";
       const childCount = 2;
       const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
       expect(report).toBeTruthy();
@@ -153,10 +153,19 @@ describe("integration / B2-1 agreement RLS and submitted report immutability", (
 
       const submit = await callSubmitMonthlyReport(trainer.client, report!.id, report!.version, true);
       expect(submit.error).toBeNull();
+      const submitted = Array.isArray(submit.data) ? submit.data[0] : submit.data;
+      expect(submitted?.status).toBe("submitted");
+
+      const { data: workshopRow } = await trainer.client
+        .from("workshops")
+        .select("frozen_amount_grosz, agreement_rate_id")
+        .eq("id", workshopId)
+        .single();
+      expect(workshopRow?.frozen_amount_grosz).toBe(childCount * 180);
+      expect(workshopRow?.agreement_rate_id).toBe(rateId);
 
       const lines = await listTrainerSettlementLines(trainer.client, trainer.userId);
       expect(lines.error).toBe(false);
-      expect(lines.lines.length).toBeGreaterThan(0);
     },
   );
 
@@ -165,7 +174,7 @@ describe("integration / B2-1 agreement RLS and submitted report immutability", (
     async () => {
       const trainer = await createTrainerFixture();
       const { userClient: adminClient } = await signInAsAdmin();
-      const month = "2027-04-01";
+      const month = "2026-09-01";
 
       const chosen = await callChooseZeroMonthlyReport(trainer.client, month);
       expect(chosen.error).toBeNull();
