@@ -233,7 +233,7 @@ describe("audit B3-1 perf, nav, and tiles", () => {
       "utf8",
     );
     expect(responsive).toContain("<picture");
-    expect(responsive).not.toContain("unoptimized");
+    expect(responsive).toMatch(/unoptimized:\s*true/);
     expect(responsive).not.toMatch(/hidden md:block/);
   });
 

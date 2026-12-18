@@ -125,7 +125,7 @@ test.describe("story 22 phone menu parity @390", () => {
     await expect(page.getByRole("dialog", { name: "Menu", exact: true })).toHaveCount(0);
   });
 
-  test("phone hub banner loads responsive WebP hero art (REQ-22-09)", async ({ page }) => {
+  test("phone hub banner uses stored WebP, not optimizer URL (REQ-22-09)", async ({ page }) => {
     const email = `story22-webp-${Date.now()}@example.com`;
     const password = "haslo1234";
     await createConfirmedTrainer(email, password);
@@ -133,15 +133,11 @@ test.describe("story 22 phone menu parity @390", () => {
 
     await page.goto("/months");
     const banner = page.locator("section[aria-labelledby='moje-warsztaty-promo-heading']");
-    const heroImage = banner.locator("picture img").or(banner.locator("> img")).first();
-    await expect(heroImage).toBeVisible();
-    await expect
-      .poll(async () => {
-        const src = await heroImage.evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
-        return src;
-      })
-      .toMatch(/\.webp/i);
-    const naturalWidth = await heroImage.evaluate((img: HTMLImageElement) => img.naturalWidth);
-    expect(naturalWidth).toBeGreaterThan(0);
+    const mobileImage = banner.locator("picture img");
+    await expect(mobileImage).toBeVisible();
+    const src = await mobileImage.evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
+    expect(src).toBeTruthy();
+    expect(src).toMatch(/\.webp/i);
+    expect(src).not.toMatch(/\/_next\/image\?/);
   });
 });

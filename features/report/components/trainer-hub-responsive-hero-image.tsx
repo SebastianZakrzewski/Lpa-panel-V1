@@ -55,6 +55,7 @@ export function TrainerHubResponsiveHeroImage({
     fill: true,
     sizes: mobileSizes,
     quality,
+    unoptimized: true,
     ...loadHint,
   });
 
