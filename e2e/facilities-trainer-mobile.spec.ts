@@ -77,7 +77,7 @@ test.describe("E02 trainer facilities @mobile", () => {
 
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka przykładowa A");
-    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("button", { name: /^Rodzaj\b/ }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await page.waitForURL(/\/facilities$/);
@@ -99,7 +99,7 @@ test.describe("E02 trainer facilities @mobile", () => {
 
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka A");
-    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("button", { name: /^Rodzaj\b/ }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await page.waitForURL(/\/facilities$/);

@@ -37,7 +37,7 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await expect(page.getByText("Realizacja własna nieodpłatna")).toBeVisible();
       await expect(page.getByText("Realizacja własna odpłatna")).toBeVisible();
       const form = page.getByTestId("workshop-v2-form");
-      await expect(form.getByRole("button", { name: "Data od", exact: true })).toBeVisible();
+      await expect(form.getByRole("button", { name: /^Data od\b/ })).toBeVisible();
       await expect(page.getByRole("checkbox")).toHaveCount(0);
 
       await selectTrainerHubDropdown(page, "Model", "Realizacja własna nieodpłatna", form);

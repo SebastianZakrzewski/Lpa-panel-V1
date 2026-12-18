@@ -793,6 +793,7 @@ function MonthReportEditorBody({
         <section
           className={cx("rounded-xl bg-tertiary px-4 py-3 text-primary", TRAINER_HUB_UI_TEXT_CLASS)}
           role="alert"
+          aria-label="Złożenie jest zablokowane"
           aria-busy={isRefreshing || undefined}
         >
           <h2 className="font-medium">Złożenie jest zablokowane.</h2>

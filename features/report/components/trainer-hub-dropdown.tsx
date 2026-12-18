@@ -52,6 +52,8 @@ export function TrainerHubDropdown({
   const [query, setQuery] = useState("");
   const fieldLabelId = useId();
   const fieldValueId = useId();
+  const pillLabelId = useId();
+  const pillValueId = useId();
   const selected = options.find((option) => option.value === value);
 
   const filtered = useMemo(() => {
@@ -72,6 +74,7 @@ export function TrainerHubDropdown({
     variant === "pill" ? (
       <Button
         isDisabled={disabled}
+        aria-labelledby={`${pillLabelId} ${pillValueId}`}
         className={cx(
           focusRingClassName,
           TRAINER_HUB_FILTER_PILL_CLASS,
@@ -79,8 +82,16 @@ export function TrainerHubDropdown({
           className,
         )}
       >
-        <span className={TRAINER_HUB_FILTER_LABEL_CLASS}>{label}</span>
-        <span className={cx("max-w-[14rem] truncate font-medium text-primary", TRAINER_HUB_UI_TEXT_CLASS)}>
+        <span id={pillLabelId} className="sr-only">
+          {label}:{" "}
+        </span>
+        <span className={TRAINER_HUB_FILTER_LABEL_CLASS} aria-hidden>
+          {label}
+        </span>
+        <span
+          id={pillValueId}
+          className={cx("max-w-[14rem] truncate font-medium text-primary", TRAINER_HUB_UI_TEXT_CLASS)}
+        >
           {selected?.label ?? ""}
         </span>
         <ChevronDown aria-hidden className="size-3.5 shrink-0 text-fg-quaternary" />
