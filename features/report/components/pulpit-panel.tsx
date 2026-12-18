@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+
+import { TrainerHubResponsiveHeroImage } from "@/features/report/components/trainer-hub-responsive-hero-image";
 import { useRouter } from "next/navigation";
 
 import {
@@ -57,6 +59,7 @@ import {
   TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
   TRAINER_HUB_SECTION_TITLE_CLASS,
+  TRAINER_HUB_TEXT_LINK_CLASS,
   TRAINER_HUB_UI_TEXT_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import type { PulpitPageData } from "@/features/report/server/load-pulpit";
@@ -124,18 +127,20 @@ function PulpitKpiArtWindow({
           src={artSrc}
           alt=""
           fill
-          unoptimized
+          loading="lazy"
           sizes="(max-width: 640px) 100vw, 480px"
           className="object-cover object-center"
         />
       </div>
-      <div className="px-4 py-3.5">
-        <dt className="text-[15px] font-semibold text-primary">{label}</dt>
-        <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
-          {value}{" "}
-          <span className="text-md font-medium text-tertiary">{unit}</span>
-        </dd>
-      </div>
+      <dl className="m-0 px-4 py-3.5">
+        <div>
+          <dt className="text-[15px] font-semibold text-primary">{label}</dt>
+          <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
+            {value}{" "}
+            <span className="text-md font-medium text-tertiary">{unit}</span>
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }
@@ -188,7 +193,6 @@ function GapRowLink({ row }: { row: PulpitGapRow }) {
             </span>
             <span className={cx("mt-0.5 block", TRAINER_HUB_MUTED_TEXT_CLASS)}>
               {formatPulpitFieldGapLead(row.fieldLabels)}
-              <span className="sr-only"> {row.primaryText}</span>
             </span>
           </>
         ) : monthIso && (row.kind === "month-missing" || row.kind === "month-draft") ? (
@@ -330,48 +334,48 @@ export function PulpitPanel({ data }: Props) {
           )}
         >
           {featuredHeroArt ? (
-            <div className="relative flex min-h-40 flex-col md:grid md:min-h-44 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
-              <div
-                className="relative aspect-[4/3] w-full shrink-0 overflow-hidden sm:aspect-[5/3] md:hidden"
-                aria-hidden
-              >
-                <Image
-                  src={featuredHeroArt.src}
-                  alt=""
-                  fill
-                  priority
-                  unoptimized
-                  sizes="100vw"
-                  className={pulpitMonthHeroArtObjectClassName}
-                />
-                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeMobileClassName)} />
-              </div>
-
+            <>
+              <TrainerHubResponsiveHeroImage
+                desktopSrc={featuredHeroArt.src}
+                mobileSrc={featuredHeroArt.src}
+                desktopClassName={pulpitMonthHeroArtObjectClassName}
+                mobileClassName={pulpitMonthHeroArtObjectClassName}
+                desktopSizes="(min-width: 768px) 60vw, 100vw"
+                mobileSizes="100vw"
+              />
               <div
                 className={cx(
-                  "relative z-10 flex flex-col justify-center gap-4",
-                  TRAINER_HUB_CARD_PADDING_CLASS,
+                  "pointer-events-none absolute inset-0 md:hidden",
+                  pulpitMonthHeroArtFadeMobileClassName,
                 )}
-              >
-                <FeaturedReportCardCopy
-                  featured={featured}
-                  featuredSummary={featuredSummary}
+                aria-hidden
+              />
+              <div
+                className={cx(
+                  "pointer-events-none absolute inset-0 hidden md:block",
+                  pulpitMonthHeroArtFadeClassName,
+                )}
+                aria-hidden
+              />
+              <div className="relative flex min-h-40 flex-col md:grid md:min-h-44 md:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
+                <div
+                  className="relative aspect-[4/3] w-full shrink-0 sm:aspect-[5/3] md:hidden"
+                  aria-hidden
                 />
+                <div
+                  className={cx(
+                    "relative z-10 flex flex-col justify-center gap-4",
+                    TRAINER_HUB_CARD_PADDING_CLASS,
+                  )}
+                >
+                  <FeaturedReportCardCopy
+                    featured={featured}
+                    featuredSummary={featuredSummary}
+                  />
+                </div>
+                <div className="relative hidden min-h-44 md:block" aria-hidden />
               </div>
-
-              <div className="relative hidden min-h-44 md:block" aria-hidden>
-                <Image
-                  src={featuredHeroArt.src}
-                  alt={featuredHeroArt.alt}
-                  fill
-                  priority
-                  quality={90}
-                  sizes="(min-width: 768px) 60vw, 100vw"
-                  className={pulpitMonthHeroArtObjectClassName}
-                />
-                <div className={cx("absolute inset-0", pulpitMonthHeroArtFadeClassName)} />
-              </div>
-            </div>
+            </>
           ) : (
             <>
               <div className="absolute inset-0 min-h-40" aria-hidden>
@@ -410,7 +414,7 @@ export function PulpitPanel({ data }: Props) {
             }}
           />
         </div>
-        <dl className="grid items-stretch gap-4 sm:grid-cols-3">
+        <div className="grid items-stretch gap-4 sm:grid-cols-3">
           <PulpitKpiArtWindow
             artSrc={pulpitWorkshopsWindowArtSrc}
             label={PULPIT_KPI_WORKSHOPS}
@@ -444,7 +448,7 @@ export function PulpitPanel({ data }: Props) {
               PULPIT_KPI_FACILITIES_UNIT,
             )}
           />
-        </dl>
+        </div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
@@ -505,11 +509,7 @@ export function PulpitPanel({ data }: Props) {
             </h2>
             <Link
               href={buildMojeWarsztatyHubHref({ year: data.year, tab: "list" })}
-              className={cx(
-                focusRingClassName,
-                TRAINER_HUB_UI_TEXT_CLASS,
-                "font-medium text-[#F8B322] no-underline hover:text-[#DF9418]",
-              )}
+              className={cx(focusRingClassName, TRAINER_HUB_UI_TEXT_CLASS, TRAINER_HUB_TEXT_LINK_CLASS)}
             >
               {PULPIT_WORKSHOPS_SEE_ALL} →
             </Link>

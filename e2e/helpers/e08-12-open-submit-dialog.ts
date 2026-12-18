@@ -22,7 +22,7 @@ export async function openSubmitDialogOnMonth(page: Page, monthYm: string): Prom
 
     const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
     await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-    await page.getByRole("button", { name: "Wybierz plik" }).click();
+    await page.getByRole("button", { name: "Wgraj plik" }).click();
     await saveWorkshopDraftFromComposer(page);
     await expect(
       page.getByRole("list", { name: "Warsztaty w miesiącu" }).getByText("Warsztat 1"),

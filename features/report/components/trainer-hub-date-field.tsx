@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "@untitledui/icons";
 import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 
@@ -32,6 +32,8 @@ function toIso(date: Date): string {
 }
 
 export function TrainerHubDateField({ label, value, onChange }: Props) {
+  const labelId = useId();
+  const valueId = useId();
   const selected = parseIso(value);
   const [open, setOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => selected ?? new Date());
@@ -61,7 +63,9 @@ export function TrainerHubDateField({ label, value, onChange }: Props) {
 
   return (
     <div className="w-full">
-      <span className="mb-1.5 block text-sm font-medium text-secondary">{label}</span>
+      <span id={labelId} className="mb-1.5 block text-sm font-medium text-secondary">
+        {label}
+      </span>
       <DialogTrigger
         isOpen={open}
         onOpenChange={(next) => {
@@ -72,14 +76,14 @@ export function TrainerHubDateField({ label, value, onChange }: Props) {
         }}
       >
         <Button
-          aria-label={label}
+          aria-labelledby={`${labelId} ${valueId}`}
           className={cx(
             focusRingClassName,
             "flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-[#f7f7f7] px-3 text-left text-[13px] font-medium shadow-none",
             selected ? "text-primary" : "text-tertiary",
           )}
         >
-          <span className="truncate">
+          <span id={valueId} className="truncate">
             {selected ? selected.toLocaleDateString("pl-PL") : "Wybierz datę"}
           </span>
           <ChevronDown aria-hidden className="size-4 shrink-0 text-fg-quaternary" />
@@ -100,7 +104,10 @@ export function TrainerHubDateField({ label, value, onChange }: Props) {
             <div className="mb-2 flex items-center justify-between gap-2">
               <button
                 type="button"
-                className="inline-flex size-7 items-center justify-center rounded-lg text-fg-quaternary hover:bg-[#f7f7f7]"
+                className={cx(
+                  focusRingClassName,
+                  "inline-flex size-7 items-center justify-center rounded-lg text-fg-quaternary hover:bg-[#f7f7f7]",
+                )}
                 aria-label="Poprzedni miesiąc"
                 onClick={() =>
                   setVisibleMonth(
@@ -113,7 +120,10 @@ export function TrainerHubDateField({ label, value, onChange }: Props) {
               <p className="text-[13px] font-medium text-primary capitalize">{monthLabel}</p>
               <button
                 type="button"
-                className="inline-flex size-7 items-center justify-center rounded-lg text-fg-quaternary hover:bg-[#f7f7f7]"
+                className={cx(
+                  focusRingClassName,
+                  "inline-flex size-7 items-center justify-center rounded-lg text-fg-quaternary hover:bg-[#f7f7f7]",
+                )}
                 aria-label="Następny miesiąc"
                 onClick={() =>
                   setVisibleMonth(

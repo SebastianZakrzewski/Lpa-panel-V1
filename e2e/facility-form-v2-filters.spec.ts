@@ -21,11 +21,11 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Placówka przykładowa B");
-    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("button", { name: /^Rodzaj\b/ }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.locator('input[name="city"]').fill("Miasto przykładowe");
     await page.locator('input[name="postalCode"]').fill("00-001");
-    await page.getByRole("button", { name: "Województwo", exact: true }).click();
+    await page.getByRole("button", { name: /^Województwo\b/ }).click();
     await page.getByRole("option", { name: "mazowieckie", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await page.waitForURL(/\/facilities$/);
@@ -39,7 +39,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Alfa placówka");
-    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("button", { name: /^Rodzaj\b/ }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await page.waitForURL(/\/facilities$/);
@@ -54,7 +54,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await loginTrainer(page);
     await page.goto("/facilities/new");
     await page.locator('input[name="name"]').fill("Filter focus placówka");
-    await page.getByRole("button", { name: "Rodzaj", exact: true }).click();
+    await page.getByRole("button", { name: /^Rodzaj\b/ }).click();
     await page.getByRole("option", { name: "Szkoła podstawowa", exact: true }).click();
     await page.getByRole("button", { name: "Zapisz placówkę" }).click();
     await page.waitForURL(/\/facilities$/);
@@ -62,7 +62,7 @@ test.describe("E08-05 facility form v2 and list filters", () => {
     await search.focus();
     await expect(search).toBeFocused();
     await page.keyboard.press("Tab");
-    const voivodeshipPill = page.getByRole("button", { name: "Województwo", exact: true });
+    const voivodeshipPill = page.getByRole("button", { name: /^Województwo\b/ });
     await expect(voivodeshipPill).toBeFocused();
     await search.fill("Filter");
     const clearFilter = page.getByRole("button", { name: "Wyczyść filtr" });

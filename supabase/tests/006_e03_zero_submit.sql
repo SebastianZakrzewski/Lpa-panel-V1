@@ -276,7 +276,7 @@ SELECT throws_ok(
     SET status = 'submitted'
     WHERE id = (SELECT report_id FROM e03_zero_ctx);
   $$,
-  'monthly_reports: updates require submit context',
+  'monthly_reports: submitted reports are immutable',
   'self-set GUC cannot change status without submit_ctx'
 );
 
@@ -298,7 +298,7 @@ SELECT throws_ok(
     SET month = ((SELECT month FROM e03_zero_ctx) + interval '1 month')::date
     WHERE id = (SELECT report_id FROM e03_zero_ctx);
   $$,
-  'monthly_reports: updates require submit context',
+  'monthly_reports: submitted reports are immutable',
   'self-set GUC cannot change month'
 );
 
@@ -309,7 +309,7 @@ SELECT throws_ok(
     SET version = version + 1
     WHERE id = (SELECT report_id FROM e03_zero_ctx);
   $$,
-  'monthly_reports: updates require submit context',
+  'monthly_reports: submitted reports are immutable',
   'self-set GUC cannot change version on submitted row'
 );
 

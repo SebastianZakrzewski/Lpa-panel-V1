@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { chooseZeroMonthlyReportAction } from "@/features/report/actions/choose-zero-monthly-report-action";
 import { deleteWorkshopAction } from "@/features/report/actions/delete-workshop-action";
@@ -46,6 +46,10 @@ import {
   mapModelToOrganizer,
   MODEL_SELECT_LABELS,
 } from "@/features/report/domain/workshop-report";
+import {
+  computeClientMonthReportGaps,
+  upsertWorkshopViewFromDraft,
+} from "@/features/report/domain/month-report-client-sync";
 import type { MonthReportPageData } from "@/features/report/server/load-month-report-page";
 import { Button } from "@/components/base/buttons/button";
 import {
@@ -81,8 +85,28 @@ type Props = {
   pageTitle: string;
 };
 
+function monthReportServerSyncKey(data: MonthReportPageData): string {
+  const workshops = data.workshops
+    .map((workshop) => `${workshop.id}:${workshop.version}:${workshop.documentName ?? ""}`)
+    .join("|");
+  const gaps = data.gaps.map((gap) => `${gap.kind}:${gap.missing}`).join("|");
+  return [
+    data.month,
+    data.reportId ?? "",
+    data.reportVersion ?? "",
+    data.reportKind ?? "",
+    data.submitEnabled,
+    workshops,
+    gaps,
+  ].join(":");
+}
+
 export function MonthReportEditor(props: Props) {
-  const remountKey = `${props.data.month}:${props.editWorkshopId ?? ""}:${props.autoOpenNewWorkshop}`;
+  const remountKey = [
+    monthReportServerSyncKey(props.data),
+    props.editWorkshopId ?? "",
+    props.autoOpenNewWorkshop ? "1" : "0",
+  ].join(":");
   return <MonthReportEditorBody key={remountKey} {...props} />;
 }
 
@@ -97,6 +121,7 @@ function MonthReportEditorBody({
   pageTitle,
 }: Props) {
   const router = useRouter();
+  const [isRefreshing, startRefreshTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string> | null>(null);
   const [pending, setPending] = useState(false);
@@ -105,6 +130,10 @@ function MonthReportEditorBody({
   const [clientReportId, setClientReportId] = useState(data.reportId);
   const [clientReportVersion, setClientReportVersion] = useState(data.reportVersion);
   const [clientReportKind, setClientReportKind] = useState(data.reportKind);
+  const [clientWorkshops, setClientWorkshops] = useState(data.workshops);
+  const [clientGaps, setClientGaps] = useState(data.gaps);
+  const [clientSubmitEnabled, setClientSubmitEnabled] = useState(data.submitEnabled);
+  const [attachedConfirmationName, setAttachedConfirmationName] = useState<string | null>(null);
   const defaultFacility =
     preselectedFacilityId && facilities.some((facility) => facility.id === preselectedFacilityId)
       ? preselectedFacilityId
@@ -129,6 +158,9 @@ function MonthReportEditorBody({
   const [composerOpen, setComposerOpen] = useState(() => Boolean(initialEditWorkshop));
   const [openWorkshopId, setOpenWorkshopId] = useState<string | null>(null);
   const autoOpenStarted = useRef(false);
+
+  const editorStatus: MonthReportPageData["status"] =
+    data.status === "missing" && clientWorkshops.length > 0 ? "open" : data.status;
 
   useEffect(() => {
     if (!autoOpenNewWorkshop || autoOpenStarted.current || data.submittedMessage) {
@@ -179,7 +211,7 @@ function MonthReportEditorBody({
 
   const gapGroups = useMemo(() => {
     const groups: { title: string; items: string[] }[] = [];
-    for (const gap of data.gaps) {
+    for (const gap of clientGaps) {
       const title =
         !gap.workshopLabel || gap.workshopLabel === "Raport" ? "Przed złożeniem" : gap.workshopLabel;
       const existing = groups.find((group) => group.title === title);
@@ -190,7 +222,7 @@ function MonthReportEditorBody({
       }
     }
     return groups;
-  }, [data.gaps]);
+  }, [clientGaps]);
 
   const stageStatus = data.submittedMessage
     ? "submitted"
@@ -265,9 +297,9 @@ function MonthReportEditorBody({
   }
 
   const isZeroDraft = clientReportKind === "zero";
-  const showZeroAction = data.workshops.length === 0 && !isZeroDraft;
+  const showZeroAction = clientWorkshops.length === 0 && !isZeroDraft;
   const showAddWorkshopWhenMonthHasWorkshops =
-    data.workshops.length >= 1 && !isZeroDraft;
+    clientWorkshops.length >= 1 && !isZeroDraft;
   const showFile = draft.model === "own_unpaid" || draft.model === "own_paid";
   const timingMessage = trainerTimingMessage(data.monthTiming);
   const reportKindForSubmit = clientReportKind === "zero" ? "zero" : "workshops";
@@ -276,6 +308,7 @@ function MonthReportEditorBody({
     setComposerOpen(false);
     setActiveWorkshopId(undefined);
     setWorkshopVersion(undefined);
+    setAttachedConfirmationName(null);
     setFormError(null);
     setFieldErrors(null);
   }
@@ -284,6 +317,7 @@ function MonthReportEditorBody({
     setActiveWorkshopId(undefined);
     setWorkshopVersion(undefined);
     setDraft(emptyWorkshopDraft(defaultFacility, data.month));
+    setAttachedConfirmationName(null);
     setComposerOpen(true);
     setFormError(null);
     setFieldErrors(null);
@@ -293,9 +327,50 @@ function MonthReportEditorBody({
     setActiveWorkshopId(workshop.id);
     setWorkshopVersion(workshop.version);
     setDraft(draftFromWorkshopView(workshop, defaultFacility));
+    setAttachedConfirmationName(null);
     setComposerOpen(true);
     setFormError(null);
     setFieldErrors(null);
+  }
+
+  function applyClientWorkshopSnapshot(
+    workshops: MonthReportPageData["workshops"],
+    reportKind: MonthReportPageData["reportKind"] = clientReportKind,
+  ) {
+    const snapshot = computeClientMonthReportGaps({
+      workshops,
+      reportKind,
+      status: editorStatus,
+    });
+    setClientWorkshops(workshops);
+    setClientGaps(snapshot.gaps);
+    setClientSubmitEnabled(snapshot.submitEnabled);
+  }
+
+  function syncWorkshopsFromDraft(
+    save: Extract<Awaited<ReturnType<typeof saveWorkshopDraftAction>>, { ok: true }>,
+    options?: { documentName?: string | null; clearDocument?: boolean },
+  ) {
+    const workshops = upsertWorkshopViewFromDraft({
+      workshops: clientWorkshops,
+      draft,
+      facilities,
+      workshopId: save.workshopId,
+      workshopVersion: save.workshopVersion,
+      documentName: options?.documentName,
+      clearDocument: options?.clearDocument || Boolean(save.kfFileRemovedMessage),
+    });
+    const nextReportKind = clientReportKind === "zero" ? "workshops" : clientReportKind;
+    if (clientReportKind === "zero") {
+      setClientReportKind("workshops");
+    }
+    applyClientWorkshopSnapshot(workshops, nextReportKind);
+  }
+
+  function refreshReportSurfaces() {
+    startRefreshTransition(() => {
+      router.refresh();
+    });
   }
 
   function applySaveResult(
@@ -309,11 +384,50 @@ function MonthReportEditorBody({
 
   function finishWorkshopDraftFromMonthsEntry() {
     if (returnTo !== "months") {
-      router.refresh();
+      refreshReportSurfaces();
       return;
     }
     const year = parseMonthStart(data.month).year;
     router.push(buildMojeWarsztatyListaWarsztatowHref({ year }));
+  }
+
+  async function attachFileToWorkshop(
+    workshopId: string,
+    file: File,
+  ): Promise<{ ok: true } | { ok: false; formError: string }> {
+    const signed = await signedUploadUrlAction({ workshopId });
+    if (!signed.ok) {
+      return { ok: false, formError: FILE_UPLOAD_RETRY_MESSAGE };
+    }
+
+    const uploadRes = await fetch(signed.signedUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    if (!uploadRes.ok) {
+      return { ok: false, formError: FILE_UPLOAD_RETRY_MESSAGE };
+    }
+
+    const replaceExisting = Boolean(
+      clientWorkshops.find((workshop) => workshop.id === workshopId)?.documentName,
+    );
+    const attach = await attachWorkshopDocumentAction({
+      workshopId,
+      objectKey: signed.path,
+      originalName: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+      replaceExisting,
+    });
+    if (!attach.ok) {
+      return {
+        ok: false,
+        formError:
+          attach.formError === FILE_TYPE_MESSAGE ? FILE_TYPE_MESSAGE : FILE_UPLOAD_RETRY_MESSAGE,
+      };
+    }
+    return { ok: true };
   }
 
   async function handleSaveDraft() {
@@ -321,6 +435,7 @@ function MonthReportEditorBody({
       setFormError(REPORT_OFFLINE_MESSAGE);
       return;
     }
+    const willUploadAfterSave = showFile && draft.file !== null;
     setPending(true);
     setFormError(null);
     setFieldErrors(null);
@@ -336,9 +451,14 @@ function MonthReportEditorBody({
         }),
       );
     } finally {
-      setPending(false);
+      if (!willUploadAfterSave) {
+        setPending(false);
+      }
     }
     if (!result.ok) {
+      if (willUploadAfterSave) {
+        setPending(false);
+      }
       if (result.fieldErrors) {
         setFieldErrors(result.fieldErrors);
       }
@@ -346,6 +466,25 @@ function MonthReportEditorBody({
       return;
     }
     applySaveResult(result);
+
+    if (willUploadAfterSave && draft.file) {
+      const file = draft.file;
+      setUploading(true);
+      const attached = await attachFileToWorkshop(result.workshopId, file);
+      setUploading(false);
+      setPending(false);
+      if (!attached.ok) {
+        setFormError(attached.formError);
+        syncWorkshopsFromDraft(result);
+        return;
+      }
+      setAttachedConfirmationName(file.name);
+      setDraft((current) => ({ ...current, file: null }));
+      syncWorkshopsFromDraft(result, { documentName: file.name });
+    } else {
+      syncWorkshopsFromDraft(result);
+    }
+
     afterWorkshopSaveNavigation(result);
   }
 
@@ -366,13 +505,14 @@ function MonthReportEditorBody({
       return;
     }
     setComposerOpen(false);
-    router.refresh();
+    refreshReportSurfaces();
   }
 
   async function handleFileUpload() {
     if (!draft.file) {
       return;
     }
+    const file = draft.file;
     setUploading(true);
     setFormError(null);
     setFieldErrors(null);
@@ -395,41 +535,17 @@ function MonthReportEditorBody({
     }
     applySaveResult(saveFirst);
 
-    const signed = await signedUploadUrlAction({ workshopId: saveFirst.workshopId });
-    if (!signed.ok) {
-      setUploading(false);
-      setFormError(FILE_UPLOAD_RETRY_MESSAGE);
-      return;
-    }
-
-    const uploadRes = await fetch(signed.signedUrl, {
-      method: "PUT",
-      headers: { "Content-Type": draft.file.type },
-      body: draft.file,
-    });
-    if (!uploadRes.ok) {
-      setUploading(false);
-      setFormError(FILE_UPLOAD_RETRY_MESSAGE);
-      return;
-    }
-
-    const attach = await attachWorkshopDocumentAction({
-      workshopId: saveFirst.workshopId,
-      objectKey: signed.path,
-      originalName: draft.file.name,
-      mimeType: draft.file.type,
-      sizeBytes: draft.file.size,
-      replaceExisting: Boolean(
-        data.workshops.find((w) => w.id === saveFirst.workshopId)?.documentName,
-      ),
-    });
+    const attached = await attachFileToWorkshop(saveFirst.workshopId, file);
     setUploading(false);
-    if (!attach.ok) {
-      setFormError(
-        attach.formError === FILE_TYPE_MESSAGE ? FILE_TYPE_MESSAGE : FILE_UPLOAD_RETRY_MESSAGE,
-      );
+    if (!attached.ok) {
+      setFormError(attached.formError);
+      syncWorkshopsFromDraft(saveFirst);
       return;
     }
+
+    setAttachedConfirmationName(file.name);
+    setDraft((current) => ({ ...current, file: null }));
+    syncWorkshopsFromDraft(saveFirst, { documentName: file.name });
     afterWorkshopSaveNavigation(saveFirst);
   }
 
@@ -450,7 +566,7 @@ function MonthReportEditorBody({
     setClientReportVersion(result.reportVersion);
     setClientReportKind("zero");
     setComposerOpen(false);
-    router.refresh();
+    refreshReportSurfaces();
   }
 
   async function handleAddWorkshop() {
@@ -476,6 +592,8 @@ function MonthReportEditorBody({
   }
 
   function afterWorkshopDeleteSuccess(id: string) {
+    const workshops = clientWorkshops.filter((workshop) => workshop.id !== id);
+    applyClientWorkshopSnapshot(workshops);
     if (activeWorkshopId === id) {
       setActiveWorkshopId(undefined);
       setWorkshopVersion(undefined);
@@ -486,7 +604,7 @@ function MonthReportEditorBody({
       router.push(buildMojeWarsztatyListaWarsztatowHref({ year }));
       return;
     }
-    router.refresh();
+    refreshReportSurfaces();
   }
 
   async function handleDeleteWorkshop(id: string) {
@@ -506,8 +624,8 @@ function MonthReportEditorBody({
   }
 
   const deferMonthlySubmit = returnTo === "months";
-  const openWorkshop = data.workshops.find((workshop) => workshop.id === openWorkshopId) ?? null;
-  const editingWorkshop = data.workshops.find((workshop) => workshop.id === activeWorkshopId);
+  const openWorkshop = clientWorkshops.find((workshop) => workshop.id === openWorkshopId) ?? null;
+  const editingWorkshop = clientWorkshops.find((workshop) => workshop.id === activeWorkshopId);
 
   if (composerOpen && !isZeroDraft) {
     return (
@@ -556,6 +674,7 @@ function MonthReportEditorBody({
           pending={pending}
           onUpload={() => void handleFileUpload()}
           existingDocumentName={editingWorkshop?.documentName}
+          attachedConfirmationName={attachedConfirmationName}
           onSave={() => void handleSaveDraft()}
           onCancel={closeWorkshopComposer}
         />
@@ -585,7 +704,7 @@ function MonthReportEditorBody({
               type="button"
               color="primary"
               className={cx(TRAINER_HUB_BUTTON_PRIMARY_CLASS, "w-full sm:w-auto")}
-              isDisabled={!data.submitEnabled || pending || uploading || !clientReportId}
+              isDisabled={!clientSubmitEnabled || pending || uploading || !clientReportId}
               onClick={() => setSubmitDialogOpen(true)}
             >
               {SUBMIT_MONTH_BUTTON_LABEL}
@@ -622,7 +741,7 @@ function MonthReportEditorBody({
         </p>
       )}
 
-      {data.workshops.length === 0 && (
+      {clientWorkshops.length === 0 && (
         <TrainerHubListFrame>
           <TrainerHubEmptyState
             icon={Calendar}
@@ -670,13 +789,19 @@ function MonthReportEditorBody({
         </ul>
       )}
 
-      {data.gaps.length > 0 && (
-        <div
+      {clientGaps.length > 0 && (
+        <section
           className={cx("rounded-xl bg-tertiary px-4 py-3 text-primary", TRAINER_HUB_UI_TEXT_CLASS)}
           role="alert"
           aria-label="Złożenie jest zablokowane"
+          aria-busy={isRefreshing || undefined}
         >
-          <p className="font-medium">Złożenie jest zablokowane.</p>
+          <h2 className="font-medium">Złożenie jest zablokowane.</h2>
+          {isRefreshing && (
+            <p className={cx("mt-1", TRAINER_HUB_MUTED_TEXT_CLASS)} role="status">
+              Aktualizowanie…
+            </p>
+          )}
           <p className={cx("mt-1", TRAINER_HUB_MUTED_TEXT_CLASS)}>
             Uzupełnij braki w warsztacie, a potem zaznacz oświadczenie.
           </p>
@@ -692,13 +817,13 @@ function MonthReportEditorBody({
               </section>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {data.workshops.length > 0 ? (
+      {clientWorkshops.length > 0 ? (
         <TrainerHubListFrame>
           <WorkshopList
-            rows={data.workshops}
+            rows={clientWorkshops}
             gridColumnsClass="sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.1fr)]"
             listAriaLabel="Warsztaty w miesiącu"
             rowTestId={(w) => `workshop-row-${w.id}`}

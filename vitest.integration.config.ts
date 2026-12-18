@@ -6,6 +6,7 @@ export default defineConfig({
     include: ["tests/integration/**/*.test.ts"],
     environment: "node",
     fileParallelism: false,
+    setupFiles: ["tests/integration/setup-next-cache-mock.ts"],
   },
   resolve: {
     alias: {

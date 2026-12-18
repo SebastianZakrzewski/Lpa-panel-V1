@@ -97,12 +97,12 @@ export function TrainerTopBar({ roles, menuOpen, onToggleMenu }: TrainerTopBarPr
               focusRingClassName,
               "inline-flex size-8 items-center justify-center rounded-lg text-fg-quaternary hover:bg-black/5 md:hidden",
             )}
-            aria-label="Szukaj w panelu"
             aria-haspopup="dialog"
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen(true)}
           >
             <SearchLg className="size-5" aria-hidden />
+            <span className="sr-only">Szukaj w panelu</span>
           </button>
           <TrainerNotificationsMenu />
           <button

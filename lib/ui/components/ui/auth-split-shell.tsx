@@ -12,6 +12,7 @@ import { LoginLogoGlow } from "@/components/ui/login-logo-glow";
 import glowStyles from "@/components/ui/login-logo-glow.module.css";
 import { LoginPage } from "@/components/ui/login-page";
 import { SignupPage } from "@/components/ui/signup-page";
+import { SkipToMainLink } from "@/components/ui/skip-to-main-link";
 
 const authGateHeroArtSrc = "/images/login/login-panel-bez-logo.webp";
 const authGateHeroPanelClassName =
@@ -99,6 +100,7 @@ export function AuthSplitShell() {
 
   return (
     <AuthViewProvider value={show}>
+      <SkipToMainLink />
       <div className="flex min-h-screen w-full flex-col bg-[#E8F7FB] lg:h-screen lg:flex-row">
         <div ref={stageRef} className={`${authGateHeroPanelClassName} ${glowStyles.stage}`}>
           <Image
@@ -138,11 +140,11 @@ export function AuthSplitShell() {
           </div>
         </div>
         <div className="flex flex-1 justify-center overflow-y-auto bg-white lg:items-center">
-          <div className="w-full max-w-md px-8 pt-16 pb-10 sm:pt-20 sm:pb-12 lg:py-14">
+          <main id="main-content" className="w-full max-w-md px-8 pt-16 pb-10 sm:pt-20 sm:pb-12 lg:py-14">
             <Suspense>
               <AuthFormPanel view={view} />
             </Suspense>
-          </div>
+          </main>
         </div>
       </div>
     </AuthViewProvider>

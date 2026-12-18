@@ -135,6 +135,16 @@ export const SUBMIT_DECLARATION_REQUIRED_MESSAGE =
   "Zaznacz oświadczenie, aby złożyć raport.";
 export const INCOMPLETE_WORKSHOP_SUBMIT_MESSAGE =
   "Uzupełnij wszystkie wymagane pola warsztatu przed złożeniem raportu.";
+export const INCOMPLETE_FACILITY_SUBMIT_MESSAGE =
+  "Uzupełnij wymagane dane placówki przed złożeniem raportu.";
+export const ZERO_REPORT_HAS_WORKSHOPS_MESSAGE =
+  "Nie można złożyć raportu zerowego, gdy w miesiącu są warsztaty.";
+export const WORKSHOPS_REQUIRED_MESSAGE =
+  "Dodaj warsztat lub wybierz raport zerowy przed złożeniem.";
+export const SUBMIT_INVALID_KIND_MESSAGE =
+  "Nie udało się złożyć raportu. Odśwież stronę i spróbuj ponownie.";
+export const SUBMIT_UNEXPECTED_ERROR_MESSAGE =
+  "Nie udało się złożyć raportu. Spróbuj ponownie lub skontaktuj się z administratorem.";
 export const SUBMIT_DIALOG_TITLE = "Prześlij raport";
 export const SUBMIT_DIALOG_PRIMARY_LABEL = "Prześlij raport";
 export const SUBMIT_DIALOG_CANCEL_LABEL = "Anuluj";

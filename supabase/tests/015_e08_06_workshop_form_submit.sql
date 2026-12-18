@@ -141,7 +141,7 @@ SELECT throws_ok(
     SET declaration_at = now()
     WHERE id = (SELECT report_id FROM e08_06_ctx);
   $$,
-  'monthly_reports: updates require submit context',
+  'monthly_reports: submitted reports are immutable',
   'direct declaration update blocked outside submit (E08-06-REQ-10)'
 );
 

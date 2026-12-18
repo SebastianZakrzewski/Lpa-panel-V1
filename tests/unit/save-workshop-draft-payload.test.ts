@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/cache/revalidate-trainer-surfaces", () => ({
+  revalidateTrainerSurfaces: vi.fn(),
+}));
+
 describe("saveWorkshopDraftAction payloads (R7 / E03-REQ-64)", () => {
   it("does not write foundation_hours or own_compensation on update", async () => {
     const updates: Record<string, unknown>[] = [];

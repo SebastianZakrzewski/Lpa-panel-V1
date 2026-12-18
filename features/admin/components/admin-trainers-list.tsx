@@ -30,6 +30,7 @@ import {
   TRAINER_HUB_SECTION_GAP_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import { Table, TableCard } from "@/components/application/table/table";
+import { formatPolishMediumDate } from "@/lib/dates/warsaw";
 import { cx } from "@/utils/cx";
 
 type Props = {
@@ -40,10 +41,6 @@ type Props = {
 type StatusFilter = "all" | "missing" | "open" | "submitted";
 
 const DESKTOP_MIN = 1024;
-
-function formatRegistrationDate(iso: string): string {
-  return new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium" }).format(new Date(iso));
-}
 
 export function AdminTrainersList({ selectedMonth, rows }: Props) {
   const search = useSearchParams();
@@ -177,7 +174,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                         <Table.Row key={row.trainerId}>
                           <Table.Cell className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{company}</Table.Cell>
                           <Table.Cell className={TRAINER_HUB_MUTED_TEXT_CLASS}>
-                            {formatRegistrationDate(row.createdAt)}
+                            {formatPolishMediumDate(row.createdAt)}
                           </Table.Cell>
                           <Table.Cell>
                             {cell ? (

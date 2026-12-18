@@ -107,12 +107,12 @@ describe("story 22 shell menu, flags, and WebP", () => {
     screen.getByRole("button", { name: "Wyloguj" });
   });
 
-  it("REQ-22-09: phone hero paths keep unoptimized WebP on hub, login, and Pulpit art", () => {
+  it("REQ-22-09: hub heroes use responsive picture art; login keeps WebP", () => {
     const promo = readFileSync(
       join(process.cwd(), "features/report/components/trainer-hub-promo-banner.tsx"),
       "utf8",
     );
-    expect(promo).toMatch(/md:hidden[\s\S]*unoptimized/);
+    expect(promo).toContain("TrainerHubResponsiveHeroImage");
 
     const authShell = readFileSync(
       join(process.cwd(), "lib/ui/components/ui/auth-split-shell.tsx"),
@@ -125,6 +125,7 @@ describe("story 22 shell menu, flags, and WebP", () => {
       join(process.cwd(), "features/report/components/pulpit-panel.tsx"),
       "utf8",
     );
-    expect(pulpit).toMatch(/unoptimized/);
+    expect(pulpit).toContain("TrainerHubResponsiveHeroImage");
+    expect(pulpit).not.toMatch(/unoptimized/);
   });
 });

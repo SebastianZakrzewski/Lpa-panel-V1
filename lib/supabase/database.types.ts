@@ -555,6 +555,9 @@ isOneToOne: false
 "licence_amount_internals":
 { Args: { "p_workshop_id": string }; Returns: Record<string, unknown>
                            },
+"monthly_report_month_is_submitted":
+{ Args: { "p_month": string,"p_trainer_id": string }; Returns: boolean
+                           },
 "profile_text_rejects_pesel":
 { Args: { "value": string }; Returns: boolean
                            },
@@ -637,7 +640,10 @@ isOneToOne: false
         to: "monthly_reports"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"workshops_assert_report_month_mutable":
+{ Args: { "p_report_month": string,"p_trainer_id": string }; Returns: undefined
+                           }
           }
           Enums: {
             "activation_status": "pending"|"active"|"inactive","app_role": "trainer"|"admin","workshop_organizer": "own"|"foundation"

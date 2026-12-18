@@ -46,6 +46,10 @@ vi.mock("@/features/report/repositories/workshops-repository", () => ({
   deleteWorkshopAndDocument: (...args: unknown[]) => deleteWorkshopAndDocument(...args),
 }));
 
+vi.mock("@/lib/cache/revalidate-trainer-surfaces", () => ({
+  revalidateTrainerSurfaces: vi.fn(),
+}));
+
 describe("deleteWorkshopAction", () => {
   const workshopId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const trainerId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

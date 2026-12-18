@@ -84,7 +84,6 @@ export function TrainerHubFilterSearch({
         name={name}
         value={value}
         placeholder={placeholder}
-        aria-label={placeholder}
         autoComplete="off"
         className={TRAINER_HUB_FILTER_INNER_INPUT_CLASS}
         onChange={(event) => onChange(event.target.value)}

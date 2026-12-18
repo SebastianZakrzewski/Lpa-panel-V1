@@ -56,7 +56,7 @@ test.describe("E08-09 Warsztaty w placówce", () => {
       await page.goto(`/facilities/${facilityId}`);
       await continueAddWorkshopFromFacility(page);
       await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Placówka", exact: true })).toContainText(
+      await expect(page.getByRole("button", { name: /^Placówka\b/ })).toContainText(
         "Placówka e2e warsztaty",
       );
     } finally {
