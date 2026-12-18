@@ -27,6 +27,10 @@ export const TRAINER_HUB_UI_TEXT_CLASS = "text-[13px] leading-5 tracking-[-0.01e
 
 export const TRAINER_HUB_MUTED_TEXT_CLASS = "text-[13px] leading-5 text-tertiary";
 
+/** Inline text links on light hub surfaces — WCAG AA on white / #f7f8fa. */
+export const TRAINER_HUB_TEXT_LINK_CLASS =
+  "font-medium text-[#9A6700] no-underline hover:text-[#7A5200]";
+
 /** Facility list is the trainer list standard: 13 px rows, quaternary header, hairline dividers. */
 export const TRAINER_HUB_LIST_HEADER_ROW_CLASS =
   "hidden bg-secondary sm:grid sm:items-center sm:gap-4 sm:px-6 sm:py-2";

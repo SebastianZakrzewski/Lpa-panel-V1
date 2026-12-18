@@ -14,6 +14,7 @@ import {
   TRAINER_SHELL_RAIL_BORDER_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
+import { SkipToMainLink } from "@/components/ui/skip-to-main-link";
 import { cx } from "@/utils/cx";
 
 type AdminShellProps = {
@@ -26,6 +27,7 @@ export function AdminShell({ children, roles }: AdminShellProps) {
 
   return (
     <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
+      <SkipToMainLink />
       <header
         className={cx(
           "sticky top-0 z-20 flex h-12 shrink-0 items-center gap-3 border-b px-4 md:px-6",
@@ -74,7 +76,9 @@ export function AdminShell({ children, roles }: AdminShellProps) {
           ) : null}
         </aside>
         <div className={cx("flex min-w-0 flex-1 flex-col", TRAINER_SHELL_CANVAS_BG_CLASS)}>
-          <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+          <main id="main-content" className="flex min-h-0 flex-1 flex-col">
+            {children}
+          </main>
         </div>
       </div>
     </div>

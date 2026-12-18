@@ -59,6 +59,7 @@ import {
   TRAINER_HUB_MUTED_TEXT_CLASS,
   TRAINER_HUB_SECTION_GAP_CLASS,
   TRAINER_HUB_SECTION_TITLE_CLASS,
+  TRAINER_HUB_TEXT_LINK_CLASS,
   TRAINER_HUB_UI_TEXT_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import type { PulpitPageData } from "@/features/report/server/load-pulpit";
@@ -131,13 +132,15 @@ function PulpitKpiArtWindow({
           className="object-cover object-center"
         />
       </div>
-      <div className="px-4 py-3.5">
-        <dt className="text-[15px] font-semibold text-primary">{label}</dt>
-        <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
-          {value}{" "}
-          <span className="text-md font-medium text-tertiary">{unit}</span>
-        </dd>
-      </div>
+      <dl className="m-0 px-4 py-3.5">
+        <div>
+          <dt className="text-[15px] font-semibold text-primary">{label}</dt>
+          <dd className="mt-1 text-display-xs font-semibold text-primary tabular-nums">
+            {value}{" "}
+            <span className="text-md font-medium text-tertiary">{unit}</span>
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }
@@ -190,7 +193,6 @@ function GapRowLink({ row }: { row: PulpitGapRow }) {
             </span>
             <span className={cx("mt-0.5 block", TRAINER_HUB_MUTED_TEXT_CLASS)}>
               {formatPulpitFieldGapLead(row.fieldLabels)}
-              <span className="sr-only"> {row.primaryText}</span>
             </span>
           </>
         ) : monthIso && (row.kind === "month-missing" || row.kind === "month-draft") ? (
@@ -412,7 +414,7 @@ export function PulpitPanel({ data }: Props) {
             }}
           />
         </div>
-        <dl className="grid items-stretch gap-4 sm:grid-cols-3">
+        <div className="grid items-stretch gap-4 sm:grid-cols-3">
           <PulpitKpiArtWindow
             artSrc={pulpitWorkshopsWindowArtSrc}
             label={PULPIT_KPI_WORKSHOPS}
@@ -446,7 +448,7 @@ export function PulpitPanel({ data }: Props) {
               PULPIT_KPI_FACILITIES_UNIT,
             )}
           />
-        </dl>
+        </div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
@@ -507,11 +509,7 @@ export function PulpitPanel({ data }: Props) {
             </h2>
             <Link
               href={buildMojeWarsztatyHubHref({ year: data.year, tab: "list" })}
-              className={cx(
-                focusRingClassName,
-                TRAINER_HUB_UI_TEXT_CLASS,
-                "font-medium text-[#F8B322] no-underline hover:text-[#DF9418]",
-              )}
+              className={cx(focusRingClassName, TRAINER_HUB_UI_TEXT_CLASS, TRAINER_HUB_TEXT_LINK_CLASS)}
             >
               {PULPIT_WORKSHOPS_SEE_ALL} →
             </Link>

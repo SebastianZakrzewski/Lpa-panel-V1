@@ -790,13 +790,13 @@ function MonthReportEditorBody({
       )}
 
       {clientGaps.length > 0 && (
-        <div
+        <section
           className={cx("rounded-xl bg-tertiary px-4 py-3 text-primary", TRAINER_HUB_UI_TEXT_CLASS)}
           role="alert"
           aria-label="Złożenie jest zablokowane"
           aria-busy={isRefreshing || undefined}
         >
-          <p className="font-medium">Złożenie jest zablokowane.</p>
+          <h2 className="font-medium">Złożenie jest zablokowane.</h2>
           {isRefreshing && (
             <p className={cx("mt-1", TRAINER_HUB_MUTED_TEXT_CLASS)} role="status">
               Aktualizowanie…
@@ -817,7 +817,7 @@ function MonthReportEditorBody({
               </section>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {clientWorkshops.length > 0 ? (

@@ -1,12 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import type { AppRole } from "@/features/account/domain/app-role";
 import type { TrainerShellAccount } from "@/features/account/domain/trainer-shell-account";
 import { useCompanyLeave } from "@/features/account/components/company-leave-context";
 import { PanelNavLink } from "@/features/account/components/panel-nav-link";
 import { TrainerAccountMenu } from "@/features/account/components/trainer-account-menu";
+import { isTrainerPanelNavItemActive } from "@/features/account/trainer-panel-nav-active";
 import { TRAINER_PANEL_NAV_ITEMS } from "@/features/account/trainer-panel-nav-items";
 
 type TrainerPanelSidebarProps = {
@@ -19,8 +21,9 @@ function isFacilityRecord(pathname: string): boolean {
   return pathname.startsWith("/facilities/") && pathname !== "/facilities";
 }
 
-export function TrainerPanelSidebar({ account, roles, onNavigate }: TrainerPanelSidebarProps) {
+function TrainerPanelSidebarNav({ account, roles, onNavigate }: TrainerPanelSidebarProps) {
   const pathname = usePathname() ?? "";
+  const searchParams = useSearchParams();
   const { attemptNavigate } = useCompanyLeave();
   const facilityRecord = isFacilityRecord(pathname);
 
@@ -59,7 +62,7 @@ export function TrainerPanelSidebar({ account, roles, onNavigate }: TrainerPanel
                   href={item.href}
                   icon={item.icon}
                   variant="trainer"
-                  current={item.match(pathname)}
+                  current={isTrainerPanelNavItemActive(item, { pathname, searchParams })}
                   onNavigate={go}
                 >
                   {item.label}
@@ -77,5 +80,13 @@ export function TrainerPanelSidebar({ account, roles, onNavigate }: TrainerPanel
         />
       </div>
     </nav>
+  );
+}
+
+export function TrainerPanelSidebar(props: TrainerPanelSidebarProps) {
+  return (
+    <Suspense fallback={null}>
+      <TrainerPanelSidebarNav {...props} />
+    </Suspense>
   );
 }
