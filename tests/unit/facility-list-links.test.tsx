@@ -14,9 +14,13 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock("next/image", () => ({
-  default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
-}));
+vi.mock("next/image", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/image")>();
+  return {
+    ...actual,
+    default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
+  };
+});
 
 vi.mock("next/link", () => ({
   default: ({

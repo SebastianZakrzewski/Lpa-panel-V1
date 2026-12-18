@@ -8,7 +8,7 @@ describe("E04 classifier guards", () => {
     expect(body).not.toMatch(/export function classifyMonth[^s]/);
     expect(
       readFileSync("features/report/server/load-moje-warsztaty-hub.ts", "utf8"),
-    ).toMatch(/classifyTrainerMonths/);
+    ).toMatch(/classifyTrainerMonthsFromReportRows/);
     expect(readFileSync("features/report/server/load-month-report-page.ts", "utf8")).toMatch(
       /classifyTrainerMonth/,
     );

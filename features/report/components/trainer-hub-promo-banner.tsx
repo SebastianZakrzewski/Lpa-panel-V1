@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Image from "next/image";
 
 import {
   TRAINER_HUB_CARD_PADDING_CLASS,
@@ -9,6 +8,7 @@ import {
   TRAINER_HUB_HERO_TAGLINE_CLASS,
   TRAINER_HUB_HERO_TITLE_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
+import { TrainerHubResponsiveHeroImage } from "@/features/report/components/trainer-hub-responsive-hero-image";
 import { cx } from "@/utils/cx";
 
 const hubPromoArtDesktopDefaultSrc = "/images/warsztaty/warsztaty.webp";
@@ -22,6 +22,9 @@ const hubPromoMobileArtFrameClassName =
   "relative aspect-[4/3] w-full overflow-hidden sm:aspect-[3/2]";
 const hubPromoArtObjectMobileDefaultClassName =
   "object-cover object-[54%_68%] sm:object-[52%_64%]";
+const hubPromoDesktopSizes =
+  "(min-width: 1600px) 1600px, (min-width: 768px) calc(100vw - 16rem), 100vw";
+const hubPromoMobileSizes = "100vw";
 
 export type TrainerHubPromoBannerProps = {
   headingId: string;
@@ -63,15 +66,16 @@ export function TrainerHubPromoBanner({
         isCompact && hubPromoBannerCompactClassName,
       )}
     >
-      <Image
-        src={desktopArtSrc}
-        alt=""
-        fill
+      <TrainerHubResponsiveHeroImage
+        desktopSrc={desktopArtSrc}
+        mobileSrc={mobileArtSrc}
+        desktopClassName={desktopArtObjectClassName}
+        mobileClassName={mobileArtObjectClassName}
+        desktopSizes={hubPromoDesktopSizes}
+        mobileSizes={hubPromoMobileSizes}
         priority
-        quality={90}
-        sizes="(min-width: 1600px) 1600px, (min-width: 768px) calc(100vw - 16rem), 100vw"
-        className={cx("hidden md:block", desktopArtObjectClassName)}
       />
+
       <div className="relative flex flex-col md:grid md:h-full md:grid-cols-2">
         <div
           className={cx(
@@ -79,17 +83,7 @@ export function TrainerHubPromoBanner({
             isCompact ? hubPromoMobileArtFrameCompactClassName : hubPromoMobileArtFrameClassName,
           )}
           aria-hidden
-        >
-          <Image
-            src={mobileArtSrc}
-            alt=""
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className={mobileArtObjectClassName}
-          />
-        </div>
+        />
 
         <div
           className={cx(
