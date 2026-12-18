@@ -69,7 +69,9 @@ test.describe("E08-01 multiple workshops in open month", () => {
       ).toBeVisible();
 
       await workshopRowOpenButton(workshopList, 1).click();
-      await page.getByRole("button", { name: "Edytuj" }).click();
+      const detailDialog = page.getByRole("dialog");
+      await expect(detailDialog).toBeVisible();
+      await detailDialog.getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
       const editForm = page.getByTestId("workshop-v2-form");
       await fillTrainerHubDateField(page, "Data od", "2026-08-10", editForm);
@@ -82,7 +84,8 @@ test.describe("E08-01 multiple workshops in open month", () => {
       });
 
       await workshopRowOpenButton(workshopList, 2).click();
-      await page.getByRole("button", { name: "Edytuj" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.getByRole("dialog").getByRole("button", { name: "Edytuj" }).click();
       await expect(page.getByTestId("workshop-composer")).toBeVisible();
       await expect(
         page.getByTestId("workshop-v2-form").getByRole("button", { name: "Data od", exact: true }),

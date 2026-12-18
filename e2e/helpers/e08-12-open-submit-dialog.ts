@@ -5,6 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import {
   fillOwnUnpaidWorkshopV2Draft,
   saveWorkshopDraftFromComposer,
+  waitForWorkshopConfirmationUploaded,
 } from "./submit-declaration";
 
 /** Opens SCR-21 on a draft month (adds a workshop if the month has none). */
@@ -23,9 +24,11 @@ export async function openSubmitDialogOnMonth(page: Page, monthYm: string): Prom
       dateFrom: `${monthYm}-10`,
     });
 
+    const form = page.getByTestId("workshop-v2-form");
     const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-    await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-    await page.getByRole("button", { name: "Wgraj plik" }).click();
+    await form.locator('input[type="file"]').setInputFiles(fixturePdf);
+    await form.getByRole("button", { name: "Wgraj plik" }).click();
+    await waitForWorkshopConfirmationUploaded(form);
     await saveWorkshopDraftFromComposer(page);
     await expect(
       page.getByRole("list", { name: "Warsztaty w miesiącu" }).getByText("Warsztat 1"),

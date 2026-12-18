@@ -172,10 +172,15 @@ export async function fillOwnUnpaidWorkshopV2Draft(
   await form.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
 }
 
+export async function waitForWorkshopConfirmationUploaded(form: Locator) {
+  await expect(form.getByText(/Plik załączony/)).toBeVisible({ timeout: 60_000 });
+}
+
 export async function uploadMinimalWorkshopPdf(page: Page) {
   const form = page.getByTestId("workshop-v2-form");
   await expect(form).toBeVisible();
   const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
   await form.locator('input[type="file"]').setInputFiles(fixturePdf);
   await form.getByRole("button", { name: "Wgraj plik" }).click();
+  await waitForWorkshopConfirmationUploaded(form);
 }
