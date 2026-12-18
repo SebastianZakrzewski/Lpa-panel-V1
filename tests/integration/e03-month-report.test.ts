@@ -8,7 +8,6 @@ import {
   insertOpenWorkshopsReport,
 } from "@/features/report/repositories/monthly-reports-repository";
 import {
-  callReplaceWorkshopDocument,
   callSubmitMonthlyReport,
   fetchWorkshopDocument,
   insertWorkshop,
@@ -500,14 +499,16 @@ describe("integration / E03 month report", () => {
         .upload(objectKey, pdfBytes, { contentType: "application/pdf", upsert: false });
       expect(uploadError).toBeNull();
 
-      const { error: replaceError } = await callReplaceWorkshopDocument(trainer.client, {
-        workshopId,
-        objectKey,
-        mimeType: "application/pdf",
-        sizeBytes: pdfBytes.byteLength,
-        originalName: "confirm.pdf",
+      const { error: docError } = await trainer.client.from("workshop_documents").insert({
+        workshop_id: workshopId,
+        object_key: objectKey,
+        mime_type: "application/pdf",
+        size_bytes: pdfBytes.byteLength,
+        original_name: "confirm.pdf",
+        created_by: trainer.userId,
+        trainer_id: trainer.userId,
       });
-      expect(replaceError).toBeNull();
+      expect(docError).toBeNull();
 
       const { data: submitted, error } = await callSubmitMonthlyReport(
         trainer.client,
