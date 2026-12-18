@@ -74,7 +74,8 @@ export const TRAINER_HUB_BUTTON_BASE_CLASS =
 
 export const TRAINER_HUB_BUTTON_PRIMARY_CLASS = [
   TRAINER_HUB_BUTTON_BASE_CLASS,
-  "!rounded-full !bg-brand-solid !text-primary !shadow-none !ring-0 before:!hidden hover:!bg-brand-solid_hover",
+  "!rounded-full !bg-brand-solid !text-primary !shadow-none !ring-0 before:!hidden",
+  "hover:!bg-brand-600 active:!bg-brand-600 active:!brightness-95 focus-visible:!bg-brand-600",
 ].join(" ");
 
 export const TRAINER_HUB_BUTTON_SECONDARY_CLASS = [

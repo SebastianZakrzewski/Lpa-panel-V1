@@ -5,6 +5,7 @@
 export const lpaDesignColors = {
   brand500: "#FFD803",
   brand600: "#E0BE00",
+  brand700: "#8A7200",
   neutral50: "#F7F8FA",
   neutral100: "#F4F5F6",
   neutral200: "#E8EAED",

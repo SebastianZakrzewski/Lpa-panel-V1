@@ -45,3 +45,11 @@ export function compareCalendarMonth(a: CalendarDate, b: CalendarDate): number {
 export function maxCalendarMonth(a: CalendarDate, b: CalendarDate): CalendarDate {
   return a.compare(b) >= 0 ? a : b;
 }
+
+/** Polish medium date in Europe/Warsaw — stable for SSR and CSR. */
+export function formatPolishMediumDate(iso: string): string {
+  return new Intl.DateTimeFormat("pl-PL", {
+    dateStyle: "medium",
+    timeZone: WARSAW_TIME_ZONE,
+  }).format(new Date(iso));
+}

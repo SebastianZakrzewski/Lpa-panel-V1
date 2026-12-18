@@ -35,6 +35,7 @@ import {
   TRAINER_HUB_SECTION_GAP_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
 import { STAGE_MISSING_CHIP, STAGE_OPEN_CHIP, STAGE_SUBMITTED_CHIP } from "@/features/report/domain/report-messages";
+import { formatPolishMediumDate } from "@/lib/dates/warsaw";
 import { cx } from "@/utils/cx";
 
 type Props = {
@@ -61,10 +62,6 @@ function stageLabel(stage: "missing" | "open" | "submitted"): string {
     return STAGE_OPEN_CHIP;
   }
   return STAGE_MISSING_CHIP;
-}
-
-function formatRegistrationDate(iso: string): string {
-  return new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium" }).format(new Date(iso));
 }
 
 export function AdminMatrixList({
@@ -200,7 +197,7 @@ export function AdminMatrixList({
                 >
                   <p className={TRAINER_HUB_LIST_PRIMARY_CLASS}>{company}</p>
                   <p className={TRAINER_HUB_MUTED_TEXT_CLASS}>
-                    Rejestracja: {formatRegistrationDate(row.createdAt)}
+                    Rejestracja: {formatPolishMediumDate(row.createdAt)}
                   </p>
                   {cell && (
                     <div className="mt-3 flex flex-col gap-2">
@@ -252,7 +249,7 @@ export function AdminMatrixList({
                           {company}
                         </Table.Cell>
                         <Table.Cell className={cx("align-top", TRAINER_HUB_MUTED_TEXT_CLASS)}>
-                          {formatRegistrationDate(row.createdAt)}
+                          {formatPolishMediumDate(row.createdAt)}
                         </Table.Cell>
                         {row.monthCells
                           ? row.monthCells.map((cell) => {
