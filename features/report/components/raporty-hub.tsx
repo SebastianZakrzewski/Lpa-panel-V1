@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar } from "@untitledui/icons";
 
@@ -116,12 +116,10 @@ export function RaportyHub({ data }: Props) {
   const router = useRouter();
   const panel = data.selectedPanel;
   const [openWorkshop, setOpenWorkshop] = useState<WorkshopDetailView | null>(null);
-  const [pendingMonth, setPendingMonth] = useState<string | null>(null);
+  const [clickedMonth, setClickedMonth] = useState<string | null>(null);
   const [isNavigating, startTransition] = useTransition();
-
-  useEffect(() => {
-    setPendingMonth(null);
-  }, [data.selectedMonthIso]);
+  const pendingMonth =
+    clickedMonth !== null && clickedMonth !== data.selectedMonthIso ? clickedMonth : null;
 
   function pushHref(href: string) {
     startTransition(() => {
@@ -222,7 +220,7 @@ export function RaportyHub({ data }: Props) {
               )}
               onClick={() => {
                 if (clickable) {
-                  setPendingMonth(tile.monthIso);
+                  setClickedMonth(tile.monthIso);
                   pushHref(hubHref(data, { monthTile: tile.monthIso }));
                 }
               }}
