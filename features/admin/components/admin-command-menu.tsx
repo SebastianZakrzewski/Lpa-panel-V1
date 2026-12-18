@@ -36,11 +36,7 @@ export function AdminCommandMenu() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia(`(min-width: ${DESKTOP_MIN}px)`).matches
-      : false,
-  );
+  const [isDesktop, setIsDesktop] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const pathname = usePathname();
