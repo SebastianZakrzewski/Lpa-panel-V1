@@ -26,6 +26,7 @@ import {
   hasLocalSupabaseForFixtures,
   markFacilitySqlSubmitReady,
   markWorkshopV2SubmitReady,
+  setWorkshopDeliveryEndDateNullSql,
 } from "../support/fixtures";
 
 const url = resolveSupabaseUrl();
@@ -135,13 +136,6 @@ describe("integration / E08-10 workshop export v2 cells", () => {
       });
       markWorkshopV2SubmitReady(workshopId);
 
-      const { error: clearEndBeforeSubmitError } = await trainer.client
-        .schema("lpa")
-        .from("workshops")
-        .update({ delivery_end_date: null })
-        .eq("id", workshopId);
-      expect(clearEndBeforeSubmitError).toBeNull();
-
       const { error: submitError } = await callSubmitMonthlyReport(
         trainer.client,
         report!.id,
@@ -149,6 +143,8 @@ describe("integration / E08-10 workshop export v2 cells", () => {
         true,
       );
       expect(submitError).toBeNull();
+
+      setWorkshopDeliveryEndDateNullSql(workshopId);
 
       const { data: clearedRow, error: readBackError } = await adminClient
         .schema("lpa")
