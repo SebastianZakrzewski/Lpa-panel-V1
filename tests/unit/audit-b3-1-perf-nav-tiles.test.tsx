@@ -215,8 +215,13 @@ describe("audit B3-1 perf, nav, and tiles", () => {
 
   it("serves long-term cache headers for static /images assets", () => {
     const config = readFileSync(join(process.cwd(), "next.config.mjs"), "utf8");
-    expect(config).toContain('source: "/images/:path*"');
-    expect(config).toContain("max-age=31536000");
+    expect(config).toContain("./lib/security/http-headers.mjs");
+    const helper = readFileSync(
+      join(process.cwd(), "lib/security/http-headers.mjs"),
+      "utf8",
+    );
+    expect(helper).toContain('source: "/images/:path*"');
+    expect(helper).toContain("max-age=31536000");
   });
 
   it("avoids hidden mobile hero Image plus desktop duplicate paths on Pulpit promo", () => {
