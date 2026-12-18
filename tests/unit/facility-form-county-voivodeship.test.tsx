@@ -68,12 +68,12 @@ describe("unit / facility form county dependency (E08-05-REQ-02)", () => {
     expect(countyButton().getAttribute("aria-disabled")).not.toBe("true");
     expect(countyButton().textContent).toContain("Wybierz");
 
-    await user.click(screen.getByRole("button", { name: "Województwo" }));
+    await user.click(screen.getByRole("button", { name: /^Województwo/ }));
     await user.click(screen.getByRole("option", { name: "małopolskie" }));
     expect(countyButton().getAttribute("aria-disabled")).not.toBe("true");
     expect(countyValue()).toBe("");
 
-    await user.click(screen.getByRole("button", { name: "Województwo" }));
+    await user.click(screen.getByRole("button", { name: /^Województwo/ }));
     await user.click(screen.getByRole("option", { name: "Wybierz województwo" }));
     expect((countyButton() as HTMLButtonElement).disabled).toBe(true);
   });
