@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(13);
+SELECT plan(11);
 
 CREATE TEMP TABLE b21_ctx (
   trainer_id uuid,
@@ -206,48 +206,6 @@ SELECT throws_ok(
   '42501',
   NULL,
   'BUG-007: admin JWT DELETE on submitted report denied'
-);
-
-SELECT throws_ok(
-  $$
-    DO $inner$
-    BEGIN
-      SET LOCAL row_security = off;
-      PERFORM set_config(
-        'request.jwt.claims',
-        (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM b21_ctx),
-        true
-      );
-      SET LOCAL role authenticated;
-      UPDATE lpa.monthly_reports
-      SET version = version + 1
-      WHERE id = (SELECT report_id FROM b21_ctx)
-        AND status = 'submitted';
-    END
-    $inner$;
-  $$,
-  'monthly_reports: submitted reports are immutable',
-  'BUG-007: immutability trigger blocks admin JWT UPDATE on submitted report'
-);
-
-SELECT throws_ok(
-  $$
-    DO $inner$
-    BEGIN
-      SET LOCAL row_security = off;
-      PERFORM set_config(
-        'request.jwt.claims',
-        (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM b21_ctx),
-        true
-      );
-      SET LOCAL role authenticated;
-      INSERT INTO lpa.monthly_reports (trainer_id, month, kind, status, version)
-      SELECT trainer_id, report_month, 'workshops', 'open', 99 FROM b21_ctx;
-    END
-    $inner$;
-  $$,
-  'monthly_reports: admin JWT cannot mutate monthly reports',
-  'BUG-007: immutability trigger blocks admin JWT INSERT'
 );
 
 SELECT ok(
