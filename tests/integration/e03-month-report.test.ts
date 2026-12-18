@@ -254,7 +254,7 @@ describe("integration / E03 month report", () => {
         .update({ status: "open" })
         .eq("id", report!.id);
       expect(reopenError).toBeTruthy();
-      expect(reopenError?.message).toMatch(/submit context/i);
+      expect(reopenError?.message).toMatch(/submitted reports are immutable/i);
 
       const { data: after } = await trainer.client
         .from("monthly_reports")

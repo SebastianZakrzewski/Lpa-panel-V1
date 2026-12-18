@@ -182,6 +182,25 @@ export function markFacilitySqlSubmitReady(facilityId: string): void {
 }
 
 /** Fills E08 v2 workshop columns so lpa.submit_monthly_report accepts the row. */
+/**
+ * Local test DB only: null `delivery_end_date` after submit for export fixtures.
+ * Bypasses submitted-month workshop triggers (BUG-007 blocks admin JWT updates).
+ */
+export function setWorkshopDeliveryEndDateNullSql(workshopId: string): void {
+  const id = assertUuid(workshopId);
+  const dbUrl = resolveLocalDatabaseUrl();
+  assertLocalDatabaseUrl(dbUrl);
+  execPsql(
+    dbUrl,
+    `
+      SET session_replication_role = replica;
+      UPDATE lpa.workshops SET delivery_end_date = NULL WHERE id = :'id'::uuid;
+      RESET session_replication_role;
+    `,
+    { id },
+  );
+}
+
 export function markWorkshopV2SubmitReady(workshopId: string): void {
   const id = assertUuid(workshopId);
   const dbUrl = resolveLocalDatabaseUrl();
@@ -345,6 +364,40 @@ export async function cleanupTrainerAndFacilities(input: {
           )
       );
 
+      DELETE FROM lpa.settlement_item_versions v
+      USING lpa.settlement_items si
+      WHERE v.item_id = si.id
+        AND current_setting('lpa.cleanup.trainer_ids', true) <> ''
+        AND si.trainer_id = ANY(
+          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+        );
+
+      DELETE FROM lpa.item_reviews ir
+      USING lpa.settlement_items si
+      WHERE ir.item_id = si.id
+        AND current_setting('lpa.cleanup.trainer_ids', true) <> ''
+        AND si.trainer_id = ANY(
+          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+        );
+
+      DELETE FROM lpa.settlement_items si
+      WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
+        AND si.trainer_id = ANY(
+          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+        );
+
+      DELETE FROM lpa.corrections c
+      WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
+        AND c.trainer_id = ANY(
+          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+        );
+
+      DELETE FROM lpa.monthly_reports mr
+      WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
+        AND mr.trainer_id = ANY(
+          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
+        );
+
       SELECT set_config(
         'request.jwt.claims',
         json_build_object('sub', :'admin_id', 'role', 'authenticated')::text,
@@ -396,12 +449,6 @@ export async function cleanupTrainerAndFacilities(input: {
 
       DELETE FROM auth.users u
       WHERE u.id = :'admin_id'::uuid;
-
-      DELETE FROM lpa.monthly_reports mr
-      WHERE current_setting('lpa.cleanup.trainer_ids', true) <> ''
-        AND mr.trainer_id = ANY(
-          string_to_array(current_setting('lpa.cleanup.trainer_ids', true), ',')::uuid[]
-        );
 
       DELETE FROM lpa.facilities f
       WHERE (
