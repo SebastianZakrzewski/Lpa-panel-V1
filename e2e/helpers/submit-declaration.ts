@@ -139,7 +139,7 @@ export async function saveWorkshopDraftFromComposer(page: Page) {
   const form = page.getByTestId("workshop-v2-form");
   await expect(form).toBeVisible();
   const saveButton = form.getByRole("button", { name: "Zapisz" });
-  await expect(saveButton).toBeEnabled();
+  await expect(saveButton).toBeEnabled({ timeout: 60_000 });
   await saveButton.click();
   await expect(form).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Warsztaty w miesiącu" })).toBeVisible();

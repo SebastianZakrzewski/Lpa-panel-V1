@@ -38,11 +38,8 @@ function hubPromoLocator(page: Page, headingId: string) {
   return page.locator(`section[aria-labelledby="${headingId}"]`);
 }
 
-function hubArtLocator(promo: Locator, width: number) {
-  if (width >= 768) {
-    return promo.locator("img.hidden.md\\:block");
-  }
-  return promo.locator("div.shrink-0.md\\:hidden img");
+function hubArtLocator(promo: Locator, _width: number) {
+  return promo.locator("picture img").or(promo.locator("> img"));
 }
 
 function loginHeroArtLocator(page: Page, width: number) {

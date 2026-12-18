@@ -13,7 +13,10 @@ export async function openSubmitDialogOnMonth(page: Page, monthYm: string): Prom
 
   const workshopList = page.getByRole("list", { name: "Warsztaty w miesiącu" });
   if ((await workshopList.getByRole("listitem").count()) === 0) {
-    await page.getByRole("button", { name: "Dodaj warsztat" }).click();
+    const addWorkshop = page
+      .getByRole("button", { name: "Dodaj warsztat" })
+      .or(page.getByRole("link", { name: "Dodaj warsztat" }));
+    await addWorkshop.click();
     await expect(page.getByTestId("workshop-v2-form")).toBeVisible();
 
     await fillOwnUnpaidWorkshopV2Draft(page, {
