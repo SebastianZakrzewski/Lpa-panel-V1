@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 CREATE TEMP TABLE b21_ctx (
   trainer_id uuid,
@@ -182,19 +182,20 @@ SELECT set_config(
   true
 );
 
+SELECT lives_ok(
+  $$
+    UPDATE lpa.monthly_reports
+    SET kind = 'zero'
+    WHERE id = (SELECT report_id FROM b21_ctx)
+      AND status = 'submitted';
+  $$,
+  'BUG-007: admin JWT UPDATE on submitted report does not raise (RLS no-op)'
+);
+
 SELECT is(
-  (
-    WITH updated_rows AS (
-      UPDATE lpa.monthly_reports
-      SET kind = 'zero'
-      WHERE id = (SELECT report_id FROM b21_ctx)
-        AND status = 'submitted'
-      RETURNING id
-    )
-    SELECT count(*)::int FROM updated_rows
-  ),
-  0,
-  'BUG-007: admin JWT UPDATE on submitted report affects zero rows (RLS)'
+  (SELECT kind FROM lpa.monthly_reports WHERE id = (SELECT report_id FROM b21_ctx)),
+  'workshops',
+  'BUG-007: admin JWT UPDATE on submitted report leaves kind unchanged (RLS)'
 );
 
 SELECT throws_ok(
