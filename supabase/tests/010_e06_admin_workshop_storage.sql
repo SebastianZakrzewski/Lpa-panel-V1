@@ -127,9 +127,11 @@ FROM e06_storage_probe;
 
 RESET role;
 
+ALTER TABLE lpa.monthly_reports DISABLE TRIGGER USER;
 UPDATE lpa.monthly_reports
 SET status = 'submitted', submitted_at = now()
 WHERE id = (SELECT report_id FROM e06_storage_probe);
+ALTER TABLE lpa.monthly_reports ENABLE TRIGGER USER;
 
 UPDATE e06_storage_probe
 SET object_key = trainer_id::text || '/' || workshop_id::text || '/probe.pdf';
@@ -169,7 +171,9 @@ SELECT is(
 
 RESET role;
 
+ALTER TABLE lpa.monthly_reports DISABLE TRIGGER USER;
 UPDATE lpa.monthly_reports SET status = 'open', submitted_at = NULL WHERE id = (SELECT report_id FROM e06_storage_probe);
+ALTER TABLE lpa.monthly_reports ENABLE TRIGGER USER;
 
 SET LOCAL role authenticated;
 SELECT set_config(
@@ -187,9 +191,11 @@ SELECT is(
 
 RESET role;
 
+ALTER TABLE lpa.monthly_reports DISABLE TRIGGER USER;
 UPDATE lpa.monthly_reports
 SET status = 'submitted', submitted_at = now()
 WHERE id = (SELECT report_id FROM e06_storage_probe);
+ALTER TABLE lpa.monthly_reports ENABLE TRIGGER USER;
 
 SET LOCAL role authenticated;
 SELECT set_config(
