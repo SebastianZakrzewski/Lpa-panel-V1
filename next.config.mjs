@@ -1,5 +1,8 @@
+import { buildNextHeadersConfig } from "./lib/security/http-headers.mjs";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    poweredByHeader: false,
     images: {
         qualities: [75, 90],
     },
@@ -8,17 +11,10 @@ const nextConfig = {
         optimizePackageImports: ["@untitledui/icons"],
     },
     async headers() {
-        return [
-            {
-                source: "/images/:path*",
-                headers: [
-                    {
-                        key: "Cache-Control",
-                        value: "public, max-age=31536000, immutable",
-                    },
-                ],
-            },
-        ];
+        return buildNextHeadersConfig({
+            nodeEnv: process.env.NODE_ENV,
+            supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+        });
     },
 };
 
