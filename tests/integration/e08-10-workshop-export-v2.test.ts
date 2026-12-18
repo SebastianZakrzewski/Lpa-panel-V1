@@ -130,10 +130,17 @@ describe("integration / E08-10 workshop export v2 cells", () => {
         children: 5,
         teaching_periods: 2,
         delivery_date: "2026-11-12",
-        delivery_end_date: "2026-11-12",
+        delivery_end_date: null,
         state: "draft",
       });
       markWorkshopV2SubmitReady(workshopId);
+
+      const { error: clearEndBeforeSubmitError } = await trainer.client
+        .schema("lpa")
+        .from("workshops")
+        .update({ delivery_end_date: null })
+        .eq("id", workshopId);
+      expect(clearEndBeforeSubmitError).toBeNull();
 
       const { error: submitError } = await callSubmitMonthlyReport(
         trainer.client,
@@ -142,13 +149,6 @@ describe("integration / E08-10 workshop export v2 cells", () => {
         true,
       );
       expect(submitError).toBeNull();
-
-      const { error: clearEndDateError } = await adminClient
-        .schema("lpa")
-        .from("workshops")
-        .update({ delivery_end_date: null })
-        .eq("id", workshopId);
-      expect(clearEndDateError).toBeNull();
 
       const { data: clearedRow, error: readBackError } = await adminClient
         .schema("lpa")
