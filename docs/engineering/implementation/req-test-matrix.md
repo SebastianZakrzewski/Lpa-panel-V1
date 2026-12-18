@@ -777,3 +777,16 @@ Story file: `_bmad-output/initiative-panel-lpa-v1/tickets/epic-terminy-i-statusy
 | E04-REQ-59 | `tests/unit/month-timing-messages.test.ts` | COVERED |
 | E04-REQ-60 | `tests/unit/month-timing-messages.test.ts` | COVERED |
 
+## Google OAuth test inventory (Stories 1–3)
+
+Narrative flow and security invariants: [google-oauth.md](./google-oauth.md). REQ string citations for Google-specific story REQs may still show as UNCITED until tests embed `E01-REQ-nn` markers; the table below is the authoritative file list for Google OAuth automation.
+
+| Layer | Test file | Coverage focus |
+| --- | --- | --- |
+| pgTAP | `supabase/tests/019_provision_google_trainer.sql` | `lpa.provision_google_trainer()` privileges and provisioning rules |
+| Unit | `tests/unit/auth-callback-route.test.ts` | `/auth/callback` PKCE exchange, provision, redirects, sign-out |
+| Unit | `tests/unit/google-oauth-button.test.tsx` | `signInWithOAuth`, callback URL, `lpa_oauth_return_path` cookie |
+| Unit | `tests/unit/login-page-oauth-reason.test.tsx` | OAuth failure/cancel/no-access login banners |
+| Unit | `tests/unit/safe-return-path.test.ts` | AD-72 safe return paths (password + OAuth shared) |
+| E2E | `e2e/google-oauth-gate.spec.ts` | E01-REQ-99 gate scope: Google on login/signup only, not forgot-password |
+
