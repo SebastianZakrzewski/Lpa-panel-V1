@@ -15,11 +15,13 @@ import {
 } from "@/features/report/repositories/workshops-repository";
 import { FILE_TYPE_MESSAGE } from "@/features/report/domain/report-messages";
 
+import { assertLocalDatabaseUrl, assertUuid, execPsql } from "../../scripts/local-db-guard.mjs";
 import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
   markFacilitySqlSubmitReady,
   markWorkshopV2SubmitReady,
+  resolveLocalDatabaseUrl,
 } from "../support/fixtures";
 
 const hasLocalSupabase = hasLocalSupabaseForFixtures();
@@ -414,6 +416,118 @@ describe("integration / E03 month report", () => {
         .eq("trainer_id", trainer.userId)
         .eq("month", month);
       expect(count).toBe(1);
+    },
+  );
+
+  it.skipIf(!hasLocalSupabase)(
+    "own_paid workshop submit freezes licence amount and rate (BUG-005 / REM-01)",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const assessed = assessFacility({
+        name: "Placówka own paid",
+        kind: "school",
+        city: "Miasto",
+        postalCode: "00-000",
+        phone: "123456789",
+      });
+      expect(assessed.ok).toBe(true);
+      if (!assessed.ok) {
+        return;
+      }
+      const { row } = await insertFacilityForOwner(trainer.client, trainer.userId, assessed.fields);
+      if (row?.id) {
+        markFacilitySqlSubmitReady(row.id);
+      }
+
+      const month = "2027-02-01";
+      const delivery = "2027-02-14";
+      const childCount = 3;
+      const rateGrosz = 200;
+      const agreementId = crypto.randomUUID();
+      const rateId = crypto.randomUUID();
+
+      const dbUrl = resolveLocalDatabaseUrl();
+      assertLocalDatabaseUrl(dbUrl);
+      assertUuid(agreementId);
+      assertUuid(rateId);
+      execPsql(
+        dbUrl,
+        `
+          INSERT INTO lpa.agreements (id, code, name, valid)
+          VALUES (
+            :'agreement_id'::uuid,
+            'bug005-int-' || substring(:'agreement_id'::text, 1, 8),
+            'BUG-005 integration agreement',
+            daterange('2020-01-01', NULL)
+          );
+
+          INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
+          VALUES (
+            :'rate_id'::uuid,
+            :'agreement_id'::uuid,
+            'child',
+            'trainer_pays_foundation',
+            :'rate_grosz'::int,
+            daterange('2020-01-01', NULL)
+          );
+        `,
+        { agreement_id: agreementId, rate_id: rateId, rate_grosz: String(rateGrosz) },
+      );
+
+      const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
+      expect(report).toBeTruthy();
+
+      const workshopId = crypto.randomUUID();
+      const { error: insertWorkshopError } = await insertWorkshop(trainer.client, {
+        id: workshopId,
+        trainer_id: trainer.userId,
+        facility_id: row!.id,
+        organizer: "own",
+        own_pricing: "paid",
+        children: childCount,
+        delivery_date: delivery,
+        delivery_end_date: delivery,
+        state: "draft",
+      });
+      expect(insertWorkshopError).toBeNull();
+      markWorkshopV2SubmitReady(workshopId);
+
+      const objectKey = `${trainer.userId}/${workshopId}/${crypto.randomUUID()}`;
+      const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x0a]);
+      const { error: uploadError } = await trainer.client.storage
+        .from("lpa-workshop-files")
+        .upload(objectKey, pdfBytes, { contentType: "application/pdf", upsert: false });
+      expect(uploadError).toBeNull();
+
+      const { error: docError } = await trainer.client.from("workshop_documents").insert({
+        workshop_id: workshopId,
+        object_key: objectKey,
+        mime_type: "application/pdf",
+        size_bytes: pdfBytes.byteLength,
+        original_name: "confirm.pdf",
+        created_by: trainer.userId,
+        trainer_id: trainer.userId,
+      });
+      expect(docError).toBeNull();
+
+      const { data: submitted, error } = await callSubmitMonthlyReport(
+        trainer.client,
+        report!.id,
+        report!.version,
+        true,
+      );
+      expect(error).toBeNull();
+      const rowResult = Array.isArray(submitted) ? submitted[0] : submitted;
+      expect(rowResult?.status).toBe("submitted");
+
+      const { data: workshops } = await listWorkshopsForTrainerMonth(
+        trainer.client,
+        trainer.userId,
+        month,
+      );
+      const frozen = workshops?.find((w) => w.id === workshopId);
+      expect(frozen?.frozen_amount_grosz).toBe(childCount * rateGrosz);
+      expect(frozen?.agreement_rate_id).toBe(rateId);
     },
   );
 

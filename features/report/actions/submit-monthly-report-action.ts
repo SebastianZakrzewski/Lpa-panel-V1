@@ -43,7 +43,18 @@ export async function submitMonthlyReportAction(
   );
 
   if (error) {
-    return { ok: false, formError: mapSubmitMonthlyReportRpcError(error.message) };
+    const mapped = mapSubmitMonthlyReportRpcError(error);
+    if (mapped.isUnexpected) {
+      console.error({
+        action: "submitMonthlyReportAction",
+        reportId: parsed.data.reportId,
+        code: error.code ?? null,
+        message: error.message,
+        details: error.details ?? null,
+        hint: error.hint ?? null,
+      });
+    }
+    return { ok: false, formError: mapped.formError };
   }
 
   if (!data || (Array.isArray(data) && data.length === 0)) {
