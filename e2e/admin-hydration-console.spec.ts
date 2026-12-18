@@ -16,7 +16,7 @@ function isHydrationOrPageError(text: string): boolean {
 }
 
 async function createAdminSession(page: import("@playwright/test").Page) {
-  test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "B2-2: requires service role for admin user");
+  test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for admin user");
 
   const { createClient } = await import("@supabase/supabase-js");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -40,7 +40,7 @@ async function createAdminSession(page: import("@playwright/test").Page) {
 }
 
 function skipUnlessAdminDesktop(testInfo: import("@playwright/test").TestInfo) {
-  test.skip(testInfo.project.name !== "admin-desktop", "B2-2: admin-desktop only");
+  test.skip(testInfo.project.name !== "admin-desktop", "SEL-210: admin-desktop only");
 }
 
 test.describe("B2-2 admin hydration console @desktop", () => {
