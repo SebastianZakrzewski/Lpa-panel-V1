@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(19);
+SELECT plan(20);
 
 CREATE TEMP TABLE b21_ctx (
   trainer_id uuid,
@@ -339,6 +339,20 @@ SELECT throws_ok(
   'P0001',
   'workshops: submitted report month is immutable',
   'BUG-007: admin JWT UPDATE workshop for submitted month rejected'
+);
+
+SELECT throws_ok(
+  $$
+    UPDATE lpa.workshops
+    SET
+      report_month = ((SELECT report_month FROM b21_ctx) + interval '1 month')::date,
+      delivery_date = (((SELECT report_month FROM b21_ctx) + interval '1 month')::date + 10),
+      delivery_end_date = (((SELECT report_month FROM b21_ctx) + interval '1 month')::date + 10)
+    WHERE id = (SELECT workshop_id FROM b21_ctx);
+  $$,
+  'P0001',
+  'workshops: submitted report month is immutable',
+  'BUG-007: admin JWT cannot detach workshop from submitted month by rewriting dates'
 );
 
 SELECT throws_ok(

@@ -40,6 +40,11 @@ BEGIN
 END;
 $function$;
 
+REVOKE ALL ON FUNCTION lpa.monthly_report_month_is_submitted(uuid, date) FROM PUBLIC;
+REVOKE ALL ON FUNCTION lpa.monthly_report_month_is_submitted(uuid, date) FROM anon;
+REVOKE ALL ON FUNCTION lpa.workshops_assert_report_month_mutable(uuid, date) FROM PUBLIC;
+REVOKE ALL ON FUNCTION lpa.workshops_assert_report_month_mutable(uuid, date) FROM anon;
+
 CREATE OR REPLACE FUNCTION lpa.workshops_guard_submitted_report_body()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -47,26 +52,28 @@ SECURITY DEFINER
 SET search_path = lpa, public
 AS $function$
 DECLARE
-  trainer uuid;
-  report_month date;
+  new_report_month date;
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    trainer := OLD.trainer_id;
-    report_month := OLD.report_month;
-  ELSE
-    trainer := NEW.trainer_id;
-    report_month := COALESCE(
-      NEW.report_month,
-      date_trunc('month', NEW.delivery_date::timestamp)::date
-    );
-  END IF;
-
-  PERFORM lpa.workshops_assert_report_month_mutable(trainer, report_month);
-
-  IF TG_OP = 'DELETE' THEN
+    PERFORM lpa.workshops_assert_report_month_mutable(OLD.trainer_id, OLD.report_month);
     RETURN OLD;
   END IF;
 
+  IF TG_OP = 'UPDATE' THEN
+    PERFORM lpa.workshops_assert_report_month_mutable(OLD.trainer_id, OLD.report_month);
+    new_report_month := COALESCE(
+      NEW.report_month,
+      date_trunc('month', NEW.delivery_date::timestamp)::date
+    );
+    PERFORM lpa.workshops_assert_report_month_mutable(NEW.trainer_id, new_report_month);
+    RETURN NEW;
+  END IF;
+
+  new_report_month := COALESCE(
+    NEW.report_month,
+    date_trunc('month', NEW.delivery_date::timestamp)::date
+  );
+  PERFORM lpa.workshops_assert_report_month_mutable(NEW.trainer_id, new_report_month);
   RETURN NEW;
 END;
 $function$;
