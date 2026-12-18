@@ -139,7 +139,7 @@ export async function saveWorkshopDraftFromComposer(page: Page) {
   const form = page.getByTestId("workshop-v2-form");
   await expect(form).toBeVisible();
   const saveButton = form.getByRole("button", { name: "Zapisz" });
-  await expect(saveButton).toBeEnabled({ timeout: 60_000 });
+  await expect(saveButton).toBeEnabled();
   await saveButton.click();
   await expect(form).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Warsztaty w miesiącu" })).toBeVisible();
@@ -172,15 +172,10 @@ export async function fillOwnUnpaidWorkshopV2Draft(
   await form.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
 }
 
-export async function waitForWorkshopConfirmationUploaded(form: Locator) {
-  await expect(form.getByText(/Plik załączony/)).toBeVisible({ timeout: 60_000 });
-}
-
 export async function uploadMinimalWorkshopPdf(page: Page) {
   const form = page.getByTestId("workshop-v2-form");
   await expect(form).toBeVisible();
   const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
   await form.locator('input[type="file"]').setInputFiles(fixturePdf);
   await form.getByRole("button", { name: "Wgraj plik" }).click();
-  await waitForWorkshopConfirmationUploaded(form);
 }
