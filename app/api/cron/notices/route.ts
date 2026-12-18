@@ -22,7 +22,10 @@ function resolveMailSender() {
     return createFakeMailSender();
   }
   const requireFrom = process.env.VERCEL_ENV === "production";
-  return createResendMailSender(apiKey, from, { requireFrom });
+  return createResendMailSender(apiKey, from, {
+    requireFrom,
+    replyTo: process.env.EMAIL_REPLY_TO,
+  });
 }
 
 function resolveWatcher() {
