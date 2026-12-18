@@ -71,7 +71,7 @@ export function AdminMatrixList({
   page,
   totalCount,
 }: Props) {
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
   const focusRefs = useRef(new Map<string, HTMLElement>());
   const cardFocusRefs = useRef(new Map<string, HTMLElement>());

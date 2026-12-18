@@ -58,7 +58,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
     | { status: "idle" }
     | { status: "ready"; view: Extract<Awaited<ReturnType<typeof loadAdminReportPreviewAction>>, { ok: true }>["view"] }
   >({ status: "idle" });
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
 
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${DESKTOP_MIN}px)`);
