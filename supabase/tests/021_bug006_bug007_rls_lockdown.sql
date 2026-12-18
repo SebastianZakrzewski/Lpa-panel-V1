@@ -184,14 +184,14 @@ SELECT set_config(
 
 SELECT is(
   (
-    SELECT count(*)::int
-    FROM (
+    WITH updated_rows AS (
       UPDATE lpa.monthly_reports
       SET kind = 'zero'
       WHERE id = (SELECT report_id FROM b21_ctx)
         AND status = 'submitted'
       RETURNING id
-    ) updated_rows
+    )
+    SELECT count(*)::int FROM updated_rows
   ),
   0,
   'BUG-007: admin JWT UPDATE on submitted report affects zero rows (RLS)'
@@ -209,17 +209,21 @@ SELECT throws_ok(
 
 SELECT throws_ok(
   $$
-    SET LOCAL row_security = off;
-    SET LOCAL role authenticated;
-    SELECT set_config(
-      'request.jwt.claims',
-      (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM b21_ctx),
-      true
-    );
-    UPDATE lpa.monthly_reports
-    SET version = version + 1
-    WHERE id = (SELECT report_id FROM b21_ctx)
-      AND status = 'submitted';
+    DO $inner$
+    BEGIN
+      SET LOCAL row_security = off;
+      PERFORM set_config(
+        'request.jwt.claims',
+        (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM b21_ctx),
+        true
+      );
+      SET LOCAL role authenticated;
+      UPDATE lpa.monthly_reports
+      SET version = version + 1
+      WHERE id = (SELECT report_id FROM b21_ctx)
+        AND status = 'submitted';
+    END
+    $inner$;
   $$,
   'monthly_reports: submitted reports are immutable',
   'BUG-007: immutability trigger blocks admin JWT UPDATE on submitted report'
@@ -227,15 +231,19 @@ SELECT throws_ok(
 
 SELECT throws_ok(
   $$
-    SET LOCAL row_security = off;
-    SET LOCAL role authenticated;
-    SELECT set_config(
-      'request.jwt.claims',
-      (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM b21_ctx),
-      true
-    );
-    INSERT INTO lpa.monthly_reports (trainer_id, month, kind, status, version)
-    SELECT trainer_id, report_month, 'workshops', 'open', 99 FROM b21_ctx;
+    DO $inner$
+    BEGIN
+      SET LOCAL row_security = off;
+      PERFORM set_config(
+        'request.jwt.claims',
+        (SELECT json_build_object('sub', admin_id::text, 'role', 'authenticated')::text FROM b21_ctx),
+        true
+      );
+      SET LOCAL role authenticated;
+      INSERT INTO lpa.monthly_reports (trainer_id, month, kind, status, version)
+      SELECT trainer_id, report_month, 'workshops', 'open', 99 FROM b21_ctx;
+    END
+    $inner$;
   $$,
   'monthly_reports: admin JWT cannot mutate monthly reports',
   'BUG-007: immutability trigger blocks admin JWT INSERT'
