@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { loadAdminReportPreviewAction } from "@/features/admin/actions/load-admin-report-preview-action";
 import { AdminSubmittedReportPreview } from "@/features/admin/components/admin-submitted-report-preview";
@@ -52,6 +52,14 @@ type Props = {
 
 const DESKTOP_MIN = 1024;
 
+function subscribeNoop() {
+  return () => {};
+}
+
+function readMatrixClientReady() {
+  return true;
+}
+
 type PreviewState =
   | { status: "idle" }
   | { status: "loading"; reportId: string; focusKey: string }
@@ -77,7 +85,7 @@ export function AdminMatrixList({
   showAll,
 }: Props) {
   const [isDesktop, setIsDesktop] = useState(true);
-  const [clientReady, setClientReady] = useState(false);
+  const clientReady = useSyncExternalStore(subscribeNoop, readMatrixClientReady, () => false);
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
   const focusRefs = useRef(new Map<string, HTMLElement>());
   const cardFocusRefs = useRef(new Map<string, HTMLElement>());
@@ -99,7 +107,6 @@ export function AdminMatrixList({
     const syncViewport = () => setIsDesktop(mq.matches);
     syncViewport();
     mq.addEventListener("change", syncViewport);
-    setClientReady(true);
     return () => mq.removeEventListener("change", syncViewport);
   }, []);
 
