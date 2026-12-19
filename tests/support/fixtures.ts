@@ -485,3 +485,61 @@ export const hasLocalSupabaseForFixtures = (): boolean => {
     return false;
   }
 };
+
+const SETTLEMENT_FIXTURE_AGREEMENT_ID = "a0000000-0000-4000-8000-00000000f4a1";
+const SETTLEMENT_FIXTURE_CHILD_RATE_ID = "a0000000-0000-4000-8000-00000000f4c1";
+const SETTLEMENT_FIXTURE_HOUR_RATE_ID = "a0000000-0000-4000-8000-00000000f4b1";
+
+/** Synthetic agreement rates for submit → settlement integration paths (BUG-017). */
+export function insertSettlementAgreementRates(options?: {
+  childRateGrosz?: number;
+  hourRateGrosz?: number;
+}) {
+  const childRateGrosz = options?.childRateGrosz ?? 100;
+  const hourRateGrosz = options?.hourRateGrosz ?? 100;
+  const dbUrl = resolveLocalDatabaseUrl();
+  assertLocalDatabaseUrl(dbUrl);
+  assertUuid(SETTLEMENT_FIXTURE_AGREEMENT_ID);
+  assertUuid(SETTLEMENT_FIXTURE_CHILD_RATE_ID);
+  assertUuid(SETTLEMENT_FIXTURE_HOUR_RATE_ID);
+  execPsql(
+    dbUrl,
+    `
+      INSERT INTO lpa.agreements (id, code, name, valid)
+      VALUES (
+        :'agreement_id'::uuid,
+        'integration-settlement-fixture',
+        'Integration settlement fixture agreement',
+        daterange('2020-01-01', NULL)
+      )
+      ON CONFLICT (id) DO NOTHING;
+
+      INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
+      VALUES
+        (
+          :'child_rate_id'::uuid,
+          :'agreement_id'::uuid,
+          'child',
+          'trainer_pays_foundation',
+          :'child_rate_grosz'::int,
+          daterange('2020-01-01', NULL)
+        ),
+        (
+          :'hour_rate_id'::uuid,
+          :'agreement_id'::uuid,
+          'hour',
+          'foundation_pays_trainer',
+          :'hour_rate_grosz'::int,
+          daterange('2020-01-01', NULL)
+        )
+      ON CONFLICT (id) DO NOTHING;
+    `,
+    {
+      agreement_id: SETTLEMENT_FIXTURE_AGREEMENT_ID,
+      child_rate_id: SETTLEMENT_FIXTURE_CHILD_RATE_ID,
+      hour_rate_id: SETTLEMENT_FIXTURE_HOUR_RATE_ID,
+      child_rate_grosz: String(childRateGrosz),
+      hour_rate_grosz: String(hourRateGrosz),
+    },
+  );
+}

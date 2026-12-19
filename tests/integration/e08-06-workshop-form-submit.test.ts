@@ -13,6 +13,7 @@ import {
 import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
+  insertSettlementAgreementRates,
   markFacilitySqlSubmitReady,
   markWorkshopV2SubmitReady,
 } from "../support/fixtures";
@@ -126,6 +127,7 @@ describe("integration / E08-06 workshop form and submit", () => {
       markFacilitySqlSubmitReady(facility!.id);
 
       const month = "2026-12-01";
+      insertSettlementAgreementRates({ hourRateGrosz: 100 });
       const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
       const workshopId = crypto.randomUUID();
       await insertWorkshop(trainer.client, {

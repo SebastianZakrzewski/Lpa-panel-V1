@@ -10,7 +10,10 @@ export const SETTLEMENTS_CARD_TRAINER_ACCRUED = "Do wypłaty · naliczone";
 export const SETTLEMENTS_CARD_TRAINER_PENDING = "Do wypłaty · oczekujące";
 
 export const SETTLEMENTS_COL_FACILITY = "Placówka";
+export const SETTLEMENTS_COL_BILLING_MODEL = "Model rozliczenia";
 export const SETTLEMENTS_COL_TERMIN = "Termin realizacji";
+export const SETTLEMENTS_FILTER_LABEL = "Model rozliczenia";
+export const SETTLEMENTS_FILTER_ALL = "Wszystkie modele";
 export const SETTLEMENTS_COL_BASIS = "Podstawa";
 export const SETTLEMENTS_COL_QUANTITY = "Ilość × stawka";
 export const SETTLEMENTS_COL_DIRECTION = "Kierunek";

@@ -45,6 +45,26 @@ SELECT lives_ok($$
     INSERT INTO lpa.monthly_reports (id, trainer_id, month, kind, status, version)
     VALUES (rep, uid, m, 'workshops', 'open', 1);
 
+    INSERT INTO lpa.agreements (id, code, name, valid)
+    VALUES (
+      'a0000000-0000-4000-8000-00000000e815',
+      'pgtap-e08-06-settlement',
+      'pgTAP E08-06 settlement agreement',
+      daterange('2020-01-01', NULL)
+    )
+    ON CONFLICT (id) DO NOTHING;
+
+    INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
+    VALUES (
+      'a0000000-0000-4000-8000-00000000e816',
+      'a0000000-0000-4000-8000-00000000e815',
+      'hour',
+      'foundation_pays_trainer',
+      100,
+      daterange('2020-01-01', NULL)
+    )
+    ON CONFLICT (id) DO NOTHING;
+
     INSERT INTO lpa.workshops (
       id, trainer_id, facility_id, delivery_date, delivery_end_date, state,
       organizer, children, teaching_periods,
