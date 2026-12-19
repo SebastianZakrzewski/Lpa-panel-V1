@@ -107,6 +107,7 @@ export function mapWorkshopRowForExport(
     firstName: row.trainers.first_name,
     lastName: row.trainers.last_name,
     companyName: row.trainers.company_name,
+    email: row.trainers.email,
   });
   const facility = row.facilities;
   const declaration = declarationCellsForExport(embed.declaration_at, companyName);

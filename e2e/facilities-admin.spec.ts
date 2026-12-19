@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { ADMIN_BLANK_PROFILE_DATA } from "../features/admin/domain/admin-messages";
 import { latestConfirmationLink, submitSignup } from "./helpers/auth-signup";
 import {
   insertNewestAdminFacility,
@@ -69,7 +70,7 @@ test.describe("E02 admin facilities @desktop", () => {
     await expect(page.getByText("Własna placówka trenera")).not.toBeVisible();
   });
 
-  test("admin sees company fallback, preview without save control (E02-REQ-91, 104, 109)", async ({
+  test("admin sees profile blank fallback in list and company fallback in preview (E02-REQ-91, 104, 109)", async ({
     page,
   }, testInfo) => {
     skipUnlessAdminDesktop(testInfo);
@@ -85,7 +86,9 @@ test.describe("E02 admin facilities @desktop", () => {
       const rowButton = page.getByRole("button", { name: new RegExp(fixture.name) });
       const tableRow = page.getByRole("row").filter({ has: rowButton });
       await expect(rowButton).toBeVisible();
-      await expect(tableRow.getByText("Profil bez nazwy firmy", { exact: true })).toBeVisible();
+      await expect(
+        tableRow.getByText(ADMIN_BLANK_PROFILE_DATA, { exact: true }),
+      ).toBeVisible();
       await rowButton.click();
       const preview = page.getByLabel("Podgląd placówki");
       await expect(preview).toBeVisible();

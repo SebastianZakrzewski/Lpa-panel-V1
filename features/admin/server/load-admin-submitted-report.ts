@@ -127,6 +127,7 @@ export async function loadAdminSubmittedReport(
       firstName: trainer?.first_name ?? null,
       lastName: trainer?.last_name ?? null,
       companyName: trainer?.company_name ?? null,
+      email: trainer?.email ?? null,
     }),
     workshops,
   };
