@@ -141,7 +141,6 @@ describe("MonthReportEditor upload sync", () => {
       fileInput,
       new File(["%PDF"], "minimal.pdf", { type: "application/pdf" }),
     );
-    await user.click(screen.getByRole("button", { name: "Zapisz" }));
 
     await waitFor(() => {
       expect(saveWorkshopDraftAction).toHaveBeenCalled();
@@ -149,12 +148,14 @@ describe("MonthReportEditor upload sync", () => {
     });
 
     await waitFor(() => {
+      expect(screen.getByText(/Plik załączony/)).toBeTruthy();
+    });
+    await user.click(screen.getByRole("button", { name: "Anuluj" }));
+    await waitFor(() => {
       expect(screen.queryByText(GAP_FILE_MESSAGE)).toBeNull();
     });
     const submitButton = screen.getByRole("button", { name: "Złóż raport" });
     expect(submitButton).toHaveProperty("disabled", false);
-    await waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
-    });
+    expect(refresh).not.toHaveBeenCalled();
   });
 });

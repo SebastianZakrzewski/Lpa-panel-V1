@@ -53,8 +53,8 @@ test.describe("E08-06 workshop v2 and submit dialog", () => {
       await form.getByLabel(/Opis zajęć/).fill("Opis testowy zajęć bez danych osobowych.");
 
       const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-      await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-      await page.getByRole("button", { name: "Wgraj plik" }).click();
+      await form.locator('input[type="file"]').setInputFiles(fixturePdf);
+      await expect(form.getByText(/Plik załączony/)).toBeVisible({ timeout: 60_000 });
 
       await saveWorkshopDraftFromComposer(page);
 

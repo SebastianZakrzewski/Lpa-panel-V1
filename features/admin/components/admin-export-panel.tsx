@@ -13,7 +13,7 @@ import {
 import { cx } from "@/utils/cx";
 
 type Props = {
-  /** Month ISO for export rows; null when the URL has no `month` query (controls stay disabled). */
+  /** Month ISO for export rows; null only when callers intentionally omit a month. */
   exportMonth: string | null;
 };
 

@@ -20,9 +20,10 @@ export async function openSubmitDialogOnMonth(page: Page, monthYm: string): Prom
       dateFrom: `${monthYm}-10`,
     });
 
+    const form = page.getByTestId("workshop-v2-form");
     const fixturePdf = path.join(process.cwd(), "tests/fixtures/minimal.pdf");
-    await page.locator('input[type="file"]').setInputFiles(fixturePdf);
-    await page.getByRole("button", { name: "Wgraj plik" }).click();
+    await form.locator('input[type="file"]').setInputFiles(fixturePdf);
+    await expect(form.getByText(/Plik załączony/)).toBeVisible({ timeout: 60_000 });
     await saveWorkshopDraftFromComposer(page);
     await expect(
       page.getByRole("list", { name: "Warsztaty w miesiącu" }).getByText("Warsztat 1"),
