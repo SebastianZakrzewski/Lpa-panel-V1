@@ -9,11 +9,14 @@ import {
   ADMIN_DRAFT_CELL_SENTENCE,
   ADMIN_EMPTY_TRAINERS,
   ADMIN_MATRIX_CAPTION,
+  ADMIN_MATRIX_SHOW_ALL,
+  ADMIN_MATRIX_SHOW_PAGED,
   ADMIN_NEXT_PAGE,
   ADMIN_OPEN_REPORT_LABEL,
   ADMIN_PREV_PAGE,
 } from "@/features/admin/domain/admin-messages";
 import {
+  formatAdminMatrixRangeLabel,
   formatAdminPagerLabel,
   ADMIN_MATRIX_PAGE_SIZE,
 } from "@/features/admin/domain/admin-matrix-paging";
@@ -44,6 +47,7 @@ type Props = {
   trainers: MatrixTrainerRowView[];
   page: number;
   totalCount: number;
+  showAll: boolean;
 };
 
 const DESKTOP_MIN = 1024;
@@ -70,6 +74,7 @@ export function AdminMatrixList({
   trainers,
   page,
   totalCount,
+  showAll,
 }: Props) {
   const [isDesktop, setIsDesktop] = useState(true);
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
@@ -79,6 +84,14 @@ export function AdminMatrixList({
   const restoreFocusKeyRef = useRef<string | null>(null);
   const totalPages = Math.max(1, Math.ceil(totalCount / ADMIN_MATRIX_PAGE_SIZE));
   const monthQs = formatAdminMonthSearchParam(selectedMonth);
+  const allQs = showAll ? "&all=1" : "";
+  const rangeLabel = formatAdminMatrixRangeLabel({
+    page,
+    pageSize: ADMIN_MATRIX_PAGE_SIZE,
+    pageRowCount: trainers.length,
+    totalCount,
+    showAll,
+  });
 
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${DESKTOP_MIN}px)`);
@@ -132,17 +145,20 @@ export function AdminMatrixList({
     setPreview({ status: "ready", reportId, focusKey, view: result.view });
   }, []);
 
-  if (trainers.length === 0) {
-    return (
-      <div className={TRAINER_HUB_MAIN_CLASS}>
-        <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
-          {ADMIN_EMPTY_TRAINERS}
-        </p>
-      </div>
-    );
-  }
+  const showAllToggle = showAll ? (
+    <Link href={`/admin/matrix?month=${monthQs}`} className="text-sm font-medium text-brand-secondary">
+      {ADMIN_MATRIX_SHOW_PAGED}
+    </Link>
+  ) : (
+    <Link
+      href={`/admin/matrix?month=${monthQs}&all=1`}
+      className="text-sm font-medium text-brand-secondary"
+    >
+      {ADMIN_MATRIX_SHOW_ALL}
+    </Link>
+  );
 
-  const pager = (
+  const pager = !showAll && totalCount > ADMIN_MATRIX_PAGE_SIZE && (
     <nav
       className={cx(
         "flex flex-wrap items-center gap-3",
@@ -152,13 +168,37 @@ export function AdminMatrixList({
     >
       <span>{formatAdminPagerLabel(page, totalPages)}</span>
       {page > 1 && (
-        <Link href={`/admin/matrix?month=${monthQs}&page=${page - 1}`}>{ADMIN_PREV_PAGE}</Link>
+        <Link href={`/admin/matrix?month=${monthQs}&page=${page - 1}${allQs}`}>
+          {ADMIN_PREV_PAGE}
+        </Link>
       )}
       {page < totalPages && (
-        <Link href={`/admin/matrix?month=${monthQs}&page=${page + 1}`}>{ADMIN_NEXT_PAGE}</Link>
+        <Link href={`/admin/matrix?month=${monthQs}&page=${page + 1}${allQs}`}>
+          {ADMIN_NEXT_PAGE}
+        </Link>
       )}
     </nav>
   );
+
+  if (trainers.length === 0) {
+    return (
+      <div className={cx(TRAINER_HUB_MAIN_CLASS, TRAINER_HUB_SECTION_GAP_CLASS)}>
+        <header className="space-y-1">
+          <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Macierz raportów</h1>
+          <p className={TRAINER_HUB_BODY_TEXT_CLASS}>{ADMIN_MATRIX_CAPTION}</p>
+        </header>
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+            {rangeLabel}
+          </p>
+          {totalCount > 0 && showAllToggle}
+        </div>
+        <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+          {ADMIN_EMPTY_TRAINERS}
+        </p>
+      </div>
+    );
+  }
 
   const selectedMonthCell = (row: MatrixTrainerRowView) =>
     row.monthCells?.find((cell) => cell.month === selectedMonth);
@@ -176,6 +216,12 @@ export function AdminMatrixList({
           <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Macierz raportów</h1>
           <p className={TRAINER_HUB_BODY_TEXT_CLASS}>{ADMIN_MATRIX_CAPTION}</p>
         </header>
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+            {rangeLabel}
+          </p>
+          {showAllToggle}
+        </div>
         {pager}
         {!isDesktop && (
           <ul className="flex flex-col gap-3">
