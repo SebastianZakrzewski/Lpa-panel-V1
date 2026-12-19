@@ -19,6 +19,7 @@ import { assertLocalDatabaseUrl, assertUuid, execPsql } from "../../scripts/loca
 import {
   createTrainerFixture,
   hasLocalSupabaseForFixtures,
+  insertSettlementAgreementRates,
   markFacilitySqlSubmitReady,
   markWorkshopV2SubmitReady,
   resolveLocalDatabaseUrl,
@@ -104,6 +105,7 @@ describe("integration / E03 month report", () => {
         markFacilitySqlSubmitReady(row.id);
       }
       const month = "2026-06-01";
+      insertSettlementAgreementRates({ hourRateGrosz: 100 });
       const { data: report } = await insertOpenWorkshopsReport(trainer.client, trainer.userId, month);
       expect(report).toBeTruthy();
 

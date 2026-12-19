@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(41);
+SELECT plan(43);
 
 SELECT ok(
   EXISTS (
@@ -121,6 +121,35 @@ SELECT lives_ok($$
 
     INSERT INTO lpa.app_config (id, launch_at, reporting_deadline_day, reporting_start_month)
     VALUES (true, m, 15, m)
+    ON CONFLICT (id) DO NOTHING;
+
+    INSERT INTO lpa.agreements (id, code, name, valid)
+    VALUES (
+      'a0000000-0000-4000-8000-00000000e301',
+      'pgtap-e03-settlement',
+      'pgTAP E03 settlement agreement',
+      daterange('2020-01-01', NULL)
+    )
+    ON CONFLICT (id) DO NOTHING;
+
+    INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
+    VALUES
+      (
+        'a0000000-0000-4000-8000-00000000e311',
+        'a0000000-0000-4000-8000-00000000e301',
+        'child',
+        'trainer_pays_foundation',
+        100,
+        daterange('2020-01-01', NULL)
+      ),
+      (
+        'a0000000-0000-4000-8000-00000000e312',
+        'a0000000-0000-4000-8000-00000000e301',
+        'hour',
+        'foundation_pays_trainer',
+        100,
+        daterange('2020-01-01', NULL)
+      )
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO lpa.facilities (
@@ -430,6 +459,24 @@ SELECT is(
   ),
   NULL::integer,
   'own unpaid freeze amount stays null'
+);
+
+SELECT is(
+  (SELECT count(*)::int FROM lpa.settlement_items WHERE workshop_id = (SELECT workshop_id FROM e03_ctx)),
+  1,
+  'BUG-017 submit creates settlement item for own unpaid workshop'
+);
+
+SELECT is(
+  (
+    SELECT v.amount_grosz
+    FROM lpa.settlement_item_versions v
+    INNER JOIN lpa.settlement_items si ON si.id = v.item_id
+    WHERE si.workshop_id = (SELECT workshop_id FROM e03_ctx)
+      AND v.version = si.current_version
+  ),
+  0,
+  'BUG-017 own unpaid settlement version amount is zero'
 );
 
 SELECT is(

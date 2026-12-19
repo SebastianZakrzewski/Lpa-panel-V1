@@ -73,6 +73,35 @@ BEGIN
     reporting_deadline_day = EXCLUDED.reporting_deadline_day,
     reporting_start_month = EXCLUDED.reporting_start_month;
 
+  INSERT INTO lpa.agreements (id, code, name, valid)
+  VALUES (
+    'a0000000-0000-4000-8000-00000000f4a1',
+    'TEST/E2E/1',
+    'Synthetic E2E settlement agreement',
+    daterange('2020-01-01', NULL)
+  )
+  ON CONFLICT (id) DO NOTHING;
+
+  INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
+  VALUES
+    (
+      'a0000000-0000-4000-8000-00000000f4c1',
+      'a0000000-0000-4000-8000-00000000f4a1',
+      'child',
+      'trainer_pays_foundation',
+      100,
+      daterange('2020-01-01', NULL)
+    ),
+    (
+      'a0000000-0000-4000-8000-00000000f4b1',
+      'a0000000-0000-4000-8000-00000000f4a1',
+      'hour',
+      'foundation_pays_trainer',
+      100,
+      daterange('2020-01-01', NULL)
+    )
+  ON CONFLICT (id) DO NOTHING;
+
   INSERT INTO lpa.facilities (
     id, owner_trainer_id, kind, name, city, postal_code, address, phone, email, created_at
   )

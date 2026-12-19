@@ -314,6 +314,26 @@ SELECT lives_ok($tap$
       course_text = 'Opis pgTAP.'
     WHERE id = ws;
 
+    INSERT INTO lpa.agreements (id, code, name, valid)
+    VALUES (
+      'a0000000-0000-4000-8000-00000000e401',
+      'pgtap-e04-settlement',
+      'pgTAP E04 settlement agreement',
+      daterange('2020-01-01', NULL)
+    )
+    ON CONFLICT (id) DO NOTHING;
+
+    INSERT INTO lpa.agreement_rates (id, agreement_id, basis, direction, rate_grosz, valid)
+    VALUES (
+      'a0000000-0000-4000-8000-00000000e411',
+      'a0000000-0000-4000-8000-00000000e401',
+      'child',
+      'trainer_pays_foundation',
+      100,
+      daterange('2020-01-01', NULL)
+    )
+    ON CONFLICT (id) DO NOTHING;
+
     submitted := lpa.submit_monthly_report(mr.id, mr.version, true);
     IF submitted.status <> 'submitted' THEN
       RAISE EXCEPTION 'backlog workshop submit expected submitted';

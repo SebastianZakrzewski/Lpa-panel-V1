@@ -1,11 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { SettlementLineInput } from "@/features/settlements/domain/settlement-ledger";
+import { mapOrganizerToModel } from "@/features/report/domain/workshop-report";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database, "lpa">;
 
 type WorkshopEmbed = {
+  organizer: string | null;
+  own_pricing: string | null;
   delivery_date: string | null;
   delivery_end_date: string | null;
   facilities: { name: string | null; city: string | null } | { name: string | null; city: string | null }[] | null;
@@ -23,6 +26,8 @@ const ITEM_SELECT = `
   status,
   current_version,
   workshops (
+    organizer,
+    own_pricing,
     delivery_date,
     delivery_end_date,
     facilities ( name, city )
@@ -96,6 +101,7 @@ export async function listTrainerSettlementLines(
       facilityLabel: facilitySettlementLabel(facility?.name ?? null, facility?.city ?? null),
       deliveryStart: workshop?.delivery_date ?? null,
       deliveryEnd: workshop?.delivery_end_date ?? null,
+      billingModel: mapOrganizerToModel(workshop?.organizer ?? null, workshop?.own_pricing ?? null),
       basis: version.basis,
       direction: version.direction,
       quantity: version.quantity,

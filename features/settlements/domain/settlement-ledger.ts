@@ -1,8 +1,15 @@
+import {
+  mapOrganizerToModel,
+  MODEL_SELECT_LABELS,
+  type WorkshopModelKey,
+} from "@/features/report/domain/workshop-report";
+
 export type SettlementLineInput = {
   id: string;
   facilityLabel: string;
   deliveryStart: string | null;
   deliveryEnd: string | null;
+  billingModel: WorkshopModelKey;
   basis: string;
   direction: string;
   quantity: number;
@@ -10,6 +17,27 @@ export type SettlementLineInput = {
   amountGrosz: number;
   status: string;
 };
+
+export type SettlementBillingModelFilter = WorkshopModelKey | "all";
+
+export function parseSettlementBillingModelFilter(
+  value: string | null | undefined,
+): SettlementBillingModelFilter {
+  if (value === "kf" || value === "own_paid" || value === "own_unpaid") {
+    return value;
+  }
+  return "all";
+}
+
+export function filterSettlementLinesByBillingModel(
+  lines: readonly SettlementLineInput[],
+  filter: SettlementBillingModelFilter,
+): SettlementLineInput[] {
+  if (filter === "all") {
+    return [...lines];
+  }
+  return lines.filter((line) => line.billingModel === filter);
+}
 
 export type SettlementAmountPair = {
   accruedGrosz: number;
@@ -20,6 +48,7 @@ export type SettlementLineView = {
   id: string;
   facilityLabel: string;
   terminLabel: string;
+  billingModelLabel: string;
   basisLabel: string;
   quantityRateLabel: string;
   directionLabel: string;
@@ -117,11 +146,14 @@ export function formatSettlementTermin(
   return `${first.getUTCDate()} ${monthYear(first)} – ${last.getUTCDate()} ${monthYear(last)}`;
 }
 
-function countsTowardSums(status: string): "accrued" | "pending" | null {
-  if (ACCRUED_STATUSES.has(status)) {
+function countsTowardSums(line: SettlementLineInput): "accrued" | "pending" | null {
+  if (line.billingModel === "own_unpaid" || line.amountGrosz === 0) {
+    return null;
+  }
+  if (ACCRUED_STATUSES.has(line.status)) {
     return "accrued";
   }
-  if (PENDING_STATUSES.has(status)) {
+  if (PENDING_STATUSES.has(line.status)) {
     return "pending";
   }
   return null;
@@ -131,12 +163,35 @@ function emptyPair(): SettlementAmountPair {
   return { accruedGrosz: 0, pendingGrosz: 0 };
 }
 
-export function buildSettlementLedger(lines: readonly SettlementLineInput[]): SettlementLedger {
+function toLineView(line: SettlementLineInput): SettlementLineView {
+  const quantityRateLabel =
+    line.billingModel === "own_unpaid"
+      ? "—"
+      : `${line.quantity} × ${formatSettlementPln(line.rateGrosz)}`;
+
+  return {
+    id: line.id,
+    facilityLabel: line.facilityLabel.trim() === "" ? "—" : line.facilityLabel,
+    terminLabel: formatSettlementTermin(line.deliveryStart, line.deliveryEnd),
+    billingModelLabel: MODEL_SELECT_LABELS[line.billingModel],
+    basisLabel: BASIS_LABELS[line.basis] ?? line.basis,
+    quantityRateLabel,
+    directionLabel: DIRECTION_LABELS[line.direction] ?? "—",
+    amountLabel: formatSettlementPln(line.amountGrosz),
+    statusLabel: STATUS_LABELS[line.status] ?? line.status,
+    statusTone: line.status === "eligible" ? "accent" : "neutral",
+  };
+}
+
+export function buildSettlementLedger(
+  lines: readonly SettlementLineInput[],
+  displayLines: readonly SettlementLineInput[] = lines,
+): SettlementLedger {
   const payFoundation = emptyPair();
   const payTrainer = emptyPair();
 
   for (const line of lines) {
-    const bucket = countsTowardSums(line.status);
+    const bucket = countsTowardSums(line);
     if (!bucket) {
       continue;
     }
@@ -155,16 +210,6 @@ export function buildSettlementLedger(lines: readonly SettlementLineInput[]): Se
   return {
     payFoundation,
     payTrainer,
-    lines: lines.map((line) => ({
-      id: line.id,
-      facilityLabel: line.facilityLabel.trim() === "" ? "—" : line.facilityLabel,
-      terminLabel: formatSettlementTermin(line.deliveryStart, line.deliveryEnd),
-      basisLabel: BASIS_LABELS[line.basis] ?? line.basis,
-      quantityRateLabel: `${line.quantity} × ${formatSettlementPln(line.rateGrosz)}`,
-      directionLabel: DIRECTION_LABELS[line.direction] ?? "—",
-      amountLabel: formatSettlementPln(line.amountGrosz),
-      statusLabel: STATUS_LABELS[line.status] ?? line.status,
-      statusTone: line.status === "eligible" ? "accent" : "neutral",
-    })),
+    lines: displayLines.map(toLineView),
   };
 }
