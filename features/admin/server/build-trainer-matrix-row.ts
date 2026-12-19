@@ -14,12 +14,17 @@ export type MatrixMonthCellView = {
   kind: "workshops" | "zero" | null;
   timing: MonthTiming | null;
   reportId: string | null;
+  licenceLabel: string;
 };
 
 export type MatrixTrainerRowView = {
   trainerId: string;
   /** Resolved for admin UI (AD-108). */
   displayName: string;
+  firstName: string;
+  lastName: string;
+  companyName: string | null;
+  email: string | null;
   createdAt: string;
   monthCells: MatrixMonthCellView[] | null;
 };
@@ -30,6 +35,7 @@ function displayNameForTrainer(trainer: AdminTrainerListRow): string {
     firstName: trainer.first_name,
     lastName: trainer.last_name,
     companyName: trainer.company_name,
+    email: trainer.email,
   });
 }
 
@@ -56,12 +62,21 @@ export function buildMatrixTrainerRow(input: {
   columnMonths: string[];
   timingByMonth: Map<string, MonthTiming>;
   reportsByMonth: Map<string, MonthlyReportSnapshot>;
+  licenceLabelByMonth?: Map<string, string>;
 }): MatrixTrainerRowView {
+  const baseRow = {
+    trainerId: input.trainer.id,
+    displayName: displayNameForTrainer(input.trainer),
+    firstName: input.trainer.first_name,
+    lastName: input.trainer.last_name,
+    companyName: input.trainer.company_name,
+    email: input.trainer.email,
+    createdAt: input.trainer.created_at,
+  };
+
   if (!input.trainer.first_reporting_month) {
     return {
-      trainerId: input.trainer.id,
-      displayName: displayNameForTrainer(input.trainer),
-      createdAt: input.trainer.created_at,
+      ...baseRow,
       monthCells: null,
     };
   }
@@ -76,13 +91,12 @@ export function buildMatrixTrainerRow(input: {
       kind,
       timing: input.timingByMonth.get(month) ?? null,
       reportId: report?.id ?? null,
+      licenceLabel: input.licenceLabelByMonth?.get(month) ?? "—",
     };
   });
 
   return {
-    trainerId: input.trainer.id,
-    displayName: displayNameForTrainer(input.trainer),
-    createdAt: input.trainer.created_at,
+    ...baseRow,
     monthCells,
   };
 }

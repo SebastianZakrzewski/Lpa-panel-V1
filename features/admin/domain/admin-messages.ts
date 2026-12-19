@@ -8,6 +8,22 @@ export const ADMIN_DRAFT_CELL_SENTENCE = "Szkic. Treść jest niewidoczna.";
 export const ADMIN_OPEN_REPORT_LABEL = "Otwórz";
 export const ADMIN_BLANK_COMPANY = "Profil bez nazwy firmy";
 export const ADMIN_BLANK_CONTRACT_SETTLEMENT = "Profil bez danych rozliczeniowych";
+export const ADMIN_BLANK_PROFILE_DATA = "Profil bez danych";
+export const ADMIN_TRAINERS_SEARCH_PLACEHOLDER =
+  "Szukaj po imieniu, nazwisku, firmie lub e-mailu…";
+export const ADMIN_MATRIX_SHOW_ALL = "Pokaż wszystkich";
+export const ADMIN_MATRIX_SHOW_PAGED = "Tryb stronicowany";
+
+export function formatAdminTrainerTotalCount(count: number): string {
+  if (count === 1) {
+    return "1 trener";
+  }
+  return `${count} trenerów`;
+}
+
+export function formatAdminTrainerFilteredCount(shown: number, total: number): string {
+  return `Wyświetlono ${shown} z ${total} trenerów`;
+}
 export const ADMIN_MATRIX_CAPTION =
   "Macierz miesięcy — trenerzy w wierszach, miesiące w kolumnach.";
 export const ADMIN_PREV_PAGE = "Poprzednia";

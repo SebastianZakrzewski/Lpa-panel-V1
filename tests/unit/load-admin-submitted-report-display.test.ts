@@ -1,9 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-import {
-  ADMIN_BLANK_COMPANY,
-  ADMIN_BLANK_CONTRACT_SETTLEMENT,
-} from "@/features/admin/domain/admin-messages";
+import { ADMIN_BLANK_PROFILE_DATA } from "@/features/admin/domain/admin-messages";
 
 const fetchSubmittedMonthlyReportById = vi.fn();
 const listSubmittedWorkshopsForReportMonth = vi.fn();
@@ -65,13 +62,14 @@ describe("loadAdminSubmittedReport trainer display (AD-108)", () => {
     }
   });
 
-  it("uses company fallback for invoice settlement without company name", async () => {
+  it("uses personal names for invoice settlement without company name", async () => {
     fetchTrainerCompanyName.mockResolvedValue({
       data: {
         company_name: null,
         settlement_kind: "invoice",
         first_name: "Imie",
         last_name: "Nazwisko",
+        email: "trener@example.com",
       },
       error: null,
     });
@@ -81,8 +79,8 @@ describe("loadAdminSubmittedReport trainer display (AD-108)", () => {
     const view = await loadAdminSubmittedReport(reportId);
     expect(view.ok).toBe(true);
     if (view.ok) {
-      expect(view.trainerDisplayName).toBe(ADMIN_BLANK_COMPANY);
-      expect(view.trainerDisplayName).not.toBe(ADMIN_BLANK_CONTRACT_SETTLEMENT);
+      expect(view.trainerDisplayName).toBe("Imie Nazwisko");
+      expect(view.trainerDisplayName).not.toBe(ADMIN_BLANK_PROFILE_DATA);
     }
   });
 });

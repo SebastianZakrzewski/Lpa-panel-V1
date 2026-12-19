@@ -33,8 +33,8 @@ import {
 import { formatLicencePln } from "@/features/report/domain/workshop-report";
 
 describe("E06 admin domain REQs", () => {
-  it("matrix page size is 25 (E06-REQ-08)", () => {
-    expect(ADMIN_MATRIX_PAGE_SIZE).toBe(25);
+  it("matrix page size is 50 (E06-REQ-08, BUG-021)", () => {
+    expect(ADMIN_MATRIX_PAGE_SIZE).toBe(50);
   });
 
   it("pager label format (E06-REQ-62)", () => {

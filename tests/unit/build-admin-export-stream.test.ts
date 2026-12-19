@@ -64,6 +64,7 @@ function submittedRow(id: string): SubmittedWorkshopExportRow {
       company_name: "Firma",
       first_name: "Anna",
       last_name: "Test",
+      email: "anna@example.com",
       settlement_kind: "invoice",
       created_at: "2026-01-01T00:00:00Z",
       monthly_reports: [

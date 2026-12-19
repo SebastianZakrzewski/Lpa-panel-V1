@@ -2,11 +2,13 @@ import {
   listAdminTrainersOrdered,
   listMonthlyReportsForTrainers,
 } from "@/features/admin/repositories/admin-matrix-repository";
+import { listAllSubmittedWorkshopRowsForMonth } from "@/features/admin/repositories/admin-export-read-repository";
 import {
   buildMatrixTrainerRow,
   classifyTrainerMonthsForMatrix,
   type MatrixTrainerRowView,
 } from "@/features/admin/server/build-trainer-matrix-row";
+import { buildLicenceLabelByTrainerForMonth } from "@/features/admin/server/build-trainer-licence-labels";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type AdminTrainersPageData =
@@ -36,11 +38,14 @@ export async function loadAdminTrainersPage(input: {
 
   const trainers = trainersResult.data ?? [];
   const trainerIds = trainers.map((row) => row.id);
-  const { data: reportRows, error: reportError } = await listMonthlyReportsForTrainers(
-    supabase,
-    trainerIds,
-  );
-  if (reportError) {
+  const [{ data: reportRows, error: reportError }, workshopBundle] = await Promise.all([
+    listMonthlyReportsForTrainers(supabase, trainerIds),
+    listAllSubmittedWorkshopRowsForMonth(supabase, input.selectedMonth),
+  ]);
+  if (reportError || workshopBundle.error) {
+    return { ok: false, reason: "read-error" };
+  }
+  if (workshopBundle.mismatch) {
     return { ok: false, reason: "read-error" };
   }
 
@@ -53,6 +58,23 @@ export async function loadAdminTrainersPage(input: {
 
   const deadlineDay = config?.reporting_deadline_day ?? 5;
   const reportingStartMonth = config?.reporting_start_month ?? "2026-01-01";
+
+  const reportForSelectedMonth = new Map<
+    string,
+    { kind: string; status: string } | undefined
+  >();
+  for (const row of reportRows ?? []) {
+    if (row.month === input.selectedMonth) {
+      reportForSelectedMonth.set(row.trainer_id, { kind: row.kind, status: row.status });
+    }
+  }
+
+  const licenceByTrainer = buildLicenceLabelByTrainerForMonth({
+    month: input.selectedMonth,
+    trainerIds,
+    workshopRows: workshopBundle.rows,
+    reportByTrainerId: reportForSelectedMonth,
+  });
 
   const trainerViews = trainers.map((trainer) => {
     const trainerReports = reportsByTrainer.get(trainer.id) ?? [];
@@ -78,11 +100,15 @@ export async function loadAdminTrainersPage(input: {
       ]),
     );
 
+    const licenceLabel = licenceByTrainer.get(trainer.id);
     return buildMatrixTrainerRow({
       trainer,
       columnMonths,
       timingByMonth,
       reportsByMonth,
+      licenceLabelByMonth: licenceLabel
+        ? new Map([[input.selectedMonth, licenceLabel]])
+        : undefined,
     });
   });
 
