@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X as CloseIcon } from "@untitledui/icons";
 
@@ -49,8 +49,7 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
   }, [menuOpen]);
 
   return (
-    <Suspense fallback={null}>
-      <RouteNavigationProgressProvider>
+    <RouteNavigationProgressProvider>
     <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
       <SkipToMainLink />
       <TrainerTopBar
@@ -115,7 +114,6 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
         </div>
       ) : null}
     </div>
-      </RouteNavigationProgressProvider>
-    </Suspense>
+    </RouteNavigationProgressProvider>
   );
 }

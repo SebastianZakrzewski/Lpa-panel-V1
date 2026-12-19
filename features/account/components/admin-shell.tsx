@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
 import type { AppRole } from "@/features/account/domain/app-role";
@@ -27,8 +27,7 @@ export function AdminShell({ children, roles }: AdminShellProps) {
   const [railCollapsed, setRailCollapsed] = useState(false);
 
   return (
-    <Suspense fallback={null}>
-      <RouteNavigationProgressProvider>
+    <RouteNavigationProgressProvider>
     <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
       <SkipToMainLink />
       <header
@@ -85,7 +84,6 @@ export function AdminShell({ children, roles }: AdminShellProps) {
         </div>
       </div>
     </div>
-      </RouteNavigationProgressProvider>
-    </Suspense>
+    </RouteNavigationProgressProvider>
   );
 }

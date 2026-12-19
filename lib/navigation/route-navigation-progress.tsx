@@ -2,12 +2,14 @@
 
 import {
   createContext,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type MutableRefObject,
   type ReactNode,
 } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -16,7 +18,7 @@ import { cx } from "@/utils/cx";
 
 import {
   isInternalPanelHref,
-  isModifiedNavigationClick,
+  isProgressNavigationAnchor,
   isSameDocumentNavigation,
   shouldStartRouteNavigationProgress,
 } from "@/lib/navigation/route-navigation-progress-helpers";
@@ -61,9 +63,10 @@ function RouteNavigationProgressBar({ active }: { active: boolean }) {
 type ActiveNavigationProps = {
   routeKey: string;
   registerStart: (start: (href: string) => void) => void;
+  registerCancel: (cancel: () => void) => void;
 };
 
-function ActiveRouteNavigation({ routeKey, registerStart }: ActiveNavigationProps) {
+function ActiveRouteNavigation({ routeKey, registerStart, registerCancel }: ActiveNavigationProps) {
   const [active, setActive] = useState(false);
   const stallTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -73,6 +76,11 @@ function ActiveRouteNavigation({ routeKey, registerStart }: ActiveNavigationProp
       stallTimerRef.current = null;
     }
   }, []);
+
+  const cancel = useCallback(() => {
+    clearStallTimer();
+    setActive(false);
+  }, [clearStallTimer]);
 
   const start = useCallback(
     (href: string) => {
@@ -91,42 +99,49 @@ function ActiveRouteNavigation({ routeKey, registerStart }: ActiveNavigationProp
 
   useEffect(() => {
     registerStart(start);
+    registerCancel(cancel);
     return () => {
       registerStart(() => {});
+      registerCancel(() => {});
       clearStallTimer();
     };
-  }, [registerStart, start, clearStallTimer, routeKey]);
+  }, [registerStart, registerCancel, start, cancel, clearStallTimer, routeKey]);
 
   return <RouteNavigationProgressBar active={active} />;
 }
 
-export function RouteNavigationProgressProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname() ?? "";
+type RouteNavigationSearchListenerProps = {
+  pathname: string;
+  startRef: MutableRefObject<(href: string) => void>;
+  cancelRef: MutableRefObject<() => void>;
+  registerStart: (start: (href: string) => void) => void;
+  registerCancel: (cancel: () => void) => void;
+};
+
+function RouteNavigationSearchListener({
+  pathname,
+  startRef,
+  cancelRef,
+  registerStart,
+  registerCancel,
+}: RouteNavigationSearchListenerProps) {
   const searchParams = useSearchParams();
-  const startRef = useRef<(href: string) => void>(() => {});
   const routeKey = `${pathname}?${searchParams.toString()}`;
-
-  const registerStart = useCallback((start: (href: string) => void) => {
-    startRef.current = start;
-  }, []);
-
-  const startRouteNavigationProgress = useCallback((href: string) => {
-    startRef.current(href);
-  }, []);
-
-  const contextValue = useMemo(
-    () => ({ startRouteNavigationProgress }),
-    [startRouteNavigationProgress],
-  );
 
   useEffect(() => {
     function onDocumentClick(event: MouseEvent) {
+      if (event.defaultPrevented) {
+        return;
+      }
       const target = event.target;
       if (!(target instanceof Element)) {
         return;
       }
       const anchor = target.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) {
+        return;
+      }
+      if (!isProgressNavigationAnchor(anchor)) {
         return;
       }
       const href = anchor.getAttribute("href");
@@ -154,11 +169,11 @@ export function RouteNavigationProgressProvider({ children }: { children: ReactN
       startRef.current(href);
     }
 
-    document.addEventListener("click", onDocumentClick, true);
+    document.addEventListener("click", onDocumentClick);
     return () => {
-      document.removeEventListener("click", onDocumentClick, true);
+      document.removeEventListener("click", onDocumentClick);
     };
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, startRef]);
 
   useEffect(() => {
     function onProgrammaticStart(event: Event) {
@@ -172,19 +187,60 @@ export function RouteNavigationProgressProvider({ children }: { children: ReactN
       }
       startRef.current(href);
     }
+    function onProgrammaticCancel() {
+      cancelRef.current();
+    }
     window.addEventListener("lpa:route-navigation-start", onProgrammaticStart);
+    window.addEventListener("lpa:route-navigation-cancel", onProgrammaticCancel);
     return () => {
       window.removeEventListener("lpa:route-navigation-start", onProgrammaticStart);
+      window.removeEventListener("lpa:route-navigation-cancel", onProgrammaticCancel);
     };
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, startRef, cancelRef]);
+
+  return (
+    <ActiveRouteNavigation
+      key={routeKey}
+      routeKey={routeKey}
+      registerStart={registerStart}
+      registerCancel={registerCancel}
+    />
+  );
+}
+
+export function RouteNavigationProgressProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname() ?? "";
+  const startRef = useRef<(href: string) => void>(() => {});
+  const cancelRef = useRef<() => void>(() => {});
+
+  const registerStart = useCallback((start: (href: string) => void) => {
+    startRef.current = start;
+  }, []);
+
+  const registerCancel = useCallback((cancel: () => void) => {
+    cancelRef.current = cancel;
+  }, []);
+
+  const startRouteNavigationProgress = useCallback((href: string) => {
+    startRef.current(href);
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({ startRouteNavigationProgress }),
+    [startRouteNavigationProgress],
+  );
 
   return (
     <RouteNavigationProgressContext.Provider value={contextValue}>
-      <ActiveRouteNavigation
-        key={routeKey}
-        routeKey={routeKey}
-        registerStart={registerStart}
-      />
+      <Suspense fallback={null}>
+        <RouteNavigationSearchListener
+          pathname={pathname}
+          startRef={startRef}
+          cancelRef={cancelRef}
+          registerStart={registerStart}
+          registerCancel={registerCancel}
+        />
+      </Suspense>
       {children}
     </RouteNavigationProgressContext.Provider>
   );
@@ -197,4 +253,9 @@ export function dispatchRouteNavigationStart(href: string): void {
   window.dispatchEvent(new CustomEvent("lpa:route-navigation-start", { detail: { href } }));
 }
 
-export { isModifiedNavigationClick };
+export function dispatchRouteNavigationCancel(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.dispatchEvent(new CustomEvent("lpa:route-navigation-cancel"));
+}

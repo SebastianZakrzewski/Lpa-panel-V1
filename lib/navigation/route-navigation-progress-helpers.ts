@@ -51,7 +51,7 @@ export function isInternalPanelHref(href: string): boolean {
   if (!href || href.startsWith("#")) {
     return false;
   }
-  if (href.startsWith("/")) {
+  if (href.startsWith("/") && !href.startsWith("//")) {
     return true;
   }
   try {
@@ -60,6 +60,18 @@ export function isInternalPanelHref(href: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Anchors that should not trigger in-app route progress (new tab, download, etc.). */
+export function isProgressNavigationAnchor(anchor: HTMLAnchorElement): boolean {
+  if (anchor.hasAttribute("download")) {
+    return false;
+  }
+  const target = anchor.target;
+  if (target && target !== "_self") {
+    return false;
+  }
+  return true;
 }
 
 export function shouldStartRouteNavigationProgress(input: {
