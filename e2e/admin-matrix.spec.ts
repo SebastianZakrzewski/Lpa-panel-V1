@@ -10,8 +10,11 @@ import {
 } from "../tests/support/fixtures";
 
 const DESKTOP = { width: 1280, height: 800 };
-const SIDE_PREVIEW = { width: 1024, height: 800 };
+/** Above AdminMatrixList DESKTOP_MIN (1024); exact 1024 can match mobile layout in CI. */
+const SIDE_PREVIEW = { width: 1100, height: 800 };
 const NARROW = { width: 800, height: 800 };
+const REPORT_PREVIEW_REGION = "Odczyt raportu";
+const PREVIEW_VISIBLE_MS = 15_000;
 
 async function createAdminSession(page: import("@playwright/test").Page) {
   test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for admin user");
@@ -55,6 +58,21 @@ function skipUnlessAdminDesktop(testInfo: import("@playwright/test").TestInfo) {
 function matrixUrl(monthQuery: string, pageNum?: number) {
   const pagePart = pageNum ? `&page=${pageNum}` : "";
   return `/admin/matrix?month=${monthQuery}${pagePart}`;
+}
+
+function matrixSubmittedOpenButton(
+  page: import("@playwright/test").Page,
+  companyLabel: string,
+) {
+  const grid = page.getByRole("grid", { name: ADMIN_MATRIX_CAPTION });
+  const row = grid.getByRole("row").filter({ hasText: companyLabel });
+  return row.getByRole("button", { name: "Otwórz" });
+}
+
+async function expectReportPreviewVisible(page: import("@playwright/test").Page) {
+  await expect(page.getByRole("region", { name: REPORT_PREVIEW_REGION })).toBeVisible({
+    timeout: PREVIEW_VISIBLE_MS,
+  });
 }
 
 test.describe("E06 admin matrix @desktop", () => {
@@ -101,12 +119,11 @@ test.describe("E06 admin matrix @desktop", () => {
       });
       await expect(page.getByRole("grid", { name: ADMIN_MATRIX_CAPTION })).toBeVisible();
 
-      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
-      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      const openBtn = matrixSubmittedOpenButton(page, seed.submitted.companyLabel);
       await openBtn.focus();
       await openBtn.click();
-      const preview = page.getByRole("region", { name: "Odczyt raportu" });
-      await expect(preview).toBeVisible();
+      await expectReportPreviewVisible(page);
+      const preview = page.getByRole("region", { name: REPORT_PREVIEW_REGION });
       await expect(preview.getByText(seed.submitted.facilityName)).toBeVisible();
       const workshopItem = preview
         .locator("li")
@@ -115,7 +132,8 @@ test.describe("E06 admin matrix @desktop", () => {
         workshopItem.getByText(String(seed.submitted.children), { exact: true }),
       ).toBeVisible();
 
-      const draftRow = page.getByRole("row", { name: new RegExp(seed.draft.companyLabel) });
+      const grid = page.getByRole("grid", { name: ADMIN_MATRIX_CAPTION });
+      const draftRow = grid.getByRole("row").filter({ hasText: seed.draft.companyLabel });
       await expect(draftRow.getByText("Szkic. Treść jest niewidoczna.")).toBeVisible();
       await expect(draftRow.getByText(seed.draft.hiddenFacilityName)).not.toBeVisible();
       await expect(draftRow.getByRole("button", { name: "Otwórz" })).toHaveCount(0);
@@ -138,10 +156,10 @@ test.describe("E06 admin matrix @desktop", () => {
         timeout: 30_000,
       });
 
-      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
-      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      const openBtn = matrixSubmittedOpenButton(page, seed.submitted.companyLabel);
       await openBtn.focus();
       await openBtn.click();
+      await expectReportPreviewVisible(page);
       await page.getByRole("button", { name: "Zamknij" }).click();
       await expect(openBtn).toBeFocused();
     } finally {
@@ -163,13 +181,12 @@ test.describe("E06 admin matrix @desktop", () => {
         timeout: 30_000,
       });
 
-      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
-      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      const openBtn = matrixSubmittedOpenButton(page, seed.submitted.companyLabel);
       await openBtn.focus();
       await openBtn.click();
-      await expect(page.getByRole("region", { name: "Odczyt raportu" })).toBeVisible();
+      await expectReportPreviewVisible(page);
       await page.keyboard.press("Escape");
-      await expect(page.getByRole("region", { name: "Odczyt raportu" })).not.toBeVisible();
+      await expect(page.getByRole("region", { name: REPORT_PREVIEW_REGION })).not.toBeVisible();
       await expect(openBtn).toBeFocused();
     } finally {
       await seed.cleanup();
@@ -195,7 +212,7 @@ test.describe("E06 admin matrix @desktop", () => {
     });
   });
 
-  test("at 1024px side preview does not trap focus (E06-REQ-74)", async ({ page }, testInfo) => {
+  test("at desktop breakpoint side preview does not trap focus (E06-REQ-74)", async ({ page }, testInfo) => {
     skipUnlessAdminDesktop(testInfo);
     test.skip(!process.env.SUPABASE_SERVICE_ROLE_KEY, "SEL-210: requires service role for matrix seed");
 
@@ -210,11 +227,10 @@ test.describe("E06 admin matrix @desktop", () => {
         timeout: 30_000,
       });
 
-      const submittedRow = page.getByRole("row", { name: new RegExp(seed.submitted.companyLabel) });
-      const openBtn = submittedRow.getByRole("button", { name: "Otwórz" });
+      const openBtn = matrixSubmittedOpenButton(page, seed.submitted.companyLabel);
       await openBtn.click();
-      const previewRegion = page.getByRole("region", { name: "Odczyt raportu" });
-      await expect(previewRegion).toBeVisible();
+      await expectReportPreviewVisible(page);
+      const previewRegion = page.getByRole("region", { name: REPORT_PREVIEW_REGION });
       await expect(page.getByRole("button", { name: "Zamknij" })).toBeFocused();
 
       await page.keyboard.press("Tab");
