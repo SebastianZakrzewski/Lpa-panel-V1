@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import {
+  createTrainerFixture,
+  TRAINER_PASSWORD,
+} from "../tests/support/fixtures";
 import { latestConfirmationLink, submitSignup } from "./helpers/auth-signup";
+import { loginWithPassword } from "./helpers/e07-screenshot-setup";
 
 const MOBILE = { width: 390, height: 844 };
 
@@ -90,10 +95,9 @@ test.describe("E02 trainer facilities @mobile", () => {
   }) => {
     const password = "haslo1234";
     const emailA = `trainer-a-${crypto.randomUUID()}@example.com`;
-    const emailB = `trainer-b-${crypto.randomUUID()}@example.com`;
 
     await submitSignup(page, emailA, password);
-    let confirmHref = await latestConfirmationLink(emailA);
+    const confirmHref = await latestConfirmationLink(emailA);
     await page.goto(confirmHref);
     await page.waitForURL(/\/company/, { timeout: 30_000 });
 
@@ -107,13 +111,11 @@ test.describe("E02 trainer facilities @mobile", () => {
     const editHref = await page.getByRole("link", { name: "Edytuj" }).getAttribute("href");
     const facilityId = editHref?.split("/").pop() ?? "";
 
+    const trainerB = await createTrainerFixture();
     const trainerBContext = await browser.newContext({ viewport: MOBILE });
     const pageB = await trainerBContext.newPage();
     try {
-      await submitSignup(pageB, emailB, password);
-      confirmHref = await latestConfirmationLink(emailB);
-      await pageB.goto(confirmHref);
-      await pageB.waitForURL(/\/company/, { timeout: 30_000 });
+      await loginWithPassword(pageB, trainerB.email, TRAINER_PASSWORD);
 
       await pageB.goto(`/facilities/${facilityId}`);
       await expect(pageB.getByText("Nie znaleziono.")).toBeVisible();
