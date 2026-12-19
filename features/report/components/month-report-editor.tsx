@@ -508,11 +508,11 @@ function MonthReportEditorBody({
     refreshReportSurfaces();
   }
 
-  async function handleFileUpload() {
-    if (!draft.file) {
+  async function handleFileUpload(fileOverride?: File) {
+    const file = fileOverride ?? draft.file;
+    if (!file) {
       return;
     }
-    const file = draft.file;
     setUploading(true);
     setFormError(null);
     setFieldErrors(null);
@@ -672,7 +672,7 @@ function MonthReportEditorBody({
           showFile={showFile}
           uploading={uploading}
           pending={pending}
-          onUpload={() => void handleFileUpload()}
+          onUpload={(file) => void handleFileUpload(file)}
           existingDocumentName={editingWorkshop?.documentName}
           attachedConfirmationName={attachedConfirmationName}
           onSave={() => void handleSaveDraft()}

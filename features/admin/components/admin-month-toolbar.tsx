@@ -13,7 +13,11 @@ type Props = {
   hideExportButtons?: boolean;
 };
 
-export function AdminMonthToolbar({ selectedMonth, monthInUrl, hideExportButtons }: Props) {
+export function AdminMonthToolbar({
+  selectedMonth,
+  monthInUrl: _monthInUrl,
+  hideExportButtons,
+}: Props) {
   return (
     <div
       className={cx(
@@ -23,7 +27,7 @@ export function AdminMonthToolbar({ selectedMonth, monthInUrl, hideExportButtons
     >
       <AdminMonthSelect selectedMonth={selectedMonth} />
       {hideExportButtons ? null : (
-        <AdminExportButtons selectedMonth={monthInUrl ? selectedMonth : null} />
+        <AdminExportButtons selectedMonth={selectedMonth} />
       )}
       <div className="ml-auto">
         <AdminCommandMenu />

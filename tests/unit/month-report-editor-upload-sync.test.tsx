@@ -141,7 +141,6 @@ describe("MonthReportEditor upload sync", () => {
       fileInput,
       new File(["%PDF"], "minimal.pdf", { type: "application/pdf" }),
     );
-    await user.click(screen.getByRole("button", { name: "Zapisz" }));
 
     await waitFor(() => {
       expect(saveWorkshopDraftAction).toHaveBeenCalled();
