@@ -546,7 +546,6 @@ function MonthReportEditorBody({
     setAttachedConfirmationName(file.name);
     setDraft((current) => ({ ...current, file: null }));
     syncWorkshopsFromDraft(saveFirst, { documentName: file.name });
-    afterWorkshopSaveNavigation(saveFirst);
   }
 
   async function handleChooseZero() {
