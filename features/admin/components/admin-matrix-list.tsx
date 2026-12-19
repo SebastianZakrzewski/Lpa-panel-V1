@@ -77,6 +77,7 @@ export function AdminMatrixList({
   showAll,
 }: Props) {
   const [isDesktop, setIsDesktop] = useState(true);
+  const [clientReady, setClientReady] = useState(false);
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
   const focusRefs = useRef(new Map<string, HTMLElement>());
   const cardFocusRefs = useRef(new Map<string, HTMLElement>());
@@ -98,6 +99,7 @@ export function AdminMatrixList({
     const syncViewport = () => setIsDesktop(mq.matches);
     syncViewport();
     mq.addEventListener("change", syncViewport);
+    setClientReady(true);
     return () => mq.removeEventListener("change", syncViewport);
   }, []);
 
@@ -182,7 +184,10 @@ export function AdminMatrixList({
 
   if (trainers.length === 0) {
     return (
-      <div className={cx(TRAINER_HUB_MAIN_CLASS, TRAINER_HUB_SECTION_GAP_CLASS)}>
+      <div
+        className={cx(TRAINER_HUB_MAIN_CLASS, TRAINER_HUB_SECTION_GAP_CLASS)}
+        data-admin-matrix-client-ready={clientReady ? "true" : "false"}
+      >
         <header className="space-y-1">
           <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Macierz raportów</h1>
           <p className={TRAINER_HUB_BODY_TEXT_CLASS}>{ADMIN_MATRIX_CAPTION}</p>
@@ -204,7 +209,10 @@ export function AdminMatrixList({
     row.monthCells?.find((cell) => cell.month === selectedMonth);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+    <div
+      className="flex min-h-0 flex-1 flex-col lg:flex-row"
+      data-admin-matrix-client-ready={clientReady ? "true" : "false"}
+    >
       <div
         className={cx(
           TRAINER_HUB_MAIN_CLASS,
