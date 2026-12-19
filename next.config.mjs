@@ -9,6 +9,10 @@ const nextConfig = {
     allowedDevOrigins: ["localhost", "127.0.0.1"],
     experimental: {
         optimizePackageImports: ["@untitledui/icons"],
+        staleTimes: {
+            dynamic: 30,
+            static: 180,
+        },
     },
     async headers() {
         return buildNextHeadersConfig({

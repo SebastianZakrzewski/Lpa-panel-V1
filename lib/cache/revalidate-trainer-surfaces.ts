@@ -1,6 +1,12 @@
 import { revalidatePath } from "next/cache";
 
-const TRAINER_SURFACE_PATHS = ["/reports", "/months", "/pulpit", "/facilities"] as const;
+const TRAINER_SURFACE_PATHS = [
+  "/reports",
+  "/months",
+  "/pulpit",
+  "/facilities",
+  "/settlements",
+] as const;
 
 /** Invalidate RSC caches for trainer hub surfaces after report/facility mutations. */
 export function revalidateTrainerSurfaces(): void {
