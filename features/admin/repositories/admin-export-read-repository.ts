@@ -30,6 +30,7 @@ const WORKSHOP_EXPORT_SELECT = `
     company_name,
     first_name,
     last_name,
+    email,
     settlement_kind,
     created_at,
     monthly_reports!inner (
@@ -80,6 +81,7 @@ export type SubmittedWorkshopExportRow = {
     company_name: string | null;
     first_name: string;
     last_name: string;
+    email: string | null;
     settlement_kind: string | null;
     created_at: string;
     monthly_reports: Array<{

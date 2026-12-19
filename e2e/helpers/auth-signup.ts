@@ -49,14 +49,16 @@ export async function latestConfirmationLink(email: string): Promise<string> {
 
 export async function submitSignup(page: Page, email: string, password: string) {
   await page.goto("/signup");
-  await page.locator('input[name="email"]').fill(email);
-  await page.locator('input[name="password"]').fill(password);
-  await page.locator('input[name="passwordConfirm"]').fill(password);
+  const form = page.locator("main#main-content form").first();
+  await expect(form).toBeVisible({ timeout: 30_000 });
+  await form.locator('input[name="email"]').fill(email);
+  await form.locator('input[name="password"]').fill(password);
+  await form.locator('input[name="passwordConfirm"]').fill(password);
   const signupPost = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" && response.url().includes("/signup"),
   );
-  await page.getByRole("button", { name: "Załóż konto" }).click();
+  await form.getByRole("button", { name: "Załóż konto" }).click();
   await signupPost;
   await expect(page.getByRole("heading", { name: "Sprawdź skrzynkę" })).toBeVisible({
     timeout: 30_000,

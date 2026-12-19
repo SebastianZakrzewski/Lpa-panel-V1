@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const getUser = vi.fn();
+const getClaims = vi.fn();
 const roleQuery = {
   select: vi.fn().mockReturnThis(),
   eq: vi.fn(),
@@ -9,7 +9,7 @@ const roleQuery = {
 
 vi.mock("@/lib/supabase/middleware-client", () => ({
   createMiddlewareSupabaseClient: vi.fn(() => ({
-    auth: { getUser },
+    auth: { getClaims },
     from: vi.fn(() => roleQuery),
   })),
 }));
@@ -20,7 +20,27 @@ describe("proxy signed-in auth bounce", () => {
     vi.resetModules();
     roleQuery.select.mockReturnValue(roleQuery);
     roleQuery.eq.mockResolvedValue({ data: [{ role: "trainer" }], error: null });
-    getUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
+    getClaims.mockResolvedValue({
+      data: { claims: { sub: "user-1" } },
+      error: null,
+    });
+  });
+
+  it("redirects protected routes when claims are missing sub", async () => {
+    getClaims.mockResolvedValue({ data: { claims: {} }, error: null });
+    const { proxy } = await import("@/proxy");
+    const response = await proxy(new NextRequest("http://127.0.0.1:3000/reports"));
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
+  });
+
+  it("redirects protected routes when getClaims returns an error", async () => {
+    getClaims.mockResolvedValue({
+      data: null,
+      error: { message: "invalid jwt" },
+    });
+    const { proxy } = await import("@/proxy");
+    const response = await proxy(new NextRequest("http://127.0.0.1:3000/reports"));
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
   });
 
   it("redirects signed-in users away from /login", async () => {
@@ -41,14 +61,14 @@ describe("proxy signed-in auth bounce", () => {
   });
 
   it("redirects anonymous users away from /admin", async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getClaims.mockResolvedValue({ data: null, error: null });
     const { proxy } = await import("@/proxy");
     const response = await proxy(new NextRequest("http://127.0.0.1:3000/admin"));
     expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
   });
 
   it("redirects anonymous users away from /settlements", async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getClaims.mockResolvedValue({ data: null, error: null });
     const { proxy } = await import("@/proxy");
     const response = await proxy(new NextRequest("http://127.0.0.1:3000/settlements"));
     expect(new URL(response.headers.get("location")!).pathname).toBe("/login");

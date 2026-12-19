@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadAdminFacilityPreviewAction } from "@/features/facilities/actions/load-admin-facility-preview-action";
 import { AdminFacilityList } from "@/features/facilities/components/admin-facility-list";
 import {
-  ADMIN_BLANK_COMPANY,
   ADMIN_BLANK_CONTRACT_SETTLEMENT,
+  ADMIN_BLANK_PROFILE_DATA,
 } from "@/features/admin/domain/admin-messages";
 import {
   FACILITY_READ_FAILED,
@@ -93,7 +93,7 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
       />,
     );
     expect(listTable().getByText(INCOMPLETE_CHIP_LABEL)).toBeTruthy();
-    expect(listTable().getByText(ADMIN_BLANK_COMPANY)).toBeTruthy();
+    expect(listTable().getByText(ADMIN_BLANK_PROFILE_DATA)).toBeTruthy();
     expect(screen.queryByText("contact_person")).toBeNull();
   });
 
@@ -114,7 +114,7 @@ describe("unit / admin facility list surface (E02-REQ-111, 106, 107, 127)", () =
       />,
     );
     expect(listTable().getByText("Imie Nazwisko")).toBeTruthy();
-    expect(listTable().queryByText(ADMIN_BLANK_COMPANY)).toBeNull();
+    expect(listTable().queryByText(ADMIN_BLANK_PROFILE_DATA)).toBeNull();
     expect(listTable().queryByText(ADMIN_BLANK_CONTRACT_SETTLEMENT)).toBeNull();
   });
 

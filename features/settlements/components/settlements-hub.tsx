@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { TrainerHubPromoBanner } from "@/features/report/components/trainer-hub-promo-banner";
 import {
   TRAINER_HUB_LIST_FRAME_CLASS,
@@ -10,9 +12,11 @@ import {
   formatSettlementPln,
   type SettlementLedger,
 } from "@/features/settlements/domain/settlement-ledger";
+import { SettlementsModelFilter } from "@/features/settlements/components/settlements-model-filter";
 import {
   SETTLEMENTS_COL_AMOUNT,
   SETTLEMENTS_COL_BASIS,
+  SETTLEMENTS_COL_BILLING_MODEL,
   SETTLEMENTS_COL_DIRECTION,
   SETTLEMENTS_COL_FACILITY,
   SETTLEMENTS_COL_QUANTITY,
@@ -73,6 +77,9 @@ export function SettlementsHub({
           {SETTLEMENTS_READ_ERROR}
         </p>
       ) : null}
+      <Suspense fallback={null}>
+        <SettlementsModelFilter />
+      </Suspense>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard
           label={SETTLEMENTS_CARD_FOUNDATION_ACCRUED}
@@ -93,10 +100,11 @@ export function SettlementsHub({
       </div>
       <div className={TRAINER_HUB_LIST_FRAME_CLASS}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse">
+          <table className="w-full min-w-[960px] border-collapse">
             <thead>
               <tr className="border-b border-black/10">
                 <th className={headerClassName}>{SETTLEMENTS_COL_FACILITY}</th>
+                <th className={headerClassName}>{SETTLEMENTS_COL_BILLING_MODEL}</th>
                 <th className={headerClassName}>{SETTLEMENTS_COL_TERMIN}</th>
                 <th className={headerClassName}>{SETTLEMENTS_COL_BASIS}</th>
                 <th className={headerClassName}>{SETTLEMENTS_COL_QUANTITY}</th>
@@ -108,7 +116,7 @@ export function SettlementsHub({
             <tbody>
               {ledger.lines.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className={mutedCellClassName}>
+                  <td colSpan={8} className={mutedCellClassName}>
                     {SETTLEMENTS_EMPTY_ROW}
                   </td>
                 </tr>
@@ -116,6 +124,7 @@ export function SettlementsHub({
                 ledger.lines.map((line) => (
                   <tr key={line.id} className="border-b border-black/10 last:border-b-0">
                     <td className={primaryCellClassName}>{line.facilityLabel}</td>
+                    <td className={mutedCellClassName}>{line.billingModelLabel}</td>
                     <td className={mutedCellClassName}>{line.terminLabel}</td>
                     <td className={mutedCellClassName}>{line.basisLabel}</td>
                     <td className={cx(mutedCellClassName, "tabular-nums")}>{line.quantityRateLabel}</td>

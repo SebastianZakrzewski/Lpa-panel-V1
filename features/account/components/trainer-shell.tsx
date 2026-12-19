@@ -17,6 +17,7 @@ import {
 } from "@/features/report/components/trainer-hub-page-layout";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { SkipToMainLink } from "@/components/ui/skip-to-main-link";
+import { RouteNavigationProgressProvider } from "@/lib/navigation/route-navigation-progress";
 import { cx } from "@/utils/cx";
 
 type TrainerShellProps = {
@@ -48,6 +49,7 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
   }, [menuOpen]);
 
   return (
+    <RouteNavigationProgressProvider>
     <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
       <SkipToMainLink />
       <TrainerTopBar
@@ -112,5 +114,6 @@ export function TrainerShell({ children, roles, account, isTrainerHubRoute }: Tr
         </div>
       ) : null}
     </div>
+    </RouteNavigationProgressProvider>
   );
 }

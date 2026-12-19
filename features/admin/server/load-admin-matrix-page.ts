@@ -1,5 +1,6 @@
 import { listMatrixColumnMonths } from "@/features/admin/domain/admin-month-url";
 import {
+  listAdminTrainersOrdered,
   listAdminTrainersPage,
   listMonthlyReportsForTrainers,
 } from "@/features/admin/repositories/admin-matrix-repository";
@@ -18,10 +19,15 @@ export async function loadAdminMatrixPage(input: {
   selectedMonth: string;
   offset: number;
   limit: number;
+  showAll?: boolean;
   now?: Date;
 }): Promise<AdminMatrixPageData> {
   const supabase = await createServerSupabaseClient();
   const now = input.now ?? new Date();
+
+  const trainersQuery = input.showAll
+    ? listAdminTrainersOrdered(supabase)
+    : listAdminTrainersPage(supabase, input.offset, input.limit);
 
   const [{ data: config, error: configError }, trainersPage] = await Promise.all([
     supabase
@@ -29,7 +35,7 @@ export async function loadAdminMatrixPage(input: {
       .select("reporting_deadline_day, reporting_start_month")
       .eq("id", true)
       .maybeSingle(),
-    listAdminTrainersPage(supabase, input.offset, input.limit),
+    trainersQuery,
   ]);
 
   if (configError || trainersPage.error) {

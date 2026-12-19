@@ -4,10 +4,9 @@ import { redirect } from "next/navigation";
 import { CompanyLeaveProvider } from "@/features/account/components/company-leave-context";
 import { TrainerShell } from "@/features/account/components/trainer-shell";
 import { trainerShellAccountFromProfile } from "@/features/account/domain/trainer-shell-account";
-import { readCachedTrainerMenuIdentity } from "@/features/account/server/cached-trainer-menu-identity";
 import {
   adminShellAllowed,
-  requireSessionUser,
+  requireTrainerShellSession,
   trainerShellAllowed,
 } from "@/features/account/server/load-session-roles";
 
@@ -16,7 +15,7 @@ export default async function TrainerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const auth = await requireSessionUser();
+  const auth = await requireTrainerShellSession();
   if (!auth.ok) {
     redirect("/login");
   }
@@ -41,7 +40,7 @@ export default async function TrainerLayout({
   }
 
   const email = auth.session.email;
-  const identity = await readCachedTrainerMenuIdentity(auth.session.userId);
+  const identity = auth.identity;
   const fallbackName =
     (email.includes("@") ? email.split("@")[0] : "") || "Trener";
   const account = trainerShellAccountFromProfile({

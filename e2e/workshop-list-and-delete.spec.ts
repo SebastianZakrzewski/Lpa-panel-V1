@@ -54,6 +54,7 @@ async function attachMinimalWorkshopPdfOnMonth(page: import("@playwright/test").
   await workshopRowOpenButton(list, 1).click();
   await page.getByRole("button", { name: "Edytuj" }).click();
   await uploadMinimalWorkshopPdf(page);
+  await saveWorkshopDraftFromComposer(page);
   await expect(
     page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),
   ).toBeHidden({ timeout: 60_000 });

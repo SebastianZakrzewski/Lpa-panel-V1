@@ -92,6 +92,30 @@ test.describe("story 17 settlements and admin export", () => {
       ).toHaveCount(0);
     });
 
+    test("admin export enables downloads for default month without month query (BUG-019)", async ({
+      page,
+    }, testInfo) => {
+      skipUnlessAdminDesktop(testInfo);
+      await createAdminOnlySession(page);
+      await page.goto("/admin/export");
+      await page.waitForURL(/\/admin\/export(?:\?|$)/);
+      const exportGrid = page.getByRole("grid", { name: "Eksport raportów", exact: true });
+      await expect(exportGrid).toBeVisible();
+      await expect(
+        exportGrid
+          .getByRole("row")
+          .filter({ hasText: ADMIN_EXPORT_ROW_WORKSHOPS })
+          .getByRole("button", { name: "Pobierz", exact: true }),
+      ).toBeEnabled();
+      await expect(
+        exportGrid
+          .getByRole("row")
+          .filter({ hasText: ADMIN_EXPORT_ROW_SUMMARY })
+          .getByRole("button", { name: "Pobierz", exact: true }),
+      ).toBeEnabled();
+      await expect(page.getByText("Wybierz miesiąc, żeby pobrać plik.")).toHaveCount(0);
+    });
+
     test("admin-only session redirects from /settlements to /admin (REQ-17-03)", async ({
       page,
     }, testInfo) => {

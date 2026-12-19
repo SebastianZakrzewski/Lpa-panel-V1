@@ -11,7 +11,11 @@ import {
   ADMIN_EMPTY_TRAINERS,
   ADMIN_FILTER_MISS,
   ADMIN_OPEN_REPORT_LABEL,
+  ADMIN_TRAINERS_SEARCH_PLACEHOLDER,
+  formatAdminTrainerFilteredCount,
+  formatAdminTrainerTotalCount,
 } from "@/features/admin/domain/admin-messages";
+import { Input } from "@/components/base/input/input";
 import type { MatrixTrainerRowView } from "@/features/admin/server/build-trainer-matrix-row";
 import { NativeSelect } from "@/components/base/select/select-native";
 import { StageChip, TimingChip } from "@/features/report/components/report-chips";
@@ -59,6 +63,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
     | { status: "ready"; view: Extract<Awaited<ReturnType<typeof loadAdminReportPreviewAction>>, { ok: true }>["view"] }
   >({ status: "idle" });
   const [isDesktop, setIsDesktop] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${DESKTOP_MIN}px)`);
@@ -68,7 +73,7 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const filtered = useMemo(() => {
+  const statusFiltered = useMemo(() => {
     return rows.filter((row) => {
       const cell = row.monthCells?.find((c) => c.month === selectedMonth);
       if (!cell) {
@@ -80,6 +85,31 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
       return cell.stage === filter;
     });
   }, [rows, selectedMonth, filter]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filtered = useMemo(() => {
+    if (!normalizedQuery) {
+      return statusFiltered;
+    }
+    return statusFiltered.filter((row) => {
+      const haystack = [
+        row.displayName,
+        row.firstName,
+        row.lastName,
+        row.companyName ?? "",
+        row.email ?? "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [statusFiltered, normalizedQuery]);
+
+  const countLabel =
+    normalizedQuery || filter !== "all"
+      ? formatAdminTrainerFilteredCount(filtered.length, rows.length)
+      : formatAdminTrainerTotalCount(rows.length);
 
   const clearFilter = () => {
     const next = new URLSearchParams(search.toString());
@@ -117,6 +147,20 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
           <h1 className={TRAINER_HUB_PAGE_TITLE_CLASS}>Trenerzy</h1>
           <p className={TRAINER_HUB_BODY_TEXT_CLASS}>Status raportów w wybranym miesiącu.</p>
         </header>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <Input
+            type="search"
+            name="trainer-search"
+            label="Szukaj trenerów"
+            placeholder={ADMIN_TRAINERS_SEARCH_PLACEHOLDER}
+            value={searchQuery}
+            onChange={setSearchQuery}
+            className="min-w-[min(100%,20rem)] flex-1"
+          />
+          <p role="status" className={cx(TRAINER_HUB_MUTED_TEXT_CLASS, "shrink-0")}>
+            {countLabel}
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className={TRAINER_HUB_FILTER_PILL_CLASS}>
             <span className={TRAINER_HUB_FILTER_LABEL_CLASS}>Status</span>
@@ -194,7 +238,9 @@ export function AdminTrainersList({ selectedMonth, rows }: Props) {
                           <Table.Cell>
                             {cell?.timing ? <TimingChip timing={cell.timing} /> : "—"}
                           </Table.Cell>
-                          <Table.Cell>—</Table.Cell>
+                          <Table.Cell className={TRAINER_HUB_MUTED_TEXT_CLASS}>
+                            {cell?.licenceLabel ?? "—"}
+                          </Table.Cell>
                           <Table.Cell>
                             {cell?.stage === "submitted" && cell.reportId ? (
                               <Button

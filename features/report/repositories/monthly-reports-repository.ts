@@ -45,7 +45,7 @@ export async function callSwitchMonthlyReportToWorkshops(client: Client, reportI
 export async function fetchTrainerCompanyName(client: Client, trainerId: string) {
   return client
     .from("trainers")
-    .select("company_name, settlement_kind, first_name, last_name")
+    .select("company_name, settlement_kind, first_name, last_name, email")
     .eq("id", trainerId)
     .maybeSingle();
 }

@@ -4,7 +4,6 @@ import ExcelJS from "exceljs";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
-import { ADMIN_BLANK_CONTRACT_SETTLEMENT } from "@/features/admin/domain/admin-messages";
 import { buildAdminSummaryExportStream } from "@/features/admin/server/build-admin-summary-export";
 import { listTrainerSettlementLines } from "@/features/settlements/repositories/settlement-ledger-repository";
 import { assertLocalDatabaseUrl, assertUuid, execPsql } from "../../scripts/local-db-guard.mjs";
@@ -212,7 +211,7 @@ describe("integration / story 17 settlements and export names", () => {
   );
 
   it.skipIf(!hasLocalSupabase)(
-    "contract trainer with empty personal names uses settlement fallback in summary export",
+    "contract trainer with empty personal names uses login email in summary export (BUG-021)",
     async () => {
       const contractTrainer = await createTrainerFixture();
       const service = createServiceRoleAdmin();
@@ -256,7 +255,7 @@ describe("integration / story 17 settlements and export names", () => {
         return;
       }
       const names = await readSummaryFirstColumn(built.stream);
-      expect(names).toContain(ADMIN_BLANK_CONTRACT_SETTLEMENT);
+      expect(names).toContain(contractTrainer.email);
     },
   );
 

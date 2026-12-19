@@ -9,11 +9,15 @@ export type AdminTrainerListRow = {
   company_name: string | null;
   first_name: string;
   last_name: string;
+  email: string | null;
   settlement_kind: string | null;
   created_at: string;
   first_reporting_month: string | null;
   final_reporting_month: string | null;
 };
+
+const ADMIN_TRAINER_LIST_SELECT =
+  "id, company_name, first_name, last_name, email, settlement_kind, created_at, first_reporting_month, final_reporting_month";
 
 export async function countAdminTrainers(client: Client) {
   return client
@@ -28,9 +32,7 @@ export async function listAdminTrainersPage(
 ) {
   return client
     .from("trainers")
-    .select(
-      "id, company_name, first_name, last_name, settlement_kind, created_at, first_reporting_month, final_reporting_month",
-    )
+    .select(ADMIN_TRAINER_LIST_SELECT)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(offset, offset + limit - 1);
@@ -39,9 +41,7 @@ export async function listAdminTrainersPage(
 export async function listAdminTrainersOrdered(client: Client) {
   return client
     .from("trainers")
-    .select(
-      "id, company_name, first_name, last_name, settlement_kind, created_at, first_reporting_month, final_reporting_month",
-    )
+    .select(ADMIN_TRAINER_LIST_SELECT)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false });
 }
