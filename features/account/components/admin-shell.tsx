@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 
 import type { AppRole } from "@/features/account/domain/app-role";
@@ -15,6 +15,7 @@ import {
 } from "@/features/report/components/trainer-hub-page-layout";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { SkipToMainLink } from "@/components/ui/skip-to-main-link";
+import { RouteNavigationProgressProvider } from "@/lib/navigation/route-navigation-progress";
 import { cx } from "@/utils/cx";
 
 type AdminShellProps = {
@@ -26,6 +27,8 @@ export function AdminShell({ children, roles }: AdminShellProps) {
   const [railCollapsed, setRailCollapsed] = useState(false);
 
   return (
+    <Suspense fallback={null}>
+      <RouteNavigationProgressProvider>
     <div className={cx("flex min-h-screen flex-col", TRAINER_SHELL_CHROME_BG_CLASS)}>
       <SkipToMainLink />
       <header
@@ -82,5 +85,7 @@ export function AdminShell({ children, roles }: AdminShellProps) {
         </div>
       </div>
     </div>
+      </RouteNavigationProgressProvider>
+    </Suspense>
   );
 }
