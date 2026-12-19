@@ -520,8 +520,8 @@ export function insertSettlementAgreementRates(options?: {
       INSERT INTO lpa.agreements (id, code, name, valid)
       VALUES (
         :'agreement_id'::uuid,
-        'integration-settlement-fixture',
-        'Integration settlement fixture agreement',
+        'TEST/E2E/1',
+        'Synthetic E2E settlement agreement',
         daterange('2020-01-01', NULL)
       )
       ON CONFLICT (id) DO NOTHING;
