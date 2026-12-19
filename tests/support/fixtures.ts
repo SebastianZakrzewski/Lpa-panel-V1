@@ -100,6 +100,7 @@ async function waitForTrainerRow(admin: SupabaseClient, userId: string) {
 }
 
 export async function createTrainerFixture(): Promise<TrainerFixture> {
+  ensureSettlementAgreementRates();
   const { url, serviceKey, anon } = requireLocalSupabaseConfig();
   const email = `trener-${crypto.randomUUID()}@example.com`;
   const admin = createClient(url, serviceKey, {
@@ -489,6 +490,17 @@ export const hasLocalSupabaseForFixtures = (): boolean => {
 const SETTLEMENT_FIXTURE_AGREEMENT_ID = "a0000000-0000-4000-8000-00000000f4a1";
 const SETTLEMENT_FIXTURE_CHILD_RATE_ID = "a0000000-0000-4000-8000-00000000f4c1";
 const SETTLEMENT_FIXTURE_HOUR_RATE_ID = "a0000000-0000-4000-8000-00000000f4b1";
+
+let settlementAgreementRatesEnsured = false;
+
+/** Synthetic agreement rates for submit → settlement paths (BUG-017). Idempotent. */
+export function ensureSettlementAgreementRates(): void {
+  if (settlementAgreementRatesEnsured) {
+    return;
+  }
+  insertSettlementAgreementRates();
+  settlementAgreementRatesEnsured = true;
+}
 
 /** Synthetic agreement rates for submit → settlement integration paths (BUG-017). */
 export function insertSettlementAgreementRates(options?: {
