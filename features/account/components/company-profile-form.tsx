@@ -24,6 +24,7 @@ import {
   TRAINER_HUB_FORM_BAR_INNER_CLASS,
   TRAINER_HUB_QUIET_FIELDS_CLASS,
 } from "@/features/report/components/trainer-hub-page-layout";
+import { FileUploadField } from "@/lib/ui/components/file-upload-field";
 import { focusRingClassName } from "@/lib/ui/focus-ring";
 import { cx } from "@/utils/cx";
 
@@ -204,25 +205,35 @@ export function CompanyProfileForm({ initial }: CompanyProfileFormProps) {
               {`${firstName.slice(0, 1)}${lastName.slice(0, 1)}`.toLocaleUpperCase("pl-PL") || "—"}
             </span>
           )}
-          <label className="text-[13px] font-medium text-primary">
-            Wybierz zdjęcie
-            <input
-              type="file"
-              name="avatar"
-              accept="image/jpeg,image/png,image/webp"
-              className="mt-2 block text-[13px] font-normal text-tertiary"
-              onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                setAvatarFile(file);
-                setAvatarPreview((current) => {
-                  if (current) {
-                    URL.revokeObjectURL(current);
-                  }
-                  return file ? URL.createObjectURL(file) : null;
-                });
-              }}
-            />
-          </label>
+          <FileUploadField
+            name="avatar"
+            variant="button"
+            accept="image/jpeg,image/png,image/webp"
+            ariaLabel="Zdjęcie profilowe"
+            chooseLabel="Wybierz zdjęcie"
+            changeLabel="Zmień zdjęcie"
+            isDisabled={pending}
+            preferChangeLabel={Boolean(avatarPreview || avatarUrl)}
+            selectedFileName={avatarFile?.name ?? null}
+            onFileSelect={(file) => {
+              setAvatarFile(file);
+              setAvatarPreview((current) => {
+                if (current) {
+                  URL.revokeObjectURL(current);
+                }
+                return URL.createObjectURL(file);
+              });
+            }}
+            onClear={() => {
+              setAvatarFile(null);
+              setAvatarPreview((current) => {
+                if (current) {
+                  URL.revokeObjectURL(current);
+                }
+                return null;
+              });
+            }}
+          />
         </div>
       </section>
       <section

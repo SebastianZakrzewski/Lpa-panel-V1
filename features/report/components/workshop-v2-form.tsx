@@ -33,6 +33,7 @@ import {
 } from "@/features/report/domain/workshop-report";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
+import { FileUploadField } from "@/lib/ui/components/file-upload-field";
 import { TrainerHubDateField } from "@/features/report/components/trainer-hub-date-field";
 import { TrainerHubDropdown } from "@/features/report/components/trainer-hub-dropdown";
 import {
@@ -76,7 +77,7 @@ type Props = {
   showFile: boolean;
   uploading: boolean;
   pending: boolean;
-  onUpload: () => void;
+  onUpload: (file: File) => void;
   onSave: () => void;
   onCancel: () => void;
   existingDocumentName?: string | null;
@@ -269,33 +270,22 @@ export function WorkshopV2Form({
               Plik załączony ({attachedConfirmationName})
             </p>
           )}
-          {uploading && (
-            <p className="text-sm text-secondary" role="status">
-              Wgrywanie pliku…
-            </p>
-          )}
-          <label className="sr-only" htmlFor="workshop-confirmation-file">
-            Plik potwierdzenia
-          </label>
-          <input
+          <FileUploadField
             id="workshop-confirmation-file"
-            type="file"
+            variant="dropzone"
             accept="application/pdf,image/jpeg,image/png"
-            aria-label="Plik potwierdzenia"
-            disabled={uploading || pending}
-            onChange={(e) =>
-              setDraft((d) => ({ ...d, file: e.target.files?.[0] ?? null }))
-            }
+            ariaLabel="Plik potwierdzenia"
+            chooseLabel="Załącz plik"
+            dropzoneHint="Przeciągnij plik tutaj lub kliknij, aby wybrać — PDF, JPG, PNG"
+            isDisabled={pending}
+            isUploading={uploading}
+            selectedFileName={draft.file?.name ?? attachedConfirmationName ?? null}
+            onFileSelect={(file) => {
+              setDraft((d) => ({ ...d, file }));
+              onUpload(file);
+            }}
+            onClear={() => setDraft((d) => ({ ...d, file: null }))}
           />
-          <Button
-            type="button"
-            color="secondary"
-            className={TRAINER_HUB_BUTTON_SECONDARY_CLASS}
-            isDisabled={!draft.file || uploading || pending}
-            onClick={onUpload}
-          >
-            {uploading ? "Wgrywanie…" : "Wgraj plik"}
-          </Button>
           </div>
         </section>
       )}

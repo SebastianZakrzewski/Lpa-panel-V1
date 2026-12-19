@@ -170,6 +170,7 @@ test.describe("E04.2 lateness and backlog submit", () => {
     await workshopRowOpenButton(workshopList, 1).click();
     await page.getByRole("button", { name: "Edytuj" }).click();
     await uploadMinimalWorkshopPdf(page);
+    await saveWorkshopDraftFromComposer(page);
     await expect(
       page.getByRole("alert", { name: "Złożenie jest zablokowane" }).getByText("plik"),
     ).toBeHidden({
