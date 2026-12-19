@@ -12,8 +12,12 @@ afterEach(() => {
 });
 
 describe("WorkshopV2Form file upload labels", () => {
-  it('shows "Wgraj plik" upload button without a duplicate "Wybierz plik" button', async () => {
+  it("shows Polish dropzone and calls onUpload immediately on file selection", async () => {
+    const onUpload = vi.fn();
     const setDraft = vi.fn();
+    const user = userEvent.setup();
+    const file = new File(["x"], "minimal.pdf", { type: "application/pdf" });
+
     render(
       <WorkshopV2Form
         draft={{ ...emptyWorkshopDraft("fac-1", "2026-08-01"), file: null }}
@@ -23,20 +27,26 @@ describe("WorkshopV2Form file upload labels", () => {
         showFile
         uploading={false}
         pending={false}
-        onUpload={vi.fn()}
+        onUpload={onUpload}
         onSave={vi.fn()}
         onCancel={vi.fn()}
         attachedConfirmationName="minimal.pdf"
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Wgraj plik" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Wybierz plik" })).toBeNull();
+    expect(
+      screen.getByText("Przeciągnij plik tutaj lub kliknij, aby wybrać — PDF, JPG, PNG"),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Wgraj plik" })).toBeNull();
     expect(screen.getByText(/Plik załączony/)).toBeTruthy();
     expect(screen.getByLabelText("Plik potwierdzenia")).toBeTruthy();
+
+    await user.upload(screen.getByLabelText("Plik potwierdzenia"), file);
+    expect(setDraft).toHaveBeenCalled();
+    expect(onUpload).toHaveBeenCalledWith(file);
   });
 
-  it('shows "Wgrywanie…" on the upload button while uploading', async () => {
+  it('shows "Wgrywanie…" while uploading', async () => {
     render(
       <WorkshopV2Form
         draft={{
@@ -55,9 +65,7 @@ describe("WorkshopV2Form file upload labels", () => {
       />,
     );
 
-    const uploadButton = screen.getByRole("button", { name: "Wgrywanie…" });
-    expect(uploadButton).toHaveProperty("disabled", true);
-    expect(screen.getByText("Wgrywanie pliku…")).toBeTruthy();
+    expect(screen.getByText("Wgrywanie…")).toBeTruthy();
   });
 
   it("calls onSave when Zapisz is clicked (file selected separately)", async () => {

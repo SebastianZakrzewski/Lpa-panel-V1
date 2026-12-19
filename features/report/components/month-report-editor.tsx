@@ -103,9 +103,10 @@ function monthReportServerSyncKey(data: MonthReportPageData): string {
 
 export function MonthReportEditor(props: Props) {
   const remountKey = [
-    monthReportServerSyncKey(props.data),
+    props.data.month,
     props.editWorkshopId ?? "",
     props.autoOpenNewWorkshop ? "1" : "0",
+    props.data.submittedMessage ? "submitted" : "draft",
   ].join(":");
   return <MonthReportEditorBody key={remountKey} {...props} />;
 }
@@ -158,6 +159,26 @@ function MonthReportEditorBody({
   const [composerOpen, setComposerOpen] = useState(() => Boolean(initialEditWorkshop));
   const [openWorkshopId, setOpenWorkshopId] = useState<string | null>(null);
   const autoOpenStarted = useRef(false);
+  const [appliedServerSyncKey, setAppliedServerSyncKey] = useState(() => monthReportServerSyncKey(data));
+  const serverSyncKey = monthReportServerSyncKey(data);
+
+  if (serverSyncKey !== appliedServerSyncKey) {
+    setAppliedServerSyncKey(serverSyncKey);
+    setClientReportId(data.reportId);
+    setClientReportVersion(data.reportVersion);
+    if (!uploading) {
+      setClientReportKind(data.reportKind);
+      setClientWorkshops(data.workshops);
+      setClientGaps(data.gaps);
+      setClientSubmitEnabled(data.submitEnabled);
+    }
+    if (activeWorkshopId && !pending) {
+      const serverWorkshop = data.workshops.find((workshop) => workshop.id === activeWorkshopId);
+      if (serverWorkshop) {
+        setWorkshopVersion((current) => Math.max(current ?? 0, serverWorkshop.version));
+      }
+    }
+  }
 
   const editorStatus: MonthReportPageData["status"] =
     data.status === "missing" && clientWorkshops.length > 0 ? "open" : data.status;
@@ -508,11 +529,11 @@ function MonthReportEditorBody({
     refreshReportSurfaces();
   }
 
-  async function handleFileUpload() {
-    if (!draft.file) {
+  async function handleFileUpload(fileOverride?: File) {
+    const file = fileOverride ?? draft.file;
+    if (!file) {
       return;
     }
-    const file = draft.file;
     setUploading(true);
     setFormError(null);
     setFieldErrors(null);
@@ -546,7 +567,6 @@ function MonthReportEditorBody({
     setAttachedConfirmationName(file.name);
     setDraft((current) => ({ ...current, file: null }));
     syncWorkshopsFromDraft(saveFirst, { documentName: file.name });
-    afterWorkshopSaveNavigation(saveFirst);
   }
 
   async function handleChooseZero() {
@@ -672,7 +692,7 @@ function MonthReportEditorBody({
           showFile={showFile}
           uploading={uploading}
           pending={pending}
-          onUpload={() => void handleFileUpload()}
+          onUpload={(file) => void handleFileUpload(file)}
           existingDocumentName={editingWorkshop?.documentName}
           attachedConfirmationName={attachedConfirmationName}
           onSave={() => void handleSaveDraft()}

@@ -141,7 +141,6 @@ describe("MonthReportEditor upload sync", () => {
       fileInput,
       new File(["%PDF"], "minimal.pdf", { type: "application/pdf" }),
     );
-    await user.click(screen.getByRole("button", { name: "Zapisz" }));
 
     await waitFor(() => {
       expect(saveWorkshopDraftAction).toHaveBeenCalled();
@@ -149,12 +148,56 @@ describe("MonthReportEditor upload sync", () => {
     });
 
     await waitFor(() => {
+      expect(screen.getByText(/Plik załączony/)).toBeTruthy();
+    });
+    await user.click(screen.getByRole("button", { name: "Anuluj" }));
+    await waitFor(() => {
       expect(screen.queryByText(GAP_FILE_MESSAGE)).toBeNull();
     });
     const submitButton = screen.getByRole("button", { name: "Złóż raport" });
     expect(submitButton).toHaveProperty("disabled", false);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("keeps the open composer and Plik załączony when props.data updates after revalidate", async () => {
+    const user = userEvent.setup();
+    const initial = minimalPageData();
+    const facilityProps = {
+      facilities: [{ id: facilityId, name: "Szkoła" }],
+      fundingSources: [{ code: "school", label: "Szkoła", requiresDescription: false }],
+      editWorkshopId: workshopId,
+      pageTitle: "Sierpień 2026",
+    };
+
+    const { rerender } = render(<MonthReportEditor data={initial} {...facilityProps} />);
+
+    const fileInput = screen.getByLabelText("Plik potwierdzenia");
+    await user.upload(
+      fileInput,
+      new File(["%PDF"], "minimal.pdf", { type: "application/pdf" }),
+    );
+
     await waitFor(() => {
-      expect(refresh).toHaveBeenCalled();
+      expect(screen.getByText(/Plik załączony/)).toBeTruthy();
     });
+
+    const refreshed: MonthReportPageData = {
+      ...initial,
+      reportVersion: 2,
+      workshops: [
+        {
+          ...initial.workshops[0]!,
+          version: 3,
+          documentName: "minimal.pdf",
+        },
+      ],
+      gaps: initial.gaps.filter((gap) => gap.kind !== "file"),
+      submitEnabled: false,
+    };
+
+    rerender(<MonthReportEditor data={refreshed} {...facilityProps} />);
+
+    expect(screen.getByTestId("workshop-v2-form")).toBeTruthy();
+    expect(screen.getByText(/Plik załączony/)).toBeTruthy();
   });
 });
