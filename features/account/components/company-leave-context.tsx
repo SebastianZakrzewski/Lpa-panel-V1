@@ -13,6 +13,10 @@ import {
 } from "react";
 
 import { Button } from "@/components/base/buttons/button";
+import {
+  dispatchRouteNavigationCancel,
+  dispatchRouteNavigationStart,
+} from "@/lib/navigation/route-navigation-progress";
 
 export type ReleaseBackGuardMode = "restore" | "beforeReplace";
 
@@ -145,9 +149,11 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
   const attemptNavigate = useCallback(
     (href: string) => {
       if (!isDirty) {
+        dispatchRouteNavigationStart(href);
         router.push(href);
         return;
       }
+      dispatchRouteNavigationCancel();
       setPendingHref(href);
     },
     [isDirty, router],
@@ -190,6 +196,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
     beginConfirmedNavigation();
     setLeaveDirty(false);
     if (href) {
+      dispatchRouteNavigationStart(href);
       router.push(href);
     }
   }, [pendingBack, pendingHref, beginConfirmedNavigation, router, setLeaveDirty]);
@@ -232,6 +239,7 @@ export function CompanyLeaveProvider({ children }: { children: ReactNode }) {
                 type="button"
                 color="secondary"
                 onClick={() => {
+                  dispatchRouteNavigationCancel();
                   setPendingHref(null);
                   setPendingBack(false);
                   setSkipBackGuard(false);

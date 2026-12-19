@@ -12,6 +12,11 @@ describe("revalidateTrainerSurfaces", () => {
     vi.resetModules();
   });
 
+  it("includes /settlements in trainer surfaces", async () => {
+    const { TRAINER_SURFACE_PATHS } = await import("@/lib/cache/revalidate-trainer-surfaces");
+    expect(TRAINER_SURFACE_PATHS).toContain("/settlements");
+  });
+
   it("revalidates trainer hub routes", async () => {
     const { revalidateTrainerSurfaces, TRAINER_SURFACE_PATHS } = await import(
       "@/lib/cache/revalidate-trainer-surfaces"

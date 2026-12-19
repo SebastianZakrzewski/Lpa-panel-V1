@@ -38,9 +38,12 @@ export async function proxy(request: NextRequest) {
     request: { headers: requestHeaders },
   });
   const supabase = createMiddlewareSupabaseClient(request, response);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub;
+  const user =
+    !claimsError && typeof userId === "string" && userId.length > 0
+      ? { id: userId }
+      : null;
 
   const path = request.nextUrl.pathname;
   const isSignedInAuthBounceRoute =
