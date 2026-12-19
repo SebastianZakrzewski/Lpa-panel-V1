@@ -99,6 +99,7 @@ export function proxyRunsForPathname(pathname: string): boolean {
   return new RegExp(`^${PROXY_MATCHER}$`).test(normalized);
 }
 
+// Next.js requires a string literal here (not PROXY_MATCHER); keep in sync with PROXY_MATCHER.
 export const config = {
-  matcher: [PROXY_MATCHER],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|email/).*)"],
 };

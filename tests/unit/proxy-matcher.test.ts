@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { config, proxyRunsForPathname } from "@/proxy";
+import { config, PROXY_MATCHER, proxyRunsForPathname } from "@/proxy";
 
 describe("proxy matcher (email static assets)", () => {
   it("uses matcher that excludes /email/ paths", () => {
-    expect(config.matcher).toContain("/((?!_next/static|_next/image|favicon.ico|icon.png|email/).*)");
+    expect(config.matcher?.[0]).toBe(PROXY_MATCHER);
   });
 
   it("does not run proxy for email hero JPEGs", () => {
