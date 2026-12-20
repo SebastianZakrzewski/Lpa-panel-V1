@@ -60,6 +60,7 @@ describe("runReminderPass recipient gating", () => {
     readAppConfig.mockResolvedValue({
       reportingDeadlineDay: 5,
       reportingStartMonth: "2026-01-01",
+      launchAt: new Date("2020-01-01T00:00:00Z"),
     });
     listMonthlyReportsForTrainer.mockResolvedValue([]);
     isReportMonthSubmitted.mockResolvedValue(false);
@@ -212,6 +213,7 @@ describe("runReminderPass failure containment", () => {
     readAppConfig.mockResolvedValue({
       reportingDeadlineDay: 5,
       reportingStartMonth: "2026-01-01",
+      launchAt: new Date("2020-01-01T00:00:00Z"),
     });
     listMonthlyReportsForTrainer.mockResolvedValue([]);
     isReportMonthSubmitted.mockResolvedValue(false);

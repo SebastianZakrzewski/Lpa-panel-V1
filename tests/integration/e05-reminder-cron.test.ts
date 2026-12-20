@@ -6,6 +6,8 @@ import { runReminderPass } from "@/app/api/cron/notices/run-reminder-pass";
 import { warsawInstant } from "@/lib/dates/warsaw";
 import { createFakeWatcherPing } from "@/lib/n8n/fake-watcher-ping";
 import type { Database } from "@/lib/supabase/database.types";
+import { callChooseZeroMonthlyReport } from "@/features/report/repositories/monthly-reports-repository";
+import { callSubmitMonthlyReport } from "@/features/report/repositories/workshops-repository";
 import { sendClaimedNotification } from "@/lib/mail/notify";
 
 import {
@@ -207,4 +209,100 @@ describe("integration / E05 reminder cron", () => {
 
     await admin.from("notification_sends").delete().eq("dedupe_key", dedupeKey);
   });
+
+  it.skipIf(!hasLocalSupabase)(
+    "M8 admin overdue summary on day after deadline from 09:00 Warsaw",
+    async () => {
+      const adminClient = createLpaServiceClient();
+      const periodMonth = "2026-12-01";
+
+      const trainerSubmitted = await createTrainerFixture();
+      const trainerMissing = await createTrainerFixture();
+      const adminFixture = await createTrainerFixture();
+
+      await ensureCronDeliverableEmail(adminClient, trainerSubmitted.userId);
+      await ensureCronDeliverableEmail(adminClient, trainerMissing.userId);
+      const adminEmail = await ensureCronDeliverableEmail(adminClient, adminFixture.userId);
+
+      const { error: adminRoleError } = await adminClient
+        .from("user_roles")
+        .upsert({ user_id: adminFixture.userId, role: "admin" });
+      expect(adminRoleError).toBeNull();
+
+      for (const trainerId of [trainerSubmitted.userId, trainerMissing.userId, adminFixture.userId]) {
+        const { error } = await adminClient
+          .from("trainers")
+          .update({ first_reporting_month: "2026-01-01" })
+          .eq("id", trainerId);
+        expect(error).toBeNull();
+      }
+
+      const chosen = await callChooseZeroMonthlyReport(trainerSubmitted.client, periodMonth);
+      expect(chosen.error).toBeNull();
+      const report = Array.isArray(chosen.data) ? chosen.data[0] : chosen.data;
+      expect(report).toBeTruthy();
+
+      const zeroSubmit = await callSubmitMonthlyReport(
+        trainerSubmitted.client,
+        report!.id,
+        report!.version,
+        true,
+      );
+      expect(zeroSubmit.error).toBeNull();
+
+      const mailSender = {
+        send: async () => ({ ok: true as const }),
+      };
+
+      const runAt = warsawInstant(2027, 1, 6, 9, 5);
+      const first = await runReminderPass(adminClient, {
+        now: runAt,
+        mailSender,
+        watcher: createFakeWatcherPing(),
+        siteUrl: "http://127.0.0.1:3000",
+        technicalEmails: new Set(),
+      });
+
+      expect(first.adminSummaryAccepted).toBeGreaterThanOrEqual(1);
+
+      const { data: row, error: rowError } = await adminClient
+        .from("notification_sends")
+        .select("dedupe_key, kind, sent_at, recipient_user_id")
+        .eq("recipient_user_id", adminFixture.userId)
+        .eq("kind", "admin_overdue_summary")
+        .eq("period_month", periodMonth)
+        .maybeSingle();
+      expect(rowError).toBeNull();
+      expect(row?.sent_at).not.toBeNull();
+      expect(row?.kind).toBe("admin_overdue_summary");
+      expect(adminEmail).toContain("@cron.test");
+
+      const second = await runReminderPass(adminClient, {
+        now: runAt,
+        mailSender,
+        watcher: createFakeWatcherPing(),
+        siteUrl: "http://127.0.0.1:3000",
+        technicalEmails: new Set(),
+      });
+      expect(second.adminSummarySkipped).toBeGreaterThanOrEqual(1);
+
+      const early = await runReminderPass(adminClient, {
+        now: warsawInstant(2027, 1, 6, 8, 30),
+        mailSender,
+        watcher: createFakeWatcherPing(),
+        siteUrl: "http://127.0.0.1:3000",
+        technicalEmails: new Set(),
+      });
+      expect(early.adminSummaryAttempted).toBe(0);
+
+      if (row?.dedupe_key) {
+        await adminClient.from("notification_sends").delete().eq("dedupe_key", row.dedupe_key);
+      }
+      await adminClient
+        .from("monthly_reports")
+        .delete()
+        .eq("trainer_id", trainerSubmitted.userId)
+        .eq("month", periodMonth);
+    },
+  );
 });
