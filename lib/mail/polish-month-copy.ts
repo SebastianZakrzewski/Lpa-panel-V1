@@ -98,3 +98,27 @@ export function formatWarsawAdminSummaryAsOf(instant: Date): string {
 
   return `${day} ${monthGen} ${year}, godz. ${hour}:${minutePadded}`;
 }
+
+/** M7 submission timestamp — Warsaw civil date/time as dd.MM.yyyy, HH:mm (24h). */
+export function formatWarsawSubmittedAt(instant: Date): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: WARSAW_TIME_ZONE,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(instant);
+
+  const lookup = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((entry) => entry.type === type)?.value ?? "00";
+
+  const day = lookup("day");
+  const month = lookup("month");
+  const year = lookup("year");
+  const hour = lookup("hour");
+  const minute = lookup("minute");
+
+  return `${day}.${month}.${year}, ${hour}:${minute}`;
+}
