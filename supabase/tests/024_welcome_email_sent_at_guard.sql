@@ -8,7 +8,7 @@ SELECT lives_ok($tap$
   INSERT INTO e24_welcome_probe VALUES (gen_random_uuid());
 $tap$, 'welcome_email_sent_at guard fixtures');
 
-GRANT SELECT ON e24_welcome_probe TO authenticated;
+GRANT SELECT ON e24_welcome_probe TO authenticated, service_role;
 
 INSERT INTO auth.users (
   id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -20,11 +20,25 @@ SELECT trainer_id, '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated'
   now(), now()
 FROM e24_welcome_probe;
 
+DELETE FROM lpa.trainers
+WHERE id IN (SELECT trainer_id FROM e24_welcome_probe);
+
 ALTER TABLE lpa.trainers DISABLE TRIGGER trainers_guard_profile_only;
 INSERT INTO lpa.trainers (
-  id, first_name, last_name, activation_status, welcome_email_sent_at
+  id,
+  first_name,
+  last_name,
+  activation_status,
+  first_reporting_month,
+  welcome_email_sent_at
 )
-SELECT trainer_id, 'W', 'T', 'active'::lpa.activation_status, NULL
+SELECT
+  trainer_id,
+  'W',
+  'T',
+  'active'::lpa.activation_status,
+  date_trunc('month', now() AT TIME ZONE 'Europe/Warsaw')::date,
+  NULL
 FROM e24_welcome_probe;
 ALTER TABLE lpa.trainers ENABLE TRIGGER trainers_guard_profile_only;
 
@@ -47,9 +61,14 @@ SELECT throws_ok(
 
 RESET role;
 
+SET LOCAL role service_role;
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
+
 UPDATE lpa.trainers
 SET welcome_email_sent_at = timestamptz '2026-01-01 00:00:00+00'
 WHERE id = (SELECT trainer_id FROM e24_welcome_probe);
+
+RESET role;
 
 SET LOCAL role authenticated;
 SELECT set_config(

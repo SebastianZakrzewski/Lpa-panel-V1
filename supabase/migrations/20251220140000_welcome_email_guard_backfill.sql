@@ -16,8 +16,7 @@ BEGIN
   END IF;
 
   IF NEW.welcome_email_sent_at IS DISTINCT FROM OLD.welcome_email_sent_at THEN
-    IF COALESCE(auth.jwt() ->> 'role', '') <> 'service_role'
-       AND current_user NOT IN ('postgres', 'supabase_admin') THEN
+    IF COALESCE(auth.jwt() ->> 'role', '') <> 'service_role' THEN
       RAISE EXCEPTION 'trainers: only service role may change welcome_email_sent_at';
     END IF;
   END IF;
