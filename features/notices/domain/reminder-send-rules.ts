@@ -9,7 +9,7 @@ import {
   warsawCalendarDate,
 } from "@/lib/dates/warsaw";
 
-import type { ReminderCronKind } from "./notification-kind";
+import type { NotificationKind, ReminderCronKind } from "./notification-kind";
 
 export type ReminderSendCandidate = {
   trainerId: string;
@@ -26,6 +26,15 @@ export function warsawMorningSendGateOpen(now: Date): boolean {
   return Number.parseInt(zonedHour, 10) >= 8;
 }
 
+export function warsawAdminSummaryGateOpen(now: Date): boolean {
+  const zonedHour = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Warsaw",
+    hour: "numeric",
+    hour12: false,
+  }).format(now);
+  return Number.parseInt(zonedHour, 10) >= 9;
+}
+
 export function warsawCivilDayOfMonth(now: Date): number {
   return warsawCalendarDate(now).day;
 }
@@ -36,7 +45,7 @@ export function previousObligationMonthStart(now: Date): string {
 }
 
 export function buildDedupeKey(
-  kind: ReminderCronKind,
+  kind: NotificationKind,
   trainerId: string,
   periodMonth: string,
 ): string {

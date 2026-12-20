@@ -1,4 +1,4 @@
-import { parseMonthStart } from "@/lib/dates/warsaw";
+import { parseMonthStart, WARSAW_TIME_ZONE } from "@/lib/dates/warsaw";
 
 /** Genitive / label forms used in MSG-01 and MSG-02 (UX epic EXPERIENCE.md). */
 const MONTH_ZA: Record<number, string> = {
@@ -69,4 +69,32 @@ export function formatDeadlineDayGenitive(nowMonthIso: string, deadlineDay: numb
   const { month } = parseMonthStart(nowMonthIso);
   const name = MONTH_GENITIVE[month] ?? String(month);
   return `${deadlineDay} ${name}`;
+}
+
+/** M8 admin summary footer line — Warsaw civil date/time without leading zero on day/hour. */
+export function formatWarsawAdminSummaryAsOf(instant: Date): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: WARSAW_TIME_ZONE,
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(instant);
+
+  const lookup = (type: Intl.DateTimeFormatPartTypes): number => {
+    const part = parts.find((entry) => entry.type === type)?.value ?? "0";
+    return Number.parseInt(part, 10);
+  };
+
+  const day = lookup("day");
+  const monthIndex = lookup("month");
+  const year = lookup("year");
+  const hour = lookup("hour");
+  const minute = lookup("minute");
+  const monthGen = MONTH_GENITIVE[monthIndex] ?? String(monthIndex);
+  const minutePadded = String(minute).padStart(2, "0");
+
+  return `${day} ${monthGen} ${year}, godz. ${hour}:${minutePadded}`;
 }
