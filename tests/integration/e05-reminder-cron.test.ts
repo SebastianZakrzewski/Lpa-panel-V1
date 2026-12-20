@@ -6,10 +6,7 @@ import { runReminderPass } from "@/app/api/cron/notices/run-reminder-pass";
 import { warsawInstant } from "@/lib/dates/warsaw";
 import { createFakeWatcherPing } from "@/lib/n8n/fake-watcher-ping";
 import type { Database } from "@/lib/supabase/database.types";
-import {
-  claimNotificationSend,
-  markNotificationSent,
-} from "@/app/api/cron/notices/repositories/notification-sends-repository";
+import { sendClaimedNotification } from "@/lib/mail/notify";
 
 import {
   createTrainerFixture,
@@ -27,39 +24,56 @@ function createLpaServiceClient() {
   });
 }
 
+/** Cron recipient filter excludes @example.com; use a non-excluded domain for pass tests. */
+async function ensureCronDeliverableEmail(
+  admin: ReturnType<typeof createLpaServiceClient>,
+  userId: string,
+): Promise<string> {
+  const email = `trener-${crypto.randomUUID()}@cron.test`;
+  const { error } = await admin.auth.admin.updateUserById(userId, { email });
+  expect(error).toBeNull();
+  return email;
+}
+
 describe("integration / E05 reminder cron", () => {
-  it.skipIf(!hasLocalSupabase)("claim and mark sent (E05-REQ-20..25)", async () => {
+  it.skipIf(!hasLocalSupabase)("atomic claim RPC and mark sent", async () => {
     const trainer = await createTrainerFixture();
     const admin = createLpaServiceClient();
+    const dedupeKey = `month_reminder:${trainer.userId}:2026-02`;
 
-    const row = await claimNotificationSend(
-      admin,
-      trainer.userId,
-      "month_reminder",
-      "2026-02-01",
-    );
-    expect(row.sentAt).toBeNull();
+    const { data: first, error: firstError } = await admin.rpc("claim_notification_send", {
+      p_dedupe_key: dedupeKey,
+      p_kind: "month_reminder",
+      p_trainer_id: trainer.userId,
+      p_recipient_user_id: trainer.userId,
+      p_period_month: "2026-02-01",
+      p_subject_key: "month_reminder",
+    });
+    expect(firstError).toBeNull();
+    expect(first).toBe(true);
 
-    const dup = await claimNotificationSend(
-      admin,
-      trainer.userId,
-      "month_reminder",
-      "2026-02-01",
-    );
-    expect(dup.id).toBe(row.id);
+    const { data: second } = await admin.rpc("claim_notification_send", {
+      p_dedupe_key: dedupeKey,
+      p_kind: "month_reminder",
+      p_trainer_id: trainer.userId,
+      p_recipient_user_id: trainer.userId,
+      p_period_month: "2026-02-01",
+      p_subject_key: "month_reminder",
+    });
+    expect(second).toBe(false);
 
-    await markNotificationSent(admin, row.id);
+    await admin.rpc("mark_notification_send_sent", { p_dedupe_key: dedupeKey });
     const { data } = await admin
       .from("notification_sends")
       .select("sent_at")
-      .eq("id", row.id)
+      .eq("dedupe_key", dedupeKey)
       .single();
     expect(data?.sent_at).not.toBeNull();
 
-    await admin.from("notification_sends").delete().eq("id", row.id);
+    await admin.from("notification_sends").delete().eq("dedupe_key", dedupeKey);
   });
 
-  it.skipIf(!hasLocalSupabase)("orphan sweep keeps referenced and fresh objects (E05-REQ-07, E05-REQ-08)", async () => {
+  it.skipIf(!hasLocalSupabase)("orphan sweep keeps referenced and fresh objects", async () => {
     const trainer = await createTrainerFixture();
     const admin = createLpaServiceClient();
     const bucket = admin.storage.from("lpa-workshop-files");
@@ -124,10 +138,11 @@ describe("integration / E05 reminder cron", () => {
   });
 
   it.skipIf(!hasLocalSupabase)(
-    "failed mail leaves claim row with sent_at null for retry (E05-REQ-23, E05-REQ-24)",
+    "failed mail leaves claim row with sent_at null for retry",
     async () => {
       const trainer = await createTrainerFixture();
       const admin = createLpaServiceClient();
+      await ensureCronDeliverableEmail(admin, trainer.userId);
       const periodMonth = "2026-02-01";
       const now = warsawInstant(2026, 3, 1, 8, 0);
 
@@ -146,7 +161,7 @@ describe("integration / E05 reminder cron", () => {
 
       const { data: row, error } = await admin
         .from("notification_sends")
-        .select("id, sent_at, kind, period_month, trainer_id")
+        .select("id, sent_at, kind, period_month, trainer_id, dedupe_key, attempts")
         .eq("trainer_id", trainer.userId)
         .eq("kind", "month_reminder")
         .eq("period_month", periodMonth)
@@ -154,15 +169,42 @@ describe("integration / E05 reminder cron", () => {
       expect(error).toBeNull();
       expect(row).not.toBeNull();
       expect(row!.sent_at).toBeNull();
-      expect(row!.id).toBeTruthy();
-      expect(row!.trainer_id).toBe(trainer.userId);
+      expect(row!.attempts).toBeGreaterThanOrEqual(1);
 
-      await admin
-        .from("notification_sends")
-        .delete()
-        .eq("trainer_id", trainer.userId)
-        .eq("kind", "month_reminder")
-        .eq("period_month", periodMonth);
+      await admin.from("notification_sends").delete().eq("dedupe_key", row!.dedupe_key);
     },
   );
+
+  it.skipIf(!hasLocalSupabase)("sendClaimedNotification respects claim skip", async () => {
+    const trainer = await createTrainerFixture();
+    const admin = createLpaServiceClient();
+    const dedupeKey = `month_reminder:${trainer.userId}:2026-03`;
+
+    await admin.rpc("claim_notification_send", {
+      p_dedupe_key: dedupeKey,
+      p_kind: "month_reminder",
+      p_trainer_id: trainer.userId,
+      p_recipient_user_id: trainer.userId,
+      p_period_month: "2026-03-01",
+      p_subject_key: "month_reminder",
+    });
+
+    const outcome = await sendClaimedNotification({
+      client: admin,
+      dedupeKey,
+      kind: "month_reminder",
+      trainerId: trainer.userId,
+      recipientUserId: trainer.userId,
+      periodMonth: "2026-03-01",
+      subjectKey: "month_reminder",
+      to: trainer.email,
+      subject: "test",
+      html: "<p>x</p>",
+      text: "x",
+      mailSender: { send: async () => ({ ok: true }) },
+    });
+    expect(outcome).toBe("skipped");
+
+    await admin.from("notification_sends").delete().eq("dedupe_key", dedupeKey);
+  });
 });
