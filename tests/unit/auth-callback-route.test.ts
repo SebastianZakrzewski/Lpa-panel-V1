@@ -12,6 +12,18 @@ const roleQuery = {
 };
 
 const cookiesGet = vi.fn();
+const scheduleAfterResponse = vi.fn((fn: () => void | Promise<void>) => {
+  void Promise.resolve(fn()).catch(() => {});
+});
+const sendOnboardingEmailsOnce = vi.fn().mockResolvedValue(undefined);
+
+vi.mock("@/lib/server/schedule-after-response", () => ({
+  scheduleAfterResponse: (fn: () => void | Promise<void>) => scheduleAfterResponse(fn),
+}));
+
+vi.mock("@/app/api/cron/notices/send-onboarding-emails-once", () => ({
+  sendOnboardingEmailsOnce: (userId: string) => sendOnboardingEmailsOnce(userId),
+}));
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
@@ -341,5 +353,47 @@ describe("GET /auth/callback", () => {
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/login?reason=oauth_failed`);
     expectLocalSignOut();
     expectClearsOAuthCookie(response);
+  });
+
+  it("schedules onboarding after successful OAuth callback with roles", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    getUser.mockResolvedValue({
+      data: {
+        user: {
+          id: "oauth-trainer",
+          identities: [{ provider: "google" }],
+        },
+      },
+    });
+    roleQuery.eq.mockResolvedValueOnce({ data: [{ role: "trainer" }], error: null });
+
+    const { GET } = await import("@/app/auth/callback/route");
+    const response = await GET(new Request(callbackUrl("?code=pkce-code")));
+    expect(response.status).toBeGreaterThanOrEqual(300);
+    expect(scheduleAfterResponse).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => {
+      expect(sendOnboardingEmailsOnce).toHaveBeenCalledWith("oauth-trainer");
+    });
+  });
+
+  it("redirects successfully when onboarding scheduling rejects", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    sendOnboardingEmailsOnce.mockRejectedValueOnce(new Error("mail down"));
+    getUser.mockResolvedValue({
+      data: {
+        user: {
+          id: "oauth-trainer-2",
+          identities: [{ provider: "google" }],
+        },
+      },
+    });
+    roleQuery.eq.mockResolvedValueOnce({ data: [{ role: "trainer" }], error: null });
+
+    const { GET } = await import("@/app/auth/callback/route");
+    const response = await GET(new Request(callbackUrl("?code=pkce-code")));
+    expect(response.status).toBeGreaterThanOrEqual(300);
+    await vi.waitFor(() => {
+      expect(sendOnboardingEmailsOnce).toHaveBeenCalledWith("oauth-trainer-2");
+    });
   });
 });

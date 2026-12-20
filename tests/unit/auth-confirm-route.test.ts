@@ -2,13 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const exchangeCodeForSession = vi.fn();
 const getUser = vi.fn();
+const scheduleAfterResponse = vi.fn((fn: () => void | Promise<void>) => {
+  void Promise.resolve(fn()).catch(() => {});
+});
+const sendOnboardingEmailsOnce = vi.fn().mockResolvedValue(undefined);
 
 vi.mock("@/lib/server/schedule-after-response", () => ({
-  scheduleAfterResponse: vi.fn(),
+  scheduleAfterResponse: (fn: () => void | Promise<void>) => scheduleAfterResponse(fn),
 }));
 
 vi.mock("@/app/api/cron/notices/send-onboarding-emails-once", () => ({
-  sendOnboardingEmailsOnce: vi.fn(),
+  sendOnboardingEmailsOnce: (userId: string) => sendOnboardingEmailsOnce(userId),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -102,6 +106,49 @@ describe("GET /auth/confirm", () => {
       ),
     );
     expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/reset-password`);
+    expect(scheduleAfterResponse).not.toHaveBeenCalled();
+    expect(sendOnboardingEmailsOnce).not.toHaveBeenCalled();
+  });
+
+  it("skips onboarding on type=recovery even when code exchange succeeds", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    const { GET } = await import("@/app/auth/confirm/route");
+    const response = await GET(
+      new Request(
+        `${FOREIGN_REQUEST_ORIGIN}/auth/confirm?code=recovery-code&type=recovery`,
+      ),
+    );
+    expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/reset-password`);
+    expect(scheduleAfterResponse).not.toHaveBeenCalled();
+    expect(sendOnboardingEmailsOnce).not.toHaveBeenCalled();
+  });
+
+  it("schedules onboarding after successful non-recovery confirm", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    const { GET } = await import("@/app/auth/confirm/route");
+    const response = await GET(
+      new Request(`${FOREIGN_REQUEST_ORIGIN}/auth/confirm?code=exchange-code`),
+    );
+    expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/company`);
+    expect(scheduleAfterResponse).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => {
+      expect(sendOnboardingEmailsOnce).toHaveBeenCalledWith(
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      );
+    });
+  });
+
+  it("redirects to company when onboarding scheduling rejects", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = PANEL_SITE_URL;
+    sendOnboardingEmailsOnce.mockRejectedValueOnce(new Error("mail down"));
+    const { GET } = await import("@/app/auth/confirm/route");
+    const response = await GET(
+      new Request(`${FOREIGN_REQUEST_ORIGIN}/auth/confirm?code=exchange-code`),
+    );
+    expect(response.headers.get("location")).toBe(`${PANEL_SITE_URL}/company`);
+    await vi.waitFor(() => {
+      expect(sendOnboardingEmailsOnce).toHaveBeenCalled();
+    });
   });
 
   it("redirects failed code exchange to login on the panel origin (E01-REQ-51)", async () => {

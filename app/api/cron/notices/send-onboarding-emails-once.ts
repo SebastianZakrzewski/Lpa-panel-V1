@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { parseTechnicalEmails } from "@/features/notices/domain/technical-emails";
 import { sendClaimedNotification } from "@/lib/mail/notify";
+import type { SendClaimedNotificationResult } from "@/lib/mail/notify";
 import type { MailSender } from "@/lib/mail/mail-sender";
 import { isExcludedAutomatedEmail } from "@/lib/mail/recipient-filter";
 import { createResendMailSender } from "@/lib/mail/resend-mail-sender";
@@ -10,15 +11,20 @@ import { renderM9NewTrainerMail } from "@/lib/mail/templates/m9-new-trainer";
 import { createServiceSupabaseClient } from "@/lib/supabase/service";
 import type { Database } from "@/lib/supabase/database.types";
 
-import { listActiveAdminMailRecipients } from "./repositories/cron-trainer-reporting-repository";
+import {
+  listActiveAdminMailRecipients,
+  type AdminMailRecipient,
+} from "./repositories/cron-trainer-reporting-repository";
 
 type LpaClient = SupabaseClient<Database, "lpa">;
 
-type WelcomedTrainerRow = {
+type OnboardingTrainerRow = {
   id: string;
   first_name: string;
   last_name: string;
   email: string | null;
+  activation_status: string;
+  welcome_email_sent_at: string | null;
 };
 
 export type SendOnboardingEmailsOnceDeps = {
@@ -62,22 +68,51 @@ async function fetchUserRoleSet(client: LpaClient, userId: string): Promise<Set<
   return new Set((data ?? []).map((row) => row.role));
 }
 
-async function claimWelcomeSendSlot(
+async function loadOnboardingTrainer(
   client: LpaClient,
   userId: string,
-): Promise<WelcomedTrainerRow | null> {
+): Promise<OnboardingTrainerRow | null> {
   const { data, error } = await client
     .from("trainers")
-    .update({ welcome_email_sent_at: new Date().toISOString() })
+    .select("id, first_name, last_name, email, activation_status, welcome_email_sent_at")
     .eq("id", userId)
-    .is("welcome_email_sent_at", null)
-    .select("id, first_name, last_name, email")
     .maybeSingle();
 
   if (error) {
     throw error;
   }
   return data;
+}
+
+export function isOnboardingClaimOutcomeOk(
+  outcome: SendClaimedNotificationResult,
+): boolean {
+  return outcome === "sent" || outcome === "skipped";
+}
+
+async function stampWelcomeEmailSentAt(client: LpaClient, trainerId: string): Promise<void> {
+  const { error } = await client
+    .from("trainers")
+    .update({ welcome_email_sent_at: new Date().toISOString() })
+    .eq("id", trainerId)
+    .is("welcome_email_sent_at", null);
+
+  if (error) {
+    throw error;
+  }
+}
+
+function selectIntendedAdminRecipients(
+  admins: AdminMailRecipient[],
+  trainerId: string,
+  technicalEmails: ReadonlySet<string>,
+): AdminMailRecipient[] {
+  return admins.filter((admin) => {
+    if (admin.adminUserId === trainerId) {
+      return false;
+    }
+    return !isExcludedAutomatedEmail(admin.email, technicalEmails);
+  });
 }
 
 export async function sendOnboardingEmailsOnceWithDeps(
@@ -89,8 +124,14 @@ export async function sendOnboardingEmailsOnceWithDeps(
     return;
   }
 
-  const trainer = await claimWelcomeSendSlot(deps.client, userId);
+  const trainer = await loadOnboardingTrainer(deps.client, userId);
   if (!trainer) {
+    return;
+  }
+  if (trainer.welcome_email_sent_at !== null) {
+    return;
+  }
+  if (trainer.activation_status !== "active") {
     return;
   }
 
@@ -104,7 +145,7 @@ export async function sendOnboardingEmailsOnceWithDeps(
     firstName: trainer.first_name,
   });
 
-  await sendClaimedNotification({
+  const m3Outcome = await sendClaimedNotification({
     client: deps.client,
     dedupeKey: `welcome:${trainer.id}`,
     kind: "welcome",
@@ -119,15 +160,19 @@ export async function sendOnboardingEmailsOnceWithDeps(
     mailSender: deps.mailSender,
   });
 
-  const admins = await listActiveAdminMailRecipients(deps.client);
-  for (const admin of admins) {
-    if (admin.adminUserId === trainer.id) {
-      continue;
-    }
-    if (isExcludedAutomatedEmail(admin.email, deps.technicalEmails)) {
-      continue;
-    }
+  if (!isOnboardingClaimOutcomeOk(m3Outcome)) {
+    return;
+  }
 
+  const admins = await listActiveAdminMailRecipients(deps.client);
+  const intendedAdmins = selectIntendedAdminRecipients(
+    admins,
+    trainer.id,
+    deps.technicalEmails,
+  );
+
+  let allM9Succeeded = true;
+  for (const admin of intendedAdmins) {
     try {
       const adminMail = renderM9NewTrainerMail({
         siteUrl: deps.siteUrl,
@@ -136,7 +181,7 @@ export async function sendOnboardingEmailsOnceWithDeps(
         email: trainerEmail,
       });
 
-      await sendClaimedNotification({
+      const m9Outcome = await sendClaimedNotification({
         client: deps.client,
         dedupeKey: `admin_new_trainer:${admin.adminUserId}:${trainer.id}`,
         kind: "admin_new_trainer",
@@ -150,7 +195,12 @@ export async function sendOnboardingEmailsOnceWithDeps(
         text: adminMail.text,
         mailSender: deps.mailSender,
       });
+
+      if (!isOnboardingClaimOutcomeOk(m9Outcome)) {
+        allM9Succeeded = false;
+      }
     } catch (error) {
+      allM9Succeeded = false;
       const kind = error instanceof Error ? error.name : "Error";
       console.log(
         JSON.stringify({
@@ -160,6 +210,10 @@ export async function sendOnboardingEmailsOnceWithDeps(
         }),
       );
     }
+  }
+
+  if (allM9Succeeded) {
+    await stampWelcomeEmailSentAt(deps.client, trainer.id);
   }
 }
 
