@@ -1,5 +1,10 @@
 {
   "regions": ["dub1"],
+  "functions": {
+    "app/api/cron/notices/route.ts": {
+      "maxDuration": 60
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/notices",

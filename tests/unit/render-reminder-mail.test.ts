@@ -37,4 +37,21 @@ describe("render-reminder-mail (E05-REQ-31..42, AD-74)", () => {
     expect(text).toContain(fromAddress);
     expect(html + text).not.toMatch(/PESEL|pesel|stawka|grosz/i);
   });
+
+  it("HTML-escapes dynamic footer, title, and attribute values", () => {
+    const period = "2026-02-01";
+    const current = "2026-03-01";
+    const { html } = renderReminderHtml({
+      kind: "month_reminder",
+      periodMonth: period,
+      currentMonthIso: current,
+      deadlineDay: 5,
+      siteUrl: SITE,
+      fromAddress: 'panel@"<evil>.example.com',
+    });
+    expect(html).toContain("&quot;&lt;evil&gt;.example.com");
+    expect(html).not.toContain('"<evil>');
+    expect(html).toMatch(/<title>Raport za luty/);
+    expect(html).not.toContain("<title><");
+  });
 });

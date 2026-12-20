@@ -1,10 +1,41 @@
-<!-- Short HTML for Supabase Auth confirmation template (E01-REQ-55–57). Owner pastes into Auth. -->
-<p>Kamiński Foundation</p>
-<p>Potwierdź adres w ciągu 1 godziny, aby otworzyć profil firmy.</p>
-<p>
-  <a
-    href="{{ .ConfirmationURL }}"
-    style="background:#ffd803;color:#081a33;padding:12px 24px;border-radius:9999px;text-decoration:none;display:inline-block"
-    >Potwierdź adres</a
-  >
-</p>
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potwierdź swój adres e-mail – Panel Trenera LPA</title>
+<style>
+@media screen and (max-width:620px){
+.wrap{padding:14px 10px!important}
+.pad{padding:26px 22px!important}
+h1{font-size:26px!important;line-height:31px!important}
+.action{width:100%!important}
+.brand{font-size:14px!important}
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f7;font-family:Arial,Helvetica,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Aktywuj konto w Panelu Trenera Life Plan Academy. Link jest ważny przez 1 godzinę.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f1f5f7">
+<tr><td align="center" class="wrap" style="padding:32px 12px">
+<!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="table-layout:fixed;max-width:600px;border-radius:18px;overflow:hidden">
+<tr><td style="padding:19px 22px" align="center">
+<span class="brand" style="font:bold 16px Arial,sans-serif;color:#073f60">Life Plan Academy</span><span style="color:#e6a51a">&nbsp; &bull; &nbsp;</span><span class="brand" style="font:16px Arial,sans-serif;color:#476378">Panel Trenera</span>
+</td></tr>
+<tr><td>
+<img src="{{ .SiteURL }}/email/m1-hero.jpg" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0">
+</td></tr>
+<tr><td class="pad" style="padding:34px 42px 32px;font:16px/25px Arial,sans-serif;color:#334e60">
+<h1 style="margin:0 0 18px;font:bold 30px/36px Arial,sans-serif;letter-spacing:-0.8px;color:#073653">Potwierdź swój adres e-mail</h1>
+<p style="margin:0 0 8px">Cześć!</p>
+<p style="margin:0 0 24px">Kliknij przycisk poniżej, aby aktywować konto w Panelu Trenera Life Plan Academy. Po aktywacji możesz uzupełnić profil.</p>
+<table class="action" role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#FFC329" style="border-radius:9px;mso-padding-alt:15px 24px">
+<a href="{{ .ConfirmationURL }}" style="display:block;padding:15px 24px;color:#073653;text-decoration:none;font:bold 16px/20px Arial,sans-serif">Potwierdź adres e-mail</a>
+</td></tr></table>
+<p style="margin:12px 0 24px;color:#506879;font-size:14px;line-height:21px">Link jest ważny przez <strong>1 godzinę</strong>.</p>
+<div style="border-top:1px solid #dfe8ed;padding-top:20px;font-size:14px;line-height:21px;color:#506879">Jeśli nie rozpoznajesz tej próby rejestracji, zignoruj tę wiadomość.</div>
+</td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+<div style="font:13px/20px Arial,sans-serif;color:#526b7a;padding:18px 0 6px">Fundacja Marka Kamińskiego</div>
+</td></tr></table></body></html>

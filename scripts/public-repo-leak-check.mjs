@@ -53,6 +53,12 @@ for (const rel of files) {
     for (const m of matches) {
       if (m.includes("replace-with-")) continue;
       if (rel === "package.json" && m.includes("2.114")) continue;
+      if (
+        rel.startsWith("tests/") &&
+        /@(?:[A-Za-z0-9.-]+\.)?(?:invalid|test)\b/i.test(m)
+      ) {
+        continue;
+      }
       findings.push({ file: rel, match: m.slice(0, 80) });
     }
   }
