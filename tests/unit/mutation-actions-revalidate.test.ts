@@ -18,6 +18,14 @@ vi.mock("@/features/account/repositories/user-roles-repository", () => ({
   fetchUserRoles: (...args: unknown[]) => fetchUserRoles(...args),
 }));
 
+vi.mock("@/lib/server/schedule-after-response", () => ({
+  scheduleAfterResponse: vi.fn(),
+}));
+
+vi.mock("@/app/api/cron/notices/send-report-submitted-mail", () => ({
+  sendReportSubmittedMail: vi.fn(async () => undefined),
+}));
+
 describe("mutation server actions revalidate trainer surfaces", () => {
   const trainerId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
