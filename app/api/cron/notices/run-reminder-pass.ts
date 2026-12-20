@@ -1,30 +1,29 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  buildDedupeKey,
   buildTrainerSendPlan,
   previousObligationMonthStart,
-  resendIdempotencyKey,
   warsawMorningSendGateOpen,
 } from "@/features/notices/domain/reminder-send-rules";
-import {
-  isTechnicalEmail,
-  parseTechnicalEmails,
-} from "@/features/notices/domain/technical-emails";
+import { parseTechnicalEmails } from "@/features/notices/domain/technical-emails";
 import { formatMonthStart, warsawCalendarDate } from "@/lib/dates/warsaw";
+import { isExcludedAutomatedEmail } from "@/lib/mail/recipient-filter";
 import type { MailSender } from "@/lib/mail/mail-sender";
-import { renderReminderHtml, reminderSubject } from "@/lib/mail/render-reminder-mail";
+import { sendClaimedNotification } from "@/lib/mail/notify";
+import { renderM4M6ReminderMail } from "@/lib/mail/templates/m4-m6-reminders";
 import { REMINDER_CRON_JOB_NAME, type WatcherPing } from "@/lib/n8n/watcher-ping";
 import type { Database } from "@/lib/supabase/database.types";
 
 import { sweepOrphanWorkshopFiles } from "./orphan-storage-sweep";
 import {
-  claimNotificationSend,
-  listPendingSendKeys,
-  markNotificationSent,
+  isReportMonthSubmitted,
+  listPendingDedupeKeys,
 } from "./repositories/notification-sends-repository";
 import {
+  loadConfirmedTrainerEmails,
   listMonthlyReportsForTrainer,
-  listTrainerRoleUserIds,
+  listReminderTrainerCandidates,
   readAppConfig,
   readTrainerReportingWindow,
 } from "./repositories/cron-trainer-reporting-repository";
@@ -53,7 +52,7 @@ export type ReminderPassDeps = {
   mailSender: MailSender;
   watcher: WatcherPing;
   siteUrl: string;
-  technicalEmails: Set<string>;
+  technicalEmails: ReadonlySet<string>;
   /** Owner-supplied EMAIL_FROM for mail footer; optional in local/CI. */
   emailFrom?: string;
 };
@@ -79,29 +78,28 @@ export async function runReminderPass(
 
   if (warsawMorningSendGateOpen(deps.now)) {
     const config = await readAppConfig(client);
-    const pendingKeys = await listPendingSendKeys(client);
-    const trainerIds = await listTrainerRoleUserIds(client);
+    const pendingKeys = await listPendingDedupeKeys(client);
+    const candidates = await listReminderTrainerCandidates(client);
+    const confirmedEmails = await loadConfirmedTrainerEmails(
+      client,
+      candidates.map((row) => row.trainerId),
+    );
     const currentMonthIso = formatMonthStart(warsawCalendarDate(deps.now));
 
-    for (const trainerId of trainerIds) {
-      const reporting = await readTrainerReportingWindow(client, trainerId);
+    for (const candidate of candidates) {
+      const email = confirmedEmails.get(candidate.trainerId);
+      if (!email || isExcludedAutomatedEmail(email, deps.technicalEmails)) {
+        continue;
+      }
+
+      const reporting = await readTrainerReportingWindow(client, candidate.trainerId);
       if (!reporting?.firstReportingMonth) {
         continue;
       }
 
-      const { data: authUser, error: authError } =
-        await client.auth.admin.getUserById(trainerId);
-      if (authError || !authUser.user?.email_confirmed_at) {
-        continue;
-      }
-      const email = authUser.user.email;
-      if (!email || isTechnicalEmail(email, deps.technicalEmails)) {
-        continue;
-      }
-
-      const reports = await listMonthlyReportsForTrainer(client, trainerId);
+      const reports = await listMonthlyReportsForTrainer(client, candidate.trainerId);
       const plan = buildTrainerSendPlan(
-        trainerId,
+        candidate.trainerId,
         {
           firstReportingMonth: reporting.firstReportingMonth,
           finalReportingMonth: reporting.finalReportingMonth,
@@ -114,50 +112,42 @@ export async function runReminderPass(
       );
 
       for (const target of plan) {
-        const row = await claimNotificationSend(
+        const submitted = await isReportMonthSubmitted(
           client,
           target.trainerId,
-          target.kind,
           target.periodMonth,
         );
-        if (row.sentAt) {
+        if (submitted) {
           continue;
         }
 
-        mailAttempted += 1;
-        const { html, text } = renderReminderHtml({
+        const dedupeKey = buildDedupeKey(target.kind, target.trainerId, target.periodMonth);
+        const { subject, html, text } = renderM4M6ReminderMail({
           kind: target.kind,
           periodMonth: target.periodMonth,
           currentMonthIso,
           deadlineDay: config.reportingDeadlineDay,
           siteUrl: deps.siteUrl,
-          fromAddress: deps.emailFrom,
+          firstName: reporting.firstName ?? candidate.firstName,
         });
-        const subject = reminderSubject(
-          target.kind,
-          target.periodMonth,
-          currentMonthIso,
-          config.reportingDeadlineDay,
-        );
-        try {
-          const result = await deps.mailSender.send({
-            to: email,
-            subject,
-            html,
-            text,
-            idempotencyKey: resendIdempotencyKey(
-              target.trainerId,
-              target.kind,
-              target.periodMonth,
-            ),
-          });
-          if (result.ok) {
-            await markNotificationSent(client, row.id);
-            mailAccepted += 1;
-          }
-        } catch (error) {
-          const kind = error instanceof Error ? error.name : "Error";
-          console.log(JSON.stringify({ job: REMINDER_CRON_JOB_NAME, mailSendFailed: kind }));
+
+        mailAttempted += 1;
+        const outcome = await sendClaimedNotification({
+          client,
+          dedupeKey,
+          kind: target.kind,
+          trainerId: target.trainerId,
+          recipientUserId: target.trainerId,
+          periodMonth: target.periodMonth,
+          subjectKey: target.kind,
+          to: email,
+          subject,
+          html,
+          text,
+          mailSender: deps.mailSender,
+        });
+        if (outcome === "sent") {
+          mailAccepted += 1;
         }
       }
     }

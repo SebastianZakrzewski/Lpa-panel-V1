@@ -8,6 +8,15 @@ export type TrainerReportingRow = {
   trainerId: string;
   firstReportingMonth: string | null;
   finalReportingMonth: string | null;
+  firstName: string | null;
+};
+
+export type ConfirmedTrainerInbox = {
+  trainerId: string;
+  email: string;
+  firstName: string | null;
+  firstReportingMonth: string | null;
+  finalReportingMonth: string | null;
 };
 
 export async function listTrainerRoleUserIds(client: LpaClient): Promise<string[]> {
@@ -18,26 +27,99 @@ export async function listTrainerRoleUserIds(client: LpaClient): Promise<string[
   return [...new Set((data ?? []).map((row) => row.user_id))];
 }
 
+async function listAdminRoleUserIds(client: LpaClient): Promise<Set<string>> {
+  const { data, error } = await client.from("user_roles").select("user_id").eq("role", "admin");
+  if (error) {
+    throw error;
+  }
+  return new Set((data ?? []).map((row) => row.user_id));
+}
+
 export async function readTrainerReportingWindow(
   client: LpaClient,
   trainerId: string,
 ): Promise<TrainerReportingRow | null> {
   const { data, error } = await client
     .from("trainers")
-    .select("id, first_reporting_month, final_reporting_month")
+    .select("id, first_reporting_month, final_reporting_month, first_name, activation_status")
     .eq("id", trainerId)
     .maybeSingle();
   if (error) {
     throw error;
   }
-  if (!data) {
+  if (!data || data.activation_status !== "active") {
     return null;
   }
   return {
     trainerId: data.id,
     firstReportingMonth: data.first_reporting_month,
     finalReportingMonth: data.final_reporting_month,
+    firstName: data.first_name,
   };
+}
+
+export async function listReminderTrainerCandidates(
+  client: LpaClient,
+): Promise<Array<{ trainerId: string; firstName: string | null }>> {
+  const [trainerIds, adminIds] = await Promise.all([
+    listTrainerRoleUserIds(client),
+    listAdminRoleUserIds(client),
+  ]);
+  const eligibleIds = trainerIds.filter((id) => !adminIds.has(id));
+  if (eligibleIds.length === 0) {
+    return [];
+  }
+
+  const { data, error } = await client
+    .from("trainers")
+    .select("id, first_name")
+    .in("id", eligibleIds)
+    .eq("activation_status", "active");
+  if (error) {
+    throw error;
+  }
+  return (data ?? []).map((row) => ({
+    trainerId: row.id,
+    firstName: row.first_name,
+  }));
+}
+
+export async function loadConfirmedTrainerEmails(
+  client: LpaClient,
+  trainerIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (trainerIds.length === 0) {
+    return new Map();
+  }
+  const want = new Set(trainerIds);
+  const found = new Map<string, string>();
+  let page = 1;
+  const perPage = 200;
+
+  for (;;) {
+    const { data, error } = await client.auth.admin.listUsers({ page, perPage });
+    if (error) {
+      throw error;
+    }
+    const users = data.users ?? [];
+    for (const user of users) {
+      if (!want.has(user.id)) {
+        continue;
+      }
+      if (user.email_confirmed_at && user.email) {
+        found.set(user.id, user.email);
+      }
+    }
+    if (users.length < perPage) {
+      break;
+    }
+    page += 1;
+    if (found.size >= want.size) {
+      break;
+    }
+  }
+
+  return found;
 }
 
 export async function listMonthlyReportsForTrainer(

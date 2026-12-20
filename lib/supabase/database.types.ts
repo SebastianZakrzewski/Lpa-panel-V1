@@ -271,17 +271,23 @@ isOneToOne: false
                   ]
                 },"notification_sends": {
                   Row: {
-                    "id": string,"kind": string,"period_month": string,"sent_at": string | null,"trainer_id": string
+                    "attempts": number,"created_at": string,"dedupe_key": string,"id": string,"kind": string,"last_attempt_at": string | null,"last_error": string | null,"period_month": string | null,"recipient_user_id": string | null,"sent_at": string | null,"subject_key": string | null,"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"kind": string,"period_month": string,"sent_at"?: string | null,"trainer_id": string
+                    "attempts"?: number,"created_at"?: string,"dedupe_key": string,"id"?: string,"kind": string,"last_attempt_at"?: string | null,"last_error"?: string | null,"period_month"?: string | null,"recipient_user_id"?: string | null,"sent_at"?: string | null,"subject_key"?: string | null,"trainer_id": string
                   }
                   Update: {
-                    "id"?: string,"kind"?: string,"period_month"?: string,"sent_at"?: string | null,"trainer_id"?: string
+                    "attempts"?: number,"created_at"?: string,"dedupe_key"?: string,"id"?: string,"kind"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"period_month"?: string | null,"recipient_user_id"?: string | null,"sent_at"?: string | null,"subject_key"?: string | null,"trainer_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notification_sends_recipient_user_id_fkey"
+      columns: ["recipient_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "notification_sends_trainer_id_fkey"
       columns: ["trainer_id"]
 isOneToOne: false
@@ -531,6 +537,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"claim_notification_send":
+{ Args: { "p_dedupe_key": string,"p_kind": string,"p_max_attempts"?: number,"p_period_month"?: string | null,"p_recipient_user_id": string,"p_stale_minutes"?: number,"p_subject_key"?: string | null,"p_trainer_id": string }; Returns: boolean
+                           },
 "facility_is_complete":
 { Args: { "p_facility_id": string }; Returns: boolean
                            },
@@ -552,11 +561,17 @@ isOneToOne: false
 "licence_amount_internals":
 { Args: { "p_workshop_id": string }; Returns: Record<string, unknown>
                            },
+"mark_notification_send_sent":
+{ Args: { "p_dedupe_key": string }; Returns: undefined
+                           },
 "monthly_report_month_is_submitted":
 { Args: { "p_month": string,"p_trainer_id": string }; Returns: boolean
                            },
 "profile_text_rejects_pesel":
 { Args: { "value": string }; Returns: boolean
+                           },
+"record_notification_send_failure":
+{ Args: { "p_dedupe_key": string,"p_error": string,"p_max_attempts"?: number,"p_retryable": boolean }; Returns: undefined
                            },
 "provision_google_trainer":
 { Args: Record<PropertyKey, never>; Returns: string
