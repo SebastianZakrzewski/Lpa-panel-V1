@@ -10,6 +10,7 @@ const ALLOWED_TRAINER_TABLE_TOUCHES = new Set([
   "features/report/repositories/monthly-reports-repository.ts",
   "app/api/cron/notices/repositories/cron-trainer-reporting-repository.ts",
   "app/api/cron/notices/send-report-submitted-mail.ts",
+  "app/api/cron/notices/send-onboarding-emails-once.ts",
 ]);
 
 function listTrainerTouches(): string[] {

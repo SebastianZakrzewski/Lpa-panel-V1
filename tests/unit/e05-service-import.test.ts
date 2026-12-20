@@ -15,6 +15,7 @@ describe("E05-REQ-54 service import boundary", () => {
       [
         "app/api/cron/notices/route.ts",
         "app/api/cron/notices/send-report-submitted-mail.ts",
+        "app/api/cron/notices/send-onboarding-emails-once.ts",
       ].sort(),
     );
   });

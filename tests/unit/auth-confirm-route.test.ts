@@ -1,10 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const exchangeCodeForSession = vi.fn();
+const getUser = vi.fn();
+
+vi.mock("@/lib/server/schedule-after-response", () => ({
+  scheduleAfterResponse: vi.fn(),
+}));
+
+vi.mock("@/app/api/cron/notices/send-onboarding-emails-once", () => ({
+  sendOnboardingEmailsOnce: vi.fn(),
+}));
 
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabaseClient: vi.fn(async () => ({
-    auth: { exchangeCodeForSession },
+    auth: { exchangeCodeForSession, getUser },
   })),
 }));
 
@@ -19,6 +28,9 @@ describe("GET /auth/confirm", () => {
     vi.clearAllMocks();
     vi.resetModules();
     exchangeCodeForSession.mockResolvedValue({ error: null });
+    getUser.mockResolvedValue({
+      data: { user: { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } },
+    });
   });
 
   afterEach(() => {
