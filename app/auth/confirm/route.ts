@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 
+import { sendOnboardingEmailsOnce } from "@/app/api/cron/notices/send-onboarding-emails-once";
+import { scheduleAfterResponse } from "@/lib/server/schedule-after-response";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 function isRecoveryFlow(requestUrl: URL): boolean {
-  return requestUrl.searchParams.get("flow") === "recovery";
+  return (
+    requestUrl.searchParams.get("flow") === "recovery" ||
+    requestUrl.searchParams.get("type") === "recovery"
+  );
 }
 
 export async function GET(request: Request) {
@@ -39,6 +44,13 @@ export async function GET(request: Request) {
 
   if (recovery) {
     return NextResponse.redirect(`${siteUrl}/reset-password`);
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) {
+    scheduleAfterResponse(() => sendOnboardingEmailsOnce(user.id));
   }
 
   return NextResponse.redirect(`${siteUrl}/company`);

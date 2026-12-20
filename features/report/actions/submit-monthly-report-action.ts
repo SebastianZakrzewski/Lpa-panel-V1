@@ -5,8 +5,10 @@ import { hasTrainerAccess } from "@/features/account/domain/app-role";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import { NOT_FOUND_MESSAGE } from "@/features/report/domain/report-messages";
 import { mapSubmitMonthlyReportRpcError } from "@/features/report/domain/submit-monthly-report-errors";
+import { sendReportSubmittedMail } from "@/app/api/cron/notices/send-report-submitted-mail";
 import { callSubmitMonthlyReport } from "@/features/report/repositories/workshops-repository";
 import { revalidateTrainerSurfaces } from "@/lib/cache/revalidate-trainer-surfaces";
+import { scheduleAfterResponse } from "@/lib/server/schedule-after-response";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { submitReportSchema } from "./workshop-schema";
@@ -65,6 +67,19 @@ export async function submitMonthlyReportAction(
   const row = Array.isArray(data) ? data[0] : data;
   if (row.status !== "submitted") {
     return { ok: false, formError: NOT_FOUND_MESSAGE };
+  }
+
+  if (row.submitted_at) {
+    scheduleAfterResponse(() =>
+      sendReportSubmittedMail({
+        id: row.id,
+        trainerId: row.trainer_id,
+        kind: row.kind,
+        month: row.month,
+        version: row.version,
+        submittedAt: row.submitted_at,
+      }),
+    );
   }
 
   revalidateTrainerSurfaces();

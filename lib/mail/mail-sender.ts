@@ -6,9 +6,15 @@ export type OutboundMail = {
   idempotencyKey: string;
 };
 
-export type SendMailResult =
-  | { ok: true }
-  | { ok: false; retryable: boolean };
+export type SendMailFailure = {
+  ok: false;
+  retryable: boolean;
+  errorName?: string;
+  statusCode?: number | null;
+  message?: string;
+};
+
+export type SendMailResult = { ok: true } | SendMailFailure;
 
 export interface MailSender {
   send(mail: OutboundMail): Promise<SendMailResult>;

@@ -35,11 +35,9 @@ SELECT ok(
     WHERE nsp.nspname = 'lpa'
       AND rel.relname = 'notification_sends'
       AND con.contype = 'u'
-      AND pg_get_constraintdef(con.oid) LIKE '%trainer_id%'
-      AND pg_get_constraintdef(con.oid) LIKE '%kind%'
-      AND pg_get_constraintdef(con.oid) LIKE '%period_month%'
+      AND pg_get_constraintdef(con.oid) LIKE '%dedupe_key%'
   ),
-  'unique triple on trainer_id, kind, period_month'
+  'unique constraint on dedupe_key'
 );
 
 SELECT ok(
@@ -73,17 +71,17 @@ SELECT lives_ok($tap$
       jsonb_build_object('app', 'lpa', 'signup_source', 'lpa_panel'), now(), now()
     );
 
-    INSERT INTO lpa.notification_sends (trainer_id, kind, period_month, sent_at)
-    VALUES (uid, 'month_reminder', DATE '2026-02-01', NULL)
+    INSERT INTO lpa.notification_sends (dedupe_key, trainer_id, kind, period_month, sent_at)
+    VALUES ('month_reminder:' || uid::text || ':2026-02', uid, 'month_reminder', DATE '2026-02-01', NULL)
     ON CONFLICT DO NOTHING;
 
-    INSERT INTO lpa.notification_sends (trainer_id, kind, period_month, sent_at)
-    VALUES (uid, 'month_reminder', DATE '2026-02-01', NULL)
+    INSERT INTO lpa.notification_sends (dedupe_key, trainer_id, kind, period_month, sent_at)
+    VALUES ('month_reminder:' || uid::text || ':2026-02', uid, 'month_reminder', DATE '2026-02-01', NULL)
     ON CONFLICT DO NOTHING;
 
     SELECT id INTO dup
     FROM lpa.notification_sends
-    WHERE trainer_id = uid AND kind = 'month_reminder' AND period_month = DATE '2026-02-01';
+    WHERE dedupe_key = 'month_reminder:' || uid::text || ':2026-02';
 
     IF dup IS NULL THEN
       RAISE EXCEPTION 'expected one notification_sends row';
@@ -101,9 +99,10 @@ SELECT ok(
       AND rel.relname = 'notification_sends'
       AND con.contype = 'c'
       AND pg_get_constraintdef(con.oid) LIKE '%month_reminder%'
-      AND pg_get_constraintdef(con.oid) LIKE '%late_notice%'
+      AND pg_get_constraintdef(con.oid) LIKE '%deadline_day%'
+      AND pg_get_constraintdef(con.oid) LIKE '%welcome%'
   ),
-  'kind CHECK allows month_reminder and late_notice only'
+  'kind CHECK allows extended notification kinds'
 );
 
 SELECT ok(

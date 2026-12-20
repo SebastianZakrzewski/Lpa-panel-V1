@@ -1,30 +1,39 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  adminSummaryPeriodMonth,
+  buildAdminOverdueSummaryAggregate,
+  buildAdminOverdueSummaryDedupeKey,
+  shouldRunAdminOverdueSummary,
+  type TrainerPoolRow,
+} from "@/features/notices/domain/admin-overdue-summary";
+import {
+  buildDedupeKey,
   buildTrainerSendPlan,
   previousObligationMonthStart,
-  resendIdempotencyKey,
   warsawMorningSendGateOpen,
 } from "@/features/notices/domain/reminder-send-rules";
-import {
-  isTechnicalEmail,
-  parseTechnicalEmails,
-} from "@/features/notices/domain/technical-emails";
+import { parseTechnicalEmails } from "@/features/notices/domain/technical-emails";
 import { formatMonthStart, warsawCalendarDate } from "@/lib/dates/warsaw";
+import { isExcludedAutomatedEmail } from "@/lib/mail/recipient-filter";
 import type { MailSender } from "@/lib/mail/mail-sender";
-import { renderReminderHtml, reminderSubject } from "@/lib/mail/render-reminder-mail";
+import { sendClaimedNotification } from "@/lib/mail/notify";
+import { renderM4M6ReminderMail } from "@/lib/mail/templates/m4-m6-reminders";
+import { renderM8AdminSummaryMail } from "@/lib/mail/templates/m8-admin-summary";
 import { REMINDER_CRON_JOB_NAME, type WatcherPing } from "@/lib/n8n/watcher-ping";
 import type { Database } from "@/lib/supabase/database.types";
 
 import { sweepOrphanWorkshopFiles } from "./orphan-storage-sweep";
 import {
-  claimNotificationSend,
-  listPendingSendKeys,
-  markNotificationSent,
+  isReportMonthSubmitted,
+  listPendingDedupeKeys,
 } from "./repositories/notification-sends-repository";
 import {
+  loadConfirmedTrainerEmails,
+  listActiveAdminMailRecipients,
   listMonthlyReportsForTrainer,
-  listTrainerRoleUserIds,
+  listReminderTrainerCandidates,
+  listSubmittedTrainerIdsForMonth,
   readAppConfig,
   readTrainerReportingWindow,
 } from "./repositories/cron-trainer-reporting-repository";
@@ -35,6 +44,10 @@ export type ReminderPassSummary = {
   orphanScanned: number;
   mailAttempted: number;
   mailAccepted: number;
+  adminSummaryAttempted: number;
+  adminSummaryAccepted: number;
+  adminSummarySkipped: number;
+  adminSummaryFailed: number;
 };
 
 export function formatCronPassLog(summary: ReminderPassSummary): string {
@@ -45,6 +58,10 @@ export function formatCronPassLog(summary: ReminderPassSummary): string {
     orphanScanned: summary.orphanScanned,
     mailAttempted: summary.mailAttempted,
     mailAccepted: summary.mailAccepted,
+    adminSummaryAttempted: summary.adminSummaryAttempted,
+    adminSummaryAccepted: summary.adminSummaryAccepted,
+    adminSummarySkipped: summary.adminSummarySkipped,
+    adminSummaryFailed: summary.adminSummaryFailed,
   });
 }
 
@@ -53,7 +70,7 @@ export type ReminderPassDeps = {
   mailSender: MailSender;
   watcher: WatcherPing;
   siteUrl: string;
-  technicalEmails: Set<string>;
+  technicalEmails: ReadonlySet<string>;
   /** Owner-supplied EMAIL_FROM for mail footer; optional in local/CI. */
   emailFrom?: string;
 };
@@ -76,32 +93,36 @@ export async function runReminderPass(
 
   let mailAttempted = 0;
   let mailAccepted = 0;
+  let adminSummaryAttempted = 0;
+  let adminSummaryAccepted = 0;
+  let adminSummarySkipped = 0;
+  let adminSummaryFailed = 0;
+
+  const config = await readAppConfig(client);
 
   if (warsawMorningSendGateOpen(deps.now)) {
-    const config = await readAppConfig(client);
-    const pendingKeys = await listPendingSendKeys(client);
-    const trainerIds = await listTrainerRoleUserIds(client);
+    const pendingKeys = await listPendingDedupeKeys(client);
+    const candidates = await listReminderTrainerCandidates(client);
+    const confirmedEmails = await loadConfirmedTrainerEmails(
+      client,
+      candidates.map((row) => row.trainerId),
+    );
     const currentMonthIso = formatMonthStart(warsawCalendarDate(deps.now));
 
-    for (const trainerId of trainerIds) {
-      const reporting = await readTrainerReportingWindow(client, trainerId);
+    for (const candidate of candidates) {
+      const email = confirmedEmails.get(candidate.trainerId);
+      if (!email || isExcludedAutomatedEmail(email, deps.technicalEmails)) {
+        continue;
+      }
+
+      const reporting = await readTrainerReportingWindow(client, candidate.trainerId);
       if (!reporting?.firstReportingMonth) {
         continue;
       }
 
-      const { data: authUser, error: authError } =
-        await client.auth.admin.getUserById(trainerId);
-      if (authError || !authUser.user?.email_confirmed_at) {
-        continue;
-      }
-      const email = authUser.user.email;
-      if (!email || isTechnicalEmail(email, deps.technicalEmails)) {
-        continue;
-      }
-
-      const reports = await listMonthlyReportsForTrainer(client, trainerId);
+      const reports = await listMonthlyReportsForTrainer(client, candidate.trainerId);
       const plan = buildTrainerSendPlan(
-        trainerId,
+        candidate.trainerId,
         {
           firstReportingMonth: reporting.firstReportingMonth,
           finalReportingMonth: reporting.finalReportingMonth,
@@ -114,50 +135,120 @@ export async function runReminderPass(
       );
 
       for (const target of plan) {
-        const row = await claimNotificationSend(
+        const submitted = await isReportMonthSubmitted(
           client,
           target.trainerId,
-          target.kind,
           target.periodMonth,
         );
-        if (row.sentAt) {
+        if (submitted) {
           continue;
         }
 
-        mailAttempted += 1;
-        const { html, text } = renderReminderHtml({
+        const dedupeKey = buildDedupeKey(target.kind, target.trainerId, target.periodMonth);
+        const { subject, html, text } = renderM4M6ReminderMail({
           kind: target.kind,
           periodMonth: target.periodMonth,
           currentMonthIso,
           deadlineDay: config.reportingDeadlineDay,
           siteUrl: deps.siteUrl,
-          fromAddress: deps.emailFrom,
+          firstName: reporting.firstName ?? candidate.firstName,
         });
-        const subject = reminderSubject(
-          target.kind,
-          target.periodMonth,
-          currentMonthIso,
-          config.reportingDeadlineDay,
-        );
-        try {
-          const result = await deps.mailSender.send({
-            to: email,
-            subject,
-            html,
-            text,
-            idempotencyKey: resendIdempotencyKey(
-              target.trainerId,
-              target.kind,
-              target.periodMonth,
-            ),
-          });
-          if (result.ok) {
-            await markNotificationSent(client, row.id);
-            mailAccepted += 1;
-          }
-        } catch (error) {
-          const kind = error instanceof Error ? error.name : "Error";
-          console.log(JSON.stringify({ job: REMINDER_CRON_JOB_NAME, mailSendFailed: kind }));
+
+        mailAttempted += 1;
+        const outcome = await sendClaimedNotification({
+          client,
+          dedupeKey,
+          kind: target.kind,
+          trainerId: target.trainerId,
+          recipientUserId: target.trainerId,
+          periodMonth: target.periodMonth,
+          subjectKey: target.kind,
+          to: email,
+          subject,
+          html,
+          text,
+          mailSender: deps.mailSender,
+        });
+        if (outcome === "sent") {
+          mailAccepted += 1;
+        }
+      }
+    }
+
+    if (
+      shouldRunAdminOverdueSummary(
+        deps.now,
+        config.reportingDeadlineDay,
+        config.reportingStartMonth,
+        config.launchAt,
+      )
+    ) {
+      const periodMonth = adminSummaryPeriodMonth(deps.now);
+      const submittedTrainerIds = await listSubmittedTrainerIdsForMonth(client, periodMonth);
+      const trainerPool: TrainerPoolRow[] = [];
+
+      for (const candidate of candidates) {
+        const email = confirmedEmails.get(candidate.trainerId);
+        if (!email || isExcludedAutomatedEmail(email, deps.technicalEmails)) {
+          continue;
+        }
+        const reporting = await readTrainerReportingWindow(client, candidate.trainerId);
+        if (!reporting?.firstReportingMonth) {
+          continue;
+        }
+        trainerPool.push({
+          trainerId: candidate.trainerId,
+          email,
+          firstName: reporting.firstName ?? candidate.firstName,
+          lastName: reporting.lastName,
+          firstReportingMonth: reporting.firstReportingMonth,
+          finalReportingMonth: reporting.finalReportingMonth,
+        });
+      }
+
+      const aggregate = buildAdminOverdueSummaryAggregate(
+        periodMonth,
+        trainerPool,
+        submittedTrainerIds,
+      );
+
+      const adminRecipients = await listActiveAdminMailRecipients(client);
+      for (const admin of adminRecipients) {
+        if (isExcludedAutomatedEmail(admin.email, deps.technicalEmails)) {
+          continue;
+        }
+
+        const dedupeKey = buildAdminOverdueSummaryDedupeKey(admin.adminUserId, periodMonth);
+        const { subject, html, text } = renderM8AdminSummaryMail({
+          periodMonth,
+          siteUrl: deps.siteUrl,
+          asOf: deps.now,
+          submittedCount: aggregate.submittedCount,
+          totalCount: aggregate.totalCount,
+          missingTrainers: aggregate.missingTrainers,
+        });
+
+        adminSummaryAttempted += 1;
+        const outcome = await sendClaimedNotification({
+          client,
+          dedupeKey,
+          kind: "admin_overdue_summary",
+          trainerId: admin.trainerIdForClaim,
+          recipientUserId: admin.adminUserId,
+          periodMonth,
+          subjectKey: "admin_overdue_summary",
+          to: admin.email,
+          subject,
+          html,
+          text,
+          mailSender: deps.mailSender,
+        });
+        if (outcome === "sent") {
+          adminSummaryAccepted += 1;
+        } else if (outcome === "skipped") {
+          adminSummarySkipped += 1;
+        } else {
+          adminSummaryFailed += 1;
         }
       }
     }
@@ -169,6 +260,10 @@ export async function runReminderPass(
     orphanScanned,
     mailAttempted,
     mailAccepted,
+    adminSummaryAttempted,
+    adminSummaryAccepted,
+    adminSummarySkipped,
+    adminSummaryFailed,
   };
 
   console.log(formatCronPassLog(summary));

@@ -87,6 +87,19 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+export const PROXY_MATCHER =
+  "/((?!_next/static|_next/image|favicon.ico|icon.png|email/).*)";
+
+/**
+ * Mirrors Next.js middleware matcher semantics for unit tests.
+ * When this returns false, proxy is not invoked (static/email assets stay public).
+ */
+export function proxyRunsForPathname(pathname: string): boolean {
+  const normalized = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return new RegExp(`^${PROXY_MATCHER}$`).test(normalized);
+}
+
+// Next.js requires a string literal here (not PROXY_MATCHER); keep in sync with PROXY_MATCHER.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|email/).*)"],
 };
