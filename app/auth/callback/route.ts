@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { sendOnboardingEmailsOnce } from "@/app/api/cron/notices/send-onboarding-emails-once";
 import { resolveRoleHomePath } from "@/features/account/domain/role-home";
 import { resolveSafeReturnPath } from "@/features/account/domain/safe-return-path";
 import { fetchUserRoles } from "@/features/account/repositories/user-roles-repository";
 import { OAUTH_RETURN_PATH_COOKIE } from "@/lib/auth/oauth-return-path-cookie";
+import { scheduleAfterResponse } from "@/lib/server/schedule-after-response";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -124,6 +126,8 @@ export async function GET(request: Request) {
   if (roles.length === 0) {
     return failAfterExchange(siteUrl, supabase, "no_access");
   }
+
+  scheduleAfterResponse(() => sendOnboardingEmailsOnce(user.id));
 
   if (newlyProvisioned) {
     return redirectWithClearedOAuthCookie(siteUrl, "/company");

@@ -12,7 +12,7 @@ export type SendClaimedNotificationInput = {
   kind: NotificationKind;
   trainerId: string;
   recipientUserId: string;
-  periodMonth: string;
+  periodMonth: string | null;
   subjectKey: string;
   to: string;
   subject: string;
@@ -38,7 +38,7 @@ export async function sendClaimedNotification(
     p_kind: input.kind,
     p_trainer_id: input.trainerId,
     p_recipient_user_id: input.recipientUserId,
-    p_period_month: input.periodMonth,
+    p_period_month: input.periodMonth as string,
     p_subject_key: input.subjectKey,
     p_max_attempts: input.maxAttempts ?? 3,
     p_stale_minutes: input.staleMinutes ?? 10,
