@@ -87,7 +87,15 @@ describe("http-security-headers builder (D-05 / REM-11)", () => {
       supabaseUrl: "https://auth.example.com",
     });
     const imageRule = rules.find((rule) => rule.source === "/images/:path*");
+    const emailRule = rules.find((rule) => rule.source === "/email/:path*");
     const globalRule = rules.find((rule) => rule.source === "/:path*");
+
+    expect(emailRule?.headers).toEqual([
+      {
+        key: "Cache-Control",
+        value: "public, max-age=604800, stale-while-revalidate=86400",
+      },
+    ]);
 
     expect(imageRule?.headers).toEqual([
       {
@@ -108,7 +116,9 @@ describe("http-security-headers builder (D-05 / REM-11)", () => {
       "utf8",
     );
     expect(helper).toContain('source: "/images/:path*"');
+    expect(helper).toContain('source: "/email/:path*"');
     expect(helper).toContain("max-age=31536000");
+    expect(helper).toContain("max-age=604800");
     expect(helper).toContain('source: "/:path*"');
   });
 });
