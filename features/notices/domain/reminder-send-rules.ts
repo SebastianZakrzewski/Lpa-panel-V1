@@ -26,17 +26,6 @@ export function warsawMorningSendGateOpen(now: Date): boolean {
   return Number.parseInt(zonedHour, 10) >= 8;
 }
 
-/** M5 morning window: 08:00–11:59 Europe/Warsaw. */
-export function warsawDeadlineMorningWindowOpen(now: Date): boolean {
-  const zonedHour = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Warsaw",
-    hour: "numeric",
-    hour12: false,
-  }).format(now);
-  const hour = Number.parseInt(zonedHour, 10);
-  return hour >= 8 && hour < 12;
-}
-
 export function warsawCivilDayOfMonth(now: Date): number {
   return warsawCalendarDate(now).day;
 }
@@ -133,10 +122,10 @@ export function buildTrainerSendPlan(
   const m5Key = buildDedupeKey("deadline_day", trainerId, periodMonth);
   const canM5First =
     day === deadlineDay &&
-    warsawDeadlineMorningWindowOpen(input.now) &&
+    warsawMorningSendGateOpen(input.now) &&
     !isSubmittedForMonth(periodMonth, input.reports);
   const canM5Retry =
-    day === deadlineDay && pendingDedupeKeys.has(m5Key) && warsawDeadlineMorningWindowOpen(input.now);
+    day === deadlineDay && pendingDedupeKeys.has(m5Key) && warsawMorningSendGateOpen(input.now);
   if (canM5First || canM5Retry) {
     out.push({ trainerId, kind: "deadline_day", periodMonth });
   }

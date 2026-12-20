@@ -47,7 +47,7 @@ function copyForKind(
       bodyParagraphsHtml: [
         greetingHtml,
         `Możesz już złożyć raport za ${monthStrong}. Wpisz w panelu przeprowadzone warsztaty. Jeśli w tym miesiącu nie było warsztatów, złóż raport zerowy.`,
-        `Masz czas ${deadlineStrong}.`,
+        `Masz czas <strong>do ${escapeHtml(deadlineGen)}</strong>.`,
       ],
       bodyParagraphsText: [
         greetingText,

@@ -5,7 +5,6 @@ import {
   buildTrainerSendPlan,
   previousObligationMonthStart,
   warsawCivilDayOfMonth,
-  warsawDeadlineMorningWindowOpen,
   warsawMorningSendGateOpen,
 } from "@/features/notices/domain/reminder-send-rules";
 import { warsawInstant } from "@/lib/dates/warsaw";
@@ -23,20 +22,6 @@ describe("warsawMorningSendGateOpen", () => {
     const atFall = warsawInstant(2026, 10, 25, 8, 0);
     expect(warsawMorningSendGateOpen(beforeFall)).toBe(false);
     expect(warsawMorningSendGateOpen(atFall)).toBe(true);
-  });
-});
-
-describe("warsawDeadlineMorningWindowOpen (M5)", () => {
-  it("allows 08:00–11:59 and blocks noon on DST days", () => {
-    const open = warsawInstant(2026, 3, 5, 11, 30);
-    const closed = warsawInstant(2026, 3, 5, 12, 0);
-    expect(warsawDeadlineMorningWindowOpen(open)).toBe(true);
-    expect(warsawDeadlineMorningWindowOpen(closed)).toBe(false);
-
-    const fallOpen = warsawInstant(2026, 10, 5, 8, 0);
-    const fallClosed = warsawInstant(2026, 10, 5, 12, 0);
-    expect(warsawDeadlineMorningWindowOpen(fallOpen)).toBe(true);
-    expect(warsawDeadlineMorningWindowOpen(fallClosed)).toBe(false);
   });
 });
 
@@ -103,36 +88,96 @@ describe("buildTrainerSendPlan (M4–M6)", () => {
     expect(plan).toEqual([]);
   });
 
-  it("M5 on deadline day inside morning window only", () => {
-    const now = warsawInstant(2026, 3, 5, 9, 0);
-    expect(warsawCivilDayOfMonth(now)).toBe(5);
-    const plan = buildTrainerSendPlan(TRAINER, { ...baseInput, now, reports: [] }, new Set());
-    expect(plan).toContainEqual({
+  it("M5 on deadline day from 08:00 through the rest of the day", () => {
+    const morning = warsawInstant(2026, 3, 5, 9, 0);
+    expect(warsawCivilDayOfMonth(morning)).toBe(5);
+    const morningPlan = buildTrainerSendPlan(
+      TRAINER,
+      { ...baseInput, now: morning, reports: [] },
+      new Set(),
+    );
+    expect(morningPlan).toContainEqual({
       trainerId: TRAINER,
       kind: "deadline_day",
       periodMonth: "2026-02-01",
     });
 
-    const afternoon = warsawInstant(2026, 3, 5, 14, 0);
-    expect(buildTrainerSendPlan(TRAINER, { ...baseInput, now: afternoon, reports: [] }, new Set())).toEqual(
-      [],
-    );
-  });
-
-  it("M5 retries only within the deadline morning window on the same day", () => {
-    const key = buildDedupeKey("deadline_day", TRAINER, "2026-02-01");
-    const afternoon = warsawInstant(2026, 3, 5, 14, 0);
+    const noon = warsawInstant(2026, 3, 5, 12, 0);
     expect(
-      buildTrainerSendPlan(TRAINER, { ...baseInput, now: afternoon, reports: [] }, new Set([key])),
-    ).toEqual([]);
-
-    const morning = warsawInstant(2026, 3, 5, 10, 0);
-    expect(
-      buildTrainerSendPlan(TRAINER, { ...baseInput, now: morning, reports: [] }, new Set([key])),
+      buildTrainerSendPlan(TRAINER, { ...baseInput, now: noon, reports: [] }, new Set()),
     ).toContainEqual({
       trainerId: TRAINER,
       kind: "deadline_day",
       periodMonth: "2026-02-01",
+    });
+
+    const afternoon = warsawInstant(2026, 3, 5, 14, 30);
+    expect(
+      buildTrainerSendPlan(TRAINER, { ...baseInput, now: afternoon, reports: [] }, new Set()),
+    ).toContainEqual({
+      trainerId: TRAINER,
+      kind: "deadline_day",
+      periodMonth: "2026-02-01",
+    });
+
+    const beforeGate = warsawInstant(2026, 3, 5, 7, 30);
+    expect(
+      buildTrainerSendPlan(TRAINER, { ...baseInput, now: beforeGate, reports: [] }, new Set()),
+    ).toEqual([]);
+  });
+
+  it("M5 retries on deadline day from 08:00 through the rest of the day", () => {
+    const key = buildDedupeKey("deadline_day", TRAINER, "2026-02-01");
+    const afternoon = warsawInstant(2026, 3, 5, 14, 30);
+    expect(
+      buildTrainerSendPlan(TRAINER, { ...baseInput, now: afternoon, reports: [] }, new Set([key])),
+    ).toContainEqual({
+      trainerId: TRAINER,
+      kind: "deadline_day",
+      periodMonth: "2026-02-01",
+    });
+
+    const beforeGate = warsawInstant(2026, 3, 5, 7, 59);
+    expect(
+      buildTrainerSendPlan(TRAINER, { ...baseInput, now: beforeGate, reports: [] }, new Set([key])),
+    ).toEqual([]);
+  });
+
+  it("year boundary: January civil days target December obligation month", () => {
+    const yearBoundaryInput = {
+      ...baseInput,
+      firstReportingMonth: "2026-12-01",
+      reportingStartMonth: "2026-12-01",
+    };
+
+    const jan1 = warsawInstant(2027, 1, 1, 8, 0);
+    expect(previousObligationMonthStart(jan1)).toBe("2026-12-01");
+    expect(
+      buildTrainerSendPlan(TRAINER, { ...yearBoundaryInput, now: jan1, reports: [] }, new Set()),
+    ).toContainEqual({
+      trainerId: TRAINER,
+      kind: "month_reminder",
+      periodMonth: "2026-12-01",
+    });
+
+    const jan5 = warsawInstant(2027, 1, 5, 14, 30);
+    expect(previousObligationMonthStart(jan5)).toBe("2026-12-01");
+    expect(
+      buildTrainerSendPlan(TRAINER, { ...yearBoundaryInput, now: jan5, reports: [] }, new Set()),
+    ).toContainEqual({
+      trainerId: TRAINER,
+      kind: "deadline_day",
+      periodMonth: "2026-12-01",
+    });
+
+    const jan6 = warsawInstant(2027, 1, 6, 8, 0);
+    expect(previousObligationMonthStart(jan6)).toBe("2026-12-01");
+    expect(
+      buildTrainerSendPlan(TRAINER, { ...yearBoundaryInput, now: jan6, reports: [] }, new Set()),
+    ).toContainEqual({
+      trainerId: TRAINER,
+      kind: "late_notice",
+      periodMonth: "2026-12-01",
     });
   });
 

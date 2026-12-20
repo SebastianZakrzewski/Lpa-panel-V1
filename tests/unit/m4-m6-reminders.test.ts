@@ -20,6 +20,7 @@ describe("renderM4M6ReminderMail", () => {
     expect(html).toContain("Cześć, &lt;script&gt;!");
     expect(text).toContain("Cześć, <script>!");
     expect(html).toContain("/reports?month=2026-02");
+    expect(html).toContain("Masz czas <strong>do ");
     expect(html).toContain("Panel Trenera");
     expect(html).toContain("m4-hero.jpg");
   });
