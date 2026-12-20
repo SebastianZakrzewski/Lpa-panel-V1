@@ -6,6 +6,8 @@ import { runReminderPass } from "@/app/api/cron/notices/run-reminder-pass";
 import { warsawInstant } from "@/lib/dates/warsaw";
 import { createFakeWatcherPing } from "@/lib/n8n/fake-watcher-ping";
 import type { Database } from "@/lib/supabase/database.types";
+import { callChooseZeroMonthlyReport } from "@/features/report/repositories/monthly-reports-repository";
+import { callSubmitMonthlyReport } from "@/features/report/repositories/workshops-repository";
 import { sendClaimedNotification } from "@/lib/mail/notify";
 
 import {
@@ -235,13 +237,18 @@ describe("integration / E05 reminder cron", () => {
         expect(error).toBeNull();
       }
 
-      const { error: reportError } = await trainerSubmitted.client.from("monthly_reports").insert({
-        trainer_id: trainerSubmitted.userId,
-        month: periodMonth,
-        status: "submitted",
-        submitted_at: new Date().toISOString(),
-      });
-      expect(reportError).toBeNull();
+      const chosen = await callChooseZeroMonthlyReport(trainerSubmitted.client, periodMonth);
+      expect(chosen.error).toBeNull();
+      const report = Array.isArray(chosen.data) ? chosen.data[0] : chosen.data;
+      expect(report).toBeTruthy();
+
+      const zeroSubmit = await callSubmitMonthlyReport(
+        trainerSubmitted.client,
+        report!.id,
+        report!.version,
+        true,
+      );
+      expect(zeroSubmit.error).toBeNull();
 
       const mailSender = {
         send: async () => ({ ok: true as const }),
