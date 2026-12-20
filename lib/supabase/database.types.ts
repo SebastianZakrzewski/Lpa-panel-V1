@@ -282,12 +282,6 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-      foreignKeyName: "notification_sends_recipient_user_id_fkey"
-      columns: ["recipient_user_id"]
-isOneToOne: false
-      referencedRelation: "users"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "notification_sends_trainer_id_fkey"
       columns: ["trainer_id"]
 isOneToOne: false
@@ -538,7 +532,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "claim_notification_send":
-{ Args: { "p_dedupe_key": string,"p_kind": string,"p_max_attempts"?: number,"p_period_month"?: string | null,"p_recipient_user_id": string,"p_stale_minutes"?: number,"p_subject_key"?: string | null,"p_trainer_id": string }; Returns: boolean
+{ Args: { "p_dedupe_key": string,"p_kind": string,"p_max_attempts"?: number,"p_period_month": string,"p_recipient_user_id": string,"p_stale_minutes"?: number,"p_subject_key": string,"p_trainer_id": string }; Returns: boolean
                            },
 "facility_is_complete":
 { Args: { "p_facility_id": string }; Returns: boolean
@@ -570,11 +564,11 @@ isOneToOne: false
 "profile_text_rejects_pesel":
 { Args: { "value": string }; Returns: boolean
                            },
-"record_notification_send_failure":
-{ Args: { "p_dedupe_key": string,"p_error": string,"p_max_attempts"?: number,"p_retryable": boolean }; Returns: undefined
-                           },
 "provision_google_trainer":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"record_notification_send_failure":
+{ Args: { "p_dedupe_key": string,"p_error": string,"p_max_attempts"?: number,"p_retryable": boolean }; Returns: undefined
                            },
 "replace_workshop_document":
 { Args: { "p_mime_type": string,"p_object_key": string,"p_original_name": string,"p_size_bytes": number,"p_workshop_id": string }; Returns: {

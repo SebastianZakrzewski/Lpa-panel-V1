@@ -12,7 +12,7 @@ export type SendClaimedNotificationInput = {
   kind: NotificationKind;
   trainerId: string;
   recipientUserId: string;
-  periodMonth: string | null;
+  periodMonth: string;
   subjectKey: string;
   to: string;
   subject: string;

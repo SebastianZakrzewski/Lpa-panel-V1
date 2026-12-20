@@ -25,12 +25,14 @@ export async function isReportMonthSubmitted(
   trainerId: string,
   periodMonth: string,
 ): Promise<boolean> {
-  const { data, error } = await client.rpc("monthly_report_month_is_submitted", {
-    p_trainer_id: trainerId,
-    p_month: periodMonth,
-  });
+  const { data, error } = await client
+    .from("monthly_reports")
+    .select("status")
+    .eq("trainer_id", trainerId)
+    .eq("month", periodMonth)
+    .maybeSingle();
   if (error) {
     throw error;
   }
-  return data === true;
+  return data?.status === "submitted";
 }
