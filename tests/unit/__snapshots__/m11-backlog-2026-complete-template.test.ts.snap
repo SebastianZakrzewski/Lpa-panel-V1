@@ -1,0 +1,62 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderM11Backlog2026CompleteMail > matches snapshot, escaping, and plain text without duplicate H1 1`] = `
+"<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komplet raportów za 2026 rok – dziękujemy!</title>
+<style>
+@media screen and (max-width:620px){
+  .wrap{width:100%!important}
+  .pad{padding:28px 22px 26px!important}
+  h1{font-size:26px!important;line-height:32px!important}
+  .action{display:block!important;text-align:center!important}
+  .brand{font-size:15px!important}
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f7">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Wszystkie raporty za 2026 rok są już złożone. Dziękujemy!</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f1f5f7" style="background:#f1f5f7">
+<tr><td align="center" style="padding:28px 12px">
+<!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background:#ffffff;border-radius:18px">
+<tr><td style="padding:20px 24px 0;font:16px Arial,sans-serif" class="brand">
+<span style="color:#073f60;font-weight:bold;font-size:16px">Life Plan Academy</span><span style="color:#e6a51a"> • </span><span style="color:#476378;font-size:16px">Panel Trenera</span>
+</td></tr>
+<tr><td>
+<img src="https://panel.example.com/email/m11-hero.jpg" width="600" alt="Potwierdzenie: komplet raportów za 2026 rok" style="display:block;width:100%;max-width:600px;height:auto;border:0">
+</td></tr>
+<tr><td class="pad" style="padding:34px 42px 32px;font:16px/25px Arial,sans-serif;color:#334e60">
+<p style="margin:0 0 16px">Cześć, &lt;img&gt;!</p>
+<p style="margin:0 0 16px">Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.</p>
+<p style="margin:0 0 16px">Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0">
+  <tr>
+    <td align="left" bgcolor="#FFC329" style="border-radius:9px">
+      <a class="action" href="https://panel.example.com/" style="display:inline-block;background:#FFC329;border-radius:9px;color:#073653;font:bold 16px/20px Arial,sans-serif;text-decoration:none;padding:14px 26px">Przejdź do panelu</a>
+    </td>
+  </tr>
+</table>
+<p style="margin:28px 0 0">Zespół Life Plan Academy</p>
+<p style="margin:0;font:13px/20px Arial,sans-serif;color:#526b7a;padding:18px 0 6px">Fundacja Marka Kamińskiego</p>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>"
+`;
+
+exports[`renderM11Backlog2026CompleteMail > matches snapshot, escaping, and plain text without duplicate H1 2`] = `
+"Cześć, <img>!
+Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.
+Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!
+
+Przejdź do panelu: https://panel.example.com/
+
+Zespół Life Plan Academy"
+`;

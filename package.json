@@ -22,7 +22,9 @@
     "secret-scan": "node scripts/public-repo-leak-check.mjs",
     "generate:unicode-nd": "node scripts/generate-unicode-nd-zeros.mjs",
     "specs": "uv run _bmad/method/scripts/spec_lint.py _bmad-output && uv run _bmad/method/scripts/tickets.py trace _bmad-output/initiative-panel-lpa-v1",
-    "req-matrix": "node scripts/req-test-matrix.mjs"
+    "req-matrix": "node scripts/req-test-matrix.mjs",
+    "preview:m10-email": "tsx scripts/preview-m10-m11-email.ts",
+    "preview:m10-m11-email": "tsx scripts/preview-m10-m11-email.ts"
   },
   "dependencies": {
     "@internationalized/date": "3.12.4",

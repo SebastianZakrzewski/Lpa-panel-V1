@@ -198,6 +198,20 @@ export async function listActiveAdminMailRecipients(client: LpaClient): Promise<
   });
 }
 
+export async function countReportRevisionsForReport(
+  client: LpaClient,
+  reportId: string,
+): Promise<number> {
+  const { count, error } = await client
+    .from("report_revisions")
+    .select("revision", { count: "exact", head: true })
+    .eq("report_id", reportId);
+  if (error) {
+    throw error;
+  }
+  return count ?? 0;
+}
+
 export async function listSubmittedTrainerIdsForMonth(
   client: LpaClient,
   periodMonth: string,
