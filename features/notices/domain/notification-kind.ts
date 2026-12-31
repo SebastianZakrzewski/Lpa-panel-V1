@@ -6,6 +6,8 @@ export const NOTIFICATION_KINDS = [
   "report_submitted",
   "admin_overdue_summary",
   "admin_new_trainer",
+  "backlog_2026_digest",
+  "backlog_2026_complete",
 ] as const;
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];

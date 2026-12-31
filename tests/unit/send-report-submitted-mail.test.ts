@@ -18,6 +18,12 @@ vi.mock("@/lib/supabase/service", () => ({
   createServiceSupabaseClient: vi.fn(),
 }));
 
+const maybeSendBacklog2026CompleteMailAfterSubmit = vi.fn();
+vi.mock("@/app/api/cron/notices/send-backlog-2026-complete-mail", () => ({
+  maybeSendBacklog2026CompleteMailAfterSubmit: (...args: unknown[]) =>
+    maybeSendBacklog2026CompleteMailAfterSubmit(...args),
+}));
+
 const baseReport: ReportSubmittedMailReport = {
   id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   trainerId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
@@ -64,6 +70,7 @@ describe("sendReportSubmittedMailWithDeps", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sendClaimedNotification.mockResolvedValue("sent");
+    maybeSendBacklog2026CompleteMailAfterSubmit.mockResolvedValue(undefined);
   });
 
   it("claims notification with dedupe key and trainer recipient", async () => {
@@ -84,7 +91,13 @@ describe("sendReportSubmittedMailWithDeps", () => {
     expect(input?.recipientUserId).toBe(baseReport.trainerId);
     expect(input?.subjectKey).toBe(baseReport.id);
     expect(input?.to).toBe("anna@mail.test");
+    expect(maybeSendBacklog2026CompleteMailAfterSubmit).toHaveBeenCalledWith(
+      baseReport.trainerId,
+      { reportId: baseReport.id, submittedMonth: baseReport.month },
+      expect.objectContaining({ siteUrl: "https://panel.example.com" }),
+    );
   });
+
 
   it("skips excluded technical, example.com, and .invalid recipients", async () => {
     const mailSender = createFakeMailSender();
