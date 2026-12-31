@@ -1,5 +1,5 @@
--- M10: allow backlog_2026_digest on notification_sends.kind.
--- Rollback: restore notification_sends_kind_check without backlog_2026_digest.
+-- M10/M11: allow backlog_2026_digest and backlog_2026_complete on notification_sends.kind.
+-- Rollback: restore notification_sends_kind_check without backlog_2026_* kinds.
 
 ALTER TABLE lpa.notification_sends
   DROP CONSTRAINT IF EXISTS notification_sends_kind_check;
@@ -14,6 +14,7 @@ ALTER TABLE lpa.notification_sends
       'report_submitted',
       'admin_overdue_summary',
       'admin_new_trainer',
-      'backlog_2026_digest'
+      'backlog_2026_digest',
+      'backlog_2026_complete'
     )
   );

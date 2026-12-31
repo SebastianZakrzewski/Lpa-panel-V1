@@ -12,6 +12,8 @@ import type { MailSender } from "@/lib/mail/mail-sender";
 import { createServiceSupabaseClient } from "@/lib/supabase/service";
 import type { Database } from "@/lib/supabase/database.types";
 
+import { maybeSendBacklog2026CompleteMailAfterSubmit } from "./send-backlog-2026-complete-mail";
+
 type LpaClient = SupabaseClient<Database, "lpa">;
 
 export type ReportSubmittedMailReport = {
@@ -135,6 +137,8 @@ export async function sendReportSubmittedMailWithDeps(
     text,
     mailSender: deps.mailSender,
   });
+
+  await maybeSendBacklog2026CompleteMailAfterSubmit(report.trainerId, deps);
 }
 
 /** Best-effort M7 confirmation after monthly report submit (service role). */
