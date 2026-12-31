@@ -8,6 +8,13 @@ import {
   type TrainerPoolRow,
 } from "@/features/notices/domain/admin-overdue-summary";
 import {
+  BACKLOG_2026_DIGEST_PERIOD_MONTH,
+  buildBacklog2026DigestDedupeKey,
+  formatWarsawCivilDateIso,
+  shouldAttemptBacklog2026DigestSend,
+} from "@/features/notices/domain/backlog-2026-digest-cadence";
+import { listBacklog2026DigestMissingMonths } from "@/features/notices/domain/backlog-2026-digest-months";
+import {
   buildDedupeKey,
   buildTrainerSendPlan,
   previousObligationMonthStart,
@@ -18,6 +25,7 @@ import { formatMonthStart, warsawCalendarDate } from "@/lib/dates/warsaw";
 import { isExcludedAutomatedEmail } from "@/lib/mail/recipient-filter";
 import type { MailSender } from "@/lib/mail/mail-sender";
 import { sendClaimedNotification } from "@/lib/mail/notify";
+import { renderM10Backlog2026DigestMail } from "@/lib/mail/templates/m10-backlog-2026-digest";
 import { renderM4M6ReminderMail } from "@/lib/mail/templates/m4-m6-reminders";
 import { renderM8AdminSummaryMail } from "@/lib/mail/templates/m8-admin-summary";
 import { REMINDER_CRON_JOB_NAME, type WatcherPing } from "@/lib/n8n/watcher-ping";
@@ -171,6 +179,43 @@ export async function runReminderPass(
         });
         if (outcome === "sent") {
           mailAccepted += 1;
+        }
+      }
+
+      const sendDateIso = formatWarsawCivilDateIso(deps.now);
+      const digestDedupeKey = buildBacklog2026DigestDedupeKey(candidate.trainerId, sendDateIso);
+      if (shouldAttemptBacklog2026DigestSend(deps.now, pendingKeys, digestDedupeKey)) {
+        const missingMonths = listBacklog2026DigestMissingMonths({
+          firstReportingMonth: reporting.firstReportingMonth,
+          finalReportingMonth: reporting.finalReportingMonth,
+          reportingStartMonth: config.reportingStartMonth,
+          reports,
+        });
+        if (missingMonths.length > 0) {
+          const { subject, html, text } = renderM10Backlog2026DigestMail({
+            siteUrl: deps.siteUrl,
+            firstName: reporting.firstName ?? candidate.firstName,
+            missingMonthIsos: missingMonths,
+          });
+
+          mailAttempted += 1;
+          const digestOutcome = await sendClaimedNotification({
+            client,
+            dedupeKey: digestDedupeKey,
+            kind: "backlog_2026_digest",
+            trainerId: candidate.trainerId,
+            recipientUserId: candidate.trainerId,
+            periodMonth: BACKLOG_2026_DIGEST_PERIOD_MONTH,
+            subjectKey: "backlog_2026_digest",
+            to: email,
+            subject,
+            html,
+            text,
+            mailSender: deps.mailSender,
+          });
+          if (digestOutcome === "sent") {
+            mailAccepted += 1;
+          }
         }
       }
     }

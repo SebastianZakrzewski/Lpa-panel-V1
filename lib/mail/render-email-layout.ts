@@ -12,7 +12,10 @@ export type RenderEmailLayoutParams = {
   preheader: string;
   panelLabel: EmailPanelLabel;
   heroUrl: string;
-  heading: string;
+  /** Plain-text hero alt; escaped for HTML. Defaults to empty (decorative heroes). */
+  heroAlt?: string;
+  /** Omit when the hero image carries the headline (e.g. M10). */
+  heading?: string;
   bodyHtml: string;
   afterCtaHtml?: string;
   cta?: EmailLayoutCta;
@@ -54,9 +57,13 @@ export function renderEmailLayout(params: RenderEmailLayoutParams): string {
   const preheader = escapeHtml(params.preheader);
   const panelLabel = escapeHtml(params.panelLabel);
   const heroUrl = escapeHtml(params.heroUrl);
-  const heading = escapeHtml(params.heading);
+  const heroAlt = escapeHtml(params.heroAlt ?? "");
   const afterCta = params.afterCtaHtml ?? "";
   const ctaBlock = params.cta ? renderCtaRow(params.cta) : "";
+  const headingBlock =
+    params.heading != null && params.heading !== ""
+      ? `<h1 style="margin:0 0 18px;font:bold 30px/36px Arial,sans-serif;letter-spacing:-0.8px;color:#073653">${escapeHtml(params.heading)}</h1>\n`
+      : "";
 
   return `<!doctype html>
 <html lang="pl">
@@ -84,11 +91,10 @@ export function renderEmailLayout(params: RenderEmailLayoutParams): string {
 <span style="color:#073f60;font-weight:bold;font-size:16px">Life Plan Academy</span><span style="color:#e6a51a"> • </span><span style="color:#476378;font-size:16px">${panelLabel}</span>
 </td></tr>
 <tr><td>
-<img src="${heroUrl}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0">
+<img src="${heroUrl}" width="600" alt="${heroAlt}" style="display:block;width:100%;max-width:600px;height:auto;border:0">
 </td></tr>
 <tr><td class="pad" style="padding:34px 42px 32px;font:16px/25px Arial,sans-serif;color:#334e60">
-<h1 style="margin:0 0 18px;font:bold 30px/36px Arial,sans-serif;letter-spacing:-0.8px;color:#073653">${heading}</h1>
-${params.bodyHtml}
+${headingBlock}${params.bodyHtml}
 ${ctaBlock}
 ${afterCta}
 <p style="margin:0;font:13px/20px Arial,sans-serif;color:#526b7a;padding:18px 0 6px">Fundacja Marka Kamińskiego</p>

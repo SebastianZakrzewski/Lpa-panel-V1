@@ -8,8 +8,9 @@ describe("proxy matcher (email static assets)", () => {
   });
 
   it("does not run proxy for email hero JPEGs", () => {
-    expect(proxyRunsForPathname("/email/m1-hero.jpg")).toBe(false);
-    expect(proxyRunsForPathname("/email/m9-hero.jpg")).toBe(false);
+    for (let n = 1; n <= 11; n += 1) {
+      expect(proxyRunsForPathname(`/email/m${n}-hero.jpg`)).toBe(false);
+    }
   });
 
   it("still runs proxy for app routes", () => {
