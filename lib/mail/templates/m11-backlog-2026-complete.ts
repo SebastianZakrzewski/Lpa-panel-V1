@@ -69,7 +69,7 @@ export function renderM11Backlog2026CompleteMail(params: M11Backlog2026CompleteM
 } {
   const greetingText = formatGreeting(params.firstName);
   const greetingHtml = escapeHtml(greetingText);
-  const hubUrl = `${params.siteUrl.replace(/\/+$/, "")}/`;
+  const reportsUrl = `${params.siteUrl.replace(/\/+$/, "")}/reports`;
 
   const bodyHtml = [
     `<p style="margin:0 0 16px">${greetingHtml}</p>`,
@@ -90,14 +90,14 @@ export function renderM11Backlog2026CompleteMail(params: M11Backlog2026CompleteM
     heroUrl: buildEmailHeroUrl(params.siteUrl, "m11-hero.jpg"),
     heroAlt: M11_COPY.heroAlt,
     bodyHtml,
-    cta: { href: hubUrl, label: M11_COPY.ctaLabel },
+    cta: { href: reportsUrl, label: M11_COPY.ctaLabel },
     afterCtaHtml: renderAfterCtaHtml(),
   });
 
   const text = [
     ...bodyParagraphsText,
     "",
-    `${M11_COPY.ctaTextLinePrefix}${hubUrl}`,
+    `${M11_COPY.ctaTextLinePrefix}${reportsUrl}`,
     "",
     M11_COPY.signOff,
   ].join("\n");

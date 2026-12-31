@@ -89,7 +89,7 @@ export function renderM10Backlog2026DigestMail(params: M10Backlog2026DigestMailP
     .join("\n");
   const listItemsText = monthLabels.map((label) => `• ${label}`).join("\n");
 
-  const hubUrl = `${params.siteUrl.replace(/\/+$/, "")}/`;
+  const reportsUrl = `${params.siteUrl.replace(/\/+$/, "")}/reports`;
 
   const bodyHtml = [
     `<p style="margin:0 0 16px">${greetingHtml}</p>`,
@@ -112,14 +112,14 @@ export function renderM10Backlog2026DigestMail(params: M10Backlog2026DigestMailP
     heroUrl: buildEmailHeroUrl(params.siteUrl, "m10-hero.jpg"),
     heroAlt: M10_COPY.heroAlt,
     bodyHtml,
-    cta: { href: hubUrl, label: M10_COPY.ctaLabel },
+    cta: { href: reportsUrl, label: M10_COPY.ctaLabel },
     afterCtaHtml: renderAfterCtaHtml(),
   });
 
   const text = [
     ...bodyParagraphsText,
     "",
-    `${M10_COPY.ctaTextLinePrefix}${hubUrl}`,
+    `${M10_COPY.ctaTextLinePrefix}${reportsUrl}`,
     "",
     M10_COPY.afterCtaText,
     "",

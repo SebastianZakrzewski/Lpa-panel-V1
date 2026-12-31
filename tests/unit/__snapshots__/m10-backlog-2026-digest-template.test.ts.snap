@@ -38,7 +38,7 @@ exports[`renderM10Backlog2026DigestMail > matches snapshot structure, escaping, 
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0">
   <tr>
     <td align="left" bgcolor="#FFC329" style="border-radius:9px">
-      <a class="action" href="https://panel.example.com/" style="display:inline-block;background:#FFC329;border-radius:9px;color:#073653;font:bold 16px/20px Arial,sans-serif;text-decoration:none;padding:14px 26px">Uzupełnij raporty</a>
+      <a class="action" href="https://panel.example.com/reports" style="display:inline-block;background:#FFC329;border-radius:9px;color:#073653;font:bold 16px/20px Arial,sans-serif;text-decoration:none;padding:14px 26px">Uzupełnij raporty</a>
     </td>
   </tr>
 </table>
@@ -61,7 +61,7 @@ Zamykamy rok 2026 i chcemy mieć komplet raportów od każdego trenera. W panelu
 • luty 2026
 Jeśli w którymś z tych miesięcy nie było warsztatów, wystarczy złożyć raport zerowy – to zajmuje mniej niż minutę.
 
-Uzupełnij raporty: https://panel.example.com/
+Uzupełnij raporty: https://panel.example.com/reports
 
 Będziemy przypominać co kilka dni, aż wszystkie miesiące zostaną uzupełnione. Dziękujemy!
 
