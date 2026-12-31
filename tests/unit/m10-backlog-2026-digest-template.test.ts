@@ -45,7 +45,8 @@ describe("renderM10Backlog2026DigestMail", () => {
     expect(text.startsWith("Cześć,")).toBe(true);
     expect(html).toContain("Uzupełnij raporty");
     expect(html).toContain("Zespół Life Plan Academy");
-    expect(html).toContain('href="https://panel.example.com/"');
+    expect(html).toContain('href="https://panel.example.com/reports"');
+    expect(text).toContain("Uzupełnij raporty: https://panel.example.com/reports");
     expect(text).toContain("Cześć, <script>&\"!");
   });
 

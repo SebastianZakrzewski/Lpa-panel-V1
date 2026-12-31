@@ -39,5 +39,7 @@ describe("renderM11Backlog2026CompleteMail", () => {
     expect(html).toContain("Zespół Life Plan Academy");
     expect(html).not.toMatch(/12 raport/);
     expect(text.startsWith("Cześć,")).toBe(true);
+    expect(html).toContain('href="https://panel.example.com/reports"');
+    expect(text).toContain("Przejdź do panelu: https://panel.example.com/reports");
   });
 });
