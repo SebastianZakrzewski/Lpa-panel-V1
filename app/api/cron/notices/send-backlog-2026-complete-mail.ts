@@ -12,6 +12,7 @@ import { renderM11Backlog2026CompleteMail } from "@/lib/mail/templates/m11-backl
 import type { Database } from "@/lib/supabase/database.types";
 
 import {
+  countReportRevisionsForReport,
   listMonthlyReportsForTrainer,
   readAppConfig,
   readTrainerReportingWindow,
@@ -26,16 +27,16 @@ export function buildBacklog2026CompleteDedupeKey(trainerId: string): string {
 }
 
 export type Backlog2026CompleteSubmitTrigger = {
+  reportId: string;
   submittedMonth: string;
-  reportVersion: number;
 };
 
-/** True when M11 may send after this submit (obligation non-empty, completing first submit in-window). */
+/** True when M11 may send after this submit (obligation non-empty, first revision for month). */
 export function shouldSendBacklog2026CompleteAfterSubmit(input: {
   obligationMonths: readonly string[];
   missingMonthsAfterSubmit: readonly string[];
   submittedMonth: string;
-  reportVersion: number;
+  reportRevisionCount: number;
 }): boolean {
   if (input.obligationMonths.length === 0) {
     return false;
@@ -46,7 +47,7 @@ export function shouldSendBacklog2026CompleteAfterSubmit(input: {
   if (!input.obligationMonths.includes(input.submittedMonth)) {
     return false;
   }
-  if (input.reportVersion !== 1) {
+  if (input.reportRevisionCount !== 1) {
     return false;
   }
   return true;
@@ -93,12 +94,17 @@ export async function maybeSendBacklog2026CompleteMailWithDeps(
     reports,
   });
 
+  const reportRevisionCount = await countReportRevisionsForReport(
+    deps.client,
+    trigger.reportId,
+  );
+
   if (
     !shouldSendBacklog2026CompleteAfterSubmit({
       obligationMonths: obligation,
       missingMonthsAfterSubmit: missing,
       submittedMonth: trigger.submittedMonth,
-      reportVersion: trigger.reportVersion,
+      reportRevisionCount,
     })
   ) {
     return;

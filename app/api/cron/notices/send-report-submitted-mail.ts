@@ -140,7 +140,7 @@ export async function sendReportSubmittedMailWithDeps(
 
   await maybeSendBacklog2026CompleteMailAfterSubmit(
     report.trainerId,
-    { submittedMonth: report.month, reportVersion: report.version },
+    { reportId: report.id, submittedMonth: report.month },
     deps,
   );
 }

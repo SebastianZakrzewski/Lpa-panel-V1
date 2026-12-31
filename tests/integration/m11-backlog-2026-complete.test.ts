@@ -1,7 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
+import { countReportRevisionsForReport } from "@/app/api/cron/notices/repositories/cron-trainer-reporting-repository";
 import { buildBacklog2026CompleteDedupeKey } from "@/app/api/cron/notices/send-backlog-2026-complete-mail";
+import { callChooseZeroMonthlyReport } from "@/features/report/repositories/monthly-reports-repository";
+import { callSubmitMonthlyReport } from "@/features/report/repositories/workshops-repository";
 import { sendClaimedNotification } from "@/lib/mail/notify";
 
 import { createTrainerFixture, hasLocalSupabaseForFixtures } from "../support/fixtures";
@@ -17,7 +20,7 @@ function createLpaServiceClient() {
   });
 }
 
-describe("integration / M11 backlog 2026 complete dedupe", () => {
+describe("integration / M11 backlog 2026 complete", () => {
   it.skipIf(!hasLocalSupabase)("second claim for same trainer is skipped", async () => {
     const trainer = await createTrainerFixture();
     const admin = createLpaServiceClient();
@@ -57,4 +60,35 @@ describe("integration / M11 backlog 2026 complete dedupe", () => {
 
     await admin.from("notification_sends").delete().eq("dedupe_key", dedupeKey);
   });
+
+  it.skipIf(!hasLocalSupabase)(
+    "countReportRevisionsForReport is 1 after first submit; AD-50 idempotent re-submit adds no revision",
+    async () => {
+      const trainer = await createTrainerFixture();
+      const admin = createLpaServiceClient();
+      const month = "2026-09-01";
+
+      const chosen = await callChooseZeroMonthlyReport(trainer.client, month);
+      expect(chosen.error).toBeNull();
+      const row = Array.isArray(chosen.data) ? chosen.data[0] : chosen.data;
+      expect(row?.kind).toBe("zero");
+
+      const submit = await callSubmitMonthlyReport(trainer.client, row!.id, row!.version, true);
+      expect(submit.error).toBeNull();
+      const submitted = Array.isArray(submit.data) ? submit.data[0] : submit.data;
+      expect(submitted?.status).toBe("submitted");
+      expect(submitted!.version).toBeGreaterThan(1);
+
+      expect(await countReportRevisionsForReport(admin, row!.id)).toBe(1);
+
+      const resubmit = await callSubmitMonthlyReport(
+        trainer.client,
+        row!.id,
+        submitted!.version,
+        true,
+      );
+      expect(resubmit.error).toBeNull();
+      expect(await countReportRevisionsForReport(admin, row!.id)).toBe(1);
+    },
+  );
 });

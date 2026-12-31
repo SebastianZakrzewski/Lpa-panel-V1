@@ -93,7 +93,7 @@ describe("sendReportSubmittedMailWithDeps", () => {
     expect(input?.to).toBe("anna@mail.test");
     expect(maybeSendBacklog2026CompleteMailAfterSubmit).toHaveBeenCalledWith(
       baseReport.trainerId,
-      { submittedMonth: baseReport.month, reportVersion: baseReport.version },
+      { reportId: baseReport.id, submittedMonth: baseReport.month },
       expect.objectContaining({ siteUrl: "https://panel.example.com" }),
     );
   });
