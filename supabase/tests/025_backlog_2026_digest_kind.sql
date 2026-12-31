@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(3);
+SELECT plan(4);
 
 SELECT lives_ok($tap$
   DO $do$
@@ -96,6 +96,15 @@ SELECT throws_ok($tap$
     '2026-12-01',
     'x';
 $tap$, '23514', NULL, 'unknown kind still rejected');
+
+SELECT ok(
+  has_table_privilege('service_role', 'lpa.report_revisions', 'SELECT')
+    AND NOT has_table_privilege('service_role', 'lpa.report_revisions', 'INSERT')
+    AND NOT has_table_privilege('service_role', 'lpa.report_revisions', 'UPDATE')
+    AND NOT has_table_privilege('service_role', 'lpa.report_revisions', 'DELETE')
+    AND NOT has_table_privilege('service_role', 'lpa.report_revisions', 'TRUNCATE'),
+  'service_role SELECT only on report_revisions (M11 revision count)'
+);
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -18,3 +18,6 @@ ALTER TABLE lpa.notification_sends
       'backlog_2026_complete'
     )
   );
+
+-- M11 after-submit hook: service-role client counts rows for first-revision gate (cron module).
+GRANT SELECT ON lpa.report_revisions TO service_role;
