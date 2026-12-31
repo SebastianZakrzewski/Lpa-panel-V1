@@ -40,6 +40,8 @@ describe("renderM10Backlog2026DigestMail", () => {
     expect(html).toContain("/email/m10-hero.jpg");
     expect(html).toContain('alt="Przypomnienie: raporty za 2026 rok"');
     expect(html).not.toContain("<h1");
+    expect(html).toContain("</p>\n<ul style");
+    expect(html).not.toMatch(/<p[^>]*><ul/);
     expect(text.startsWith("Cześć,")).toBe(true);
     expect(html).toContain("Uzupełnij raporty");
     expect(html).toContain("Zespół Life Plan Academy");

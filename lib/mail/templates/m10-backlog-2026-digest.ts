@@ -4,6 +4,10 @@ import {
   buildEmailHeroUrl,
   renderEmailLayout,
 } from "@/lib/mail/render-email-layout";
+import {
+  trustedStaticMailHtml,
+  type TrustedStaticMailHtml,
+} from "@/lib/mail/trusted-static-mail-html";
 
 /** Owner-facing copy — swap in a follow-up without changing logic below. */
 export const M10_COPY = {
@@ -14,22 +18,36 @@ export const M10_COPY = {
   greetingBeforeName: "Cześć, ",
   greetingAfterName: "!",
   greetingNoName: "Cześć!",
-  introHtml:
+  introHtml: trustedStaticMailHtml(
     "Zamykamy rok 2026 i chcemy mieć komplet raportów od każdego trenera. W panelu brakuje jeszcze raportów za te miesiące:",
+  ),
   introText:
     "Zamykamy rok 2026 i chcemy mieć komplet raportów od każdego trenera. W panelu brakuje jeszcze raportów za te miesiące:",
-  zeroReportHtml:
+  zeroReportHtml: trustedStaticMailHtml(
     "Jeśli w którymś z tych miesięcy nie było warsztatów, wystarczy złożyć raport zerowy – to zajmuje mniej niż minutę.",
+  ),
   zeroReportText:
     "Jeśli w którymś z tych miesięcy nie było warsztatów, wystarczy złożyć raport zerowy – to zajmuje mniej niż minutę.",
   ctaLabel: "Uzupełnij raporty",
   ctaTextLinePrefix: "Uzupełnij raporty: ",
-  afterCtaHtml:
+  afterCtaHtml: trustedStaticMailHtml(
     "Będziemy przypominać co kilka dni, aż wszystkie miesiące zostaną uzupełnione. Dziękujemy!",
+  ),
   afterCtaText:
     "Będziemy przypominać co kilka dni, aż wszystkie miesiące zostaną uzupełnione. Dziękujemy!",
   signOff: "Zespół Life Plan Academy",
 } as const;
+
+/** Trusted static HTML fragments in {@link M10_COPY} (never user-interpolated). */
+type _M10CopyHtmlCheck = Pick<typeof M10_COPY, "introHtml" | "zeroReportHtml" | "afterCtaHtml"> extends {
+  introHtml: TrustedStaticMailHtml;
+  zeroReportHtml: TrustedStaticMailHtml;
+  afterCtaHtml: TrustedStaticMailHtml;
+}
+  ? true
+  : never;
+const _m10CopyHtmlCheck: _M10CopyHtmlCheck = true;
+void _m10CopyHtmlCheck;
 
 export type M10Backlog2026DigestMailParams = {
   siteUrl: string;
@@ -52,9 +70,8 @@ function formatGreeting(firstName?: string | null): string {
 }
 
 function renderAfterCtaHtml(): string {
-  const reminder = escapeHtml(M10_COPY.afterCtaHtml);
   const signOff = escapeHtml(M10_COPY.signOff);
-  return `<p style="margin:28px 0 0">${reminder}</p>
+  return `<p style="margin:28px 0 0">${M10_COPY.afterCtaHtml}</p>
 <p style="margin:16px 0 0">${signOff}</p>`;
 }
 
@@ -74,12 +91,12 @@ export function renderM10Backlog2026DigestMail(params: M10Backlog2026DigestMailP
 
   const hubUrl = `${params.siteUrl.replace(/\/+$/, "")}/`;
 
-  const bodyParagraphsHtml = [
-    greetingHtml,
-    M10_COPY.introHtml,
+  const bodyHtml = [
+    `<p style="margin:0 0 16px">${greetingHtml}</p>`,
+    `<p style="margin:0 0 16px">${M10_COPY.introHtml}</p>`,
     `<ul style="margin:0 0 16px;padding-left:20px">${listItemsHtml}</ul>`,
-    M10_COPY.zeroReportHtml,
-  ];
+    `<p style="margin:0 0 16px">${M10_COPY.zeroReportHtml}</p>`,
+  ].join("\n");
 
   const bodyParagraphsText = [
     greetingText,
@@ -87,10 +104,6 @@ export function renderM10Backlog2026DigestMail(params: M10Backlog2026DigestMailP
     listItemsText,
     M10_COPY.zeroReportText,
   ];
-
-  const bodyHtml = bodyParagraphsHtml
-    .map((paragraph) => `<p style="margin:0 0 16px">${paragraph}</p>`)
-    .join("\n");
 
   const html = renderEmailLayout({
     title: M10_COPY.subject,

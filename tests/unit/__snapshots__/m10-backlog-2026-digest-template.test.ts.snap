@@ -32,8 +32,8 @@ exports[`renderM10Backlog2026DigestMail > matches snapshot structure, escaping, 
 <tr><td class="pad" style="padding:34px 42px 32px;font:16px/25px Arial,sans-serif;color:#334e60">
 <p style="margin:0 0 16px">Cześć, &lt;script&gt;&amp;&quot;!</p>
 <p style="margin:0 0 16px">Zamykamy rok 2026 i chcemy mieć komplet raportów od każdego trenera. W panelu brakuje jeszcze raportów za te miesiące:</p>
-<p style="margin:0 0 16px"><ul style="margin:0 0 16px;padding-left:20px"><li style="margin:0 0 8px">styczeń 2026</li>
-<li style="margin:0 0 8px">luty 2026</li></ul></p>
+<ul style="margin:0 0 16px;padding-left:20px"><li style="margin:0 0 8px">styczeń 2026</li>
+<li style="margin:0 0 8px">luty 2026</li></ul>
 <p style="margin:0 0 16px">Jeśli w którymś z tych miesięcy nie było warsztatów, wystarczy złożyć raport zerowy – to zajmuje mniej niż minutę.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0">
   <tr>

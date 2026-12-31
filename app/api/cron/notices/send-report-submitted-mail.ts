@@ -138,7 +138,11 @@ export async function sendReportSubmittedMailWithDeps(
     mailSender: deps.mailSender,
   });
 
-  await maybeSendBacklog2026CompleteMailAfterSubmit(report.trainerId, deps);
+  await maybeSendBacklog2026CompleteMailAfterSubmit(
+    report.trainerId,
+    { submittedMonth: report.month, reportVersion: report.version },
+    deps,
+  );
 }
 
 /** Best-effort M7 confirmation after monthly report submit (service role). */

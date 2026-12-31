@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { listBacklog2026DigestMissingMonths } from "@/features/notices/domain/backlog-2026-digest-months";
+import {
+  listBacklog2026DigestMissingMonths,
+  listBacklog2026DigestObligationMonths,
+} from "@/features/notices/domain/backlog-2026-digest-months";
 
 const submitted = (month: string) => ({ month, submittedAt: new Date("2026-06-01T10:00:00Z") });
 const draft = (month: string) => ({ month, submittedAt: null });
@@ -71,6 +74,28 @@ describe("listBacklog2026DigestMissingMonths", () => {
       reports: [],
     });
     expect(missing).toEqual([]);
+  });
+
+  it("obligation months match missing when nothing submitted", () => {
+    const input = {
+      firstReportingMonth: "2026-04-01",
+      finalReportingMonth: null,
+      reportingStartMonth: "2026-01-01",
+    };
+    const obligation = listBacklog2026DigestObligationMonths(input);
+    const missing = listBacklog2026DigestMissingMonths({ ...input, reports: [] });
+    expect(obligation).toEqual(missing);
+    expect(obligation.length).toBeGreaterThan(0);
+  });
+
+  it("obligation is empty for 2027 registrants", () => {
+    expect(
+      listBacklog2026DigestObligationMonths({
+        firstReportingMonth: "2027-01-01",
+        finalReportingMonth: null,
+        reportingStartMonth: "2026-01-01",
+      }),
+    ).toEqual([]);
   });
 
   it("returns empty when floor is after ceiling", () => {

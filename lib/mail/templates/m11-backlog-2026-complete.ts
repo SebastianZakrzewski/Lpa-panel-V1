@@ -3,6 +3,10 @@ import {
   buildEmailHeroUrl,
   renderEmailLayout,
 } from "@/lib/mail/render-email-layout";
+import {
+  trustedStaticMailHtml,
+  type TrustedStaticMailHtml,
+} from "@/lib/mail/trusted-static-mail-html";
 
 /** Owner-facing copy — swap in a follow-up without changing logic below. */
 export const M11_COPY = {
@@ -13,16 +17,32 @@ export const M11_COPY = {
   greetingBeforeName: "Cześć, ",
   greetingAfterName: "!",
   greetingNoName: "Cześć!",
-  completeNoticeHtml:
+  completeNoticeHtml: trustedStaticMailHtml(
     "Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.",
+  ),
   completeNoticeText:
     "Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.",
-  appreciationHtml: "Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!",
+  appreciationHtml: trustedStaticMailHtml(
+    "Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!",
+  ),
   appreciationText: "Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!",
   ctaLabel: "Przejdź do panelu",
   ctaTextLinePrefix: "Przejdź do panelu: ",
   signOff: "Zespół Life Plan Academy",
 } as const;
+
+/** Trusted static HTML fragments in {@link M11_COPY} (never user-interpolated). */
+type _M11CopyHtmlCheck = Pick<
+  typeof M11_COPY,
+  "completeNoticeHtml" | "appreciationHtml"
+> extends {
+  completeNoticeHtml: TrustedStaticMailHtml;
+  appreciationHtml: TrustedStaticMailHtml;
+}
+  ? true
+  : never;
+const _m11CopyHtmlCheck: _M11CopyHtmlCheck = true;
+void _m11CopyHtmlCheck;
 
 export type M11Backlog2026CompleteMailParams = {
   siteUrl: string;
@@ -51,21 +71,17 @@ export function renderM11Backlog2026CompleteMail(params: M11Backlog2026CompleteM
   const greetingHtml = escapeHtml(greetingText);
   const hubUrl = `${params.siteUrl.replace(/\/+$/, "")}/`;
 
-  const bodyParagraphsHtml = [
-    greetingHtml,
-    M11_COPY.completeNoticeHtml,
-    M11_COPY.appreciationHtml,
-  ];
+  const bodyHtml = [
+    `<p style="margin:0 0 16px">${greetingHtml}</p>`,
+    `<p style="margin:0 0 16px">${M11_COPY.completeNoticeHtml}</p>`,
+    `<p style="margin:0 0 16px">${M11_COPY.appreciationHtml}</p>`,
+  ].join("\n");
 
   const bodyParagraphsText = [
     greetingText,
     M11_COPY.completeNoticeText,
     M11_COPY.appreciationText,
   ];
-
-  const bodyHtml = bodyParagraphsHtml
-    .map((paragraph) => `<p style="margin:0 0 16px">${paragraph}</p>`)
-    .join("\n");
 
   const html = renderEmailLayout({
     title: M11_COPY.subject,

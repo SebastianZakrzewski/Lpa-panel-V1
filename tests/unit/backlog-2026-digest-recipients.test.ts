@@ -106,6 +106,30 @@ describe("M10 recipient filter (reuses cron candidate path)", () => {
     );
   });
 
+  it("does not claim backlog_2026_digest before 2027-01-01 anchor", async () => {
+    setupEligibleTrainer("trainer@cron.test");
+    await runReminderPass({} as never, {
+      ...baseDeps,
+      now: warsawInstant(2026, 12, 31, 8, 30),
+    });
+    const digestCalls = sendClaimedNotification.mock.calls.filter(
+      (call) => call[0]?.kind === "backlog_2026_digest",
+    );
+    expect(digestCalls).toHaveLength(0);
+  });
+
+  it("does not claim backlog_2026_digest on non-cadence day after anchor", async () => {
+    setupEligibleTrainer("trainer@cron.test");
+    await runReminderPass({} as never, {
+      ...baseDeps,
+      now: warsawInstant(2027, 1, 2, 8, 30),
+    });
+    const digestCalls = sendClaimedNotification.mock.calls.filter(
+      (call) => call[0]?.kind === "backlog_2026_digest",
+    );
+    expect(digestCalls).toHaveLength(0);
+  });
+
   it("skips M10 when trainer has no reporting window", async () => {
     setupEligibleTrainer("trainer@cron.test");
     readTrainerReportingWindow.mockResolvedValue(null);

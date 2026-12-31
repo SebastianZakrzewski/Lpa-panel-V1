@@ -53,14 +53,10 @@ function isSubmittedMonth(monthIso: string, reports: Backlog2026DigestReportRow[
   return match?.submittedAt != null;
 }
 
-/**
- * Missing 2026 months for the M10 digest — aligned with panel backlog + obligation window.
- */
-export function listBacklog2026DigestMissingMonths(input: {
+function listBacklog2026ObligationMonthIsos(input: {
   firstReportingMonth: string;
   finalReportingMonth: string | null;
   reportingStartMonth: string;
-  reports: Backlog2026DigestReportRow[];
 }): string[] {
   const firstReporting = parseMonthStart(input.firstReportingMonth);
   const reportingStart = parseMonthStart(input.reportingStartMonth);
@@ -95,9 +91,32 @@ export function listBacklog2026DigestMissingMonths(input: {
     byMonth.set(formatMonthStart(month), month);
   }
 
-  const missing = [...byMonth.keys()]
+  return [...byMonth.keys()].sort((left, right) => left.localeCompare(right));
+}
+
+/**
+ * All 2026 obligation months for M10/M11 (submitted or not).
+ */
+export function listBacklog2026DigestObligationMonths(input: {
+  firstReportingMonth: string;
+  finalReportingMonth: string | null;
+  reportingStartMonth: string;
+}): string[] {
+  return listBacklog2026ObligationMonthIsos(input);
+}
+
+/**
+ * Missing 2026 months for the M10 digest — aligned with panel backlog + obligation window.
+ */
+export function listBacklog2026DigestMissingMonths(input: {
+  firstReportingMonth: string;
+  finalReportingMonth: string | null;
+  reportingStartMonth: string;
+  reports: Backlog2026DigestReportRow[];
+}): string[] {
+  const obligation = listBacklog2026ObligationMonthIsos(input);
+
+  return obligation
     .filter((monthIso) => !isSubmittedMonth(monthIso, input.reports))
     .sort((left, right) => left.localeCompare(right));
-
-  return missing;
 }

@@ -4,7 +4,7 @@ import {
   buildBacklog2026CompleteDedupeKey,
   maybeSendBacklog2026CompleteMailAfterSubmit,
   maybeSendBacklog2026CompleteMailWithDeps,
-  shouldSendBacklog2026CompleteForMissingMonths,
+  shouldSendBacklog2026CompleteAfterSubmit,
 } from "@/app/api/cron/notices/send-backlog-2026-complete-mail";
 import { createFakeMailSender } from "@/lib/mail/fake-mail-sender";
 
@@ -38,14 +38,29 @@ const baseDeps = {
   technicalEmails: new Set<string>(),
 };
 
-function setupCompleteTrainer(missing: string[]) {
+const OBLIGATION_2026_FULL = [
+  "2026-01-01",
+  "2026-02-01",
+  "2026-03-01",
+  "2026-04-01",
+  "2026-05-01",
+  "2026-06-01",
+  "2026-07-01",
+  "2026-08-01",
+  "2026-09-01",
+  "2026-10-01",
+  "2026-11-01",
+  "2026-12-01",
+];
+
+function setupTrainerReporting(firstReportingMonth: string) {
   resolveAutomatedTrainerMailRecipient.mockResolvedValue({
     email: "trainer@cron.test",
     firstName: "Anna",
   });
   readTrainerReportingWindow.mockResolvedValue({
     trainerId: TRAINER_ID,
-    firstReportingMonth: "2026-01-01",
+    firstReportingMonth,
     finalReportingMonth: null,
     firstName: "Anna",
     lastName: null,
@@ -55,29 +70,59 @@ function setupCompleteTrainer(missing: string[]) {
     reportingDeadlineDay: 5,
     launchAt: new Date("2020-01-01T00:00:00Z"),
   });
-  const submitted = [
-    "2026-01-01",
-    "2026-02-01",
-    "2026-03-01",
-    "2026-04-01",
-    "2026-05-01",
-    "2026-06-01",
-    "2026-07-01",
-    "2026-08-01",
-    "2026-09-01",
-    "2026-10-01",
-    "2026-11-01",
-    "2026-12-01",
-  ].filter((month) => !missing.includes(month));
+}
+
+function reportsSubmitted(months: string[]) {
   listMonthlyReportsForTrainer.mockResolvedValue(
-    submitted.map((month) => ({ month, submittedAt: new Date("2026-06-01") })),
+    months.map((month) => ({ month, submittedAt: new Date("2026-06-01") })),
   );
 }
 
-describe("shouldSendBacklog2026CompleteForMissingMonths", () => {
-  it("is true only when no missing months remain", () => {
-    expect(shouldSendBacklog2026CompleteForMissingMonths([])).toBe(true);
-    expect(shouldSendBacklog2026CompleteForMissingMonths(["2026-03-01"])).toBe(false);
+describe("shouldSendBacklog2026CompleteAfterSubmit", () => {
+  it("requires non-empty obligation and zero missing after submit", () => {
+    expect(
+      shouldSendBacklog2026CompleteAfterSubmit({
+        obligationMonths: [],
+        missingMonthsAfterSubmit: [],
+        submittedMonth: "2026-12-01",
+        reportVersion: 1,
+      }),
+    ).toBe(false);
+    expect(
+      shouldSendBacklog2026CompleteAfterSubmit({
+        obligationMonths: OBLIGATION_2026_FULL,
+        missingMonthsAfterSubmit: ["2026-11-01"],
+        submittedMonth: "2026-12-01",
+        reportVersion: 1,
+      }),
+    ).toBe(false);
+    expect(
+      shouldSendBacklog2026CompleteAfterSubmit({
+        obligationMonths: OBLIGATION_2026_FULL,
+        missingMonthsAfterSubmit: [],
+        submittedMonth: "2026-12-01",
+        reportVersion: 1,
+      }),
+    ).toBe(true);
+  });
+
+  it("requires submitted month in obligation and version 1", () => {
+    expect(
+      shouldSendBacklog2026CompleteAfterSubmit({
+        obligationMonths: OBLIGATION_2026_FULL,
+        missingMonthsAfterSubmit: [],
+        submittedMonth: "2027-01-01",
+        reportVersion: 1,
+      }),
+    ).toBe(false);
+    expect(
+      shouldSendBacklog2026CompleteAfterSubmit({
+        obligationMonths: OBLIGATION_2026_FULL,
+        missingMonthsAfterSubmit: [],
+        submittedMonth: "2026-12-01",
+        reportVersion: 2,
+      }),
+    ).toBe(false);
   });
 });
 
@@ -87,33 +132,96 @@ describe("maybeSendBacklog2026CompleteMailWithDeps", () => {
     sendClaimedNotification.mockResolvedValue("sent");
   });
 
-  it("sends once when last missing month is submitted", async () => {
-    setupCompleteTrainer([]);
-    await maybeSendBacklog2026CompleteMailWithDeps(TRAINER_ID, baseDeps);
+  it("sends when completing 2026 submit (workshops path, version 1)", async () => {
+    setupTrainerReporting("2026-01-01");
+    reportsSubmitted(OBLIGATION_2026_FULL);
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2026-12-01", reportVersion: 1 },
+      baseDeps,
+    );
     expect(sendClaimedNotification).toHaveBeenCalledTimes(1);
     expect(sendClaimedNotification.mock.calls[0]?.[0]?.kind).toBe("backlog_2026_complete");
-    expect(sendClaimedNotification.mock.calls[0]?.[0]?.dedupeKey).toBe(
-      buildBacklog2026CompleteDedupeKey(TRAINER_ID),
+  });
+
+  it("sends when completing 2026 zero report (version 1)", async () => {
+    setupTrainerReporting("2026-01-01");
+    reportsSubmitted(OBLIGATION_2026_FULL);
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2026-06-01", reportVersion: 1 },
+      baseDeps,
     );
+    expect(sendClaimedNotification).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not send for 2027 registrant with no 2026 obligation", async () => {
+    setupTrainerReporting("2027-01-01");
+    reportsSubmitted(["2027-01-01"]);
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2027-01-01", reportVersion: 1 },
+      baseDeps,
+    );
+    expect(sendClaimedNotification).not.toHaveBeenCalled();
+  });
+
+  it("does not send when already complete trainer submits a 2027 month", async () => {
+    setupTrainerReporting("2026-01-01");
+    reportsSubmitted(OBLIGATION_2026_FULL);
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2027-03-01", reportVersion: 1 },
+      baseDeps,
+    );
+    expect(sendClaimedNotification).not.toHaveBeenCalled();
+  });
+
+  it("does not send on re-submit/correction of an already-submitted 2026 month", async () => {
+    setupTrainerReporting("2026-01-01");
+    reportsSubmitted(OBLIGATION_2026_FULL);
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2026-06-01", reportVersion: 2 },
+      baseDeps,
+    );
+    expect(sendClaimedNotification).not.toHaveBeenCalled();
   });
 
   it("does not send while months remain missing", async () => {
-    setupCompleteTrainer(["2026-12-01"]);
-    await maybeSendBacklog2026CompleteMailWithDeps(TRAINER_ID, baseDeps);
+    setupTrainerReporting("2026-01-01");
+    reportsSubmitted(OBLIGATION_2026_FULL.filter((m) => m !== "2026-12-01"));
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2026-11-01", reportVersion: 1 },
+      baseDeps,
+    );
     expect(sendClaimedNotification).not.toHaveBeenCalled();
   });
 
   it("skips ineligible recipients", async () => {
     resolveAutomatedTrainerMailRecipient.mockResolvedValue(null);
-    await maybeSendBacklog2026CompleteMailWithDeps(TRAINER_ID, baseDeps);
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2026-12-01", reportVersion: 1 },
+      baseDeps,
+    );
     expect(sendClaimedNotification).not.toHaveBeenCalled();
   });
 
   it("does not resend when claim returns skipped", async () => {
-    setupCompleteTrainer([]);
+    setupTrainerReporting("2026-01-01");
+    reportsSubmitted(OBLIGATION_2026_FULL);
     sendClaimedNotification.mockResolvedValue("skipped");
-    await maybeSendBacklog2026CompleteMailWithDeps(TRAINER_ID, baseDeps);
+    await maybeSendBacklog2026CompleteMailWithDeps(
+      TRAINER_ID,
+      { submittedMonth: "2026-12-01", reportVersion: 1 },
+      baseDeps,
+    );
     expect(sendClaimedNotification).toHaveBeenCalledTimes(1);
+    expect(sendClaimedNotification.mock.calls[0]?.[0]?.dedupeKey).toBe(
+      buildBacklog2026CompleteDedupeKey(TRAINER_ID),
+    );
   });
 });
 
@@ -121,12 +229,16 @@ describe("maybeSendBacklog2026CompleteMailAfterSubmit", () => {
   it("swallows errors from the send path", async () => {
     resolveAutomatedTrainerMailRecipient.mockRejectedValue(new Error("m11 down"));
     await expect(
-      maybeSendBacklog2026CompleteMailAfterSubmit(TRAINER_ID, {
-        client: {} as never,
-        mailSender: createFakeMailSender(),
-        siteUrl: "https://panel.example.com",
-        technicalEmails: new Set<string>(),
-      }),
+      maybeSendBacklog2026CompleteMailAfterSubmit(
+        TRAINER_ID,
+        { submittedMonth: "2026-12-01", reportVersion: 1 },
+        {
+          client: {} as never,
+          mailSender: createFakeMailSender(),
+          siteUrl: "https://panel.example.com",
+          technicalEmails: new Set<string>(),
+        },
+      ),
     ).resolves.toBeUndefined();
   });
 });
