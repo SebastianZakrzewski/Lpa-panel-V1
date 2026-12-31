@@ -8,22 +8,27 @@ import {
 /** Owner-facing copy — swap in a follow-up without changing logic below. */
 export const M10_COPY = {
   subject: "Uzupełnij raporty za 2026 rok – Panel Trenera LPA",
-  preheader: "Uzupełnij brakujące raporty za 2026 rok w Panelu Trenera LPA.",
+  preheader: "Zamykamy rok 2026 — uzupełnij brakujące raporty w Panelu Trenera LPA.",
   heroAlt: "Przypomnienie: raporty za 2026 rok",
   panelLabel: "Panel Trenera",
   greetingBeforeName: "Cześć, ",
   greetingAfterName: "!",
   greetingNoName: "Cześć!",
   introHtml:
-    "Panel Trenera LPA wymaga raportu za <strong>każdy miesiąc 2026 roku</strong>. Poniżej lista miesięcy, za które nie mamy jeszcze złożonego raportu:",
+    "Zamykamy rok 2026 i chcemy mieć komplet raportów od każdego trenera. W panelu brakuje jeszcze raportów za te miesiące:",
   introText:
-    "Panel Trenera LPA wymaga raportu za każdy miesiąc 2026 roku. Poniżej lista miesięcy, za które nie mamy jeszcze złożonego raportu:",
+    "Zamykamy rok 2026 i chcemy mieć komplet raportów od każdego trenera. W panelu brakuje jeszcze raportów za te miesiące:",
   zeroReportHtml:
-    "Jeśli w danym miesiącu nie prowadziłeś warsztatów, złóż <strong>raport zerowy</strong>.",
+    "Jeśli w którymś z tych miesięcy nie było warsztatów, wystarczy złożyć raport zerowy – to zajmuje mniej niż minutę.",
   zeroReportText:
-    "Jeśli w danym miesiącu nie prowadziłeś warsztatów, złóż raport zerowy.",
-  ctaLabel: "Przejdź do panelu",
-  ctaTextLinePrefix: "Przejdź do panelu: ",
+    "Jeśli w którymś z tych miesięcy nie było warsztatów, wystarczy złożyć raport zerowy – to zajmuje mniej niż minutę.",
+  ctaLabel: "Uzupełnij raporty",
+  ctaTextLinePrefix: "Uzupełnij raporty: ",
+  afterCtaHtml:
+    "Będziemy przypominać co kilka dni, aż wszystkie miesiące zostaną uzupełnione. Dziękujemy!",
+  afterCtaText:
+    "Będziemy przypominać co kilka dni, aż wszystkie miesiące zostaną uzupełnione. Dziękujemy!",
+  signOff: "Zespół Life Plan Academy",
 } as const;
 
 export type M10Backlog2026DigestMailParams = {
@@ -44,6 +49,13 @@ function formatGreeting(firstName?: string | null): string {
     return `${M10_COPY.greetingBeforeName}${trimmed}${M10_COPY.greetingAfterName}`;
   }
   return M10_COPY.greetingNoName;
+}
+
+function renderAfterCtaHtml(): string {
+  const reminder = escapeHtml(M10_COPY.afterCtaHtml);
+  const signOff = escapeHtml(M10_COPY.signOff);
+  return `<p style="margin:28px 0 0">${reminder}</p>
+<p style="margin:16px 0 0">${signOff}</p>`;
 }
 
 export function renderM10Backlog2026DigestMail(params: M10Backlog2026DigestMailParams): {
@@ -88,12 +100,17 @@ export function renderM10Backlog2026DigestMail(params: M10Backlog2026DigestMailP
     heroAlt: M10_COPY.heroAlt,
     bodyHtml,
     cta: { href: hubUrl, label: M10_COPY.ctaLabel },
+    afterCtaHtml: renderAfterCtaHtml(),
   });
 
   const text = [
     ...bodyParagraphsText,
     "",
     `${M10_COPY.ctaTextLinePrefix}${hubUrl}`,
+    "",
+    M10_COPY.afterCtaText,
+    "",
+    M10_COPY.signOff,
   ].join("\n");
 
   return { subject: M10_COPY.subject, html, text };

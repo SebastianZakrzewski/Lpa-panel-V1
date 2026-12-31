@@ -35,6 +35,8 @@ describe("renderM11Backlog2026CompleteMail", () => {
     expect(html).toContain('alt="Potwierdzenie: komplet raportów za 2026 rok"');
     expect(html).not.toContain("<h1");
     expect(html).toContain("Cześć, &lt;img&gt;!");
+    expect(html).toContain("Wszystkie raporty za 2026 rok są już złożone");
+    expect(html).toContain("Zespół Life Plan Academy");
     expect(html).not.toMatch(/12 raport/);
     expect(text.startsWith("Cześć,")).toBe(true);
   });

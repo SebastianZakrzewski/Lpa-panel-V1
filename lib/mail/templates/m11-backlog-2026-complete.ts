@@ -7,21 +7,21 @@ import {
 /** Owner-facing copy — swap in a follow-up without changing logic below. */
 export const M11_COPY = {
   subject: "Komplet raportów za 2026 rok – dziękujemy!",
-  preheader: "Komplet raportów za 2026 rok jest w panelu — dziękujemy!",
+  preheader: "Wszystkie raporty za 2026 rok są już złożone. Dziękujemy!",
   heroAlt: "Potwierdzenie: komplet raportów za 2026 rok",
   panelLabel: "Panel Trenera",
   greetingBeforeName: "Cześć, ",
   greetingAfterName: "!",
   greetingNoName: "Cześć!",
-  thankYouHtml:
-    "Dziękujemy! Mamy komplet Twoich raportów za <strong>2026 rok</strong> w Panelu Trenera LPA.",
-  thankYouText: "Dziękujemy! Mamy komplet Twoich raportów za 2026 rok w Panelu Trenera LPA.",
-  appreciationHtml:
-    "Doceniamy Twoje zaangażowanie i terminowość w raportowaniu warsztatów.",
-  appreciationText:
-    "Doceniamy Twoje zaangażowanie i terminowość w raportowaniu warsztatów.",
+  completeNoticeHtml:
+    "Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.",
+  completeNoticeText:
+    "Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.",
+  appreciationHtml: "Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!",
+  appreciationText: "Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!",
   ctaLabel: "Przejdź do panelu",
   ctaTextLinePrefix: "Przejdź do panelu: ",
+  signOff: "Zespół Life Plan Academy",
 } as const;
 
 export type M11Backlog2026CompleteMailParams = {
@@ -37,6 +37,11 @@ function formatGreeting(firstName?: string | null): string {
   return M11_COPY.greetingNoName;
 }
 
+function renderAfterCtaHtml(): string {
+  const signOff = escapeHtml(M11_COPY.signOff);
+  return `<p style="margin:28px 0 0">${signOff}</p>`;
+}
+
 export function renderM11Backlog2026CompleteMail(params: M11Backlog2026CompleteMailParams): {
   subject: string;
   html: string;
@@ -46,9 +51,17 @@ export function renderM11Backlog2026CompleteMail(params: M11Backlog2026CompleteM
   const greetingHtml = escapeHtml(greetingText);
   const hubUrl = `${params.siteUrl.replace(/\/+$/, "")}/`;
 
-  const bodyParagraphsHtml = [greetingHtml, M11_COPY.thankYouHtml, M11_COPY.appreciationHtml];
+  const bodyParagraphsHtml = [
+    greetingHtml,
+    M11_COPY.completeNoticeHtml,
+    M11_COPY.appreciationHtml,
+  ];
 
-  const bodyParagraphsText = [greetingText, M11_COPY.thankYouText, M11_COPY.appreciationText];
+  const bodyParagraphsText = [
+    greetingText,
+    M11_COPY.completeNoticeText,
+    M11_COPY.appreciationText,
+  ];
 
   const bodyHtml = bodyParagraphsHtml
     .map((paragraph) => `<p style="margin:0 0 16px">${paragraph}</p>`)
@@ -62,12 +75,15 @@ export function renderM11Backlog2026CompleteMail(params: M11Backlog2026CompleteM
     heroAlt: M11_COPY.heroAlt,
     bodyHtml,
     cta: { href: hubUrl, label: M11_COPY.ctaLabel },
+    afterCtaHtml: renderAfterCtaHtml(),
   });
 
   const text = [
     ...bodyParagraphsText,
     "",
     `${M11_COPY.ctaTextLinePrefix}${hubUrl}`,
+    "",
+    M11_COPY.signOff,
   ].join("\n");
 
   return { subject: M11_COPY.subject, html, text };

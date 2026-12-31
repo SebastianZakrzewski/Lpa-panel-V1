@@ -18,7 +18,7 @@ exports[`renderM11Backlog2026CompleteMail > matches snapshot, escaping, and plai
 </style>
 </head>
 <body style="margin:0;padding:0;background:#f1f5f7">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Komplet raportów za 2026 rok jest w panelu — dziękujemy!</div>
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Wszystkie raporty za 2026 rok są już złożone. Dziękujemy!</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f1f5f7" style="background:#f1f5f7">
 <tr><td align="center" style="padding:28px 12px">
 <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
@@ -31,8 +31,8 @@ exports[`renderM11Backlog2026CompleteMail > matches snapshot, escaping, and plai
 </td></tr>
 <tr><td class="pad" style="padding:34px 42px 32px;font:16px/25px Arial,sans-serif;color:#334e60">
 <p style="margin:0 0 16px">Cześć, &lt;img&gt;!</p>
-<p style="margin:0 0 16px">Dziękujemy! Mamy komplet Twoich raportów za <strong>2026 rok</strong> w Panelu Trenera LPA.</p>
-<p style="margin:0 0 16px">Doceniamy Twoje zaangażowanie i terminowość w raportowaniu warsztatów.</p>
+<p style="margin:0 0 16px">Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.</p>
+<p style="margin:0 0 16px">Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0">
   <tr>
     <td align="left" bgcolor="#FFC329" style="border-radius:9px">
@@ -40,7 +40,7 @@ exports[`renderM11Backlog2026CompleteMail > matches snapshot, escaping, and plai
     </td>
   </tr>
 </table>
-
+<p style="margin:28px 0 0">Zespół Life Plan Academy</p>
 <p style="margin:0;font:13px/20px Arial,sans-serif;color:#526b7a;padding:18px 0 6px">Fundacja Marka Kamińskiego</p>
 </td></tr>
 </table>
@@ -53,8 +53,10 @@ exports[`renderM11Backlog2026CompleteMail > matches snapshot, escaping, and plai
 
 exports[`renderM11Backlog2026CompleteMail > matches snapshot, escaping, and plain text without duplicate H1 2`] = `
 "Cześć, <img>!
-Dziękujemy! Mamy komplet Twoich raportów za 2026 rok w Panelu Trenera LPA.
-Doceniamy Twoje zaangażowanie i terminowość w raportowaniu warsztatów.
+Wszystkie raporty za 2026 rok są już złożone. Nie będziemy wysyłać kolejnych przypomnień w tej sprawie.
+Dziękujemy za całoroczną pracę z dziećmi i młodzieżą!
 
-Przejdź do panelu: https://panel.example.com/"
+Przejdź do panelu: https://panel.example.com/
+
+Zespół Life Plan Academy"
 `;
